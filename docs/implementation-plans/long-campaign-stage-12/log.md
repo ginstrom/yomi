@@ -276,3 +276,38 @@ Final code: the hand-offs, the Horror at 66 hit points, `SPAWN_DIVISOR` 250. Fin
 ## Step 06 outcome
 
 Step 06 (the early figures and the guard): engineer opus, reviewer opus, verdict clean, 1 review round after the user's decision (`daf8e1c`: `rl10` 360 and SG10 0 accepted). Kept trial 3: `one` 220, `company` 220, `rl10` 360, days 295; the five threat 7 and 9 cells below 500. Commits `d2ecfbf`, `fb3af9a`, `890ab71` and the close-out commit. Gates: `npm test` #317, build #318; the reviewer's `npm test` #319, build #320. The 50-campaign reference from here on is `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6`.
+
+## Step 07: the long-campaign retune
+
+2026-11-29, over `22938c2`. Label `s12-07`, logs `logs/s12-07-*`, seed 1, `long` at 100.
+
+### The loss reading (before trial 1; `s12-07-read`, `long` with `--log jsonl`, figures identical to step 06's)
+
+Every loss is a wipe (297 enemy wins, 3.0 parties wiped a campaign). Threats 7 and 9 hold 261 of them.
+
+| Threat | Battles; lost | Worst encounters (won of fought) | By the party's lowest level |
+| --- | --- | --- | --- |
+| 7 | 560; 106 | bandit camp 119/188 (the fixed Wildland and Moorland camps 78/122), wolf pack 88/105, ogre camp 84/95 | level 3 39/58, **4 53/114**, 5 63/77, 6 60/67, 7+ 239/244 |
+| 9 | 241; 155 | worg riders 8/62, wyvern roost 30/69, bandit company 29/51, ogre camp 7/23 | **5 6/119** (107 of them a party of five level-5 recruits), 9 29/45, 10 13/19, 11 13/16 |
+| 12 | 45; 18 | bandit company 8/26 | 5 0/16 |
+
+Spawns at 9 are won 43 of 172, the fixed ring-9 nests 43 of 69. The reading: the first vanguard levels through rings 1 to 5 and 7, losing heroes whose level-3 recruits drag its lowest level down; it falls at ring 7 (bandit camps, ogres) or ring 9 at levels 7 to 10 in tier-1 gear. Its replacements, parties of level-4 or level-5 recruits, find the home rings cleared (`nextTarget` sends a party to the nearest nest when none is at or below its lowest level) and walk into ring 7 or ring 9, where they lose almost every time: the campaign falls in a run of such wipes. The last loss of 99 campaigns: threat 7 in 49, 9 in 32, 1 to 4 in 17.
+
+**Levers 1 and 2 at threats 7 and 9 reach `rl10`:** its 500 near-source campaigns fight 2,138 battles at threat 7 and 119 at 9, all at spawns, drawn from the same encounters (step 06's `rl10` log), so a count or block there moves it (one and company fight nothing above 5). With `company` on its floor and `rl10` accepted at 360, both are out for rings 7 and 9 (no gate inside the levers); at 12 and beyond they do not touch the binding rings. The first long-only lever is 3: `--near-source` drops the fixed nests above threat 5 (`nearSourceWorld`), so ring 7's and 9's fixed nests reach only the long run.
+
+### Trials (`long` 100, seed 1; each with the 50-campaign check and 20 `rl10` campaigns, against `ce0eb94e…4133b6` and `a84c1c08…1d0598`, the first 20 campaigns of step 06's 500 `rl10` log)
+
+| Trial | Lever | Change | Source; fell | Days; battles | Win rate 7 / 9 / 12 | Reach 10 | Wiped; dead | Kit at 5 / 10 | Walking | 50-check; `rl10` (20) | C1 | Kept |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| start | — | step 06's code | 1; 99 | 681; 23.3 | 0.811 (560) / 0.357 (241) / 0.600 (45) | 25 | 3.0; 3.0 | 1.0 / 1.0 | 628.5 | — | — | — |
+| 1 | 3 (nest counts) | ring 7's fixed nests 5 → 8: a worg band (65, 28), a spider brood (57, 60), a salamander pool (67, 40), the kinds the vanguard beats there most; `SAVE_VERSION` 37 | 0; 100 | 776; 25.5 | 0.824 (677) / **0.258 (360)** / 0.222 (18) | 31 | 4.2; 3.8 | 1.0 / 1.0 | 733.9 | identical; identical | none touched (no encounter changed) | no |
+
+Trial 1's effect: more fights at ring 7 give more levels (31 campaigns reach 10, not 25) but more heroes lost and more wipes (4.2), and the replacements still walk into ring 9 (360 battles there, won 0.258): the Source falls to 0.
+| 2 | 3 (a ring's nests) | ring 7's two fixed bandit camps (won 78 of 122 at the start) become a spider brood (55, 6) and a worg band (62, 52); five nests as before; `SAVE_VERSION` 37 | 0; 100 | 675; 23.7 | **0.885** (599) / 0.323 (285) / 0.75 (4) | 32 | 2.8; 3.3 | 1.0 / 1.0 (1.1 archer) | 629.1 | identical; identical | none touched | no |
+
+Trial 2's effect: ring 7 eases (0.811 → 0.885, its fixed nests 0.908) and 32 campaigns reach 10, but ring 9 becomes the wall for every vanguard: the parties at lowest level 9 to 12 win 59 of 91 there in tier-1 gear, the level-4 and level-5 replacements 12 of 146, and only 4 battles reach ring 12 (45 at the start).
+| 3 | 3 (a ring's nests) | trial 2, and ring 9's two fixed bandit companies become spider broods (67, 4), (74, 54) and its ogre camp a wyvern roost (66, 69), the kinds won most there | 1; 99 | 749; 25.2 | 0.896 (604) / 0.303 (356) / 0.56 (50) | 36 | 3.5; 3.3 | 1.0 / 1.0 | 701.4 | identical; identical | none touched | no (equal to the start) |
+
+Trial 3's effect: the fixed ring-9 nests are won 52 of 87, and 36 campaigns reach 10, but ring 9's spawns (269 battles, won 56) take over: the level-4 and level-5 replacements win 10 of 202 there. At the Source at 20: 1 of 100 (at 18+). Logs `logs/s12-07-t<N>-*` (trials 2 and 3 with `.jsonl`).
+
+**Reading after three trials (reported to the orchestrator, nothing kept, the code at `22938c2`).** The long-only levers (ring 7's and 9's fixed nests: `nearSourceWorld` drops them, so the 50-campaign check and 20 `rl10` campaigns stayed byte-identical in every trial) move ring 7 (0.811 → 0.896) and the campaigns reaching level 10 (25 → 36), but not the Source (0 to 1 of 100). Ring 9 decides every campaign, for two reasons the levers cannot reach: (1) the first vanguard meets it at levels 9 to 12 in tier-1 gear (C5 unmet: expected tier 3) and wins about 0.65 a battle; (2) each wiped vanguard's replacement is a party of recruits at the hall's level (4 or 5, `recruitLevel`) that `nextTarget` sends to the nearest nest once the home rings are cleared, which is ring 7 or a ring-9 spawn, where it wins about 1 in 20. The ring 7 and 9 counts and blocks (levers 1 and 2) reach `rl10`'s 2,257 battles at those threats.
