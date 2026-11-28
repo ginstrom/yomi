@@ -913,21 +913,44 @@ export function kittedFighterRow(level: number): [number, number, number, number
  * counting 0): a family switch, such as the fighter's longsword and war hammer
  * as the lead foe's resistance crosses `HAMMER_RESISTANCE` between visits,
  * waits for the next tier, so the weapon never flips back and forth.
+ * `anywhere` judges an option by the stock alone, as if the party stood at
+ * the workshop (for the forge errand, away from home).
  */
-export function forgeChoice(game: GameState, party: Expedition, member: number, slot: EquipmentSlot, leadResistance: number): ForgeOption | null {
+export function forgeChoice(game: GameState, party: Expedition, member: number, slot: EquipmentSlot, leadResistance: number, anywhere = false): ForgeOption | null {
   const hero = party.members[member]
   const worn = hero.equipment[slot]
   // A two-handed weapon leaves no hand for a shield.
   if (slot === 'offHand' && hero.equipment.mainHand?.stats?.twoHanded) return null
   let best: ForgeOption | null = null
   for (const option of forgeOptions(game, party, slot)) {
-    if (option.refusal !== null || !wantsFamily(hero, slot, option.family, option.item.stats ?? {}, leadResistance)) continue
+    const usable = anywhere ? canAfford(game.world.stock, option.cost) : option.refusal === null
+    if (!usable || !wantsFamily(hero, slot, option.family, option.item.stats ?? {}, leadResistance)) continue
     const better = !best || option.tier > best.tier || (option.tier === best.tier && armourScore(option.item.stats ?? {}) > armourScore(best.item.stats ?? {}))
     if (better) best = option
   }
   if (!best) return null
   const wornTier = (worn && baseItem(worn) && worn.tier) || 0
   return best.tier > wornTier ? best : null
+}
+
+/**
+ * Whether the careful party should go home to forge (stage 12 step 04): the
+ * workshop forges (level `FORGE_LEVEL[3]`, 4, or more) and the stock pays,
+ * together, for every member's next main hand that `forgeChoice` would forge
+ * (one of a higher tier than worn), at least one. Never below a level 4
+ * workshop, which the early campaign (`--near-source`) never reaches.
+ */
+export function forgeErrand(game: GameState, party: Expedition, leadResistance: number): boolean {
+  if (game.world.workshop < FORGE_LEVEL[3]) return false
+  const cost: Stock = {}
+  let any = false
+  for (const member of party.members.keys()) {
+    const choice = forgeChoice(game, party, member, 'mainHand', leadResistance, true)
+    if (!choice) continue
+    any = true
+    for (const [material, amount] of Object.entries(choice.cost)) cost[material as Material] = (cost[material as Material] ?? 0) + (amount ?? 0)
+  }
+  return any && canAfford(game.world.stock, cost)
 }
 
 /**
@@ -1202,18 +1225,24 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 ])
 
 /**
- * At the encampment, after the guild hall: sells the baggage (the careful
- * party fights without loot, so all of it is surplus) and the materials
- * beyond `materialNeeds` (never those of `NEVER_SOLD`); raises the trading post, the workshop and the
- * infirmary as the stock allows; opens routes to the contacted partners
- * (`routeChoices`); raises the Builders' Lodge (to `lodgeCap`); forges, from a
- * level 4 workshop, the families of each member's role at tiers 3 to 5 (`forgeGear`);
- * buys each member the best grade it can of its weapon, shield and armour of
- * tiers 1 and 2 (the dearest of the worn family the post sells), the old one sold (its runes taken out first
- * where the workshop can, else sold with it); tempers the tier-3+ gear (`temperGear`);
- * fuses, buys and embeds runes (`runecraftGear`); crafts the best it can on
- * the gear (`craftGear`); and raises the shrine with what is left.
- * `target` is the party's next target, read for the fighter's war hammer.
+ * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
+ * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
+ * vanguard, the forge errand (`forgeErrand`):
+ * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
+ * 2. guards formed where the hall allows them (`formGuard`);
+ * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
+ *    `materialNeeds` (never those of `NEVER_SOLD`);
+ * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
+ *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
+ * 5. the trading post, the workshop and the infirmary raised as the stock allows; routes opened to the contacted
+ *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
+ * 6. forging again (`forgeGear`), for a workshop that reached level 4 in 5;
+ * 7. each member bought the best grade it can of its weapon, shield and armour of tiers 1 and 2 (the dearest of the
+ *    worn family the post sells), the old one sold (its runes taken out first where the workshop can, else sold with it);
+ * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
+ *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left.
+ * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
+ * the order is the one stages 4 to 11 measured. `target` is the party's next target, read for the fighter's war hammer.
  */
 export function visitFacilities(game: GameState, party: Expedition, parties = 1, target: () => MonsterLocation | null = () => nextTarget(game.world, party)): Trade {
   const { world } = game
@@ -1234,6 +1263,16 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     const lots = surplus - (surplus % 2)
     if (material !== 'gold' && !NEVER_SOLD.has(material) && lots >= 2 && sellMaterial(game, party, material, lots) === null) trade.goldFromSales += lots / 2
   }
+  // From a workshop that forges, the forge before the other buildings: the workshop raised as far as the stock allows, then tiers 3 to 5.
+  const forge = () => {
+    const forged = forgeGear(game, party, () => leadFoeResistance(party, target()))
+    trade.goldOnForging += forged.gold
+    trade.goldOnRunes += forged.runeGold
+  }
+  if (world.workshop >= FORGE_LEVEL[3]) {
+    while (upgradeWorkshop(game, party) === null);
+    forge()
+  }
   while (raiseTradingPost(game, party) === null);
   while (upgradeWorkshop(game, party) === null);
   while (raiseInfirmary(game, party) === null);
@@ -1243,10 +1282,8 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   }
   // Last of the buildings for the gold; to 2, and to 3 (its roads) once a route is open.
   while (game.world.lodge < lodgeCap(world) && raiseLodge(game, party) === null);
-  // Tiers 3 to 5 at the workshop first, by role (decision 12: from tier 3 only).
-  const forged = forgeGear(game, party, () => leadFoeResistance(party, target()))
-  trade.goldOnForging += forged.gold
-  trade.goldOnRunes += forged.runeGold
+  // Tiers 3 to 5 before the post's tiers 1 and 2, by role (decision 12: from tier 3 only); here for a workshop that reached level 4 above.
+  forge()
   for (const [member, hero] of party.members.entries()) {
     for (const slot of GEAR_SLOTS) {
       const worn = hero.equipment[slot]
@@ -1616,7 +1653,10 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
         }
         const home = world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position
         const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard')
-        if (hallErrand(game, party, args.parties, guarded) && !hexEquals(party.position, home)) walk(plan, 'home', home)
+        const errand = () =>
+          hallErrand(game, party, args.parties, guarded) ||
+          (world.workshop >= FORGE_LEVEL[3] && forgeErrand(game, party, leadFoeResistance(party, nextTarget(world, party, args.readyLevel, takenTargets(run, party)))))
+        if (!hexEquals(party.position, home) && errand()) walk(plan, 'home', home)
         else plan.phase = 'hall'
         continue
       }

@@ -86,6 +86,7 @@ import {
   armourScore,
   forgeChoice,
   forgeGear,
+  forgeErrand,
   FORGE_SLOTS,
   HAMMER_RESISTANCE,
   leadFoeResistance,
@@ -1701,6 +1702,64 @@ describe('the gear policy (stage 10: families by role from tier 3)', () => {
     expect(game.world.stock.ironwood ?? 0).toBe(0)
   })
 
+  describe('the home visit forges before the other buildings once the workshop forges (stage 12 step 04, C4)', () => {
+    it('from a level 4 workshop forges before raising the trading post', () => {
+      // 40 gold and the stone raise the post a level; the forge (30 gold) comes first and leaves too little for it.
+      const { game, party } = home({ workshop: 4, stock: { gold: 40, stone: 15, mithril: 8 }, members: [0] })
+      visitFacilities(game, party, 1, () => null)
+      expect(baseItem(party.members[0].equipment.mainHand!)!.id).toBe('mithril_longsword')
+      expect(game.world.tradingPost).toBe(1)
+    })
+
+    it('raises a forging workshop first, then forges at its new level, before the post', () => {
+      const { game, party } = home({ workshop: 4, stock: { gold: 200, stone: 15, adamant: 30 }, members: [0] })
+      visitFacilities(game, party, 1, () => null)
+      expect(game.world.workshop).toBe(5)
+      expect(baseItem(party.members[0].equipment.mainHand!)!.id).toBe('adamant_longsword')
+      expect(game.world.tradingPost).toBe(1)
+    })
+
+    it('below a level 4 workshop raises the post before the workshop, as before (the early campaign\'s order)', () => {
+      // The post (40 gold, 15 stone) first; the workshop's next level (60 gold, 10 crystal) then unaffordable.
+      const { game, party } = home({ workshop: 2, stock: { gold: 60, stone: 15, crystal: 10 }, members: [0] })
+      visitFacilities(game, party, 1, () => null)
+      expect([game.world.tradingPost, game.world.workshop]).toEqual([2, 2])
+    })
+
+    it('still forges after the buildings when the workshop reaches level 4 in the same visit', () => {
+      const { game, party } = home({ workshop: 3, stock: { gold: 130, mithril: 28 }, members: [0] })
+      visitFacilities(game, party, 1, () => null)
+      expect(game.world.workshop).toBe(4)
+      expect(baseItem(party.members[0].equipment.mainHand!)!.id).toBe('mithril_longsword')
+    })
+  })
+
+  describe('the forge errand (stage 12 step 04)', () => {
+    const away = (opts: Parameters<typeof home>[0]) => {
+      const at = home(opts)
+      at.party.position = { q: at.party.position.q + 3, r: at.party.position.r }
+      return at
+    }
+
+    it('is never run below a level 4 workshop, whatever the stock', () => {
+      const { game, party } = away({ workshop: 3, stock: { gold: 5000, mithril: 500, elderwood: 500, crystal: 100 } })
+      expect(forgeErrand(game, party, 0)).toBe(false)
+    })
+
+    it('from a level 4 workshop, calls the party home when the stock pays for every member\'s next main hand together', () => {
+      // A Mithril Longsword (30 gold, 8 mithril), an Elderwood Crossbow and Staff (30 gold, 16 elderwood each): 90 gold.
+      const stock = { gold: 90, mithril: 8, elderwood: 32 }
+      expect(forgeErrand(away({ workshop: 4, stock }).game, away({ workshop: 4, stock }).party, 0)).toBe(true)
+      const short = away({ workshop: 4, stock: { ...stock, gold: 89 } })
+      expect(forgeErrand(short.game, short.party, 0)).toBe(false)
+    })
+
+    it('is not run when no member has a higher tier to forge', () => {
+      const { game, party } = away({ workshop: 4, stock: { gold: 500, mithril: 100 }, members: [0], gear: [fullTier3] })
+      expect(forgeErrand(game, party, 0)).toBe(false)
+    })
+  })
+
   it('fuses any rank the workshop allows: three rank-2 runes into a rank 3 at level 4, not at 3', () => {
     const at = (workshop: number, runes: Record<string, number>) => {
       const { game, party } = home({ workshop, stock: { gold: 500 }, members: [0] })
@@ -2022,6 +2081,19 @@ describe('the campaign’s policy on the day loop', () => {
     const target = nextTarget(game.world, party, args.readyLevel)!
     expect(decide(run, party)).toEqual({ kind: 'order', order: { kind: 'travel', to: target.position } })
     expect(game.world.turn).toBe(1)
+  })
+
+  it('orders the walk home on the forge errand, from a level 4 workshop only (stage 12 step 04)', () => {
+    for (const workshop of [3, 4]) {
+      const { run, game, party } = campaignOf((game) => {
+        // Every main hand's next tier paid for (no iron: no hall errand).
+        Object.assign(game.world, { workshop, stock: { gold: 90, mithril: 8, elderwood: 32 } })
+        game.parties[0].position = { q: game.parties[0].position.q + 2, r: game.parties[0].position.r }
+      })
+      const decision = decide(run, party)
+      if (workshop === 4) expect(decision).toEqual({ kind: 'order', order: { kind: 'travel', to: home(game) } })
+      else expect(decision).not.toEqual({ kind: 'order', order: { kind: 'travel', to: home(game) } })
+    }
   })
 
   it('orders the walk home when there is a hall errand away from home', () => {

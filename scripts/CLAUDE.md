@@ -5,4 +5,5 @@ Loaded when working in `scripts/`: `simulate.ts` plays whole battles and campaig
 - The bands are the user's; never change them. They are in `.claude/skills/yomi-balance/bands.md`.
 - Run one simulation at a time; its output goes under `logs/`. Flags and campaigns: `.claude/skills/yomi-balance/running.md`.
 - `scripts/simulate.test.ts` holds a hash of the first 5 campaigns' events, so a change that moves play fails it; re-record it only when play is meant to move (`.claude/skills/yomi-balance/guards.md`).
+- The campaign policy is one ordered list (stage 12, C4): the home visit is hall and recruits, guards, selling, the forge first from a level 4 workshop, the buildings, forging again, tiers 1–2 bought, then tempering, runes, crafts and the shrine (`visitFacilities`' doc comment); the vanguard goes home on the hall or forge errand.
 - What a tuner needs to know: `.claude/skills/yomi-balance/levers.md`.
