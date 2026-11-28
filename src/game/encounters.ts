@@ -395,13 +395,14 @@ const BANDIT_COMPANY_SLOTS: readonly FoeSlot[] = [
   { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Company Cutthroat', at: [8, 6] },
 ]
 // The Freebooter Host of the farthest rings (threats 14 to 20): a Freebooter Captain leading a Brute, a Crossbowman and a
-// Hedge-Mage, and from threat 17 an Archer behind them.
+// Hedge-Mage, from threat 17 an Archer behind them, and from 18 a second brute, the Bosun.
 const FREEBOOTER_HOST_SLOTS: readonly FoeSlot[] = [
   { id: 'captain', kind: 'bandit_captain', name: 'Freebooter Captain', at: [8, 4] },
   { id: 'brute', kind: 'bandit_brute', name: 'Freebooter Brute', at: [8, 2] },
   { id: 'crossbowman', kind: 'bandit_crossbowman', name: 'Freebooter Crossbowman', at: [9, 2] },
   { id: 'mage', kind: 'bandit_mage', name: 'Freebooter Hedge-Mage', at: [9, 4] },
   { id: 'archer', kind: 'bandit_archer', name: 'Freebooter Archer', at: [9, 6] },
+  { id: 'bosun', kind: 'bandit_brute', name: 'Freebooter Bosun', at: [8, 6] },
 ]
 // Ring 7 (long-campaign stage 11). The Pack Leader in the middle and the pack about it: wolves only, which run round
 // the front rank to whoever stands behind it.
@@ -481,6 +482,7 @@ const BLIGHT_CULT_SLOTS: readonly FoeSlot[] = [
   { id: 'acolyte', kind: 'blight_cultist', name: 'Cult Acolyte', at: [10, 2] },
   { id: 'grave', kind: 'barrow_wight', name: 'Grave Wight', at: [8, 5] },
   { id: 'elder', kind: 'blight_cultist', name: 'Cult Elder', at: [10, 6] },
+  { id: 'zealot', kind: 'blight_cultist', name: 'Cult Zealot', at: [10, 8] },
 ]
 
 const YOUNG_DRAGON_SLOTS: readonly FoeSlot[] = [
@@ -537,8 +539,8 @@ const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { mi
 const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 4] }
 /** The Bandit Company, four at each of threats 8 to 13 (long-campaign stage 9; first values, for the simulator to judge). */
 const BANDIT_COMPANY: EncounterDef = { slots: BANDIT_COMPANY_SLOTS, band: { min: 8, max: 13 }, counts: [4, 4, 4, 4, 4, 4] }
-/** The Freebooter Host, four at threats 14 to 16 and five from 17 to 20 (long-campaign stage 9; first values). */
-const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { min: 14, max: 20 }, counts: [4, 4, 4, 5, 5, 5, 5] }
+/** The Freebooter Host, four at threats 14 to 16, five at 17 and six from 18 to 20 (long-campaign stage 9; the sixth from stage 12 step 03, when five at 18 were won 500 times in 500 in the expected kit and six 477). */
+const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { min: 14, max: 20 }, counts: [4, 4, 4, 5, 6, 6, 6] }
 /**
  * Ring 7's encounters (long-campaign stage 11 step 08), their counts tuned against the ring's cells (a party of the
  * threat's level in the expected kit, 300 to 475 wins of 500 at both ends of the band; the plan's log has the trials).
@@ -582,10 +584,11 @@ const GOLEM_RUIN: EncounterDef = { slots: GOLEM_RUIN_SLOTS, band: { min: 14, max
 /**
  * The Blight Cult, threats 14 to 18: three cultists and the two wights they have raised, but at 15 and 16 without
  * the Cult Elder (the user's decision, stage 11 step 11). From 14 to 15 every foe gains 5 armour class, to hit and
- * spell skill while the expected kit does not move until 17: five were won 345 times in 500 at 14 and 99 at 15.
+ * spell skill while the expected kit does not move until 17: five were won 345 times in 500 at 14 and 99 at 15. At 18 a
+ * sixth, the Cult Zealot (stage 12 step 03: five were won 500 times in 500, a sixth wight 282, the Zealot 357).
  * So one of the four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
  */
-const BLIGHT_CULT: EncounterDef = { slots: BLIGHT_CULT_SLOTS, band: { min: 14, max: 18 }, counts: [5, 4, 4, 5, 5] }
+const BLIGHT_CULT: EncounterDef = { slots: BLIGHT_CULT_SLOTS, band: { min: 14, max: 18 }, counts: [5, 4, 4, 5, 6] }
 /**
  * The Dragon Lair, threats 15 to 18: the Young Dragon and a wyvern, the Wyvern Mate from 17 (a wyvern raised to 15
  * is the harder of the two kinds to hit: with two of them at 15 the lair was won 64 times in 500).

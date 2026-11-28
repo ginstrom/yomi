@@ -86,3 +86,55 @@ Step 01 (the stage's baseline): engineer sonnet, reviewer sonnet, verdict clean,
 ## Step 02 outcome
 
 Step 02 (the yardstick from expected kit and the Source-level record): engineer opus, reviewer opus, verdict clean, 1 review round, three non-blocking fixes made. Commits `9b29cc0`, `11b4ea4`, plus the review-fix commit. Gate: `npm test` #274, build #277; after the fixes, the affected files #280 (493 passed). 50-campaign hash identical.
+
+## Step 03: the in-play fights
+
+### Targets and trial plan (written before measuring)
+
+This step's cells (C1, Q9): `yd15` 491, `ew18` 482, `cu18` 500 into 300–475 (T4); `oc9` 500, an in-play cell at 500, into 300–475 (C1's "none may be 500"); the `k` cells at 500 (`fh18k`, `sn7k`, `sp7k`, `sn9k`, `sp9k`) below 500 by up to three trials on counts. Not this step's (above 475 but below 500, carried from stage 11): `hg12` 495 (recorded for stage 12 in stage 11 step 10), `bco9k` 499 and `fh15k` 477 (`k`, held to "not 500"); reported only.
+
+The encounters are independent (no kind is shared between them but the young dragon, which the wyrm's lair fields), so each trial is one change set over all of them, measured in one brief, and counts as one trial for each target it touches. Margins from step 01's logs (enemy damage a battle): `sn7k` 39, `sn9k` 38, `sp7k` 46, `sp9k` 30, `oc9` 49 (`oc10`, with the wolf, 169 and 308 wins), `cu18` 196, `fh18k` 259, `yd15` 153, `ew18` 270.
+
+| Target | Trial 1 | Then |
+| --- | --- | --- |
+| `yd15`, `ew18` | `YOUNG_DRAGON_STATS.ac` 58 → 64 (yardstick 50–70); couples `yd18`, `ew20` | ac nearer 70, or `maxHp` to 129; then the Brood Drake at 18 (`[3, 2, 2]`) for `ew18` |
+| `oc9` | `ogre_camp` counts `[3, 3, 4, 4]` (the Camp Wolf at 9) | a wolf at 8 too, or slot order |
+| `cu18` | a sixth slot (a barrow wight), counts at 18 only: `[5, 4, 4, 5, 6]` | a seventh (a cultist) |
+| `fh18k` | a sixth slot (a second bandit brute), `[4, 4, 4, 5, 6, 6, 6]` | another |
+| `sn7k`, `sn9k` | two more giant spider slots, `[3, 4, 4, 6, 6, 6]` (threats 4 to 6 unchanged) | more, or report: the counts lever's slope |
+| `sp7k`, `sp9k` | two more salamander slots, `[3, 3, 5, 5, 5]` (threats 5 and 6 unchanged) | more, or report |
+
+### Trials (wins of 500; enemy damage a battle; rounds)
+
+Logs `logs/s12-03-t<N>-<cell>.txt`. Bold is outside 300–475.
+
+| Trial | Change | yd15 | yd18 | ew18 | ew20 | oc9 | cu18 | fh18k | sn7k | sn9k | sp7k | sp9k |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Step 01 | — | **491** (153; 10.1) | 396 (233; 14.7) | **482** (270; 12.3) | 408 (469; 15.7) | **500** (49; 10.4) | **500** (196; 19.3) | **500** (259; 15.3) | **500** (39; 8.1) | **500** (38; 8.5) | **500** (46; 7.0) | **500** (30; 7.4) |
+| 1 | dragon ac 58 → 64; ogre camp `[3, 3, 4, 4]`; cult a sixth slot, a wight (Bound Wight, 8,7), `[5, 4, 4, 5, 6]`; freebooters a sixth, a brute (Freebooter Bosun, 8,6), `[4, 4, 4, 5, 6, 6, 6]`; spider nest two more spiders (10,4; 10,2), `[3, 4, 4, 6, 6, 6]`; salamander pool two more salamanders (10,4; 10,2), `[3, 3, 5, 5, 5]` | **486** (185; 10.6) | 316 (277; 14.7) | **484** (273; 12.9) | 404 (485; 16.4) | 442 (115; 12.8) | **282** (305; 22.5) | 477 (386; 17.8) | 365 (126; 12.6) | **291** (151; 14.9) | **194** (173; 9.5) | 397 (144; 10.3) |
+
+Trial 1 read: the ogre camp's wolf at 9 (442) and the freebooters' sixth (477, below 500) kept. The dragon's armour class barely moves 15 (−5) and takes 80 off 18: reverted. The sixth wight overshoots `cu18` (282); six spiders at 9 and five salamanders at 7 overshoot (291, 194).
+| 2 | trial 1's ogre camp and freebooters kept; dragon ac back to 58 and its `armorPierce` 10 → 14 (not a yardstick field); the cult's sixth a cultist (Cult Zealot, 10,8) in the wight's place; spider nest one more spider only (Old Spider, 10,4), `[3, 4, 4, 5, 5, 5]`; salamander pool `[3, 3, 4, 4, 5]` | 462 (189; 10.5) | 375 (249; 14.5) | 475 (278; 12.2) | 375 (497; 15.6) | 442 (t1) | 357 (252; 20.6) | 477 (t1) | **490** (62; 10.4) | **485** (77; 11.7) | 463 (92; 8.5) | 397 (144; 10.3) |
+
+Trial 2 measured every target inside 300–475 but the two spider cells (`k`, 490 and 485, not 500). **But it moves the early campaign:** `scripts/simulate.test.ts` "lets the careful company open routes it could not open from a level 1 post" failed (4 campaigns, `--ready-level 10 --near-source`: 2 routes opened, 0 expected), and 20 `rl10` campaigns from seed 1 were 12 Source wins (474 days) against HEAD's 13 (505), a different log. `rl10`'s campaigns fight the threat 7 and 9 spawns (its accepted note), the Spider Nest and Salamander Pool among them (they spawn from 7), and the Ogre Camp at 9. So by the brief (early figures do not move before step 06) the threat 7 and 9 changes (`oc9`, `sn*`, `sp*`) were **reverted**, and are brought to the orchestrator: none of those five cells can leave 500 by an encounter change without moving `rl10`. Trial 2's numbers for them stand as the evidence for step 06 (the patch: the Ogre Camp `[3, 3, 4, 4]`; an Old Spider (10,4) and `[3, 4, 4, 5, 5, 5]`; a Pool Salamander (10,4) and an Ember Salamander (10,2) and `[3, 3, 4, 4, 5]`).
+
+**Kept** (trial 2 less the threat 7 and 9 changes): the Young Dragon's piercing 14; the Blight Cult's Cult Zealot at 18; the Freebooter Host's Bosun from 18. With them, 20 `rl10` campaigns and 30 `company` campaigns from seed 1 are byte-identical to HEAD's logs, and the 50-campaign hash is identical. Trials used: 2 of 3 for `yd15`, `ew18`, `cu18`; 1 of 3 for `fh18k`; `oc9`, `sn*`, `sp*` 2 trials, both measured in band (or under 500) and both reverted for the early figures.
+
+### Final sweep (`s12-03-final`, 500 each)
+
+Measured on trial 2's code. The encounters are independent, so a cell of an encounter the revert did not touch is unchanged by it; the reverted encounters' code is step 01's again, so their figures are step 01's (`oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` 500; their `s12-01` logs). Logs `logs/s12-03-final-*`; = marks a log byte-identical to step 01's, the changed ones byte-identical to their trial's.
+
+| Threat | Cells (kept code) | Outside 300–475 |
+| --- | --- | --- |
+| 7 | wp7 319 =, wr7 463 =, oc7 405 =, bc7k **225** =, sn7k **500** (s01), sp7k **500** (s01) | bc7k below (`k`); **sn7k, sp7k at 500** |
+| 9 | wp9 358 =, wr9 326 =, oc9 **500** (s01), wy9 312 =, sn9k **500** (s01), sp9k **500** (s01), bco9k **499** = | **oc9, sn9k, sp9k at 500**; bco9k above (`k`) |
+| 12 | wy12 399 =, bw12 473 =, bl12 445 =, hg12 **495** =, bco12k **254** = | hg12 above (carried from stage 11); bco12k below (`k`) |
+| 15 | hg15 400 =, go15 366 =, cu15 381 =, yd15 462, fh15k **477** = | fh15k above (`k`, not 500) |
+| 18 | cu18 357, yd18 375, lc18 439 =, ew18 475, fh18k **477** | fh18k above (`k`, not 500) |
+| 20 | sgk20 445 = | none |
+
+Band ends: ew20 375, cu14 389 =, lc17 **484** = (carried), lc20 309 =. The T4 three and `fh18k` are met; five cells stay at 500 (`oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k`), for the orchestrator.
+
+- **50-campaign check** (kept code): `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216`, **identical**.
+- **Policy snapshot:** re-recorded; the moved slices are `blight_cult` 18 and `freebooter_host` 18 to 20 (886 lines then, 841 now); every other line (21,146) unchanged, `NEAR` and the Source at 20's slices unchanged. The Young Dragon's piercing moved no choice.
+- **Forecast fixture** (`src/game/forecast.test.ts`): the `freebooter_host` 18 entry's `logs` digest re-recorded for the Bosun; its tally unchanged.

@@ -361,6 +361,10 @@ describe('words', () => {
  * 10 and 20) re-recorded, and nothing else, for the Source at 20 (the Blight
  * Horror of native 20 and two cultists in place of five foes held at level 6):
  * their `logs`, and the level-18 tally, 4 wins of 4 before, none now.
+ *
+ * Long-campaign stage 12, step 03: the `freebooter_host` 18 entry's `logs`
+ * re-recorded, and nothing else, for the Host's sixth foe from 18 (the
+ * Freebooter Bosun); its tally (no win in 6) did not change.
  */
 describe('the estimate fixture (stage 10 step 07)', () => {
   interface Entry {
@@ -451,7 +455,7 @@ describe('the estimate fixture (stage 10 step 07)', () => {
     { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1010, samples: 40, forecast: { samples: 40, wins: 19, heroLost: 26, stalled: 0 },
       logs: '1899c8b6bacec70820e822ed9d254e5631a1d011dbf0d5ba554142cfe1a6da18' },
     { level: 18, tier: 5, encounter: 'freebooter_host', threat: 18, base: 1011, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0 },
-      logs: '62b93396048b163933fee4426e62b4164f659435eaedb773e481e0306497abb2' },
+      logs: '36258c0ee1bcbe830f686e944501e7bec3e5356146ebe8556d0be37a56c87cd8' },
     { level: 18, tier: 5, encounter: 'source_guardians', threat: 20, base: 1012, samples: 4, forecast: { samples: 4, wins: 0, heroLost: 4, stalled: 0 },
       logs: 'fc16161fa6aa1c637b232ee21db1c8c0f910c59630a22ebaf9afc8ff1f83519e' },
     { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1013, samples: 8, steps: 6, forecast: { samples: 8, wins: 5, heroLost: 4, stalled: 0 },

@@ -92,7 +92,8 @@ const BASILISK_LAIR_COUNTS = [3, 3, 3, 3]
 const HILL_GIANT_STEADING_COUNTS = [3, 3, 3, 3]
 /** Ring 15's counts (stage 11 step 11; the cells' tuning is in the plan's log). */
 const GOLEM_RUIN_COUNTS = [4, 4, 4, 5]
-const BLIGHT_CULT_COUNTS = [5, 4, 4, 5, 5]
+/** The Blight Cult's sixth, a Cult Zealot, at 18 (long-campaign stage 12 step 03: five were won 500 times in 500). */
+const BLIGHT_CULT_COUNTS = [5, 4, 4, 5, 6]
 const YOUNG_DRAGON_COUNTS = [2, 2, 3, 3]
 /** Ring 18's counts (stage 11 step 12; the cells' tuning is in the plan's log). */
 const BLIGHT_LICH_COURT_COUNTS = [5, 5, 5, 4]
@@ -146,7 +147,7 @@ describe.each(Object.entries(ENCOUNTERS))('the %s encounter, as the threat rises
    */
   const falls = id === 'wyvern_roost' || id === 'barrow_wights' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
   /** Where a falling encounter's count changes, by how many foes: the threats not named keep their count. */
-  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, blight_cult: { 15: -1, 17: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
+  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
   /** A threat fought as the one below it: the Source's from 7 (all at 20). */
   const held = (threat: number) => id === 'source_guardians' && threat > HOME_THREATS + 1
   const fallsAt = (threat: number) => FALLS[id as EncounterId]?.[threat] ?? 0
@@ -423,8 +424,9 @@ describe.each([
     id: 'freebooter_host' as const,
     build: freebooterHost,
     band: { min: 14, max: 20 },
-    counts: [4, 4, 4, 5, 5, 5, 5],
-    kinds: ['bandit_captain', 'bandit_brute', 'bandit_crossbowman', 'bandit_mage', 'bandit_archer'],
+    // A sixth, the Freebooter Bosun (a second brute), from 18 (long-campaign stage 12 step 03: five at 18 were won 500 times in 500 in the expected kit).
+    counts: [4, 4, 4, 5, 6, 6, 6],
+    kinds: ['bandit_captain', 'bandit_brute', 'bandit_crossbowman', 'bandit_mage', 'bandit_archer', 'bandit_brute'],
     names: ['Freebooter Captain'],
   },
 ])('the far bandits: $id', ({ id, build, band, counts, kinds, names }) => {
@@ -760,7 +762,7 @@ describe('ring 15\'s encounters (long-campaign stage 11 step 11)', () => {
     return foes.map((u) => [kinds[u.id], u.stats.name])
   }
   const RUIN = [['stone_golem', 'Stone Golem'], ['barrow_wight', 'Ruin Wight'], ['stone_golem', 'Stone Warden'], ['barrow_wight', 'Pale Wight'], ['stone_golem', 'Stone Sentinel']]
-  const CULT = [['blight_cultist', 'Blight Cultist'], ['barrow_wight', 'Risen Wight'], ['blight_cultist', 'Cult Acolyte'], ['barrow_wight', 'Grave Wight'], ['blight_cultist', 'Cult Elder']]
+  const CULT = [['blight_cultist', 'Blight Cultist'], ['barrow_wight', 'Risen Wight'], ['blight_cultist', 'Cult Acolyte'], ['barrow_wight', 'Grave Wight'], ['blight_cultist', 'Cult Elder'], ['blight_cultist', 'Cult Zealot']]
   const LAIR = [['young_dragon', 'Young Dragon'], ['wyvern', 'Lair Wyvern'], ['wyvern', 'Wyvern Mate']]
 
   it('are registered after the Hill Giant Steading, in order, with their bands and counts', () => {
@@ -802,8 +804,9 @@ describe('ring 15\'s encounters (long-campaign stage 11 step 11)', () => {
   })
 
   it('pierces enough of the expected kit\'s resistance (13 at 14 to 16) for each kind\'s blow to tell; the cultist\'s is a dart thrown 4 hexes', () => {
-    // The line under the plan's C3: wolf 4, worg rider 6, ogre 5, wyvern 11, wight 8, basilisk 9, giant 9; the golem 9, the cultist 10, the dragon 10.
-    expect([STONE_GOLEM_STATS.armorPierce, BLIGHT_CULTIST_STATS.armorPierce, YOUNG_DRAGON_STATS.armorPierce]).toEqual([9, 10, 10])
+    // The line under the plan's C3: wolf 4, worg rider 6, ogre 5, wyvern 11, wight 8, basilisk 9, giant 9; the golem 9, the cultist 10, the dragon 14
+    // (10 until long-campaign stage 12 step 03, which raised it to bring the lair at 15 and the wyrm's at 18 inside the reading).
+    expect([STONE_GOLEM_STATS.armorPierce, BLIGHT_CULTIST_STATS.armorPierce, YOUNG_DRAGON_STATS.armorPierce]).toEqual([9, 10, 14])
     expect(BLIGHT_CULTIST_STATS).toMatchObject({ weapon: 'Blight Dart', attackRange: 4 })
   })
 })

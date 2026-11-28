@@ -753,7 +753,7 @@ export const YOUNG_DRAGON_STATS: CombatantStats = {
   resistance: 4,
   toHit: 100,
   critChance: 5,
-  armorPierce: 10,
+  armorPierce: 14,
   damage: { count: 1, sides: 8, bonus: 3 },
   weapon: 'Claws',
   attackApCost: 4,

@@ -146,3 +146,23 @@ Skill files: `.claude/skills/yomi-balance/` (`levers.md`, `guards.md`, `running.
 - [ ] Commits listed and the index's status updated to done with the commits.
 
 ## 7. Execution record
+
+2026-11-28, engineer (opus). Trials and figures in [`log.md`](log.md) "Step 03".
+
+Kept:
+
+- `YOUNG_DRAGON_STATS.armorPierce` 10 → 14 (trial 1's armour class 64 reverted: `yd15` 486, `yd18` 316). Piercing is not a yardstick field; the yardstick test is unchanged.
+- `blight_cult`: a sixth slot, the Cult Zealot (blight_cultist, 10,8), counts `[5, 4, 4, 5, 6]`; `FALLS` gains `18: 1` (trial 1's sixth wight gave 282).
+- `freebooter_host`: a sixth slot, the Freebooter Bosun (bandit_brute, 8,6), counts `[4, 4, 4, 5, 6, 6, 6]`.
+
+Result: `yd15` 462, `ew18` 475, `cu18` 357, `fh18k` 477; coupled `yd18` 375, `ew20` 375; every other cell unchanged from step 01.
+
+Measured and reverted (decision needed, for the orchestrator): `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` are at 500 and C1 says none may be. Trial 2 brought them to 442, 490, 463, 485 and 397 (the Ogre Camp's wolf from 9; an Old Spider from 7; two salamanders, from 7 and at 9). But `rl10`'s near-source campaigns fight the threat 7 and 9 spawns, so those changes moved it: `scripts/simulate.test.ts`'s `--trading-post` routes test failed, and 20 `rl10` campaigns gave 12 Source wins against 13. By the brief (no early figure moves before step 06) they were reverted. Options: (a) make them in step 06, which re-records the early figures and the guard (trial 2's numbers are the starting point; recommended); (b) leave them at 500 for the user to accept.
+
+Deviation: new slots of kinds already in each encounter (§2's second preference); threats below 18 of the cult and the freebooters unchanged.
+
+Tests: `src/game/encounters.test.ts` (counts, the cult's slot list and its fall at 18, the freebooters' kinds, the dragon's piercing pin), `src/engine/policies.test.ts` (snapshot, the moved slices named in the title), `src/game/forecast.test.ts` (the `freebooter_host` 18 digest). Docs: `bands.md` "Now", `docs/reference/game.md` (counts, slots, the dragon's piercing).
+
+Checks: the 50-campaign hash is identical (`1e85d023…ed216`). The refactor guard is unedited and green. 20 `rl10` and 30 `company` campaigns are byte-identical to HEAD's. Runlog: baseline `npm test` #281 (7 load timeouts); trial 2's gate #286 (the routes test and two forecast entries failed, the cause above; the rest were load timeouts); kept-state files #288 (827 passed); the final gates follow.
+
+For later steps: step 07's long run sees a harder dragon and more foes at 18 to 20. `hg12` 495 is unchanged and stays for the orchestrator.
