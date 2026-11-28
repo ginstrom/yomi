@@ -171,7 +171,7 @@ Step 03 (the in-play fights): engineer opus, reviewer opus, verdict clean, 2 rev
 2026-11-28, code `b28f7c8`. The forge errand (`forgeErrand`) and the forge before the other buildings, both from a level 4 workshop only. The order is stated (C4) in `visitFacilities`' doc comment, `scripts/CLAUDE.md` and `docs/reference/simulator.md`. The conflicts and the diagnosis are in `04-one-policy.md`'s execution record.
 
 - **Early campaign:** 50-campaign check `1e85d023…ed216`, **identical**. The refactor guard is green and unedited. 20 `rl10` and 30 `company` campaigns are byte-identical to `6dc2595`.
-- **Diagnosis:** stone is the binding constraint. The post's and workshop's level 2 each need 15 stone, and in most long campaigns the stock held none, while gold idled (up to 747). Mithril reached the stock in 2 of 20 long campaigns.
+- **Diagnosis:** stone is the binding constraint. The post's and workshop's level 2 each need 15 stone, and in the 20 long campaigns traced 12 ended with the post at 1, and the two whose stock was traced visit by visit held no stone at any visit, while gold idled (up to 747). Mithril reached the stock in 2 of 20 long campaigns.
 
 | Figure | `long` s12-04 | `long` s01 | `long-one` s12-04 | `long-one` s01 | `long` + vanguard-side meeting (trial, reverted) |
 | --- | --- | --- | --- | --- | --- |
@@ -194,3 +194,7 @@ Win rate by threat, `long`: 7 0.837 (615), 9 0.483 (379), 12 0.586 (99), 15 0.57
 C5 (report): `long` is within a tier at 5, and lags at 10 and 15. C6 walking is still unmet: `long` walks 706.9 days against `long-one`'s 616.2.
 
 **For step 06:** the vanguard-side meeting. It cannot be gated (`rl10` forms guards and promotes). The trial is above; the rule is in the execution record.
+
+## Step 04 outcome
+
+Step 04 (one simulator policy): engineer opus, reviewer opus, verdict clean, 1 review round, four non-blocking fixes made. Commits `b28f7c8`, `c0dfa49`, plus the close-out commit. Gates: `npm test` #302, #303, the reviewer's #304; after the fixes, `simulate.test.ts` #305. The 50-campaign hash is identical, and the full 500 `rl10` is byte-identical to step 01's. The vanguard-side meeting is deferred to step 06.

@@ -938,7 +938,10 @@ export function forgeChoice(game: GameState, party: Expedition, member: number, 
  * workshop forges (level `FORGE_LEVEL[3]`, 4, or more) and the stock pays,
  * together, for every member's next main hand that `forgeChoice` would forge
  * (one of a higher tier than worn), at least one. Never below a level 4
- * workshop, which the early campaign (`--near-source`) never reaches.
+ * workshop, which the early campaign (`--near-source`) never reaches. The
+ * visit raises the workshop before it forges (`visitFacilities` item 4), which
+ * can spend the gold this priced, so the walk home may forge nothing: a
+ * choice left to step 05's tuning.
  */
 export function forgeErrand(game: GameState, party: Expedition, leadResistance: number): boolean {
   if (game.world.workshop < FORGE_LEVEL[3]) return false
@@ -1236,7 +1239,8 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
  * 5. the trading post, the workshop and the infirmary raised as the stock allows; routes opened to the contacted
  *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
- * 6. forging again (`forgeGear`), for a workshop that reached level 4 in 5;
+ * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
+ *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best grade it can of its weapon, shield and armour of tiers 1 and 2 (the dearest of the
  *    worn family the post sells), the old one sold (its runes taken out first where the workshop can, else sold with it);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded

@@ -1749,7 +1749,8 @@ describe('the gear policy (stage 10: families by role from tier 3)', () => {
     it('from a level 4 workshop, calls the party home when the stock pays for every member\'s next main hand together', () => {
       // A Mithril Longsword (30 gold, 8 mithril), an Elderwood Crossbow and Staff (30 gold, 16 elderwood each): 90 gold.
       const stock = { gold: 90, mithril: 8, elderwood: 32 }
-      expect(forgeErrand(away({ workshop: 4, stock }).game, away({ workshop: 4, stock }).party, 0)).toBe(true)
+      const paid = away({ workshop: 4, stock })
+      expect(forgeErrand(paid.game, paid.party, 0)).toBe(true)
       const short = away({ workshop: 4, stock: { ...stock, gold: 89 } })
       expect(forgeErrand(short.game, short.party, 0)).toBe(false)
     })

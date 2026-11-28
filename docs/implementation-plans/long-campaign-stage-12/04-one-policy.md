@@ -100,12 +100,12 @@ The guard's five records end at hall 3, trading post 1, workshop 0–1, `goldOnG
 
 ## 6. Completion criteria
 
-- [ ] Conflicts listed with the simpler rule chosen; the home-visit order stated (C4) in the doc comment, `scripts/CLAUDE.md` and `docs/reference/simulator.md`.
-- [ ] Guard-side route defence confirmed; vanguard reinforcement through meetings in place (promotions recorded above about 0 in `long`, or the added rule).
-- [ ] Every change gated (§4.2), or recorded "for step 06" with its reason.
-- [ ] Tests added; `npm test` green; guard unedited; 50-check identical (runlog IDs, hash in `log.md`).
-- [ ] `long` and `long-one` (100) measured and recorded, C5 read against `expectedKit`.
-- [ ] Commit(s) "Stage 12 step 04: …"; the index's step 04 row updated with status and commits.
+- [x] Conflicts listed with the simpler rule chosen; the home-visit order stated (C4) in the doc comment, `scripts/CLAUDE.md` and `docs/reference/simulator.md`.
+- [x] Guard-side route defence confirmed; vanguard reinforcement through meetings in place (promotions recorded above about 0 in `long`, or the added rule).
+- [x] Every change gated (§4.2), or recorded "for step 06" with its reason.
+- [x] Tests added; `npm test` green; guard unedited; 50-check identical (runlog IDs, hash in `log.md`).
+- [x] `long` and `long-one` (100) measured and recorded, C5 read against `expectedKit`.
+- [x] Commit(s) "Stage 12 step 04: …"; the index's step 04 row updated with status and commits.
 
 ## 7. Execution record
 
@@ -146,3 +146,12 @@ The guard's five records end at hall 3, trading post 1, workshop 0–1, `goldOnG
 **C5 read** (report): at 5, every role is at tier 1.0 against an expected 2, which is within a tier. At 10, tier 1.0 against 3 (lags). At 15 (4 campaigns), fighter 2.1, archer 1.4, mage 1.0 against 4 (lags). Step 05's economy levers are what act; above all, stone to raise the post and the workshop.
 
 Commits: `b28f7c8` (code, tests, `scripts/CLAUDE.md`, `docs/reference/simulator.md`), and the record commit.
+
+### Review round 1 (reviewer opus): clean, four non-blocking fixes
+
+- `visitFacilities`' item 6 now says it runs at any workshop of level 4 or more but finds work only when the workshop reached 4 in item 5. Fixed.
+- `forgeErrand`'s doc now notes that raising the workshop first (item 4) can spend the gold it priced, which is a choice for step 05. Fixed.
+- The forge-errand test that built its game and party from two `home()` instances now uses one. Fixed.
+- §6's boxes are ticked. "Most long campaigns never hold stone" in `levers.md` and `log.md` is replaced by the counts: 12 of the 20 traced campaigns ended at post 1, and the two traced visit by visit held no stone. Fixed.
+
+Verification: `scripts/simulate.test.ts`, runlog #305, 226 passed. The reviewer's gates: `npm test` #304; 50-check identical; the full 500-campaign `rl10` byte-identical to step 01's.
