@@ -172,3 +172,10 @@ The early kinds' (threats 1 to 5) exceptions are all marked "tuned to the user's
 - `yomi-measure`, run on `9b29cc0`:
   - `long` (100, seed 1, `--log none`): byte-identical to `s12-01-long.txt`; no Source line printed, because no campaign reached the far Source (147 s).
   - An extra `long-one` was run so the line would show printing. It is identical to step 01 apart from the new line, `At the Source at 20: 9 of 100 campaigns fought it, 9 with the lowest level at 18 or more (lowest 18.0 on average)` (116 s).
+
+**Review round 1** (opus reviewer, verdict clean; npm test #274, build #277; #276's five load timeouts re-ran green in #278/#279). Three non-blocking fixes, all accepted:
+1. The goblin maxHp reason now says "a bare hero at level 1 has 32 hit points (35 in the expected kit)", consistent with the hobgoblin reason.
+2. The index's task table lists both commits (`9b29cc0`, `11b4ea4`).
+3. The rune-fill test in `scripts/simulate.test.ts` ("fills the low count of runes at the low rank") gets a 30 s timeout, test-only; it timed out at 5 s under load in #276.
+
+Rerun: `npx vitest run src/game/encounters.test.ts scripts/simulate.test.ts`, runlog #280, 493 passed. Disputed: none.

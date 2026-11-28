@@ -82,3 +82,7 @@ Step 01 (the stage's baseline): engineer sonnet, reviewer sonnet, verdict clean,
 - **`long` (100, seed 1):** byte-identical to step 01's `long` (`logs/s12-02-long.txt` against `s12-01-long.txt`). No C3 line: 0 of 100 campaigns fought the far Source, so M = 0 and K and the mean are not printed.
 - **`long-one` (100, `--parties 1`):** identical to step 01 but for the new line. `At the Source at 20: 9 of 100 campaigns fought it, 9 with the lowest level at 18 or more (lowest 18.0 on average)`: M 9, K 9, mean 18.0.
 - **Yardstick (S12-R1):** every kind is on `'expected'`. The new exceptions are armored_troll ac and giant_spider ac (early kinds, "tuned to the user's early bands"). No far kind is newly outside. The per-kind table is in `02-yardstick.md`'s execution record.
+
+## Step 02 outcome
+
+Step 02 (the yardstick from expected kit and the Source-level record): engineer opus, reviewer opus, verdict clean, 1 review round, three non-blocking fixes made. Commits `9b29cc0`, `11b4ea4`, plus the review-fix commit. Gate: `npm test` #274, build #277; after the fixes, the affected files #280 (493 passed). 50-campaign hash identical.

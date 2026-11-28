@@ -966,7 +966,7 @@ describe('the foe yardstick', () => {
    * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned.
    */
   const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
-    { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a hero at level 1 has 32 hit points' },
+    { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a bare hero at level 1 has 32 hit points (35 in the expected kit)' },
     { kind: 'goblin', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
     { kind: 'kobold', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, worth 50 XP, and dies to a blow or two' },
     { kind: 'kobold', field: 'toHit', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, and level 1 foes hit less often than the band' },

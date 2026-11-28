@@ -1447,7 +1447,7 @@ describe('the expected kit worn (--player-kit expected, stage 11)', () => {
     expect(runesOf(12)).toEqual([['ember2'], [], ['stone2'], [], [], []])
     expect(runesOf(16)).toEqual([['ember2', 'stone2'], [], ['stone2'], [], [], []])
     expect(runesOf(20)).toEqual([['ember3', 'stone3', 'stone3'], [], ['stone3'], [], [], []])
-  })
+  }, 30_000)
 
   it('replaces what was worn, draws nothing and is the same every time', () => {
     const [fighter] = raisedParty(parseArgs(['--party-level', '8']))
