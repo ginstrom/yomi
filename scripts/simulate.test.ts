@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import type { SpellId } from '../src/combat/spells.ts'
 import { BattleEngine, type CastOutcome, type Side } from '../src/engine/battleEngine.ts'
-import { GOBLIN_STATS, KITTED_FIGHTER_GROWTH } from '../src/combat/combat.ts'
+import { GOBLIN_STATS, KITTED_FIGHTER_GROWTH, foeYardstick } from '../src/combat/combat.ts'
 import { hex, hexDistance, offsetToHex } from '../src/grid/hex.ts'
 import { autoAdvance, planFor } from '../src/character/progression.ts'
 import type { PerkId } from '../src/character/perks.ts'
@@ -48,6 +48,7 @@ import {
   campaignGame,
   tally,
   walkingLine,
+  sourceLevelLine,
   FORT_FIRST_DAYS,
   IMPROVE_ERRAND_RADIUS,
   SOURCE_READY_LEVEL,
@@ -496,6 +497,15 @@ describe('the record\'s route counts and walking days', () => {
     takeDays(run, [day(true)])
     expect(run.record).toMatchObject({ vanguardWalkDays: 3, vanguardWalkHomeDays: 2 })
     expect(walkingLine(summarizeCampaigns([], [run.record]))).toBe('Walking: the vanguard walked 3.0 days a campaign, 2.0 of them walking home')
+  })
+
+  it('prints the Source-level line over the campaigns that fought the far Source, and none when no campaign did', () => {
+    const { record } = startCampaign(0, 1, parseArgs(['--campaign']))
+    const at = (level?: number) => (level === undefined ? { ...record } : { ...record, sourceLowestLevel: level })
+    expect(sourceLevelLine([at(), at()], 18)).toBeNull()
+    expect(sourceLevelLine([at(18), at(), at(15.0), at(20)], 18)).toBe(
+      'At the Source at 20: 3 of 4 campaigns fought it, 2 with the lowest level at 18 or more (lowest 17.7 on average)',
+    )
   })
 })
 
@@ -1463,11 +1473,22 @@ describe('the expected kit worn (--player-kit expected, stage 11)', () => {
     expect(kitLabel(parseArgs(['--party-level', '1', '--player-kit', 'expected']))).toBe(', expected kit (tier 1 plain, 0 runes)')
   })
 
-  it('measures KITTED_FIGHTER_GROWTH: the ready-made fighter at 5, 10, 15 and 20 in the expected kit', () => {
-    expect(KITTED_FIGHTER_GROWTH.map(([level]) => level)).toEqual([5, 10, 15, 20])
+  it('measures KITTED_FIGHTER_GROWTH: the ready-made fighter in the expected kit at each end of expectedKit\'s tiers, and at 10 and 15', () => {
+    // expectedKit's tiers run 1-4, 5-8, 9-12, 13-16 and 17-20; a row at each end keeps the interpolation inside a tier.
+    expect(KITTED_FIGHTER_GROWTH.map(([level]) => level)).toEqual([1, 4, 5, 8, 9, 10, 12, 13, 15, 16, 17, 20])
     expect(KITTED_FIGHTER_GROWTH.map(([level]) => kittedFighterRow(level))).toEqual(KITTED_FIGHTER_GROWTH)
-    expect(KITTED_FIGHTER_GROWTH).toEqual([[5, 83, 59, 15.5], [10, 98, 89, 18.5], [15, 105, 119, 21.5], [20, 115, 149, 28.5]])
+    expect(KITTED_FIGHTER_GROWTH.filter(([level]) => level % 5 === 0)).toEqual([[5, 83, 59, 15.5], [10, 98, 89, 18.5], [15, 105, 119, 21.5], [20, 115, 149, 28.5]])
   })
+
+  it('misjudges no level between the rows of KITTED_FIGHTER_GROWTH by more than 1.5 to hit, 1 hit point or 0.1 damage', () => {
+    for (let level = 1; level <= 20; level++) {
+      const [, hit, hp, damage] = kittedFighterRow(level)
+      const y = foeYardstick(level, 'expected')
+      expect(Math.abs(y.ac[0] + 55 - hit), `hit at ${level}`).toBeLessThanOrEqual(1.5)
+      expect(Math.abs(y.meanDamage[0] * 10 - hp), `hit points at ${level}`).toBeLessThanOrEqual(1)
+      expect(Math.abs(y.maxHp[0] / 3 - damage), `damage at ${level}`).toBeLessThanOrEqual(0.1)
+    }
+  }, 60_000)
 })
 
 describe('the kit of forge-ready campaigns (report only)', () => {
@@ -2287,6 +2308,39 @@ describe('the company’s record', () => {
     const { record } = finishCampaign(run, 'fallen')
     expect(record).toMatchObject({ outcome: 'fallen', wipes: 1, finalLevels: levels })
     expect(record.roles.vanguard.finalLevels).toEqual([])
+  })
+
+  it('notes the vanguard’s lowest level before its first fight at the far Source, once', () => {
+    let source!: MonsterLocation
+    const { run, game, party } = campaignOf((game) => {
+      source = doomed(game)
+      game.reserves.push(readyMadeParty()[1])
+    })
+    expect(source.threat).toBeGreaterThan(5)
+    expect('sourceLowestLevel' in run.record).toBe(false)
+    party.members[0].level = 3
+    carryOut(run, party, { kind: 'fight', target: source })
+    expect(run.record.sourceLowestLevel).toBe(3)
+    // The reserves' party, now the vanguard, fights it again: the first fight's level stands.
+    const next = game.parties[0]
+    next.members[0].level = 8
+    next.members[0].hp = 1
+    next.position = { ...source.position }
+    next.confronting = source.id
+    carryOut(run, next, { kind: 'fight', target: source })
+    expect(run.record.sourceLowestLevel).toBe(3)
+  })
+
+  it('notes no Source level for the Source at threat 5 (--near-source), nor for a guard', () => {
+    const near = campaignOf((game) => (doomed(game).threat = 5))
+    carryOut(near.run, near.party, { kind: 'fight', target: near.game.world.locations.find((l) => l.id === SOURCE_ID) as MonsterLocation })
+    expect(near.run.battles).toHaveLength(1)
+    expect('sourceLowestLevel' in near.run.record).toBe(false)
+    const { run, game } = campaignOf((game) => doomed(game))
+    const guard = secondParty(game)
+    carryOut(run, guard, { kind: 'fight', target: game.world.locations.find((l) => l.id === SOURCE_ID) as MonsterLocation })
+    expect(run.battles).toHaveLength(1)
+    expect('sourceLowestLevel' in run.record).toBe(false)
   })
 
   it('reads the vanguard’s levels, not the first party’s, and counts sockets over every party', () => {

@@ -92,6 +92,7 @@ import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Mater
 import {
   ENCAMPMENT_ID,
   PARTNERS,
+  SOURCE_THREAT,
   clearLocation,
   earlyHex,
   encampment,
@@ -549,6 +550,11 @@ export interface CampaignRecord {
   vanguardWalkHomeDays: number
   /** Battles fought by guards. */
   guardBattles: number
+  /**
+   * The vanguard's lowest level (before the fight's experience) the first time it fought the Source at a threat
+   * above `NEAR_SOURCE`'s 5; absent if it never did, so a `--near-source` record has no such key (stage 12, C3).
+   */
+  sourceLowestLevel?: number
 }
 
 /** A party's part in the company: the vanguard marches on the nests and the Source, a guard keeps the land near home. */
@@ -2033,6 +2039,9 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
     party: party.id,
     role,
   }
+  if (role === 'vanguard' && target.encounter === 'source_guardians' && target.threat > NEAR_SOURCE.threat && record.sourceLowestLevel === undefined) {
+    record.sourceLowestLevel = Math.min(...meta.partyLevels)
+  }
   const battleId = run.firstBattleId + battles.length
   const battleSeed = (run.seed + battles.length) >>> 0
   const engine = fight(encounter.setup, battleSeed, members, run.args, meta)
@@ -2921,6 +2930,17 @@ export function kitLines(summary: Pick<CampaignSummary, 'kit' | 'kitForgeReady'>
     })
 }
 
+/**
+ * The summary's Source-level line (stage 12, C3): of the campaigns, how many fought the far Source, how many of those
+ * with the vanguard's lowest level at `readyLevel` or more, and that level's mean; null when none fought it.
+ */
+export function sourceLevelLine(records: readonly CampaignRecord[], readyLevel: number): string | null {
+  const levels = records.flatMap((r) => (r.sourceLowestLevel === undefined ? [] : [r.sourceLowestLevel]))
+  if (levels.length === 0) return null
+  const ready = levels.filter((level) => level >= readyLevel).length
+  return `At the Source at ${SOURCE_THREAT}: ${levels.length} of ${records.length} campaigns fought it, ${ready} with the lowest level at ${readyLevel} or more (lowest ${mean(levels).toFixed(1)} on average)`
+}
+
 /** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
 export function walkingLine(summary: Pick<CampaignSummary, 'avgVanguardWalkDays' | 'avgVanguardWalkHomeDays'>): string {
   return `Walking: the vanguard walked ${summary.avgVanguardWalkDays.toFixed(1)} days a campaign, ${summary.avgVanguardWalkHomeDays.toFixed(1)} of them walking home`
@@ -3035,6 +3055,8 @@ function main(): void {
   console.log(
     `Levels at the end (the vanguard's, or as the company fell): lowest ${summary.avgLowestFinalLevel.toFixed(1)}, highest ${summary.avgHighestFinalLevel.toFixed(1)} on average (ready level ${args.readyLevel}); heroes died at level ${diedAt}`,
   )
+  const atSource = sourceLevelLine(records, args.readyLevel)
+  if (atSource !== null) console.log(atSource)
   console.log(
     `Battles to level ${summary.toLevel.map(({ level, campaigns, avgBattles }) => `${level}: ${campaigns > 0 ? avgBattles.toFixed(1) : '—'} (${campaigns} campaigns)`).join('; ')}`,
   )

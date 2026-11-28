@@ -960,37 +960,34 @@ describe('foeStats', () => {
 
 describe('the foe yardstick', () => {
   type Field = 'ac' | 'toHit' | 'maxHp' | 'meanDamage'
-  /** The fields a kind is meant to sit outside the yardstick on, and why. */
-  const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
-    { kind: 'goblin', field: 'maxHp', reason: 'level 1 foes are a hero\'s own size or less: a hero at level 1 has 32 hit points' },
-    { kind: 'goblin', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'kobold', field: 'maxHp', reason: 'the Kobold is a weak foe, worth 50 XP, and dies to a blow or two' },
-    { kind: 'kobold', field: 'toHit', reason: 'the Kobold is a weak foe, and level 1 foes hit less often than the band' },
-    { kind: 'shaman', field: 'maxHp', reason: 'the Goblin Shaman is frail, a caster to be hunted down' },
-    { kind: 'shaman', field: 'toHit', reason: 'the Goblin Shaman\'s weapon is a staff it seldom uses; its spells strike by their own skill' },
-    { kind: 'horror', field: 'meanDamage', reason: 'the Blight Horror is a boss: two claws of 2d6+2 a turn and a death cloud, meant to be fought at the top threat only' },
-    { kind: 'horror', field: 'toHit', reason: 'a boss\'s level 1 block is a sketch for foeAtLevel to raise; it hits as other level 1 foes do' },
-    { kind: 'hobgoblin', field: 'maxHp', reason: 'the Hobgoblin Chief\'s mail (resistance 4) stands for hit points, so its pool is small' },
-    { kind: 'hobgoblin', field: 'meanDamage', reason: 'a morning star that pierces armour; a level 1 foe\'s damage is high against a 32 hit point fighter' },
-    { kind: 'hobgoblin', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'troll', field: 'maxHp', reason: 'the Troll regenerates 3 a turn, which does the work of hit points' },
-    { kind: 'troll', field: 'meanDamage', reason: 'two claws a turn, to make up for hit points a regenerating foe loses' },
-    { kind: 'troll', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'armored_troll', field: 'maxHp', reason: 'plates (resistance 5) and regeneration stand for hit points, so its pool is small' },
-    { kind: 'armored_troll', field: 'meanDamage', reason: 'one heavy blow of 2d6+2 a turn, the damage of a foe that is a danger in melee' },
-    { kind: 'giant_spider', field: 'maxHp', reason: 'the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
-    { kind: 'giant_spider', field: 'meanDamage', reason: 'its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
-    { kind: 'salamander', field: 'maxHp', reason: 'the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
-    { kind: 'armored_troll', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-  ]
-
   /**
-   * The kinds added in long-campaign stage 11, held to the kitted yardstick (`foeYardstick(level, 'expected')`) until
-   * stage 12 measures again; every other kind stays on the bare one. Each ring step adds its kinds here.
+   * The fields a kind is meant to sit outside the yardstick on, and why. Every kind is held to the yardstick of the
+   * expected kit (`foeYardstick(level, 'expected')`, long-campaign stage 12, S12-R1). A kind fought at threats 1 to 5
+   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned.
    */
-  const STAGE_11_KINDS: readonly MonsterKind[] = ['wolf', 'worg_rider', 'ogre', 'wyvern', 'barrow_wight', 'basilisk', 'hill_giant', 'stone_golem', 'blight_cultist', 'young_dragon', 'blight_lich', 'elder_wyrm', 'source_horror']
-  /** The fields a stage 11 kind is meant to sit outside the kitted yardstick on, and why. */
-  const STAGE_11_EXCEPTIONS: typeof EXCEPTIONS = [
+  const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
+    { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a hero at level 1 has 32 hit points' },
+    { kind: 'goblin', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'kobold', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, worth 50 XP, and dies to a blow or two' },
+    { kind: 'kobold', field: 'toHit', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, and level 1 foes hit less often than the band' },
+    { kind: 'shaman', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Goblin Shaman is frail, a caster to be hunted down' },
+    { kind: 'shaman', field: 'toHit', reason: 'tuned to the user\'s early bands: the Goblin Shaman\'s weapon is a staff it seldom uses; its spells strike by their own skill' },
+    { kind: 'horror', field: 'meanDamage', reason: 'tuned to the user\'s early bands: the Blight Horror is a boss: two claws of 2d6+2 a turn and a death cloud, meant to be fought at the top threat only; it is the near-home Source\'s single lever' },
+    { kind: 'horror', field: 'toHit', reason: 'tuned to the user\'s early bands: a boss\'s level 1 block is a sketch for foeAtLevel to raise; it hits as other level 1 foes do' },
+    { kind: 'hobgoblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Hobgoblin Chief\'s mail (resistance 4) stands for hit points, so its pool is small' },
+    { kind: 'hobgoblin', field: 'meanDamage', reason: 'tuned to the user\'s early bands: a morning star that pierces armour; a level 1 foe\'s damage is high against a 35 hit point fighter' },
+    { kind: 'hobgoblin', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'troll', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Troll regenerates 3 a turn, which does the work of hit points' },
+    { kind: 'troll', field: 'meanDamage', reason: 'tuned to the user\'s early bands: two claws a turn, to make up for hit points a regenerating foe loses' },
+    { kind: 'troll', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'armored_troll', field: 'ac', reason: 'tuned to the user\'s early bands: its plates are resistance 5, not armour class: an armour class of 5 is easy to hit, hard to hurt (below the kitted fighter\'s 10 to 30)' },
+    { kind: 'armored_troll', field: 'maxHp', reason: 'tuned to the user\'s early bands: plates (resistance 5) and regeneration stand for hit points, so its pool is small' },
+    { kind: 'armored_troll', field: 'meanDamage', reason: 'tuned to the user\'s early bands: one heavy blow of 2d6+2 a turn, the damage of a foe that is a danger in melee' },
+    { kind: 'armored_troll', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'giant_spider', field: 'ac', reason: 'tuned to the user\'s early bands: a fragile ambusher, easy to hit: armour class 25, one below the kitted fighter\'s 26 to 46 at level 4 (inside the bare fighter\'s)' },
+    { kind: 'giant_spider', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
+    { kind: 'giant_spider', field: 'meanDamage', reason: 'tuned to the user\'s early bands: its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
+    { kind: 'salamander', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
     { kind: 'elder_wyrm', field: 'toHit', reason: 'the top threat hits as a Young Dragon raised to 18 does (115): at 100 it was the weaker of the two in its own lair' },
     { kind: 'elder_wyrm', field: 'maxHp', reason: 'the top threat, a boss: 185 hit points, and two foes in its lair at every threat (a third, a young dragon raised to 20, made the lair a rout)' },
     { kind: 'source_horror', field: 'toHit', reason: 'the final boss hits as the Elder Wyrm and the Young Dragon raised to 20 do (125): at 100 it hit the expected kit\'s armour class 73 about one time in four, and a party of 20 won 495 of 500' },
@@ -1010,31 +1007,25 @@ describe('the foe yardstick', () => {
       ...(s.abilities ?? []).map((id) => routineTurn(s, id)),
     )
 
-  /** Holds `kind` at its native level to the yardstick of `kit`: the fields outside it are exactly those `exceptions` names for it. */
-  const holds = (kind: MonsterKind, kit: 'bare' | 'expected', exceptions: typeof EXCEPTIONS) => {
+  /** Holds `kind` at its native level to the yardstick of the expected kit: the fields outside it are exactly those `EXCEPTIONS` names for it. */
+  const holds = (kind: MonsterKind) => {
     const level = FOE_NATIVE_LEVEL[kind]
     const stats = foeStats(kind, level)
-    const yardstick = foeYardstick(level, kit)
+    const yardstick = foeYardstick(level, 'expected')
     const values: Record<Field, number> = { ac: stats.ac, toHit: stats.toHit, maxHp: stats.maxHp, meanDamage: meanDamage(stats) }
     const outside = (Object.keys(values) as Field[]).filter(
       (field) => values[field] < yardstick[field][0] || values[field] > yardstick[field][1],
     )
-    const named = exceptions.filter((e) => e.kind === kind).map((e) => e.field)
+    const named = EXCEPTIONS.filter((e) => e.kind === kind).map((e) => e.field)
     expect(outside.sort(), `${kind}: ${outside.map((f) => `${f} ${values[f]} outside [${yardstick[f]}]`).join('; ')}`).toEqual(named.sort())
   }
 
-  it.each((Object.keys(BLOCKS) as MonsterKind[]).filter((kind) => !STAGE_11_KINDS.includes(kind)))(
-    'holds the %s to the yardstick at its native level, but for named exceptions',
-    (kind) => holds(kind, 'bare', EXCEPTIONS),
-  )
+  it.each(Object.keys(BLOCKS) as MonsterKind[])('holds the %s to the expected kit\'s yardstick at its native level, but for named exceptions', (kind) => holds(kind))
 
-  it.each(STAGE_11_KINDS)('holds the %s to the kitted yardstick at its native level, but for named exceptions', (kind) => holds(kind, 'expected', STAGE_11_EXCEPTIONS))
-
-  it('holds each kind to one yardstick: stage 11\'s kinds are monster kinds, named once, their exceptions theirs', () => {
-    expect(new Set(STAGE_11_KINDS).size).toBe(STAGE_11_KINDS.length)
-    for (const kind of STAGE_11_KINDS) expect(Object.keys(BLOCKS)).toContain(kind)
-    for (const e of STAGE_11_EXCEPTIONS) expect(STAGE_11_KINDS).toContain(e.kind)
-    for (const e of EXCEPTIONS) expect(STAGE_11_KINDS).not.toContain(e.kind)
+  it('names each exception once, for a monster kind', () => {
+    const keys = EXCEPTIONS.map((e) => `${e.kind} ${e.field}`)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const e of EXCEPTIONS) expect(Object.keys(BLOCKS)).toContain(e.kind)
   })
 
   it('counts a routine’s turn: the Troll’s claws are its two weapon claws, a recharging routine once a turn', () => {
@@ -1045,6 +1036,6 @@ describe('the foe yardstick', () => {
   })
 
   it('names a reason for every exception', () => {
-    for (const e of [...EXCEPTIONS, ...STAGE_11_EXCEPTIONS]) expect(e.reason.length).toBeGreaterThan(10)
+    for (const e of EXCEPTIONS) expect(e.reason.length).toBeGreaterThan(10)
   })
 })
