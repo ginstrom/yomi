@@ -8,7 +8,7 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase implementation, step 04 · Next action: step 04 (one simulator policy) engineer, opus. Step 06 takes the five early 500s (hand-off in log.md).
+- Slug `long-campaign-stage-12` · Phase implementation, step 04 closing · Next action: confirm step 04's close-out commit (engineer making 4 review nits after a clean opus review, #304); then step 05 (gear) engineer, opus. Step 05 note: the gear lag's cause is stone (post and workshop level 2 need 15), not spend order; only "workshop 4" is a safe gate away from rl10. Step 06 takes the five early 500s and the vanguard-side meeting (hand-offs in log.md).
 - Gates: step 01 review clean at fe32ba4 (npm test #273). Step 02 review clean at 11b4ea4 (npm test #274, load timeouts #276 re-run green #278/#279, build #277); fixes 61d0c80 (#280). Step 03 clean in 2 rounds at 0dd72e2 (npm test #297, build #298); yd15 462, ew18 475, cu18 357, fh18k 477, hg12 422.
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
