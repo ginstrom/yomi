@@ -137,13 +137,13 @@ Skill files: `.claude/skills/yomi-balance/` (`levers.md`, `guards.md`, `running.
 
 ## 6. Completion criteria
 
-- [ ] Each target's trials (at most three) in `log.md` with change, figures, kept or reverted.
-- [ ] `yd15`, `ew18`, `cu18` inside 300–475, or brought to the orchestrator with figures and options (and the answer recorded).
-- [ ] No C1 cell at 500, or the remaining one brought to the orchestrator.
-- [ ] Final C1 sweep recorded; `bands.md` "Now" updated.
-- [ ] Snapshot re-recorded once with the moved slices named; guard green and unedited; 50-campaign hash identical.
-- [ ] Docs lines fixed (`game.md` "Scaling", `levers.md` if needed).
-- [ ] Commits listed and the index's status updated to done with the commits.
+- [x] Each target's trials (at most three) in `log.md` with change, figures, kept or reverted.
+- [x] `yd15`, `ew18`, `cu18` inside 300–475, or brought to the orchestrator with figures and options (and the answer recorded).
+- [x] No C1 cell at 500, or the remaining one brought to the orchestrator.
+- [x] Final C1 sweep recorded; `bands.md` "Now" updated.
+- [x] Snapshot re-recorded once with the moved slices named; guard green and unedited; 50-campaign hash identical.
+- [x] Docs lines fixed (`game.md` "Scaling", `levers.md` if needed).
+- [x] Commits listed and the index's status updated to done with the commits.
 
 ## 7. Execution record
 
@@ -157,7 +157,7 @@ Kept:
 
 Result: `yd15` 462, `ew18` 475, `cu18` 357, `fh18k` 477; coupled `yd18` 375, `ew20` 375; every other cell unchanged from step 01.
 
-Measured and reverted (decision needed, for the orchestrator): `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` are at 500 and C1 says none may be. Trial 2 brought them to 442, 490, 463, 485 and 397 (the Ogre Camp's wolf from 9; an Old Spider from 7; two salamanders, from 7 and at 9). But `rl10`'s near-source campaigns fight the threat 7 and 9 spawns, so those changes moved it: `scripts/simulate.test.ts`'s `--trading-post` routes test failed, and 20 `rl10` campaigns gave 12 Source wins against 13. By the brief (no early figure moves before step 06) they were reverted. Options: (a) make them in step 06, which re-records the early figures and the guard (trial 2's numbers are the starting point; recommended); (b) leave them at 500 for the user to accept.
+Measured and reverted (decision needed, for the orchestrator): `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` are at 500 and C1 says none may be. Trial 2 brought them to 442, 490, 463, 485 and 397 (the Ogre Camp's wolf from 9; an Old Spider from 7; two salamanders, from 7 and at 9). But `rl10`'s near-source campaigns fight the threat 7 and 9 spawns, so those changes moved it: `scripts/simulate.test.ts`'s `--trading-post` routes test failed, and 20 `rl10` campaigns gave 12 Source wins against 13. By the brief (no early figure moves before step 06) they were reverted. Options were (a) step 06, or (b) leave them at 500 for the user to accept. **The user chose (a)** (`3e59b8c`). The hand-off is written in `log.md` "Step 03" ("The hand-off to step 06") and in `06-early-figures.md` §4.1.
 
 Deviation: new slots of kinds already in each encounter (§2's second preference); threats below 18 of the cult and the freebooters unchanged.
 
@@ -166,3 +166,24 @@ Tests: `src/game/encounters.test.ts` (counts, the cult's slot list and its fall 
 Checks: the 50-campaign hash is identical (`1e85d023…ed216`). The refactor guard is unedited and green. 20 `rl10` and 30 `company` campaigns are byte-identical to HEAD's. Runlog: baseline `npm test` #281 (7 load timeouts); trial 2's gate #286 (the routes test and two forecast entries failed, the cause above; the rest were load timeouts); kept-state files #288 (827 passed); the final gates follow.
 
 For later steps: step 07's long run sees a harder dragon and more foes at 18 to 20. `hg12` 495 is unchanged and stays for the orchestrator.
+
+### Round 2: the user's decisions and the review's notes
+
+The opus review of `f130a70` was clean (`npm test` #291, build #292). The user's decisions (`3e59b8c`):
+
+1. The five threat 7 and 9 cells go to step 06. The patch is spelled out in `log.md` "The hand-off to step 06"; `06-early-figures.md` §4.1 and the index's step 06 row carry it.
+2. `hg12` gets up to three trials, with `hg15` and the early figures held. Trial 1 set the Hill Giant's armour class to 56: `hg12` 483, `hg15` 355, so it was reverted. Trial 2 added a fourth foe at 12 and 13, a Young Giant (hill_giant, 9,4), with counts `[4, 4, 3, 3]`: `hg12` **422**, `hg15` 400 (byte-identical to step 01). Kept. The steading is now the fifth encounter whose numbers fall as the threat rises (`FALLS` `14: -1`, `docs/reference/game.md`). Checks: 20 `rl10` and 30 `company` campaigns are byte-identical to HEAD's, and the 50-campaign hash is identical. Trials used: 2 of 3.
+
+The review's notes:
+
+- (a) The changed cells were re-measured on the committed code `d0d05e1` (label `s12-03-head`, one run at a time): `yd15` 462, `yd18` 375, `ew18` 475, `ew20` 375, `cu18` 357, `fh18k` 477, `hg12` 422, `hg15` 400. Every `.jsonl` is byte-identical to the log it was reported from: `s12-03-final-*` for the first six, `s12-03-hg2-*` for the steading. Every other C1 cell is carried from step 01: its encounter is untouched, and the step-01 code and log stand.
+- (b) The trial table in `log.md` is fixed: the "Trial 1 read" paragraph now follows the table.
+- (c) Final gates and commits:
+  - `f130a70`: the dragon, the cult and the freebooters; gate `npm test` #289 (3061 passed), build #290.
+  - `d0d05e1`: the steading and the hand-off; gate `npm test` #294 (3061 passed), build #295, affected files #293.
+  - The record commit after them.
+  - The 50-campaign hash is `1e85d023…ed216`, identical at both commits.
+- (d) The §6 boxes are ticked.
+
+In play after this step, outside 300–475: only the five cells handed to step 06, and the `k` cells held to "not 500" (`bco9k` 499, `fh15k` 477, `fh18k` 477 above; `bc7k` 225, `bco12k` 254 below). No cell is at 500 but the five handed to step 06.
+

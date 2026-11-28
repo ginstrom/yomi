@@ -123,7 +123,7 @@ One change set, its measures run by one `yomi-measure` brief, its figures in `lo
 | --- | --- | --- | --- | --- | --- |
 | 01 | [The stage's baseline](01-baseline.md) | 50-check hash; `one`, `company`, `rl10`; `long`, `long-one`, `long --waiting` (100); the C1 sweep and band-end cells; `bands.md` codes; no code change | — | sonnet / sonnet | done (e0fa3d8) |
 | 02 | [The yardstick from expected kit, and the Source-level record](02-yardstick.md) | C2, C3; exceptions named; play unchanged | 01 | opus / opus | done (9b29cc0, 11b4ea4) |
-| 03 | [The three in-play fights](03-in-play-fights.md) | `yd15`, `ew18`, `cu18` inside 300–475; no C1 cell at 500 (`fh18k`); every C1 cell inside or reported; snapshot | 02 | opus / opus | in progress: kept change committed; `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` at 500 brought to the orchestrator (they move `rl10`) |
+| 03 | [The three in-play fights](03-in-play-fights.md) | `yd15`, `ew18`, `cu18` inside 300–475; no C1 cell at 500 (`fh18k`); every C1 cell inside or reported; snapshot | 02 | opus / opus | done (f130a70, d0d05e1); `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` to step 06 (the user's decision) |
 | 04 | [One simulator policy](04-one-policy.md) | C4: roles and the home-visit order, conflicts resolved, gated; `long` kit lines | 02 | opus / opus | pending |
 | 05 | [Gear tracks the expected kit](05-gear.md) | C5 met on `long` (100) by the economy levers (decision 6) | 04 | opus / opus | pending |
 | 06 | [The early figures and the guard](06-early-figures.md) | `one`, `company` in band, `rl10` held; deferred ungated policy changes, and step 03's threat 7 and 9 fixes (`oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k`; the user's decision); guard and 50-check re-recorded | 05, 03 | opus / opus | pending |

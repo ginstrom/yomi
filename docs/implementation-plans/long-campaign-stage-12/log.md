@@ -139,7 +139,7 @@ Measured on trial 2's code. The encounters are independent, so a cell of an enco
 | --- | --- | --- |
 | 7 | wp7 319 =, wr7 463 =, oc7 405 =, bc7k **225** =, sn7k **500** (s01), sp7k **500** (s01) | bc7k below (`k`); **sn7k, sp7k at 500** |
 | 9 | wp9 358 =, wr9 326 =, oc9 **500** (s01), wy9 312 =, sn9k **500** (s01), sp9k **500** (s01), bco9k **499** = | **oc9, sn9k, sp9k at 500**; bco9k above (`k`) |
-| 12 | wy12 399 =, bw12 473 =, bl12 445 =, hg12 **495** =, bco12k **254** = | hg12 above (carried from stage 11); bco12k below (`k`) |
+| 12 | wy12 399 =, bw12 473 =, bl12 445 =, hg12 **495** = (422 after `d0d05e1`, below), bco12k **254** = | hg12 above (carried from stage 11; brought inside by the `hg12` trials below); bco12k below (`k`) |
 | 15 | hg15 400 =, go15 366 =, cu15 381 =, yd15 462, fh15k **477** = | fh15k above (`k`, not 500) |
 | 18 | cu18 357, yd18 375, lc18 439 =, ew18 475, fh18k **477** | fh18k above (`k`, not 500) |
 | 20 | sgk20 445 = | none |
