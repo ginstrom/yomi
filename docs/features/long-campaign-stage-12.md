@@ -8,7 +8,7 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase implementation, step 07 · Next action: step 07 (the long-run retune) engineer, opus; report every three trials. Step 06 clean (opus, #319, build #320).
+- Slug `long-campaign-stage-12` · Phase implementation, step 07 · Next action: step 07 trials 4–6 (replacement-party targeting); then explain any gap and go to step 08. Trials 1–3 none kept (20fa487). Step 06 clean (opus, #319, build #320).
 - Gates: step 01 review clean at fe32ba4 (npm test #273). Step 02 review clean at 11b4ea4 (npm test #274, load timeouts #276 re-run green #278/#279, build #277); fixes 61d0c80 (#280). Steps 04–05 clean (#304, #313); step 06 clean (#319, build #320). Step 03 clean in 2 rounds at 0dd72e2 (npm test #297, build #298); yd15 462, ew18 475, cu18 357, fh18k 477, hg12 422.
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
@@ -38,3 +38,4 @@
 | 2026-11-29 | Step 06 takes both gear levers (Old Quarry yield 2→6, buy the higher tier first) and offsets with its foe-side levers; if tier 2 at level 10 is still out of reach, explain the gap in the docs | user | quarry only; neither | Step 05: no gated lever reaches mark 10 |
 | 2026-11-29 | Step 06: accept rl10 360 with trial 3 (Horror maxHp 66, SPAWN_DIVISOR 250; one 220, company 220, days 295) | user | soften the early-fight fixes; a new rl10 lever | The five early-fight fixes alone pull rl10 371→339; the listed levers can't lift it |
 | 2026-11-29 | Step 06: accept SG10 0 (band "above 2") | user | keep it above 2 | The harder near-home Horror |
+| 2026-11-29 | Step 07: allow a simulator-policy change so replacement parties don't take nests far above their level; up to three trials, early game unmoved; if 2 in 3 still out of reach, explain the gap in the docs and go to step 08 | user | explain and move on now; allow ring 7–9 tuning; the remaining levers | Trials 1–3: ring 9 is the wall; level-4–5 replacement parties sent to threat 9 |
