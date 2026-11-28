@@ -129,6 +129,8 @@ Does not reach it:
 
 If there are no deferred changes, this starting point is step 05's figures, or step 01's if step 05 did not re-measure them.
 
+**Carried from step 05 (the user's decision, feature record `460d98a`):** try both gear levers, the Old Quarry's stone 2 → 6 (`RESOURCE_YIELDS`, `territory.ts`) and buying the higher tier first at the post (`visitFacilities`' buy loop), with C5 read on `long` (100); explain any C5 gap left. Figures and diagnostics: [`log.md`](log.md) "Step 05". Caution: step 05's doubled outer forge yields are gated only by workshop 4 (`rl10` holds outer forge sites in 59 of 500 campaigns, but gold and crystal keep its workshop at 3 or below); more stone or gold may bring `rl10` to workshop 4, and the doubled yields would then move it too.
+
 **Carried from step 03 (the user's decision, `3e59b8c`):** five C1 cells at threats 7 and 9 are at 500 (`oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k`). Their fixes move `rl10`, whose near-source campaigns fight the ring 7 and 9 spawns, so they belong here. Start from step 03's trial-2 fixes, spelled out in [`log.md`](log.md) "Step 03", "The hand-off to step 06": the Ogre Camp's wolf from 9, an Old Spider from 7, and two salamanders (from 7 and at 9). Land them with the deferred changes, before the T1 trials, so the starting point measured in item 2 includes them. Then re-measure those five cells, holding each inside 300–475; the `k` cells need only be below 500. These count as step 03's trials, not this step's.
 
 ### 4.2 Tune T1 (C8 trials, at most three before reporting)
