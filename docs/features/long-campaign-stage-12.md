@@ -8,14 +8,14 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase implementation, step 05 · Next action: step 05 review (opus) of 0413946; then step 06 (early figures) engineer, opus. Step 04 clean (opus, #304; fixes a6162e0, #305). Step 05 note: the gear lag's cause is stone (post and workshop level 2 need 15), not spend order; only "workshop 4" is a safe gate away from rl10. Step 06 takes the five early 500s and the vanguard-side meeting (hand-offs in log.md).
+- Slug `long-campaign-stage-12` · Phase implementation, step 05 · Next action: step 06 (early figures + gear levers + five early 500s + vanguard meeting) engineer, opus. Step 05 clean (opus, #313, build #309; fixes 3dca9a9, #314). Step 04 clean (opus, #304; fixes a6162e0, #305). Step 05 note: the gear lag's cause is stone (post and workshop level 2 need 15), not spend order; only "workshop 4" is a safe gate away from rl10. Step 06 takes the five early 500s and the vanguard-side meeting (hand-offs in log.md).
 - Gates: step 01 review clean at fe32ba4 (npm test #273). Step 02 review clean at 11b4ea4 (npm test #274, load timeouts #276 re-run green #278/#279, build #277); fixes 61d0c80 (#280). Step 03 clean in 2 rounds at 0dd72e2 (npm test #297, build #298); yd15 462, ew18 475, cu18 357, fh18k 477, hg12 422.
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
 - Links: plan `docs/implementation-plans/long-campaign-stage-12/index.md`; history `.../log.md`; status thread C0CMCLX2G8G, ts "1795853842.697339", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795853842697339
 - Open questions: none (Q1–Q9 answered 2026-11-28: plan defaults).
 - Tiers (engineer / reviewer), the planner's: 01 sonnet / sonnet; 02–07 opus / opus; 08 sonnet / opus; 09 opus / sonnet→ raise reviewer to opus (reviewers at least match); 10 sonnet / opus. Planner opus. No escalations.
-- Carried from stage 11: run npm with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; sprite tool `/Users/ryan/.local/bin/sprite`; 50-check 1e85d023… (schema 27); SAVE_VERSION 36. Stage 11 also left: market income, spend order, the recorded band misses (bands.md "Now" and stage 11's `log.md`). Follow-ups outside the stage: `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs.
+- Carried from stage 11: run npm with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; sprite tool `/Users/ryan/.local/bin/sprite`; 50-check 1e85d023… (schema 27); SAVE_VERSION 36. Stage 11 also left: market income, spend order, the recorded band misses (bands.md "Now" and stage 11's `log.md`). Follow-ups outside the stage: `battleEngine.test.ts:641` flake (unseeded engine, step 05 review); `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs.
 - Checkpoints to the user: any band or in-play threat (7, 9, 12, 15, 18 in 300–475) still out after three trials; the guard or 50-check moving.
 
 ## Decision log
