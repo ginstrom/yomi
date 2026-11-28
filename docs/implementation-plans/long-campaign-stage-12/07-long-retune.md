@@ -156,3 +156,10 @@ No new mechanic, no hero-side lever, no change to the near-home Source, the firs
 - [ ] `npm test` (and `npm run build`) passing at the final commit; commits listed in the index's task table with status `done`.
 
 ## 7. Execution record
+
+- **Loss reading and trials 1–3** (`20fa487`): ring 7's and 9's fixed nests (lever 3, the first lever that reaches only the long run: `nearSourceWorld` drops them; levers 1 and 2 at threats 7 and 9 reach `rl10`'s 2,257 battles there). None kept; reported to the orchestrator.
+- **Trials 4–6** (the user's decision `91e4be3`, a simulator-policy change): kept trial 4, `nextTarget` taking the lowest threat left when no nest is at the party's level and the Source is far (`scripts/simulate.ts`, two tests in `scripts/simulate.test.ts`). Trial 5 (waiting up to 60 days) and trial 6 (trial 4 with an eight-nest ring 7) not kept. Figures: `log.md`.
+- **Result:** `long` (100) Source 2 of 100, 710 days, 24.4 battles; win rate 0.894 at 7, 0.406 at 9; kit tier 1.0–1.1 at 5 and 10 (C5 unmet at 10, as step 06 left it). Far from about 2 in 3: the gap and its cause are in `docs/reference/simulator.md` ("Campaigns"), with the hero-side changes named as a future design's.
+- **Guards:** the 50-campaign hash and 20 `rl10` campaigns identical in all six trials; the refactor guard and policy snapshot unedited; `SAVE_VERSION` unchanged (36: no fixed location kept). `npm test` #324, build #325.
+- **Not run** (the orchestrator's instruction to stop at trial 6): `long-one`, `long --waiting`, the full C1 sweep and `one`, `company`, `rl10` at 500. The kept change cannot reach them: no encounter changed, and the rule is gated off with `--near-source` (both early hashes identical). Walking: `long` 651.4 days, not yet measured against `long-one`; step 08 measures C6 in full.
+- **Docs:** `docs/reference/simulator.md` (the targeting rule, the gap), `scripts/CLAUDE.md` (the policy line), `.claude/skills/yomi-balance/levers.md` and `bands.md` ("Now" for the long run).

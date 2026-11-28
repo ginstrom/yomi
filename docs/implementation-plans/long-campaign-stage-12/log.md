@@ -311,3 +311,19 @@ Trial 2's effect: ring 7 eases (0.811 → 0.885, its fixed nests 0.908) and 32 c
 Trial 3's effect: the fixed ring-9 nests are won 52 of 87, and 36 campaigns reach 10, but ring 9's spawns (269 battles, won 56) take over: the level-4 and level-5 replacements win 10 of 202 there. At the Source at 20: 1 of 100 (at 18+). Logs `logs/s12-07-t<N>-*` (trials 2 and 3 with `.jsonl`).
 
 **Reading after three trials (reported to the orchestrator, nothing kept, the code at `22938c2`).** The long-only levers (ring 7's and 9's fixed nests: `nearSourceWorld` drops them, so the 50-campaign check and 20 `rl10` campaigns stayed byte-identical in every trial) move ring 7 (0.811 → 0.896) and the campaigns reaching level 10 (25 → 36), but not the Source (0 to 1 of 100). Ring 9 decides every campaign, for two reasons the levers cannot reach: (1) the first vanguard meets it at levels 9 to 12 in tier-1 gear (C5 unmet: expected tier 3) and wins about 0.65 a battle; (2) each wiped vanguard's replacement is a party of recruits at the hall's level (4 or 5, `recruitLevel`) that `nextTarget` sends to the nearest nest once the home rings are cleared, which is ring 7 or a ring-9 spawn, where it wins about 1 in 20. The ring 7 and 9 counts and blocks (levers 1 and 2) reach `rl10`'s 2,257 battles at those threats.
+
+### Trials 4 to 6: the replacement party's target (the user's decision, `91e4be3`: a simulator-policy change allowed)
+
+| Trial | Change | Source; fell | Days; battles | Win rate 7 / 9 / 12 / 15 | At the Source | Reach 10 | Wiped | Level 4–5 parties at threat 9 (won of fought) | Kit at 5 / 10 | Walking | 50-check; `rl10` (20) | Kept |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | `nextTarget`: with no nest at its level and the Source far (above `NEAR_SOURCE`'s threat), the nearest of the **lowest threat left**, not the nearest of all | **2; 98** | 710; 24.4 | 0.894 / **0.406** / 0.682 (88) / 0.76 (50) | 4 of 100, all 18+ | 30 | 2.7 | 5 of 114 | 1.0 / 1.0–1.1 | 651.4 | identical; identical | **yes** |
+| 5 | trial 4, and a party held back (a day's camp at a time, up to 60 days) while the lowest nest left is more than 3 above its lowest level | 2; 98 | **848**; 25.0 | 0.861 / 0.337 / 0.778 / 0.974 | 3 | 25 | 3.1 | 14 of 152 | 1.0 / 1.0 | 659.6 | identical; identical | no: no lower nest spawns while it waits, 138 days more |
+| 6 | trial 4 with trials 1's and 2's ring 7 (eight fixed nests, no bandit camps; `SAVE_VERSION` 37) | 1; 99 | 834; 28.3 | 0.904 / 0.286 (454) / 0.848 / 0.387 | 1 | 44 | 4.4 | 8 of 287 | 1.0 / 1.0 | 787.9 | identical; identical | no |
+
+Logs `logs/s12-07-t{4,5,6}-*` (with `.jsonl`). C1: no encounter, block or count changed in any trial, so no cell moved.
+
+**Kept: trial 4** (the Source 1 → 2 of 100, 4 campaigns at the Source against 2, threat 9 0.357 → 0.406, threat 12 battles 45 → 88). Still far from about 2 in 3, so no further trial (the user's instruction). **The gap** (written in `docs/reference/simulator.md`, "Campaigns", "Why the long run's Source stays near 2 of 100"): ring 9 decides every campaign; the first vanguard meets it in tier-1 gear (C5 unmet at 10) and wins about 0.65 to 0.75 a battle there; its replacements, recruits at the hall's level (4 or 5), win about 1 in 20 at threat 9 once ring 7 is cleared; ring 7's and 9's counts and blocks move `rl10`. Closing it needs hero-side changes, new mechanics for a future design (campaign §6.4): gear that keeps up by level 10, recruits nearer the vanguard's level or a way to train them, a damage perk line, higher-tier spells.
+
+## Step 07 outcome (engineer)
+
+Kept trial 4 (`nextTarget`'s lowest-threat rule, gated to the far Source). `long` (100): Source 2 of 100, 710 days. The 50-campaign hash `ce0eb94e…4133b6` and 20 `rl10` campaigns `a84c1c08…1d0598` identical in every trial; the refactor guard and policy snapshot unedited and green. Gates: `npm test` #324 (3,076 passed), build #325.

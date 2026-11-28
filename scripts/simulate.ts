@@ -1460,7 +1460,11 @@ export function nextTarget(world: WorldState, party: Expedition, readyLevel = SO
   const near = (a: MonsterLocation, b: MonsterLocation) => (hexDistance(party.position, b.position) < hexDistance(party.position, a.position) ? b : a)
   const raiding = routeRaiders(world).filter((l) => upTo.includes(l))
   if (raiding.length > 0) return raiding.reduce(near)
-  const pool = upTo.length > 0 ? upTo : nests
+  // None at its level: with the Source far (above `NEAR_SOURCE`'s threat), the lowest threat left, so a party of
+  // recruits clears ring 7 before ring 9 (stage 12 step 07); with it near, the nearest, as before.
+  const far = source !== null && source.threat > NEAR_SOURCE.threat
+  const lowest = Math.min(...nests.map((l) => l.threat))
+  const pool = upTo.length > 0 ? upTo : far ? nests.filter((l) => l.threat === lowest) : nests
   if (pool.length === 0) return null
   return pool.reduce(near)
 }

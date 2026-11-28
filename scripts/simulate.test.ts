@@ -950,6 +950,31 @@ describe('nextTarget', () => {
     expect(nextTarget(world, party, SOURCE_READY_LEVEL + 1)?.id).not.toBe(SOURCE_ID)
     expect(nextTarget(world, party, SOURCE_READY_LEVEL)?.id).toBe(SOURCE_ID)
   })
+
+  it('with no nest at its level and the Source far, goes to the lowest threat left, not the nearest (stage 12 step 07)', () => {
+    const game = newGame(readyMadeParty(), null, 1)
+    const { world } = game
+    const party = game.parties[0]
+    for (const member of party.members) member.level = 5
+    // Only rings 7 and 9 left, and the party standing beside a ring 9 nest.
+    world.locations = world.locations.filter((l) => l.kind !== 'monsters' || l.source || l.threat >= 7)
+    const ring9 = world.locations.find((l): l is MonsterLocation => l.kind === 'monsters' && l.threat === 9)!
+    party.position = { ...ring9.position }
+    expect(nextTarget(world, party)?.threat).toBe(7)
+  })
+
+  it('with the Source near (threat 5), still goes to the nearest nest when none is at its level', () => {
+    const game = campaignGame(1, parseArgs(['--campaign', '--near-source']))
+    const { world } = game
+    const party = game.parties[0]
+    world.locations = world.locations.filter((l) => l.kind !== 'monsters' || l.source)
+    const at = (threat: number, q: number): MonsterLocation => ({
+      id: `nest_${threat}`, kind: 'monsters', name: 'Nest', position: { q: party.position.q + q, r: party.position.r }, encounter: 'wolf_pack', threat, loot: [],
+    })
+    world.locations.push(at(7, 9), at(9, 2))
+    for (const member of party.members) member.level = 4
+    expect(nextTarget(world, party, 10)?.id).toBe('nest_9')
+  })
 })
 
 describe('the guild hall in a campaign', () => {
