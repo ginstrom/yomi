@@ -108,3 +108,41 @@ The guard's five records end at hall 3, trading post 1, workshop 0–1, `goldOnG
 - [ ] Commit(s) "Stage 12 step 04: …"; the index's step 04 row updated with status and commits.
 
 ## 7. Execution record
+
+### Round 1 (engineer, opus), 2026-11-28
+
+**What the code does, diagnosed** (scratch harness over `startCampaign`/`decide`/`carryOut`, seed 1, no tracked file): the long campaign's gear lag is not mainly a spend-order problem.
+- The vanguard goes home only on the hall errand (a hall level, or an empty place). After hall 3 and a full party, visits are 100 to 390 days apart (campaign 1: d309, d695, d830), and gold piles up unspent (campaign 5: 684, campaign 9: 747, at post 1 and workshop 1).
+- **Stone is the binding constraint.** In campaigns 5 and 9, stone was 0 at every visit. The post's level 2 and the workshop's level 2 each need 15 stone, so both stay at 1 while iron, copper and crystal are sold as surplus. Mithril, which workshop level 4 needs, reached the stock in 2 of 20 long campaigns. This is economy, step 05's (`RESOURCE_YIELDS`, where quarries lie).
+- Guards: in `long`, guards are hall-level recruits (level 5) with no nests at their level, so they idle at home (0.1 battles). Their meet walks (up to 49 hexes) arrive after the vanguard is wiped, so promotions are 0.
+- **Gates (decision 5) checked against the code**: 60 `rl10` campaigns from seed 1 reached hall 4 and 5, formed guards (from day ~456), had promotions (2 in one campaign), post 5 and 6, and mithril in 9. So "more than one party", "hall 4", "post 4" and "threat above 5" do **not** keep `rl10` untouched. Only **workshop 4** holds: the most reached in 60 `rl10` campaigns was 3.
+
+**Conflicts found, and the simpler rule chosen**
+1. *The home visit's buildings before the forge.* At a forging workshop, the post, infirmary, routes and Lodge took the gold first. Rule: from a level 4 workshop, the workshop and the forge come first. Gated on workshop 4. Made.
+2. *No reason to go home to spend.* Only the hall errand calls the party home. Rule: the vanguard also goes home when the workshop forges and the stock pays for every member's next forged main hand together (`forgeErrand`). This is a single bundle, so it is not a walk for each 30 gold. Gated on workshop 4. Made.
+3. *A home errand for building levels 1 to 3 (post, workshop).* Ungatable, because it reaches the early campaign. It is also not needed: the block is stone, not visits. Not made, and not passed on.
+4. *Guards forging on their own visits with the vanguard's gold.* The simpler rule is one visit for every party, with no exception, and guards rarely see a level 4 workshop. Kept as is.
+5. *Guards formed (and the hall raised to 4 and 5) before the forge.* Moving them later would make the hall errand walk home for a hall the visit then spends elsewhere, a loop of walks. The simpler rule is that the errand that brought the party home is served first. Kept.
+6. *The guard's "home to refill" before route defence; the contact detour.* Both are consistent. Contact needs post 4, and a guard short of 3 heroes cannot fight. Kept. **The guard defends routes** (priorities 4 and 5) only from nests at or below its lowest level, so in `long` (level-5 guards, raiders at 7+) it defends none: 0.2 guard battles. That is a finding, not changed: changing who a guard may fight is a rule and balance change, not a simplification.
+7. *The guarded vanguard does not refill at the hall but waits for a promotion that seldom comes.* Kept: it is the "reinforced through meetings" rule itself (C4).
+
+**Deferred to step 06: the vanguard-side meeting.** `promotions` in `long` is 0.0 after items 1 to 3, so §4.3 item 4 calls for the rule. It cannot be gated, because `rl10` forms guards and promotes. Trial (uncommitted, reverted): in `decide`'s `start`, after the confronting check, the vanguard answers a guard whose `meet` order is on it with a `meet` order of its own on that guard (`!plan.skipReinforce`, not on the same hex). `long` (100, seed 1, `logs/s12-04-meet-long.txt`, against the committed code's `s12-04-long.txt`): Source 1 (0), 766 days (776), promotions **0.2** (0.0), guard battles 0.3 (0.2), walking 698.3 (706.9), wipes 3.5 (3.8); kit at 15 (5 campaigns) fighter 2.4, archer 1.9, mage 2.3. Promotions stay under 0.5 a campaign, because meetings are rare while guards idle at their recruit level.
+
+**Verification**
+- Tests (`scripts/simulate.test.ts`):
+  - the forge before the post at a level 4 workshop;
+  - the workshop raised first, then forged at level 5;
+  - below level 4, the post before the workshop as before;
+  - forging after the buildings when the workshop reaches 4 in the visit;
+  - `forgeErrand`: never below 4; the main hands' bundle (90 gold yes, 89 no); no higher tier, no errand;
+  - `decide` walks home on the forge errand at 4, not at 3.
+  
+  Red first (5 failing, the two "as before" tests passing), then green.
+- Test runs: runlog #300 (baseline, 218 passed), #301 (226 passed, guard green and unedited), #302 `npm test` (3069 passed). No `src/` change, so no build.
+- 50-campaign check: `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216`, **identical**.
+- Byte-identical to HEAD `6dc2595`, run in a worktree: 20 `rl10` campaigns (`6d757e57…`) and 30 `company` campaigns (`52c09538…`), from seed 1.
+- Measures: `yomi-measure`, label `s12-04`: `long` 79 s, `long-one` 82 s. Figures in `log.md`, "Step 04".
+
+**C5 read** (report): at 5, every role is at tier 1.0 against an expected 2, which is within a tier. At 10, tier 1.0 against 3 (lags). At 15 (4 campaigns), fighter 2.1, archer 1.4, mage 1.0 against 4 (lags). Step 05's economy levers are what act; above all, stone to raise the post and the workshop.
+
+Commits: `b28f7c8` (code, tests, `scripts/CLAUDE.md`, `docs/reference/simulator.md`), and the record commit.

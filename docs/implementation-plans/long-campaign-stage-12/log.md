@@ -165,3 +165,32 @@ Trial 2 makes the steading the fifth encounter whose numbers fall as the threat 
 
 Step 03 (the in-play fights): engineer opus, reviewer opus, verdict clean, 2 review rounds. Kept: `yd15` 462, `ew18` 475, `cu18` 357, `fh18k` 477, `hg12` 422; `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` handed to step 06 (the user's decision). Commits `f130a70`, `d0d05e1`, `0dd72e2`, and the close-out commit. Gates: `npm test` #289, #294; build #290, #295; the reviewer's `npm test` #297 and build #298. The 50-campaign hash is identical.
 
+
+## Step 04: one simulator policy
+
+2026-11-28, code `b28f7c8`. The forge errand (`forgeErrand`) and the forge before the other buildings, both from a level 4 workshop only. The order is stated (C4) in `visitFacilities`' doc comment, `scripts/CLAUDE.md` and `docs/reference/simulator.md`. The conflicts and the diagnosis are in `04-one-policy.md`'s execution record.
+
+- **Early campaign:** 50-campaign check `1e85d023…ed216`, **identical**. The refactor guard is green and unedited. 20 `rl10` and 30 `company` campaigns are byte-identical to `6dc2595`.
+- **Diagnosis:** stone is the binding constraint. The post's and workshop's level 2 each need 15 stone, and in most long campaigns the stock held none, while gold idled (up to 747). Mithril reached the stock in 2 of 20 long campaigns.
+
+| Figure | `long` s12-04 | `long` s01 | `long-one` s12-04 | `long-one` s01 | `long` + vanguard-side meeting (trial, reverted) |
+| --- | --- | --- | --- | --- | --- |
+| Source; fell | 0; 100 | 0; 100 | **6**; 94 | 3; 97 | 1; 99 |
+| Days; battles | 776; 27.4 | 728; 26.5 | 703; 28.1 | 706; 28.2 | 766; 27.6 |
+| Walking (home) | 706.9 (149.1) | 666.9 (143.7) | 616.2 (172.3) | 616.5 (171.0) | 698.3 (148.9) |
+| Promotions; guard battles | 0.0; 0.2 | 0.0; 0.1 | 0.0; 0.0 | 0.0; 0.0 | **0.2**; 0.3 |
+| Post, workshop, infirmary | 2.2, 1.5, 1.5 | 2.1, 1.5, 1.5 | 2.2, 1.5, 1.5 | 2.3, 1.5, 1.4 | |
+| Gold on gear; forging and tempering | 249; **400** | 277; 72 | 227; 180 | 239; 141 | |
+| Recruits; tier-2 bought | 17.8; 0.7 | 16.8; 0.6 | 4.8; 0.6 | 4.9; 0.6 | 16.8 |
+| At the Source at 20 | 2 of 100, both at 18+ | none | 11 of 100, all at 18+ | 9 (step 02) | 3 of 100 |
+| Kit at 5 | all tier 1.0, 0 runes; forge-ready 0 of 84 | same | same | same | |
+| Kit at 10 | all tier 1.0, 0 runes; 0 of 38 | same | tier 1.0, 0.0–0.1 runes; 0 of 38 | same | 0 of 39 |
+| Kit at 15 | (4) fighter 2.1/0.3, archer 1.4/0.6, mage 1.0/0.0; forge-ready 1 of 4 (3.0, 3.0) | (4) 1.0, 0 runes; 0 of 4 | (12) 2.6/1.4, 2.4/2.3, 2.5/1.2; 8 of 12 (3.0 each) | (13) 2.3, 1.5, 1.7; 6 of 13 | (5) 2.4, 1.9, 2.3; 2 of 5 |
+| Kit at 20 | — | — | (2) 3.0 each; 2 of 2 | — | |
+| Wall | 79 s | 246 s | 82 s | 194 s | ~80 s |
+
+Win rate by threat, `long`: 7 0.837 (615), 9 0.483 (379), 12 0.586 (99), 15 0.571 (42), 18 0/2, 20 0/3. For `long-one`: 7 0.948, 9 0.888, 12 0.995, 15 0.968, 18 0/1, 20 6/11.
+
+C5 (report): `long` is within a tier at 5, and lags at 10 and 15. C6 walking is still unmet: `long` walks 706.9 days against `long-one`'s 616.2.
+
+**For step 06:** the vanguard-side meeting. It cannot be gated (`rl10` forms guards and promotes). The trial is above; the rule is in the execution record.
