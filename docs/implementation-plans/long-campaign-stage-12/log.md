@@ -220,3 +220,44 @@ Wall times: `long` 184 s and 158 s, `long-one` ≤ 145 s and 167 s. Trial 2 also
 ## Step 05 outcome
 
 Step 05 (gear tracks the expected kit): engineer opus, reviewer opus, verdict clean, 1 review round, three non-blocking fixes made. Commits `0413946` plus the close-out commit. Gates: `npm test` #306, build #307, the reviewer's `npm test` #313. The 50-campaign hash is identical. C5 at 10 is unmet by the gated levers; the user's decision sends the Old Quarry and higher-tier-first levers to step 06.
+
+## Step 06: the early figures and the guard
+
+2026-11-29, over `3fe54dc`. Label `s12-06`, logs `logs/s12-06-*`, seed 1.
+
+### The starting point (not a trial): the hand-offs landed
+
+Landed together, uncommitted while measured:
+- step 03's threat 7 and 9 fixes as its hand-off spells them (the Ogre Camp `[3, 3, 4, 4]`; the Spider Nest's Old Spider, `[3, 4, 4, 5, 5, 5]`; the Salamander Pool's Pool and Ember Salamanders, `[3, 3, 4, 4, 5]`);
+- step 04's vanguard-side meeting (in `decide`'s `start`, the vanguard answers a guard walking to meet it with a `meet` order of its own);
+- step 05's two gear levers: the Old Quarry's stone 2 → 6, and the post's buying rule the highest tier first, then the dearest grade (never a lower tier).
+
+| Run | one | company | rl10 | days (`one`) | dead (`one`) | oc9 | sn7k | sp7k | sn9k | sp9k | long (100) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Step 01 | 287 | 288 | 371 | 331 | 1.2 | 500 | 500 | 500 | 500 | 500 | 0 (728 days) |
+| `s12-06-start`, all the hand-offs | 287 | 287 | **344** | 331 | 1.2 | 442 | 490 | 463 | 485 | 397 | 0 (759 days) |
+| `s12-06-enc`, step 03's encounter fixes alone | | | **339** | | | | | | | | |
+
+- `one` and `company` barely move (the post ends at 1.1 in them: the quarry is held too little to matter, and tier 2 is never on sale).
+- **`rl10` falls 27, below its floor (370), and the encounter fixes alone cause it** (339; the gear levers give back about 5: post 2.1 → 2.3, tier 2 bought 0.2 → 1.5). `rl10`'s near-source campaigns fight the threat 7 and 9 spawns; with the fixes its win rate at 7 is 0.926 and at 9 0.445 (89 of 200).
+- The cells: `oc9`, `sp7k`, `sp9k` inside 300–475; `sn7k` 490 and `sn9k` 485 (`k`, below 500, as step 03's trial 2 measured).
+- `long` (report): Source 0, 759 days, 25.6 battles; promotions 0.3 (step 04's 0.0), guard battles 0.4; walking 708.3 (147.9 home); post, workshop 2.2, 1.5; tier 2 bought 3.1; forging and tempering 660 gold. **Kit at 5** (84): tier 1.0 each, 0 runes; **at 10** (25): fighter 1.0, archer 1.1, mage 1.0 (expected 3, so C5 wants 2: **unmet**); at 15 (3): 1.7, 2.0, 2.0. At the Source at 20: 2 of 100, both at 18+. Win rate at 9 0.365 (277 battles), 15 0.359.
+
+### T1 trials (over the starting point; 500 each)
+
+| Trial | Change | one | company | rl10 | days (`one`) | dead (`one`) | sg7 | sg10 | rl10 days; win rate at 7 / 9 | Kept |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| start | the hand-offs | 287 | 287 | **344** | 331 | 1.2 | (0) | (1) | 586; 0.926 / 0.445 (200) | — |
+| 1 | `BLIGHT_HORROR_STATS.maxHp` 63 → 72 | 226 | 230 | **342** | **331** | 1.2 | 0 | 0 | 588; 0.921 / 0.442 | no: `rl10` |
+| 2 | maxHp 63; `SPAWN_DIVISOR` 840 → 400 | 242 | 243 | **359** | **304** | 1.1 | (0) | (1) | 526; 0.931 / 0.419 (179) | no: `rl10` |
+| 3 | maxHp 66; `SPAWN_DIVISOR` 250 | 220 | 220 | **360** | 295 | 1.2 | 0 | 0 | 493; 0.966 / 0.546 (119) | no: `rl10` |
+
+Logs `logs/s12-06-t<N>-*`. Bracketed cells were not re-run (the Horror at 63, as at step 01). The standard cells were not run: no block or count at threats 1 to 5 changed (the Horror's block moves only `sg7` and `sg10`).
+
+Reading:
+- The Horror's hit points move `one` and `company` about 6.8 points a hit point and leave `rl10` where it is (342 against 344), as skill trees step 25 found: by level 10 a party outclasses the near Source. 72 is above the expected-kit yardstick's top for a level 1 block (69), so it would need a named exception; 66 is inside it.
+- `SPAWN_DIVISOR` brings the days into band (304 at 400, 295 at 250) and raises `rl10` (+15 at 400), but the gain stops there (360 at 250): more spawns at home give more experience and shorter campaigns, while the threat 7 and 9 spawns still decide `rl10`.
+- **`rl10`'s deficit comes from step 03's five threat 7 and 9 fixes** (339 with them alone, against 371; `s12-06-enc`). Every lever in decision 7's list either leaves `rl10` alone (the Horror) or lifts it by at most about 16 (the divisor). The early counts at threats 1 to 5 would lower it further.
+- Trial 3 has every early figure in band but `rl10` (one 220, company 220 at its floor, days 295, dead 1.2, SG7 0); SG10 is 0 (band "above 2", accepted at 1 before).
+
+**Stopped for the orchestrator after three trials (C8, decision 7).** Nothing is committed but this record. The code of trial 3 (the hand-offs, the Horror at 66, `SPAWN_DIVISOR` 250, and the tests and docs edited for the hand-offs; the refactor guard, policy snapshot and forecast fixture not yet re-recorded) is kept in `git stash` as "s12-06 trial 3 (uncommitted, stopped for the user)".

@@ -209,3 +209,10 @@ Only after the kept trial is final, and following `.claude/skills/yomi-balance/g
 - [ ] The index's step 06 row is "done" with its commits.
 
 ## 7. Execution record
+
+2026-11-29, engineer opus, over `3fe54dc`. **Stopped for the orchestrator after three T1 trials: `rl10` cannot be brought into 370–420 with decision 7's levers.** Figures and readings: `log.md` "Step 06".
+
+- Deferred changes: landed together as the starting point (step 03's threat 7 and 9 fixes; step 04's vanguard-side meeting; step 05's Old Quarry 2 → 6 and tier-first buying), with tests red then green for the meeting and the buying rule (`scripts/simulate.test.ts`), and the encounter tests, `docs/reference/game.md` and the manual's Salamander Pool line updated. Starting point: one 287, company 287, rl10 **344**; the five cells 442, 490, 463, 485, 397 (all below 500; `oc9`, `sp7k`, `sp9k` in 300–475, `sn7k`/`sn9k` `k` cells under 500). The encounter fixes alone give rl10 339 (`s12-06-enc`).
+- Trials: 1 Horror maxHp 72 (226, 230, 342); 2 divisor 400 (242, 243, 359; days 304); 3 maxHp 66 + divisor 250 (220, 220, 360; days 295).
+- C5 at mark 10 on `long` (start): tier 1.0–1.1 against the 2 required; unmet (25 campaigns reached 10).
+- Nothing committed but the record; the code of trial 3 is in `git stash` ("s12-06 trial 3 ..."). The refactor guard, the policy snapshot and the forecast fixture are not re-recorded; the 50-campaign check was not run (no final code). `npm test` on the starting-point code (runlog #315): 4 expected failures (the guard, the snapshot, the forecast fixture's `salamander_pool` 7, the routes test, which the stash adjusts).
