@@ -69,3 +69,7 @@ Cells that differ from stage 11's step-14 record (the verification commits above
 ### Gate
 
 `npm test`: runlog run for this step, 3056 passed, **1 failed, not this step's**: `scripts/records.test.ts` "gives each unfinished record a small State section and a Decision log": `docs/features/long-campaign-stage-11.md: 8441 bytes (limit 8000)`. It fails the same without this step's edit (the file is not touched here). `scripts/claudeMd.test.ts` (the skill-file caps) passes with `bands.md` at 7,958 bytes.
+
+## Step 01 outcome
+
+Step 01 (the stage's baseline): engineer sonnet, reviewer sonnet, verdict clean, 1 review round, no findings. Commits `e0fa3d8`, `00e4c57`. Gate: `npm test` runlog #273 at `fe32ba4`.

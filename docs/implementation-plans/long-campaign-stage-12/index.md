@@ -121,7 +121,7 @@ One change set, its measures run by one `yomi-measure` brief, its figures in `lo
 
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Status |
 | --- | --- | --- | --- | --- | --- |
-| 01 | [The stage's baseline](01-baseline.md) | 50-check hash; `one`, `company`, `rl10`; `long`, `long-one`, `long --waiting` (100); the C1 sweep and band-end cells; `bands.md` codes; no code change | — | sonnet / sonnet | done (e0fa3d8; `npm test` red on a stage-11 record cap, see its record) |
+| 01 | [The stage's baseline](01-baseline.md) | 50-check hash; `one`, `company`, `rl10`; `long`, `long-one`, `long --waiting` (100); the C1 sweep and band-end cells; `bands.md` codes; no code change | — | sonnet / sonnet | done (e0fa3d8) |
 | 02 | [The yardstick from expected kit, and the Source-level record](02-yardstick.md) | C2, C3; exceptions named; play unchanged | 01 | opus / opus | pending |
 | 03 | [The three in-play fights](03-in-play-fights.md) | `yd15`, `ew18`, `cu18` inside 300–475; no C1 cell at 500 (`fh18k`); every C1 cell inside or reported; snapshot | 02 | opus / opus | pending |
 | 04 | [One simulator policy](04-one-policy.md) | C4: roles and the home-visit order, conflicts resolved, gated; `long` kit lines | 02 | opus / opus | pending |

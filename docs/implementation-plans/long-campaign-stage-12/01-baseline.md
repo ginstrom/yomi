@@ -179,3 +179,5 @@ Estimated total: about 15–25 minutes (the long runs at stage 11's length, plus
 - Stage 11's step-14 `long` figure (739 days) and some ring cells are older than its verification commits (`3883acf`, `6cda296`); the baseline is the code now (728 days; bw12 473, cu15 381, lc18 439, lc17 484, lc20 309, bw14 341, bw11 425, cu14 389, cu18 500).
 - The session was lost mid-run (machine restart); `long-one` and every later run were redone in full. `rl10` took 2963 s under load.
 - `npm test` fails one test not from this step: `scripts/records.test.ts` (`docs/features/long-campaign-stage-11.md` is 8,441 bytes, limit 8,000). runlog #272 (3056 passed). Needs an owner decision; not fixed here.
+
+**Review round 1:** verdict clean, no findings. `npm test` green at `fe32ba4` (runlog #273) after the coordinator trimmed the stage-11 record; the one red test noted above is resolved.
