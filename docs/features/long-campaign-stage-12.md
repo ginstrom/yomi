@@ -8,12 +8,12 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase planning · Next action: planner (opus) writes the plan from the stage design.
+- Slug `long-campaign-stage-12` · Phase implementation, step 01 · Next action: step 01 (baseline) engineer running; then its review, then step 02.
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
 - Links: plan `docs/implementation-plans/long-campaign-stage-12/index.md`; history `.../log.md`; status thread C0CMCLX2G8G, ts "1795853842.697339", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795853842697339
-- Open questions: none yet.
-- Tiers: planner opus.
+- Open questions: none (Q1–Q9 answered 2026-11-28: plan defaults).
+- Tiers (engineer / reviewer), the planner's: 01 sonnet / sonnet; 02–07 opus / opus; 08 sonnet / opus; 09 opus / sonnet→ raise reviewer to opus (reviewers at least match); 10 sonnet / opus. Planner opus. No escalations.
 - Carried from stage 11: run npm with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; sprite tool `/Users/ryan/.local/bin/sprite`; 50-check 1e85d023… (schema 27); SAVE_VERSION 36. Stage 11 also left: market income, spend order, the recorded band misses (bands.md "Now" and stage 11's `log.md`). Follow-ups outside the stage: `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs.
 - Checkpoints to the user: any band or in-play threat (7, 9, 12, 15, 18 in 300–475) still out after three trials; the guard or 50-check moving.
 
@@ -24,3 +24,9 @@
 | 2026-11-28 | Start stage 12 with the four listed retune targets | user | — | Stage 11 merged |
 | 2026-11-28 | Skip architecture and design; the stage design is the approved design | orchestrator | new design | Marked ready for planning; precedent stages 2–11 |
 | 2026-11-28 | Own branch `long-campaign-stage-12` off main | orchestrator | — | One branch per stage (role notes) |
+| 2026-11-28 | Plan Q1: early figures are above their bands; lower them into band (harder early campaign) | user | raise the bands; leave accepted | Request said "below"; bands.md shows above |
+| 2026-11-28 | Plan Q2: tuning trials at 100 long campaigns; the headline once at 500 on seeds 1 and 2; a run past 60 min comes back | user | all at 100; all at 500 | Speed with a precise final figure |
+| 2026-11-28 | Plan Q3: re-record the guard and 50-check once, in step 06; levers Horror HP, SPAWN_DIVISOR, early counts; stop for the user if one, company and rl10 can't all be in band in three trials | user | let rl10 fall | rl10 at 371 against 370 |
+| 2026-11-28 | Plan Q6: the play script is an agent driving the game with Playwright, to at least ring 12 | user | user plays; both | Stage 11 precedent |
+| 2026-11-28 | Plan Q4, Q5, Q7, Q8, Q9: planner defaults stand | orchestrator | — | Asked the user the four that change scope; these follow the plan's contracts |
+| 2026-11-28 | Step 09 reviewer opus, not sonnet | orchestrator | sonnet | A reviewer at least matches its engineer |
