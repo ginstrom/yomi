@@ -163,3 +163,19 @@ Estimated total: about 15–25 minutes (the long runs at stage 11's length, plus
 - [ ] `npm test` passes (runlog ID); committed as "Stage 12 step 01: the stage's baseline"; index status `done` with the commit.
 
 ## 7. Execution record
+
+2026-11-28, engineer (sonnet). Figures and tables: `log.md`, "Step 01: the stage's baseline".
+
+**Done:** `bands.md` carries the twelve new cell codes, their measure names and `sweep` (7,958 of 8,000 bytes; ring-cell "Now" figures folded into one line to fit). Everything measured, one run at a time, logs `logs/s12-01-*`. No code change.
+
+**Baseline for stage 12 (seed 1):**
+- 50-campaign hash `1e85d023...ed216`, identical (26 of 50).
+- `one` 287 (331 days, 18.8 battles, 1.2 dead); `company` 288; `rl10` 371 (541 days): all equal to stage 11.
+- `long` (100): Source 0, fell 100, 728 days, 26.5 battles; kit tier 1.0 and 0 runes at 5, 10, 15; none forge-ready; walking 666.9 days. `long-one`: Source 3, 706 days, 28.2 battles, walking 616.5 (so the walking target is unmet), kit at 15 fighter tier 2.3. `long --waiting`: headline equal to `long`; "waiting earns less" (1.7 against 0.9 a day).
+- C1: 300-475 inside: wp7 319, wr7 463, oc7 405, wp9 358, wr9 326, wy9 312, wy12 399, bw12 473, bl12 445, hg15 400, go15 366, cu15 381, yd18 396, lc18 439, sgk20 445. At 500: sn7k, sp7k, oc9, sn9k, sp9k, cu18, fh18k. Above: bco9k 499, hg12 495, yd15 491, fh15k 477, ew18 482. Below: bc7k 225, bco12k 254.
+- Standard cells equal "Now".
+
+**Deviations and for later steps:**
+- Stage 11's step-14 `long` figure (739 days) and some ring cells are older than its verification commits (`3883acf`, `6cda296`); the baseline is the code now (728 days; bw12 473, cu15 381, lc18 439, lc17 484, lc20 309, bw14 341, bw11 425, cu14 389, cu18 500).
+- The session was lost mid-run (machine restart); `long-one` and every later run were redone in full. `rl10` took 2963 s under load.
+- `npm test` fails one test not from this step: `scripts/records.test.ts` (`docs/features/long-campaign-stage-11.md` is 8,441 bytes, limit 8,000). runlog #272 (3056 passed). Needs an owner decision; not fixed here.
