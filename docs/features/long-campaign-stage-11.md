@@ -4,9 +4,7 @@
 
 - Request (user's words):
   > Merge PR #12 (stage 10), then start stage 11, the high roster. [...] Its design, docs/designs/long-campaign/stage-11-high-roster.md, is marked "ready for planning". It covers ogres, wyverns, wights, basilisks, giants, golems, cultists, dragons, the lich, the elder wyrm, and the Source rebuilt at 20, each with a sprite. Stage 11 picks up two things stage 10 left for it. The trophies table is empty until then, and the Source Guardians stay capped at level 6 until then.
-- Slug `long-campaign-stage-11` · Phase done, merged · PR https://github.com/ginstrom/yomi/pull/13 merged by the user 2026-11-28 08:13 UTC (main 3ee8acd). Next action: stage 12 (the retune). This record's last two commits (7d5c8fa and the merge note) are not on main; carry them to the stage-12 branch. pr-reviewer verdict ready at b4f1d4a: npm test #269, build #265, browser #270, assets pass; CRISP 2 doc fixes (b4f1d4a), 3 dismissed; record .git/pr-review/long-campaign-stage-11.md.
-- Fixes re-review (opus) at 458d311: code correct (#253, build #254); blocker BW12 483 'accepted' without a decision (→ user: three trials); 3 cleanups done b72acd7–36d3573 (#255). QA re-check pass (5/5). BW tuning 6cda296 (bw11 425, bw12 473, bw14 341), review clean (#261); its doc nits 67d9b41; npm test #263 at 67d9b41, build #258, e2e battle #260, debug #259.
-- Verification at 8248f10: overall review clean (#230, build #231); QA pass, 2 minor; simulated user (e2e driver) goals met. Fixes 1–9 a9f7eee–03321ae (opus engineer); retune kept lc18 439, lc20 309; cu18 500 after three trials, recorded for stage 12. Guard and 50-check unmoved.
+- Slug `long-campaign-stage-11` · Phase done, merged · PR https://github.com/ginstrom/yomi/pull/13 merged by the user 2026-11-28 08:13 UTC (main 3ee8acd). Next action: stage 12 (the retune). pr-reviewer verdict ready at b4f1d4a: npm test #269, build #265, browser #270, assets pass; CRISP 2 doc fixes (b4f1d4a), 3 dismissed; record .git/pr-review/long-campaign-stage-11.md.
 - Branch `long-campaign-stage-11` off main c138d83. Path: stage design approved; straight to planning.
 - Links: design `docs/designs/long-campaign/stage-11-high-roster.md`; plan `docs/implementation-plans/long-campaign-stage-11/index.md`; history `.../log.md`; status thread C0CMCLX2G8G, ts "1795693090.979109", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795693090979109
 - Open questions: none.
@@ -15,7 +13,7 @@
 - Follow-ups outside the stage: `stopVoice` fade race (`src/scenes/soundPlayer.ts`); battle e2e A9 order-dependent. A closed lid hangs browser runs.
 - Run npm with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`. Sprite tool: `/Users/ryan/.local/bin/sprite`.
 - Checkpoints to the user: an in-play threat (7, 9, 12, 15, 18) outside 300–475 after three trials; the guard or 50-check moving.
-- Stage 12 (the retune) owns: early figures (288/289), gear lag, the Source at 1/100, market income, spend order, recorded band misses.
+- Stage 12 (the retune) owns: early figures, gear lag, the long run's Source, market income, spend order, band misses. Verification history: `log.md`.
 
 ## Decision log
 
