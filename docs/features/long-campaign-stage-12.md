@@ -8,7 +8,7 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase implementation, step 03 · Next action: step 03 (the in-play fights) engineer, opus.
+- Slug `long-campaign-stage-12` · Phase implementation, step 03 · Next action: step 03 review (opus) of f130a70; then the same engineer runs hg12 trials with any findings; step 06 takes the five early 500s.
 - Gates: step 01 review clean at fe32ba4 (npm test #273). Step 02 review clean at 11b4ea4 (npm test #274, load timeouts #276 re-run green #278/#279, build #277); fixes 61d0c80 (#280).
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
@@ -31,3 +31,6 @@
 | 2026-11-28 | Plan Q6: the play script is an agent driving the game with Playwright, to at least ring 12 | user | user plays; both | Stage 11 precedent |
 | 2026-11-28 | Plan Q4, Q5, Q7, Q8, Q9: planner defaults stand | orchestrator | — | Asked the user the four that change scope; these follow the plan's contracts |
 | 2026-11-28 | Step 09 reviewer opus, not sonnet | orchestrator | sonnet | A reviewer at least matches its engineer |
+| 2026-11-28 | Step 03: oc9, sn7k, sp7k, sn9k, sp9k (500) fold into step 06, starting from step 03's trial-2 fixes | user | accept at 500 | Their fixes move rl10, which only step 06 may move |
+| 2026-11-28 | Step 03: hg12 (in play, 495, carried from stage 11) gets up to three trials in step 03; still out → user | user | leave for step 07; accept | Same rule as the other in-play cells |
+| 2026-11-28 | hg12 trials wait for step 03's review to finish | orchestrator | run alongside | One working tree; simulator runs must not overlap |
