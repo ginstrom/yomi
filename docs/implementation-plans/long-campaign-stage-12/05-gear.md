@@ -134,3 +134,14 @@ Each trial: one change set, then one `yomi-measure` brief: `long` (100, `--log n
 - [ ] The index's step 05 row: status and commits.
 
 ## 7. Execution record
+
+### Round 1 (engineer, opus), 2026-11-29
+
+- **Binding constraint** (`log.md` "Step 05"): at level 10 no campaign has a level 4 workshop; stone (the Old Quarry alone, a home site), the post's dearest-item buying rule and rare home visits hold the kit at tier 1. All three reach the early campaign.
+- **Trial 1, kept:** `RESOURCE_YIELDS` 2 → 4 for the six `NEVER_SOLD` forge materials' outer sites (ironwood, which sells, stays 2). Test first: `src/game/territory.test.ts` "each yield their amount…" red, then green. Gated: the 50-campaign hash `1e85d023…ed216` **identical**; 20 `rl10` campaigns from seed 1 `6d757e57…`, byte-identical to step 04's. `long`: kit lines unchanged, forging gold 400 → 459; `long-one`: 14 at 15 (12).
+- **Trial 2, reverted, for step 06:** the Old Quarry 2 → 6. Mark 10 unmoved; `long-one` at 15 2.7–2.9; the 50-check moves (`723fd70b…`).
+- **No third trial:** forge and temper costs act only from a level 4 workshop, so they cannot reach mark 10. C5 at 10 is handed to step 06 and the orchestrator (`log.md`).
+- `forgeErrand`'s choice: the workshop is still raised before forging; the doc comment says why.
+- Docs: `levers.md` gear bullet, `bands.md` "Now" (long line), `docs/reference/simulator.md` (a gear paragraph in the tuner section), `docs/reference/game.md` (the outer yields).
+- Verification: `npx vitest run src/game/territory.test.ts` 26 passed; `npm test` runlog #306 (3069 passed, the guard green and unedited); `npm run build` #307 exit 0; `src/engine/policies.test.ts` 100 passed, unchanged.
+- Measures: `yomi-measure` `s12-05-t1` and `s12-05-t2` (`long`, `long-one`, 100 each). Diagnostics with a scratch harness and scratch policy code, reverted, not in the tree.

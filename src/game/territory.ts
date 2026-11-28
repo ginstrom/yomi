@@ -73,14 +73,15 @@ const RESOURCE_YIELDS: Record<string, { material: Material; amount: number }> = 
   salt_flats: { material: 'salt', amount: 2 },
   copper_pit: { material: 'copper', amount: 2 },
   crystal_cave: { material: 'crystal', amount: 2 },
-  // The outer rings' (stage 9).
+  // The outer rings' (stage 9). The forge's materials yield 4 (stage 12 step 05, gear §6's first lever): they raise
+  // the workshop past 3 and forge tiers 3 to 5, which the early campaign never reaches; ironwood, which sells, keeps 2.
   ironwood_grove: { material: 'ironwood', amount: 2 },
-  mithril_lode: { material: 'mithril', amount: 2 },
-  elder_grove: { material: 'elderwood', amount: 2 },
-  adamant_deep: { material: 'adamant', amount: 2 },
-  wyrmwood_thicket: { material: 'wyrmwood', amount: 2 },
-  fallen_star: { material: 'starmetal', amount: 2 },
-  heartwood: { material: 'heartwood', amount: 2 },
+  mithril_lode: { material: 'mithril', amount: 4 },
+  elder_grove: { material: 'elderwood', amount: 4 },
+  adamant_deep: { material: 'adamant', amount: 4 },
+  wyrmwood_thicket: { material: 'wyrmwood', amount: 4 },
+  fallen_star: { material: 'starmetal', amount: 4 },
+  heartwood: { material: 'heartwood', amount: 4 },
 }
 
 /** The encampment and the resources: what the party holds and loses (a trade partner is neither). */

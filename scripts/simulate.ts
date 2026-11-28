@@ -940,8 +940,9 @@ export function forgeChoice(game: GameState, party: Expedition, member: number, 
  * (one of a higher tier than worn), at least one. Never below a level 4
  * workshop, which the early campaign (`--near-source`) never reaches. The
  * visit raises the workshop before it forges (`visitFacilities` item 4), which
- * can spend the gold this priced, so the walk home may forge nothing: a
- * choice left to step 05's tuning.
+ * can spend the gold this priced, so the walk home may forge nothing. Kept so
+ * (step 05): the raise needs the next tier's metal and opens that tier to the
+ * forge, and in the long run a level 4 workshop is rarely reached at all.
  */
 export function forgeErrand(game: GameState, party: Expedition, leadResistance: number): boolean {
   if (game.world.workshop < FORGE_LEVEL[3]) return false

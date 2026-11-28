@@ -129,16 +129,20 @@ describe('the outer rings\' sites (stage 9)', () => {
     for (const id of Object.keys(OUTER)) expect(world.held, id).not.toContain(id)
   })
 
-  it('each yield 2 of their material on a yield day while held on clean land', () => {
+  // Stage 12 step 05: the forge's materials (never sold) yield 4, ironwood (sold, so it reaches the early campaign) 2.
+  const AMOUNT: Record<string, number> = { ironwood_grove: 2 }
+
+  it('each yield their amount of their material on a yield day while held on clean land', () => {
     for (const [id, material] of Object.entries(OUTER)) {
+      const amount = AMOUNT[id] ?? 4
       const { game, world } = solo(1)
       const far = site(world, id)
       world.held = [ENCAMPMENT_ID, id]
       setLevel(world, far, 0)
       world.turn = YIELD_DAYS
       const events = updateTerritory(world, presences(game.parties)).filter((e) => e.type === 'yield' && e.site === id)
-      expect(events, id).toEqual([{ type: 'yield', site: id, name: far.name, material, amount: 2 }])
-      expect(world.stock[material], id).toBe(2)
+      expect(events, id).toEqual([{ type: 'yield', site: id, name: far.name, material, amount }])
+      expect(world.stock[material], id).toBe(amount)
     }
   })
 })

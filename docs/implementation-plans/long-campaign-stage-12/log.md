@@ -198,3 +198,21 @@ C5 (report): `long` is within a tier at 5, and lags at 10 and 15. C6 walking is 
 ## Step 04 outcome
 
 Step 04 (one simulator policy): engineer opus, reviewer opus, verdict clean, 1 review round, four non-blocking fixes made. Commits `b28f7c8`, `c0dfa49`, plus the close-out commit. Gates: `npm test` #302, #303, the reviewer's #304; after the fixes, `simulate.test.ts` #305. The 50-campaign hash is identical, and the full 500 `rl10` is byte-identical to step 01's. The vanguard-side meeting is deferred to step 06.
+
+## Step 05: gear tracks the expected kit
+
+2026-11-29, code over `237e9db`. Label `s12-05`, logs `logs/s12-05-*`. C5 needs, on `long` (100), main-hand tier ≥ 1 at 5 (84 campaigns) and ≥ 2 at 10 (38); 15 (4–5 campaigns) is below the 10-campaign floor.
+
+**The binding constraint (traced, scratch harness over `startCampaign`/`playRound`, seed 1, 100 long campaigns, no tracked file).** At the moment the vanguard's lowest level reaches 10: post at 1 in 23 of 38, 2 in 8, 3 in 6, 4 in 1; workshop 1–3, never 4; stone ever in the stock in 19 of 38; 149 gold; 161 days since the last home visit. So it is not workshop 4's mithril, forging gold or `FORGE_MATERIAL` (none acts before a level 4 workshop, which no campaign has at 10); it is (1) **stone**, whose only source is the Old Quarry, a home-country site (threat ≤ 5) held 24% of the long run's days, and held in the early campaign too (10% of days at rl7, 27% at rl10); (2) **the buying rule**: the post's dearest affordable item wins, and tier 1 grade 3 (8 × price) outprices tier 2 at grade 1–2 (2.5 and 7.5 ×), so tier 2 is bought only at grade 3 (0.7 a campaign); (3) **visits**: the vanguard goes home only on the hall or forge errand. Diagnostics (same harness, scratch code, reverted): the post at 4 from the start (`--trading-post 4`) gave tier 1.16 at 10 (68 campaigns); adding a home errand to buy tier 2 gave 1.22 (73); adding tier-first buying gave **1.54** (70), still short of 2 (15: 1.94, 2.72, 2.49 against 3).
+
+| Trial | Change | `long` Source; days; battles | Kit at 5 / 10 / 15 (`long`) | Forging gold; post, workshop | `long-one` Source; days | `long-one` kit at 15 | Early game | Kept |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| step 04 | — | 0; 776; 27.4 | 1.0 / 1.0 / 2.1, 1.4, 1.0 (4) | 400; 2.2, 1.5 | 6; 703 | 2.6, 2.4, 2.5 (12; 8 forge-ready) | — | — |
+| 1 | `RESOURCE_YIELDS` 2 → 4 for the six never-sold forge materials' sites (mithril, elderwood, adamant, wyrmwood, starmetal, heartwood); ironwood (sold) 2 | 1; 776; 27.3 | 1.0 / 1.0 / 2.1, 1.4, 1.0 (4) | 459; 2.2, 1.5 | 5; 722 | 2.6, 2.5, 2.5 (14; 10) | 50-check identical; 20 `rl10` `6d757e57…` (= step 04's) | **yes** (gated; small) |
+| 2 | trial 1 + Old Quarry stone 2 → 6 (ungated, measured for step 06) | 1; 893; 29.6 | 1.0 / 1.0 / 2.9, 2.5, 2.3 (5) | 812; 2.4, 1.7 | 13; 786 | 2.9, 2.8, 2.7 (18; 16) | 50-check **moved** (`723fd70b…`, 26 of 50 and 325 days as before) | no, reverted: to step 06 |
+
+Wall times: `long` 184 s and 158 s, `long-one` ≤ 145 s and 167 s. Trial 2 also: gold from sales 796 → 1262, tier 2 bought 1.2, walking 814.0 (152.1 home), `At the Source at 20` 4 of 100 (`long-one` 18), win rate at 12 0.39 (63 → 220 battles).
+
+**C5: not met at 10**, and no gated lever reaches it: every gate (the level 4 workshop) lies beyond mark 10. No third trial: the remaining lever, forge and temper costs for tiers 3–5, acts only from a level 4 workshop too, so it cannot move mark 10 either.
+
+**For step 06** (each reaches the early campaign): the Old Quarry's yield (trial 2: mark 15 to within a tier on `long-one`, mark 10 unmoved, the long run 117 days longer); the buying rule's tier preference and a home errand to buy (the diagnostic: 1.54 at 10 even with the post at 4 from the start), which are policy (C4) changes for the orchestrator; or reading C5 at 10 as out of reach for the user. `forgeErrand`'s open choice (step 04): kept as is, the workshop raised before forging, recorded in its doc comment.
