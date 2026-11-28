@@ -127,3 +127,48 @@ Steps 02–05: the refactor guard unedited and green; the 50-campaign hash ident
 - [ ] Committed ("Stage 12 step 02: the yardstick from expected kit and the Source-level record"); the index's task table updated with status and commits.
 
 ## 7. Execution record
+
+2026-11-28, engineer (model unset). Code commit `9b29cc0`.
+
+**What changed.** `KITTED_FIGHTER_GROWTH` re-measured by `kittedFighterRow` at every level 1 to 20; kept as 12 rows, `[1,65,35,11.5] [4,81,53,11.5] [5,83,59,15.5] [8,89,77,15.5] [9,96,83,18.5] [10,98,89,18.5] [12,102,101,18.5] [13,104,107,21.5] [15,105,119,21.5] [16,105,125,21.5] [17,115,131,28.5] [20,115,149,28.5]`. Rows 5, 10, 15, 20 are unchanged (`expectedKit` has not changed since stage 11).
+
+**Deviation (allowed by §4.1): extra rows at both ends of each tier.** The damage column steps at each tier change (11.5, 15.5, 18.5, 21.5, 28.5) and the hit column jumps at 9 and 17. Interpolating across a tier change misjudged some native levels badly. With rows only at 1/5/10/15/20, level 4 (the Giant Spider) would read 14.5 damage against the true 11.5, and level 17 (the Blight Lich) 24.3 damage and 109 to hit against 28.5 and 115. A new test (`scripts/simulate.test.ts`) checks that interpolation stays within 1.5 to hit, 1 hit point and 0.1 damage of `kittedFighterRow` at every level 1 to 20.
+
+**Every kind on `'expected'`.** `encounters.test.ts` holds all 22 kinds to `foeYardstick(native, 'expected')` and has one `EXCEPTIONS` table. `STAGE_11_KINDS` and `STAGE_11_EXCEPTIONS` are removed; no other test used them.
+
+| Kind (native) | ac | toHit | maxHp | meanDamage |
+| --- | --- | --- | --- | --- |
+| goblin (1) | 15 [10-30] in | 70 [80-100] out | 12 [34.5-69] out | 4.5 [3.5-5.8] in |
+| kobold (1) | 20 in | 65 out | 7 out | 3.5 in |
+| shaman (1) | 10 in | 50 out | 10 out | 5 in |
+| horror (1) | 15 in | 70 out | 63 in | 18 out |
+| hobgoblin (1) | 10 in | 70 out | 16 out | 6.5 out |
+| troll (1) | 10 in | 65 out | 16 out | 9 out |
+| armored_troll (1) | 5 **out (new)** | 65 out | 18 out | 9 out |
+| giant_spider (4) | 25 [26-46] **out (new)** | 80 in | 20 [34.5-69] out | 11 [5.3-8.8] out |
+| salamander (5) | 30 [28-48] in | 85 in | 26 [46.5-93] out | 6.5 [5.9-9.8] in |
+| wolf (6) | 40 [30-50] in | 85 in | 55 [46.5-93] in | 10 [6.5-10.8] in |
+| worg_rider (7) | 44 [32-52] in | 85 in | 80 [46.5-93] in | 11 [7.1-11.8] in |
+| ogre (7) | 34 in | 85 in | 90 in | 11 in |
+| wyvern (9) | 50 [41-61] in | 100 in | 56 [55.5-111] in | 11.5 [8.3-13.8] in |
+| barrow_wight (11) | 54 [45-65] in | 95 in | 66 [55.5-111] in | 12 [9.5-15.8] in |
+| basilisk (11) | 46 in | 95 in | 110 in | 14 in |
+| hill_giant (12) | 48 [47-67] in | 95 in | 100 [55.5-111] in | 13.5 [10.1-16.8] in |
+| stone_golem (14) | 50 [49.5-69.5] in | 95 in | 120 [64.5-129] in | 14.5 [11.3-18.8] in |
+| blight_cultist (14) | 52 in | 100 in | 76 in | 17 in |
+| young_dragon (15) | 58 [50-70] in | 100 in | 125 [64.5-129] in | 18 [11.9-19.8] in |
+| blight_lich (17) | 62 [60-80] in | 100 in | 110 [85.5-171] in | 17 [13.1-21.8] in |
+| elder_wyrm (18) | 76 [60-80] in | 115 out | 185 [85.5-171] out | 22 [13.7-22.8] in |
+| source_horror (20) | 80 [60-80] in | 125 out | 171 [85.5-171] in | 19 [14.9-24.8] in |
+
+The early kinds' (threats 1 to 5) exceptions are all marked "tuned to the user's early bands" (Q4). Two are new against the bare table: armored_troll `ac` (its armour is resistance 5, not armour class) and giant_spider `ac` (25 against a range starting at 26). The others are the bare table's and keep their specific causes. The stage 11 exceptions are unchanged (elder_wyrm toHit and maxHp, source_horror toHit). **No far kind moved outside the yardstick, and none came inside**, so step 03 and step 07 get no new candidates from this step. No stat block changed: the `combat.ts` diff is the table and doc comments only.
+
+**C3.** `CampaignRecord.sourceLowestLevel?` is set in `fightAt` before the battle, at most once, for the vanguard at `source_guardians` with threat above `NEAR_SOURCE.threat` (5). `sourceLevelLine(records, readyLevel)` builds the line, which prints after `Levels at the end`. Three tests cover it: the field is set at the pre-fight level and only once, it is absent at threat 5 and for a guard, and the line's text (null when no record has the field). Docs updated: `running.md`, `docs/reference/simulator.md`, `docs/reference/battle.md`, `src/combat/CLAUDE.md`, `yomi-add-content/foe.md`, `docs/reference/game.md`.
+
+**Verification.** Every command ran at the code now committed as `9b29cc0`.
+- `npm test`, runlog #274: 3061 passed. The refactor guard and the policy snapshot pass, both unedited.
+- `npm run build`, runlog #275: passed.
+- 50-campaign check: `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216`, **identical**; 26 of 50, 325 days, 18.9 battles; no Source line (`--near-source`).
+- `yomi-measure`, run on `9b29cc0`:
+  - `long` (100, seed 1, `--log none`): byte-identical to `s12-01-long.txt`; no Source line printed, because no campaign reached the far Source (147 s).
+  - An extra `long-one` was run so the line would show printing. It is identical to step 01 apart from the new line, `At the Source at 20: 9 of 100 campaigns fought it, 9 with the lowest level at 18 or more (lowest 18.0 on average)` (116 s).

@@ -73,3 +73,12 @@ Cells that differ from stage 11's step-14 record (the verification commits above
 ## Step 01 outcome
 
 Step 01 (the stage's baseline): engineer sonnet, reviewer sonnet, verdict clean, 1 review round, no findings. Commits `e0fa3d8`, `00e4c57`. Gate: `npm test` runlog #273 at `fe32ba4`.
+
+## Step 02: the yardstick and the Source-level record
+
+2026-11-28, code `9b29cc0`. No play moved.
+
+- **50-campaign check:** `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216`, **identical**.
+- **`long` (100, seed 1):** byte-identical to step 01's `long` (`logs/s12-02-long.txt` against `s12-01-long.txt`). No C3 line: 0 of 100 campaigns fought the far Source, so M = 0 and K and the mean are not printed.
+- **`long-one` (100, `--parties 1`):** identical to step 01 but for the new line. `At the Source at 20: 9 of 100 campaigns fought it, 9 with the lowest level at 18 or more (lowest 18.0 on average)`: M 9, K 9, mean 18.0.
+- **Yardstick (S12-R1):** every kind is on `'expected'`. The new exceptions are armored_troll ac and giant_spider ac (early kinds, "tuned to the user's early bands"). No far kind is newly outside. The per-kind table is in `02-yardstick.md`'s execution record.
