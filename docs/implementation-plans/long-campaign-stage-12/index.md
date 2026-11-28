@@ -126,7 +126,7 @@ One change set, its measures run by one `yomi-measure` brief, its figures in `lo
 | 03 | [The three in-play fights](03-in-play-fights.md) | `yd15`, `ew18`, `cu18` inside 300–475; no C1 cell at 500 (`fh18k`); every C1 cell inside or reported; snapshot | 02 | opus / opus | in progress: kept change committed; `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` at 500 brought to the orchestrator (they move `rl10`) |
 | 04 | [One simulator policy](04-one-policy.md) | C4: roles and the home-visit order, conflicts resolved, gated; `long` kit lines | 02 | opus / opus | pending |
 | 05 | [Gear tracks the expected kit](05-gear.md) | C5 met on `long` (100) by the economy levers (decision 6) | 04 | opus / opus | pending |
-| 06 | [The early figures and the guard](06-early-figures.md) | `one`, `company` in band, `rl10` held; deferred ungated policy changes; guard and 50-check re-recorded | 05, 03 | opus / opus | pending |
+| 06 | [The early figures and the guard](06-early-figures.md) | `one`, `company` in band, `rl10` held; deferred ungated policy changes, and step 03's threat 7 and 9 fixes (`oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k`; the user's decision); guard and 50-check re-recorded | 05, 03 | opus / opus | pending |
 | 07 | [The long-campaign retune](07-long-retune.md) | `long` (100) toward 2 in 3 with C6's secondaries, the design's levers in order | 06 | opus / opus | pending |
 | 08 | [The headline and the secondary measures](08-headline.md) | C6 in full: `long` 500 seeds 1 and 2, the rest; `bands.md` "Now" | 07 | sonnet / opus | pending |
 | 09 | [The play script](09-play.md) | A campaign to the threat-12 ring in the game; notes on pacing, company, economy, blight, gear | 07 | opus / sonnet | pending |

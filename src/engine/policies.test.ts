@@ -1111,7 +1111,7 @@ describe('policies', () => {
     expect(isPolicyName('toString')).toBe(false)
   })
 
-  describe('the choices of today’s encounters (a snapshot, re-recorded in skill trees step 13 when heroes and bandits learned techniques, in step 16 when a technique came to be weighed by the blows that fit this turn and the Captain took Pin before Heavy Hand, in step 28 when nodes came to cost perk points and the heroes and bandits to save for them, and in step 30 when the knight, swordmaster and evoker_healer plans moved and the bandits at threat 4 went back to plain gear; and in long-campaign stage 9 step 01, when the Bandit Company and Freebooter Host came and the Spider Nest’s, Salamander Pool’s and Source’s bands widened, and in its step 09, when the Source’s guardians were raised to level 6 at most; and in long-campaign stage 10 step 02, when bandits from threat 9 took tiers 3 to 5; and in long-campaign stage 11 step 08, when ring 7’s wolves, worg riders and ogres came: their encounters’ lines added after the rest, every earlier line unchanged; and in long-campaign stage 11 step 09, when the Wyvern Roost came: its lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 10, when ring 12’s wights, basilisks and giants came: their encounters’ lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 11, when ring 15’s golems, cultists and young dragons came: their encounters’ lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 12, when the Blight Lich’s Court and the Elder Wyrm came: their lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 13, when the Source’s guardians at 20 became the Blight Horror and two cultists: the source_guardians lines above threat 5 only, every other line unchanged; and in long-campaign stage 11’s verification, when the Barrow Wights’, Blight Cult’s and Lich’s Court’s back rank stepped to column 10 so that no foe’s sprite hides another’s nameplate: those three encounters’ lines only, every other line unchanged; and in that verification’s tuning, when the Lich’s Court’s casters stood in column 9 and its wights in column 7: the blight_lich_court lines only; and when the Barrow Wights took that placement and a Grave Robber at 11: the barrow_wights lines only; and in long-campaign stage 12 step 03, when the Blight Cult took a sixth at 18 and the Freebooter Host a sixth from 18: those slices only, every other line unchanged, the Young Dragon’s piercing moving no choice)', () => {
+  describe('the choices of today’s encounters (a snapshot, re-recorded in skill trees step 13 when heroes and bandits learned techniques, in step 16 when a technique came to be weighed by the blows that fit this turn and the Captain took Pin before Heavy Hand, in step 28 when nodes came to cost perk points and the heroes and bandits to save for them, and in step 30 when the knight, swordmaster and evoker_healer plans moved and the bandits at threat 4 went back to plain gear; and in long-campaign stage 9 step 01, when the Bandit Company and Freebooter Host came and the Spider Nest’s, Salamander Pool’s and Source’s bands widened, and in its step 09, when the Source’s guardians were raised to level 6 at most; and in long-campaign stage 10 step 02, when bandits from threat 9 took tiers 3 to 5; and in long-campaign stage 11 step 08, when ring 7’s wolves, worg riders and ogres came: their encounters’ lines added after the rest, every earlier line unchanged; and in long-campaign stage 11 step 09, when the Wyvern Roost came: its lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 10, when ring 12’s wights, basilisks and giants came: their encounters’ lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 11, when ring 15’s golems, cultists and young dragons came: their encounters’ lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 12, when the Blight Lich’s Court and the Elder Wyrm came: their lines added after those, every earlier line unchanged; and in long-campaign stage 11 step 13, when the Source’s guardians at 20 became the Blight Horror and two cultists: the source_guardians lines above threat 5 only, every other line unchanged; and in long-campaign stage 11’s verification, when the Barrow Wights’, Blight Cult’s and Lich’s Court’s back rank stepped to column 10 so that no foe’s sprite hides another’s nameplate: those three encounters’ lines only, every other line unchanged; and in that verification’s tuning, when the Lich’s Court’s casters stood in column 9 and its wights in column 7: the blight_lich_court lines only; and when the Barrow Wights took that placement and a Grave Robber at 11: the barrow_wights lines only; and in long-campaign stage 12 step 03, when the Hill Giant Steading took a fourth at 12 and 13, the Blight Cult a sixth at 18 and the Freebooter Host a sixth from 18: those slices only, every other line unchanged, the Young Dragon’s piercing moving no choice)', () => {
     /** Every action `aggressive` chooses, both sides, over each encounter at each threat of its band against the ready-made party of that level, a few seeds, 8 rounds at most. */
     function choices(): string[] {
       const lines: string[] = []
@@ -1149,16 +1149,16 @@ describe('policies', () => {
       // back rank moved and nothing else: step 13's snapshot (21,963 lines, `631a06bf…f88c`) without their 2,929 lines
       // is 19,034 lines, `0a0879f5…8d75`; the lines now, without theirs, are those same lines in the same order.
       const far = (line: string) => line.startsWith('source_guardians ') && Number(line.split(' ')[1]) > 5
-      // Stage 12 step 03 re-recorded the slices of the two encounters whose counts moved, from the threat each moved
-      // at, and nothing else: step 02's snapshot (22,032 lines, `badab14b…aaab`) without its 886 lines of them is
-      // 21,146 lines, `a785a0c0…ffc5`; the lines now, without their 841, are those same lines in the same order.
-      const MOVED: Partial<Record<EncounterId, number>> = { freebooter_host: 18, blight_cult: 18 }
+      // Stage 12 step 03 re-recorded the slices of the three encounters whose counts moved, at the threats they moved
+      // at, and nothing else: step 02's snapshot (22,032 lines, `badab14b…aaab`) without its 1,308 lines of them is
+      // 20,724 lines, `33f34caf…34dd`; the lines now, without their 1,282, are those same lines in the same order.
+      const MOVED: Partial<Record<EncounterId, readonly [number, number]>> = { hill_giant_steading: [12, 13], blight_cult: [18, 18], freebooter_host: [18, 20] }
       const moved = (line: string) => {
         const [id, threat] = line.split(' ')
-        const from = MOVED[id as EncounterId]
-        return from !== undefined && Number(threat) >= from
+        const range = MOVED[id as EncounterId]
+        return range !== undefined && Number(threat) >= range[0] && Number(threat) <= range[1]
       }
-      expect(sha(lines.filter((line) => !moved(line)))).toBe('a785a0c0e14b0e683a2819ef192e5bb5cf0fc1bdb0d41835509485c56bd4ffc5')
+      expect(sha(lines.filter((line) => !moved(line)))).toBe('33f34cafc0f82fd9993dd1241d5604e4150a1e45e92614d9431437db790834dd')
       // Before them, the four encounters and the Source near home, as step 12 had them.
       const NEAR = 4218
       expect(lines.slice(0, NEAR).some(far)).toBe(false)
@@ -1171,11 +1171,11 @@ describe('policies', () => {
       // After them, every other encounter (15,529 lines as step 12 had them, 15,598 now), the rings in `ENCOUNTERS` order: the
       // boundaries of steps 08 to 12 (14,242, 16,403, 17,051, 19,649, 20,573, 22,394), each 2,085 lines earlier now.
       expect(lines.slice(AT_20).some(far)).toBe(false)
-      expect(sha(lines.slice(AT_20))).toBe('632b8e77a1f9a35f269c0eb1ad5a413d06419f09e130bef35eac36abf9d2ae19')
+      expect(sha(lines.slice(AT_20))).toBe('1348191182e94684224d5e03f68b333644ad9954401f411c90b743cbfee162b0')
       // The verification's Barrow Wights fight 2 lines shorter and its Blight Cult 100 longer, so the boundaries after each move.
       const SHIFT = 4301 - 2216
-      // Stage 12 step 03: the Freebooter Host (before ring 7) fights 26 lines shorter and the Blight Cult 19.
-      const [EARLIER, RING_7, RING_9, RING_12, GOLEM_RUIN, RING_15] = [14242, 16403, 17051, 19649 - 2, 20573 - 2, 22394 + 98 - 19].map((n) => n - SHIFT - 26)
+      // Stage 12 step 03: the Freebooter Host (before ring 7) fights 26 lines shorter, the Hill Giant Steading (ring 12) 19 longer and the Blight Cult 19 shorter.
+      const [EARLIER, RING_7, RING_9, RING_12, GOLEM_RUIN, RING_15] = [14242, 16403, 17051, 19649 - 2 + 19, 20573 - 2 + 19, 22394 + 98].map((n) => n - SHIFT - 26)
       const kinds = (from: number, to: number) => new Set(lines.slice(from, to).map((line) => line.split(' ')[0]))
       expect(kinds(EARLIER, RING_7)).toEqual(new Set(['wolf_pack', 'worg_riders', 'ogre_camp']))
       expect(kinds(RING_7, RING_9)).toEqual(new Set(['wyvern_roost']))
@@ -1186,8 +1186,8 @@ describe('policies', () => {
       expect(kinds(RING_15 - LAIR, RING_15)).toEqual(new Set(['young_dragon']))
       expect(sha(lines.slice(RING_15 - LAIR, RING_15))).toBe('059cf9209a6a8cb325dc0451244046a6a31cafa08f227a3b351be25f89ddb695')
       expect(kinds(RING_15, lines.length)).toEqual(new Set(['blight_lich_court', 'elder_wyrm']))
-      expect(lines.length).toBe(21987)
-      expect(sha(lines)).toBe('b3c21d8bffd80a8ba5e32f1815abc11d9b49c09c166ceec2ca823b10daeee9e5')
+      expect(lines.length).toBe(22006)
+      expect(sha(lines)).toBe('5197990df95bccf1bee7e48ddf7e1e0658f99f9e1a8105a1ad7a4fc926dabdd1')
     }, 60_000)
   })
 })

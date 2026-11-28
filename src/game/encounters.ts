@@ -464,6 +464,7 @@ const HILL_GIANT_STEADING_SLOTS: readonly FoeSlot[] = [
   { id: 'giant', kind: 'hill_giant', name: 'Hill Giant', at: [8, 4] },
   { id: 'chief', kind: 'hill_giant', name: 'Giant Chief', at: [8, 2] },
   { id: 'ogre', kind: 'ogre', name: 'Ogre Thrall', at: [8, 6] },
+  { id: 'young', kind: 'hill_giant', name: 'Young Giant', at: [9, 4] },
 ]
 
 // Ring 15 (long-campaign stage 11): a ruin's golems and the wights that haunt it, the Stone Sentinel waking at the
@@ -556,7 +557,7 @@ const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, ma
 const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 3, 4] }
 /**
  * Ring 9's encounter (stage 11 step 09). The Wyvern Roost, threats 9 to 12: four at 9 and 10, three at 11 and 12,
- * one of the four encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the
+ * one of the five encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the
  * Blight Cult and the Lich's Court). The expected kit is the same
  * across the band while the wyverns grow, so three were won 498 times in 500 at 9 and 399 at 12; four at 9, 312.
  * A pair at 9 was won 500 times. The plan's log has the trials.
@@ -567,13 +568,18 @@ const WYVERN_ROOST: EncounterDef = { slots: WYVERN_ROOST_SLOTS, band: { min: 9, 
  * threat of its band, but that the Barrow Wights field a fifth at 11: the expected kit steps up at 13, so the top of the band is far the harder end. The Barrow
  * Wights, threats 11 to 14: four (three at 11 were won 500 times in 500), and at 11 a kobold Grave Robber with them
  * (four were won 486 times in 500 there, 485 in the old placement; the stage 11 verification's tuning). So one of the
- * four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
 const BARROW_WIGHTS: EncounterDef = { slots: BARROW_WIGHTS_SLOTS, band: { min: 11, max: 14 }, counts: [5, 4, 4, 4] }
 /** The Basilisk Lair, threats 11 to 14: a Basilisk, its keeper and its mate (two foes are no battle for a party in the expected kit, and a second Ogre at 14 was never beaten). */
 const BASILISK_LAIR: EncounterDef = { slots: BASILISK_LAIR_SLOTS, band: { min: 11, max: 14 }, counts: [3, 3, 3, 3] }
-/** The Hill Giant Steading, threats 12 to 15: the Hill Giant, the Giant Chief and their Ogre (an Ogre raised to these levels is the tougher of the two kinds, so the steading fields one, not two). */
-const HILL_GIANT_STEADING: EncounterDef = { slots: HILL_GIANT_STEADING_SLOTS, band: { min: 12, max: 15 }, counts: [3, 3, 3, 3] }
+/**
+ * The Hill Giant Steading, threats 12 to 15: the Hill Giant, the Giant Chief and their Ogre (an Ogre raised to these
+ * levels is the tougher of the two kinds, so the steading fields one, not two), and at 12 and 13 a Young Giant with them
+ * (stage 12 step 03: three at 12 were won 495 times in 500, four 422; the Hill Giant's armour class 56 gave 483 at 12
+ * and took 45 off 15). So one of the encounters whose numbers fall as the threat rises.
+ */
+const HILL_GIANT_STEADING: EncounterDef = { slots: HILL_GIANT_STEADING_SLOTS, band: { min: 12, max: 15 }, counts: [4, 4, 3, 3] }
 /**
  * Ring 15's encounters (stage 11 step 11); the cells' tuning is in the plan's log. The expected kit steps up at 17
  * (tier 5), by more than the foes do, so here the top of a band is the easier end and the counts rise to it. The
@@ -586,7 +592,7 @@ const GOLEM_RUIN: EncounterDef = { slots: GOLEM_RUIN_SLOTS, band: { min: 14, max
  * the Cult Elder (the user's decision, stage 11 step 11). From 14 to 15 every foe gains 5 armour class, to hit and
  * spell skill while the expected kit does not move until 17: five were won 345 times in 500 at 14 and 99 at 15. At 18 a
  * sixth, the Cult Zealot (stage 12 step 03: five were won 500 times in 500, a sixth wight 282, the Zealot 357).
- * So one of the four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * So one of the five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
 const BLIGHT_CULT: EncounterDef = { slots: BLIGHT_CULT_SLOTS, band: { min: 14, max: 18 }, counts: [5, 4, 4, 5, 6] }
 /**
@@ -598,7 +604,7 @@ const YOUNG_DRAGON: EncounterDef = { slots: YOUNG_DRAGON_SLOTS, band: { min: 15,
  * Ring 18's encounters (stage 11 step 12); the cells' tuning is in the plan's log. The Blight Lich's Court, threats 17
  * to 20: the Blight Lich, two wights and two cultists; four at 20, the Lich's Herald sitting out (five at 20 were won
  * 287 times in 500, and five at 17 to 19 as few as 464; with the stage 11 verification's placement, 484 at 17, 439 at 18
- * and 309 at 20). So one of the four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * and 309 at 20). So one of the five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
 const BLIGHT_LICH_COURT: EncounterDef = { slots: BLIGHT_LICH_COURT_SLOTS, band: { min: 17, max: 20 }, counts: [5, 5, 5, 4] }
 /**
