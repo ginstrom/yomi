@@ -558,7 +558,7 @@ const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 1
 /**
  * Ring 9's encounter (stage 11 step 09). The Wyvern Roost, threats 9 to 12: four at 9 and 10, three at 11 and 12,
  * one of the five encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the
- * Blight Cult and the Lich's Court). The expected kit is the same
+ * Hill Giant Steading, the Blight Cult and the Lich's Court). The expected kit is the same
  * across the band while the wyverns grow, so three were won 498 times in 500 at 9 and 399 at 12; four at 9, 312.
  * A pair at 9 was won 500 times. The plan's log has the trials.
  */

@@ -161,3 +161,7 @@ Step 01: `hg12` **495** (enemy damage 86; 9.7 rounds; hit rates 0.73 / 0.54), `h
 
 Trial 2 makes the steading the fifth encounter whose numbers fall as the threat rises (`FALLS` `14: -1`). Logs `logs/s12-03-hg<N>-*`. With it, 20 `rl10` and 30 `company` campaigns are byte-identical to HEAD's, and the 50-campaign hash is identical (`1e85d023…ed216`). The policy snapshot is re-recorded with `hill_giant_steading` 12 and 13 added to the moved slices.
 
+## Step 03 outcome
+
+Step 03 (the in-play fights): engineer opus, reviewer opus, verdict clean, 2 review rounds. Kept: `yd15` 462, `ew18` 475, `cu18` 357, `fh18k` 477, `hg12` 422; `oc9`, `sn7k`, `sp7k`, `sn9k`, `sp9k` handed to step 06 (the user's decision). Commits `f130a70`, `d0d05e1`, `0dd72e2`, and the close-out commit. Gates: `npm test` #289, #294; build #290, #295; the reviewer's `npm test` #297 and build #298. The 50-campaign hash is identical.
+
