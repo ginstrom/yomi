@@ -47,7 +47,7 @@ Hold `rl10` in 370–420 and the standard cells in band while doing it. First la
 
 **C6, the early guard row:** `one`, `company`, `rl10` (500) must be in band (T1), and are recorded as the guard for later work.
 
-**C7. Guard regime.** Steps 02–05: the refactor guard unedited and green; the 50-campaign hash identical to `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216` (schema 27). Step 06: re-records both and writes the new reference in `log.md` and here. Steps 07–10: identical to step 06's; a move goes to the orchestrator.
+**C7. Guard regime.** Steps 02–05: the refactor guard unedited and green; the 50-campaign hash identical to `1e85d023a1b58697ec36724720f6ad5ba8b4a5dc2362f4ff6b22605ce37ed216` (schema 27). Step 06: re-records both and writes the new reference in `log.md` and here. Steps 07–10: identical to step 06's, `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6` (23 of 50, 285 days); a move goes to the orchestrator.
 
 **C8. A trial.** One change set, its measures run by one `yomi-measure` brief, its figures in `log.md` (change, figures, kept or reverted). Three trials a target, then the step reports to the orchestrator with options (decision 1).
 
@@ -216,3 +216,7 @@ Only after the kept trial is final, and following `.claude/skills/yomi-balance/g
 - Trials: 1 Horror maxHp 72 (226, 230, 342); 2 divisor 400 (242, 243, 359; days 304); 3 maxHp 66 + divisor 250 (220, 220, 360; days 295).
 - C5 at mark 10 on `long` (start): tier 1.0–1.1 against the 2 required; unmet (25 campaigns reached 10).
 - Nothing committed but the record; the code of trial 3 is in `git stash` ("s12-06 trial 3 ..."). The refactor guard, the policy snapshot and the forecast fixture are not re-recorded; the 50-campaign check was not run (no final code). `npm test` on the starting-point code (runlog #315): 4 expected failures (the guard, the snapshot, the forecast fixture's `salamander_pool` 7, the routes test, which the stash adjusts).
+
+**Finished on trial 3** (the user's decision, `daf8e1c`: `rl10` 360 and SG10 0 accepted). The stash popped onto `daf8e1c`; the guard, the policy snapshot, the forecast fixture and the other pinned tests re-recorded once on the final code (`log.md` "Kept: trial 3"); new 50-campaign reference `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6` (23 of 50, 285 days), written into C7 in the index and steps 06 to 09. `long` (100) on the final code: Source 1, 681 days, kit 1.0 at 10 (the gap explained in `simulator.md`). `bands.md` (Now, the two acceptances, `company` on its floor as a risk), `levers.md`, `src/game/CLAUDE.md`, `docs/reference/game.md`, `docs/reference/simulator.md` and the manual's Salamander Pool line updated. `npm test` runlog #317 (3074 passed), `npm run build` #318.
+
+Completion criteria: deferred changes landed and measured; `one` and `company` in band, `rl10` the user's answer recorded; guard re-recorded with old and new figures and green; the 50-campaign reference in `log.md`, C7 and its copies; snapshot re-recorded with a "why" title; `long` (100) in `log.md`; the docs current; committed.

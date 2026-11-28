@@ -56,7 +56,7 @@ There is no command that skips to a ring.
   - `npm run test:browser` (or `-- -t <name>`) after any scene change (none planned). Read `e2e/CLAUDE.md` first;
   - run verbose commands through `/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "<step and role>" -- <command>`.
 - **Measurements:** **never two simulations at once**, in any step or beside any other step. This step runs a browser, not a simulation. By default it runs after step 08. It may run beside step 08 only if the orchestrator accepts the noise in step 08's wall times.
-- **The guard regime (C7):** steps 07–10 keep the refactor guard and the 50-campaign hash identical to step 06's. This step changes no code, so it does not run them; say so.
+- **The guard regime (C7):** steps 07–10 keep the refactor guard and the 50-campaign hash identical to step 06's (`ce0eb94e…4133b6`). This step changes no code, so it does not run them; say so.
 - **Commits.** One commit or more per step once `npm test` passes, on `long-campaign-stage-12`, without pushing. Stage files by path. Messages are "Stage 12 step 09: <title>", with no attribution lines.
 - **Docs.** Step 10 writes the stage design's Implementation notes. This step hands it the play notes.
 

@@ -69,7 +69,8 @@ const RESOURCE_YIELDS: Record<string, { material: Material; amount: number }> = 
   timber_stand: { material: 'timber', amount: 2 },
   peat_bog: { material: 'peat', amount: 2 },
   silver_lode: { material: 'silver', amount: 2 },
-  old_quarry: { material: 'stone', amount: 2 },
+  // Stone yields 6 (stage 12 step 06): the post's and the workshop's level 2 need 15, and the quarry is its only source.
+  old_quarry: { material: 'stone', amount: 6 },
   salt_flats: { material: 'salt', amount: 2 },
   copper_pit: { material: 'copper', amount: 2 },
   crystal_cave: { material: 'crystal', amount: 2 },

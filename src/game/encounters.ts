@@ -342,19 +342,24 @@ const TROLL_LAIR_SLOTS: readonly FoeSlot[] = [
 ]
 
 // The Spider first, the Sneak beside it, and two more Spiders: three at threat 4 and all four from threat 5 (the fourth,
-// the Nest Spider, added in skill trees step 24, when a party of level 5 won three foes 500 times in 500).
+// the Nest Spider, added in skill trees step 24, when a party of level 5 won three foes 500 times in 500); the Old
+// Spider behind them from threat 7 (long-campaign stage 12 step 06).
 const SPIDER_NEST_SLOTS: readonly FoeSlot[] = [
   { id: 'spider', kind: 'giant_spider', name: 'Giant Spider', at: [8, 4] },
   { id: 'sneak', kind: 'kobold', name: 'Kobold Sneak', at: [9, 2] },
   { id: 'spider2', kind: 'giant_spider', name: 'Brood Spider', at: [8, 6] },
   { id: 'spider3', kind: 'giant_spider', name: 'Nest Spider', at: [9, 6] },
+  { id: 'spider4', kind: 'giant_spider', name: 'Old Spider', at: [10, 4] },
 ]
 
-// The Salamander in the middle, a Kobold either side: its cone burns them too.
+// The Salamander in the middle, a Kobold either side: its cone burns them too. Further out, more Salamanders behind
+// them: a second from threat 7, a third at 9 (long-campaign stage 12 step 06).
 const SALAMANDER_POOL_SLOTS: readonly FoeSlot[] = [
   { id: 'salamander', kind: 'salamander', name: 'Salamander', at: [8, 4] },
   { id: 'kobold', kind: 'kobold', name: 'Kobold Stoker', at: [8, 2] },
   { id: 'kobold2', kind: 'kobold', name: 'Kobold Warden', at: [8, 6] },
+  { id: 'salamander2', kind: 'salamander', name: 'Pool Salamander', at: [10, 4] },
+  { id: 'salamander3', kind: 'salamander', name: 'Ember Salamander', at: [10, 2] },
 ]
 
 // The Horror first, so it takes the field at any threat; all four at threat 5, where the Source near home is fought.
@@ -526,12 +531,12 @@ const SOURCE_AT_20: EncounterDef = { slots: SOURCE_AT_20_SLOTS, band: { min: 20,
 const SOURCE_NEAR_MAX = SOURCE_GUARDIANS.band.max
 /**
  * The Giant Spider's nest, fought at threats 4 to 9: three at 4 and all four from 5 (long-campaign stage 9; at stage
- * 2 the user kept it to threat 5, when at threat 4 its two foes were won 500 times in 500). The counts past 5 are
- * first values, for the simulator to judge.
+ * 2 the user kept it to threat 5, when at threat 4 its two foes were won 500 times in 500); five from 7 (stage 12
+ * step 06: four at 7 and 9 were won 500 times in 500 in the expected kit, five 490 and 485).
  */
-const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, max: 9 }, counts: [3, 4, 4, 4, 4, 4] }
-/** The Salamander's pool, fought at threats 5 to 9, three at each (the range from long-campaign stage 9). */
-const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 3, 3, 3] }
+const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, max: 9 }, counts: [3, 4, 4, 5, 5, 5] }
+/** The Salamander's pool, fought at threats 5 to 9 (the range from long-campaign stage 9): three at 5 and 6, four at 7 and 8, five at 9 (stage 12 step 06: three at 7 and 9 were won 500 times in 500 in the expected kit; these 463 and 397). */
+const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 4, 4, 5] }
 /**
  * Bandits are fought from threat 3. Two at threats 3 to 5, tuned by the simulator (a third made the camp a wall:
  * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); the counts past 5 are the first guess, for the
@@ -553,8 +558,8 @@ const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9
  * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326.
  */
 const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 5] }
-/** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 9, the wolf too at 10 (an Ogre and a rider alone at 7 were won 500 times in 500). */
-const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 3, 4] }
+/** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 8, the wolf too from 9 (an Ogre and a rider alone at 7 were won 500 times in 500; three at 9, stage 12 step 06, 500, four 442). */
+const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 4, 4] }
 /**
  * Ring 9's encounter (stage 11 step 09). The Wyvern Roost, threats 9 to 12: four at 9 and 10, three at 11 and 12,
  * one of the five encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the

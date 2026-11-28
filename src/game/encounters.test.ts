@@ -82,7 +82,7 @@ const HOME_THREATS = 5
 /** Ring 7's counts, from each band's first threat up (stage 11 step 08; the cells' tuning is in the plan's log). */
 const WOLF_PACK_COUNTS = [4, 4, 4, 5]
 const WORG_RIDERS_COUNTS = [3, 3, 5]
-const OGRE_CAMP_COUNTS = [3, 3, 3, 4]
+const OGRE_CAMP_COUNTS = [3, 3, 4, 4]
 /** Ring 9's counts (stage 11 step 09; the cells' tuning is in the plan's log). */
 const WYVERN_ROOST_COUNTS = [4, 4, 3, 3]
 /** Ring 12's counts (stage 11 step 10; the cells' tuning is in the plan's log). */
@@ -226,10 +226,11 @@ describe('goblinRaid', () => {
 describe('sourceGuardians', () => {
   it('fights the Source near home (threats 1 to 5) exactly as before long-campaign stage 11 step 13', () => {
     // A sha256 of the setups, kinds and threats for a party of three and of four, at threats 0, 1, 2, 3, 3.7, 4 and 5,
-    // recorded at `2ca3559` (before the Source at 20 was split off).
+    // recorded at `2ca3559` (before the Source at 20 was split off); re-recorded in stage 12 step 06 for the Horror's
+    // hit points, 63 → 66, the one change (with 63 put back the old digest holds).
     const parties = [partyFighters(readyMadeParty()), party()]
     const json = JSON.stringify(parties.map((p) => [0, 1, 2, 3, 3.7, 4, 5].map((t) => sourceGuardians(p, t))))
-    expect(createHash('sha256').update(json).digest('hex')).toBe('baf6304439dc6fb2b7ac293c94968890203cf74a5d31358ac24ef2fb8abe008a')
+    expect(createHash('sha256').update(json).digest('hex')).toBe('8908b368f3cdfd29c64b84c896a262d692f0e6ee9238787b826f8ee56bb3d163')
   })
 
   it('fields the Blight Horror at every threat, a caster of its level', () => {
@@ -488,31 +489,36 @@ describe('spiderNest', () => {
       .setup.units.filter((u) => u.side === 'enemy')
       .map((u) => u.id)
 
-  it('is registered, with the band 4 to 9 and the counts 3 at threat 4 and 4 from 5', () => {
+  it('is registered, with the band 4 to 9 and the counts 3 at threat 4, 4 at 5 and 6 and 5 from 7', () => {
     expect(ENCOUNTERS.spider_nest).toBe(spiderNest)
     expect(ENCOUNTER_BANDS.spider_nest).toEqual({ min: 4, max: 9 })
-    expect(ENCOUNTER_COUNTS.spider_nest).toEqual([3, 4, 4, 4, 4, 4])
+    expect(ENCOUNTER_COUNTS.spider_nest).toEqual([3, 4, 4, 5, 5, 5])
   })
 
-  it('fields a Giant Spider, a Kobold Sneak and a Brood Spider at threat 4, and a Nest Spider too from threat 5 to 9', () => {
+  it('fields a Giant Spider, a Kobold Sneak and a Brood Spider at threat 4, a Nest Spider too at 5 and 6, and an Old Spider from 7 to 9', () => {
     for (const threat of [1, 4]) {
       expect(field(threat)).toEqual(['spider', 'sneak', 'spider2'])
       expect(spiderNest(party(), threat).threat).toBe(4)
     }
-    for (const threat of [5, 9, 12]) {
+    for (const threat of [5, 6]) {
       expect(field(threat)).toEqual(['spider', 'sneak', 'spider2', 'spider3'])
+      expect(spiderNest(party(), threat).threat).toBe(threat)
+    }
+    for (const threat of [7, 9, 12]) {
+      expect(field(threat)).toEqual(['spider', 'sneak', 'spider2', 'spider3', 'spider4'])
       expect(spiderNest(party(), threat).threat).toBe(Math.min(threat, 9))
     }
     expect(spiderNest(party()).threat).toBe(5)
   })
 
   it('names and places its foes', () => {
-    const units = spiderNest(party(), 5).setup.units.filter((u) => u.side === 'enemy')
+    const units = spiderNest(party(), 7).setup.units.filter((u) => u.side === 'enemy')
     expect(units.map((u) => [u.id, u.stats.name, u.position])).toEqual([
       ['spider', 'Giant Spider', offsetToHex(8, 4)],
       ['sneak', 'Kobold Sneak', offsetToHex(9, 2)],
       ['spider2', 'Brood Spider', offsetToHex(8, 6)],
       ['spider3', 'Nest Spider', offsetToHex(9, 6)],
+      ['spider4', 'Old Spider', offsetToHex(10, 4)],
     ])
   })
 
@@ -522,21 +528,24 @@ describe('spiderNest', () => {
 })
 
 describe('salamanderPool', () => {
-  it('is registered, with the band 5 to 9 and the count 3 at each', () => {
+  it('is registered, with the band 5 to 9 and the counts 3 at 5 and 6, 4 at 7 and 8 and 5 at 9', () => {
     expect(ENCOUNTERS.salamander_pool).toBe(salamanderPool)
     expect(ENCOUNTER_BANDS.salamander_pool).toEqual({ min: 5, max: 9 })
-    expect(ENCOUNTER_COUNTS.salamander_pool).toEqual([3, 3, 3, 3, 3])
+    expect(ENCOUNTER_COUNTS.salamander_pool).toEqual([3, 3, 4, 4, 5])
   })
 
-  it('fields a Salamander between two Kobolds at any threat, fought as the nearest of 5 to 9', () => {
-    for (const threat of [1, 5, 9, 12]) {
+  it('fields a Salamander between two Kobolds, fought as the nearest of 5 to 9, and more Salamanders behind them from 7', () => {
+    const near = [
+      ['salamander', 'Salamander', offsetToHex(8, 4)],
+      ['kobold', 'Kobold Stoker', offsetToHex(8, 2)],
+      ['kobold2', 'Kobold Warden', offsetToHex(8, 6)],
+    ]
+    const second = ['salamander2', 'Pool Salamander', offsetToHex(10, 4)]
+    const third = ['salamander3', 'Ember Salamander', offsetToHex(10, 2)]
+    for (const [threat, foes] of [[1, near], [5, near], [6, near], [7, [...near, second]], [8, [...near, second]], [9, [...near, second, third]], [12, [...near, second, third]]] as const) {
       const pool = salamanderPool(party(), threat)
       expect(pool.threat).toBe(Math.min(Math.max(threat, 5), 9))
-      expect(pool.setup.units.filter((u) => u.side === 'enemy').map((u) => [u.id, u.stats.name, u.position])).toEqual([
-        ['salamander', 'Salamander', offsetToHex(8, 4)],
-        ['kobold', 'Kobold Stoker', offsetToHex(8, 2)],
-        ['kobold2', 'Kobold Warden', offsetToHex(8, 6)],
-      ])
+      expect(pool.setup.units.filter((u) => u.side === 'enemy').map((u) => [u.id, u.stats.name, u.position])).toEqual(foes)
     }
     expect(salamanderPool(party()).threat).toBe(5)
   })

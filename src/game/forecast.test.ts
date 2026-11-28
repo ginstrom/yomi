@@ -365,6 +365,10 @@ describe('words', () => {
  * Long-campaign stage 12, step 03: the `freebooter_host` 18 entry's `logs`
  * re-recorded, and nothing else, for the Host's sixth foe from 18 (the
  * Freebooter Bosun); its tally (no win in 6) did not change.
+ *
+ * Long-campaign stage 12, step 06: the `salamander_pool` 7 entry re-recorded,
+ * and nothing else, for the Pool Salamander from 7: its `logs`, and its tally,
+ * 8 wins of 8 and no hero lost before, 5 and 4 now.
  */
 describe('the estimate fixture (stage 10 step 07)', () => {
   interface Entry {
@@ -444,8 +448,8 @@ describe('the estimate fixture (stage 10 step 07)', () => {
       logs: '1f3260b0cb8e01e61718bddbbbeacdb510544b849ac2b506bd882d18fed34cb0' },
     { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1005, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 1, stalled: 0 },
       logs: '45745930d986c5867c5be49a400efb7859e53515a54aa330091619e6742ad2af' },
-    { level: 8, tier: 2, encounter: 'salamander_pool', threat: 7, base: 1006, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0 },
-      logs: 'a1c1c4e13d8cd2eaa15ad4a5b4ed54acd739be87a475438385d20f4818dd04fd' },
+    { level: 8, tier: 2, encounter: 'salamander_pool', threat: 7, base: 1006, samples: 8, forecast: { samples: 8, wins: 5, heroLost: 4, stalled: 0 },
+      logs: 'a11b621e33abc09f868a947b168657a204166b9f9a1efd6ef0eae798d4fe3e28' },
     { level: 6, tier: 2, encounter: 'bandit_company', threat: 9, base: 1007, samples: 8, forecast: { samples: 8, wins: 0, heroLost: 8, stalled: 0 },
       logs: 'a21b8d0abaf21f3294d813ff5bd1a5138cb3f0e7e32f170e02d061ed1dc75fdc' },
     { level: 12, tier: 3, encounter: 'bandit_company', threat: 12, base: 1008, samples: 6, forecast: { samples: 6, wins: 1, heroLost: 6, stalled: 0 },

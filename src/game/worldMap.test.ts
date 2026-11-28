@@ -889,7 +889,9 @@ const SESSION_TURN = 146
 // Re-recorded in stage 11 step 12: ring 18's three nests renamed (id, name, encounter) and its two spawn kinds joined
 // the eligible ones at threat 18, so three far spawns are of another kind (name, encounter, and the spawned event's
 // name); nothing else differs (18 values in the digested JSON, diffed before and after); SESSION_TURN unchanged.
-const SESSION_SHA256 = '11812dc71e7d36679c14a968f62174a8845ced362bf8dc4d02fd9d205778ced9'
+// Re-recorded in stage 12 step 06: `SPAWN_DIVISOR` 840 → 250, so the corrupted land spawns more nests, sooner, and the
+// world's locations, blight and RNG differ; SESSION_TURN is unchanged.
+const SESSION_SHA256 = 'c93b37ca2f1dff4b1a3a83a7e3a3211067b998bdd7782887ca7a14ca93fa3962'
 
 describe('the trade partners on a new world', () => {
   const kinds = (world: WorldState) => world.locations.map((l) => l.kind)

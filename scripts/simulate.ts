@@ -1242,8 +1242,9 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
- * 7. each member bought the best grade it can of its weapon, shield and armour of tiers 1 and 2 (the dearest of the
- *    worn family the post sells), the old one sold (its runes taken out first where the workshop can, else sold with it);
+ * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
+ *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
+ *    can, else sold with it);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
  *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left.
  * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
@@ -1298,11 +1299,17 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
       // The post sells tiers 1 and 2 only: a forged item has no price there, and nothing it sells is better.
       const wornPrice = buyPrice(craftedItem(base, worn.grade ?? 1))
       if (wornPrice === null) continue
-      // The dearest item of the family the post sells that costs more than the worn one (modifier aside); a tie goes to the later, the higher tier or grade.
+      // The highest tier of the family the post sells, at least the worn one's, then its dearest grade, costing more than
+      // the worn one where the tier is the same (modifier aside); a tie goes to the later. Stage 12 step 06: before, the
+      // dearest won, and tier 1 grade 3 (8 times the price) outpriced tier 2 at grades 1 and 2 (2.5 and 7.5).
+      const wornTier = base.tier ?? 1
       let bought: Item | undefined
       for (const candidate of wares(world, { family: worn.family })) {
         const price = buyPrice(candidate)!
-        if (price > wornPrice && price <= gold() && (!bought || price >= buyPrice(bought)!)) bought = candidate
+        const tier = candidate.tier ?? 1
+        const better = tier > wornTier || (tier === wornTier && price > wornPrice)
+        const beats = !bought || tier > (bought.tier ?? 1) || (tier === (bought.tier ?? 1) && price >= buyPrice(bought)!)
+        if (better && price <= gold() && beats) bought = candidate
       }
       if (!bought || buy(game, party, bought.id) !== null) continue
       trade.goldOnGear += buyPrice(bought)!
@@ -1656,6 +1663,10 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
           walk(plan, 'target', facing.position)
           continue
         }
+        // A guard walking to meet the vanguard: the vanguard walks to meet it too (stage 12 step 06; the guard's walk
+        // alone left promotions at about 0 in the long campaign).
+        const meeting = game.parties.find((p) => p !== party && p.order.kind === 'meet' && p.order.party === party.id && !hexEquals(p.position, party.position))
+        if (meeting && !plan.skipReinforce) return { kind: 'order', order: { kind: 'meet', party: meeting.id } }
         const home = world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position
         const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard')
         const errand = () =>
