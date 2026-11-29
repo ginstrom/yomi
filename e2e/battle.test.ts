@@ -666,11 +666,16 @@ describe('auto-resolve on the battle screen', () => {
     expect(back.forecast).toEqual(ready.forecast)
 
     // An action drops it, and it is worked out again once control is back.
+    // At ten times life a short move is over within the click's two frames, and the next
+    // estimate can be done by the probe: the clock stands still so that the move holds.
+    await game.setSpeed(0)
     await game.click(battleHexOnScreen(back, offsetToHex(5, 4)))
     // Control is out while the move plays: no estimate, and the label says it is being worked out.
     const playing = (await game.probe('Battle'))!
+    expect(playing.playerControl).toBe(false)
     expect(playing.forecast).toBeNull()
     expect(playing.autoLabel).toBe('Auto (…)')
+    await game.setSpeed()
     const moved = await game.awaitTurn()
     expect(moved.log.length).toBeGreaterThan(ready.log.length)
     expect((await game.waitFor('Battle', (b) => b.forecast !== null)).autoLabel).toMatch(/^Auto \((>95%|<5%|\d+%)\)$/)

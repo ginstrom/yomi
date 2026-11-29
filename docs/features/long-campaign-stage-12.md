@@ -8,7 +8,7 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase PR open: https://github.com/ginstrom/yomi/pull/14 (pr-reviewer ready at 5a83d0a; record .git/pr-review/long-campaign-stage-12.md; two CRISP comment fixes, one dismissed). Overall review (opus) clean at 746be0a: npm test #344, build #345, test:browser #346 (load timeouts pass alone #347/#348), assets pass, 50-check ce0eb94e…4133b6. QA (sonnet) no defects; evidence .git/pr-review/long-campaign-stage-12/evidence/. Every step clean (gates per step in `log.md`).
+- Slug `long-campaign-stage-12` · Phase merged: PR #14 merged 2026-11-29 as 646fb79 (pr-reviewer ready at 5a83d0a; record .git/pr-review/long-campaign-stage-12.md; two CRISP comment fixes, one dismissed). Overall review (opus) clean at 746be0a: npm test #344, build #345, test:browser #346 (load timeouts pass alone #347/#348), assets pass, 50-check ce0eb94e…4133b6. QA (sonnet) no defects; evidence .git/pr-review/long-campaign-stage-12/evidence/. Every step clean (gates per step in `log.md`).
 - Branch `long-campaign-stage-12` off main 3ee8acd. Stage design was ready for planning; no architecture or design phase.
 - Links: plan `docs/implementation-plans/long-campaign-stage-12/index.md`; history `.../log.md`; status thread C0CMCLX2G8G, ts "1795853842.697339", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795853842697339
 - Open questions: none (Q1–Q9 answered 2026-11-28: plan defaults).
@@ -39,3 +39,4 @@
 | 2026-11-29 | Walking target read as the parties reference §7.2's "walking days home" (153.6 vs 167.4, met); total walking (651.4 vs 582.8) kept as a note | user | total, missed and explained; investigate | The company's purpose is to save the vanguard trips home |
 | 2026-11-29 | Verification: overall review and QA only; no separate simulated user | orchestrator | add a simulated user | Step 09 was a hands-on play through the real game; the stage adds no new screens |
 | 2026-11-29 | Push and open the PR, ready (not draft) | user | draft | Review verdict ready |
+| 2026-11-29 | Merge PR #14 (merge commit) and delete the branch | user | — | Ready: clean, mergeable, no reviews pending (repo has no CI or CRISP) |

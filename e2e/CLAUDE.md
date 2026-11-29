@@ -14,7 +14,7 @@ The page is one canvas, so there is nothing to select (but for the player's manu
 - `newGame` (New, the ready-made party, Begin), `travelTo`, `enterBattle`, `fightBattle` and `loseBattle` are the journeys most tests start with (`travelTo` clicks again whenever a sighting stops the party short). `openPartyScreen` stops at the party screen's choice, and `beginReadyMade` goes on from there. `begin` clicks Begin on a roster with the tutorial unticked unless told otherwise, so tips stay out of the way, and `enterWorld` skips the intro cutscene a new game opens with; `skipStory` presses Esc through whatever the `Story` overlay shows.
 - `reload()` loads the page again, as a closed and reopened tab would. Each game has a browser context of its own, so storage starts empty and survives only that game's reloads; a test may read or plant a slot through `localStorage` (`yomi.save.1` to `3`) with `page.evaluate`.
 
-Games open with `?seed=` (`WINNING_SEED` unless told otherwise), so dice and enemy choices repeat from run to run, and at ten times life speed (`SPEED`), which the hook applies to every scene's timers and tweens. If a change to the rules makes `fightBattle` lose with that seed, pick another seed that wins; the test is about the hand-over after a victory, not about balance. The three-battle journey in `character.test.ts` opens with a seed of its own for that reason.
+Games open with `?seed=` (`WINNING_SEED` unless told otherwise), so dice and enemy choices repeat from run to run, and at ten times life speed (`SPEED`), which the hook applies to every scene's timers and tweens. `setSpeed(n)` changes it for a game and `setSpeed()` gives it back; `setSpeed(0)` holds every clock still, so a state that lasts only while an animation plays (control out during a short move) can be probed however fast the frames. If a change to the rules makes `fightBattle` lose with that seed, pick another seed that wins; the test is about the hand-over after a victory, not about balance. The three-battle journey in `character.test.ts` opens with a seed of its own for that reason.
 
 ## Sound
 
@@ -29,3 +29,5 @@ When a test needs to see or click something no probe gives, add it to that scene
 ## The files
 
 One file a scene or feature, named for it (`menu`, `world`, `battle`, `character`, `party`, `encampment`, `exchange`, `story`, `saves`, `debug`, `audio`, `sounds`); each covers its scene and the hand-overs out of it. Less obvious homes: creation is in `party.test.ts`, the guild hall, trading post, workshop, runes and field crafting in `encampment.test.ts`. `manual.shots.ts` is not a test; see `.claude/skills/yomi-manual/`.
+
+Browser runs and a sleeping laptop (closed lid): see "Closed lid / sleep" in `docs/reference/e2e.md`; `npm run test:browser` keeps a Mac awake.

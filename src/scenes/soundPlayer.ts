@@ -58,7 +58,14 @@ interface Theme {
 }
 
 let theme: Theme | null = null
-let voice: { sound: Sound; scene: Phaser.Scene } | null = null
+/** A voice line; `end` destroys it, and once it fades, also ends the fade. */
+interface Line {
+  sound: Sound
+  scene: Phaser.Scene
+  end: () => void
+}
+
+let voice: Line | null = null
 let compressor: DynamicsCompressorNode | null = null
 
 const dB = (db: number) => 10 ** (db / 20)
@@ -211,10 +218,11 @@ export function playVoice(scene: Phaser.Scene, key: string): boolean {
   stopVoice(0)
   try {
     const clip = scene.sound.add(key, { volume: busVolume('voice') })
-    const line = { sound: clip, scene }
+    const line: Line = { sound: clip, scene, end: () => clip.destroy() }
+    // A line that runs out while it fades ends the fade too, so the tween never writes to a destroyed sound.
     clip.once('complete', () => {
       if (voice === line) voice = null
-      clip.destroy()
+      line.end()
     })
     clip.play()
     voice = line
@@ -228,23 +236,27 @@ export function playVoice(scene: Phaser.Scene, key: string): boolean {
 /** Stops the line, fading it out over `fadeMs` (at once for 0), on `on`'s clock where given, else on the scene that played it. */
 export function stopVoice(fadeMs: number, on?: Phaser.Scene): void {
   if (!voice) return
-  const { sound } = voice
-  const scene = on ?? voice.scene
+  const line = voice
+  const scene = on ?? line.scene
   voice = null
   if (fadeMs <= 0) {
-    sound.destroy()
+    line.end()
     return
   }
-  // The fade is the scene's tween; a scene shut down mid-fade destroys the sound at once.
+  // The fade is the scene's tween; the fade ending, the scene shutting down or the line running out
+  // first destroys the sound at once, and the first of them ends the other two.
   let done = false
+  // Runs only from the tween's onComplete, the shutdown hook and line.end, all set after the tween exists.
   const finish = () => {
     if (done) return
     done = true
+    tween.stop()
     scene.events.off('shutdown', finish)
-    sound.destroy()
+    line.sound.destroy()
   }
+  const tween = scene.tweens.add({ targets: line.sound, volume: 0, duration: fadeMs, onComplete: finish })
   scene.events.once('shutdown', finish)
-  scene.tweens.add({ targets: sound, volume: 0, duration: fadeMs, onComplete: finish })
+  line.end = finish
 }
 
 export function voicePlaying(): boolean {

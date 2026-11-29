@@ -68,9 +68,7 @@ export class Game {
     const game = new Game(context, await context.newPage())
     await game.page.goto(`${inject('baseUrl')}?seed=${seed}`)
     await game.page.waitForFunction(() => window.__yomi?.running().includes('Menu'))
-    await game.page.evaluate((speed) => {
-      window.__yomi!.speed = speed
-    }, SPEED)
+    await game.setSpeed()
     return game
   }
 
@@ -130,6 +128,17 @@ export class Game {
   async frames(count = 2): Promise<void> {
     const from = await this.page.evaluate(() => window.__yomi!.frame())
     await this.page.waitForFunction((frame) => window.__yomi!.frame() >= frame, from + count)
+  }
+
+  /**
+   * Sets every scene's clock and tweens to run at `speed` times life (the test speed when
+   * left out). At 0 they stand still, so a state that lasts only while something plays,
+   * such as control being out during a move, holds until the speed is given back.
+   */
+  async setSpeed(speed = SPEED): Promise<void> {
+    await this.page.evaluate((value) => {
+      window.__yomi!.speed = value
+    }, speed)
   }
 
   async click(at: Point): Promise<void> {
@@ -232,9 +241,7 @@ export class Game {
   async reload(): Promise<MenuProbe> {
     await this.page.reload()
     await this.page.waitForFunction(() => window.__yomi?.running().includes('Menu'))
-    await this.page.evaluate((speed) => {
-      window.__yomi!.speed = speed
-    }, SPEED)
+    await this.setSpeed()
     return this.waitFor('Menu')
   }
 
