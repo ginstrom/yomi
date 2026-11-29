@@ -16,8 +16,8 @@ Only `src/engine/battleEngine.test.ts`. Also grep the file (and `src/engine/*.te
 - `npm test` passes. Guard: no non-test file is edited, so `scripts/simulate.test.ts` and the 50-campaign hash cannot move.
 
 ## Completion criteria
-- [ ] Cause confirmed and stated; test seeded or scripted; repeat run clean
-- [ ] `npm test` passes; index status and commit hash updated
+- [x] Cause confirmed and stated; test seeded or scripted; repeat run clean
+- [x] `npm test` passes; index status and commit hash updated
 
 ## Execution record
 

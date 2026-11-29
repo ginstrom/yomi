@@ -19,8 +19,8 @@ Suspected race, to confirm or correct by reading and by test: once `stopVoice` c
 - Guard: scenes only, no `src/combat|engine|game` file edited, so the refactor guard (`scripts/simulate.test.ts`, untouched) and the 50-campaign hash cannot move.
 
 ## Completion criteria
-- [ ] The race is described in the record (what interleaving, what went wrong)
-- [ ] Fix plus a test that fails on the old code; `npm test` passes; index updated
+- [x] The race is described in the record (what interleaving, what went wrong)
+- [x] Fix plus a test that fails on the old code; `npm test` passes; index updated
 
 ## Execution record
 
@@ -33,3 +33,5 @@ Correcting the plan's other suspicions: a second `stopVoice` during a fade is a 
 **Tests** (`soundPlayer.test.ts`, "a line that runs out mid-fade"): the line running out mid-fade stops the tween, drops the hook and destroys once; a next line started under the fade keeps playing; a fade on another scene is ended on that scene. All three failed on the old code (runlog #356: `ramps[0].stopped` false), pass after (#357).
 
 **Runs.** #355 baseline `vitest soundPlayer.test.ts` 24 passed; #356 red, 3 failed; #357 green, 27 passed; #358 `npm test` (tsc + vitest) 3079 passed; #359 `npm run build` exit 0. No browser run (StoryScene not changed). No simulator run. Only `src/scenes/soundPlayer.ts` and its test edited: no `src/combat|engine|game` file, `scripts/simulate.test.ts` untouched, so no outcome can move.
+
+**Review round 1** (opus reviewer, gates #360–#363): clean. One non-blocking finding: the Completion criteria boxes here and in step 01 were unticked though met; ticked both. No code change.
