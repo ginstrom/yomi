@@ -618,7 +618,7 @@ In the encampment, click the guild hall and then **Enter the Guild Hall**. It sh
 
 ![Recruiting](images/guild-hall-recruit.png)
 
-The hall offers up to 5 of its 8 pre-rolled heroes at a time, never one already in your company. A hero who has died is not offered again while another is left (once all the others are taken, a fallen name may return). **Random recruit** hires one of the offered heroes at random, with no other click; **Create new** makes one with character creation. A recruit joins at the hall's level, with that level's points left for you to spend.
+The hall offers up to 5 of its 8 pre-rolled heroes at a time, never one already in your company. A hero who has died is not offered again while another is left (once all the others are taken, a fallen name may return). **Random recruit** hires one at random from every hero still on offer, shown on the screen or not, with no other click; **Create new** makes one with character creation. A recruit joins at the hall's level, with that level's points left for you to spend.
 
 ### Gear families
 

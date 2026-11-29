@@ -12,3 +12,5 @@ Reproduced in the browser and the domain before the fix. The played campaign's s
 - Step 04 (points message): engineer sonnet, reviewer sonnet, clean, 1 review round; commits 50302db, dd4c1bb, 90d492c; gates #427/#429/#430/#433/#434/#444/#461 (engineer) and #465/#468 (review).
 - Step 05 (death chance on the button): engineer sonnet, reviewer sonnet, clean, 1 review round; commits 1ea3337, aa997a7 and the width-test commit; gates #476/#480/#481/#485/#488/#501 (engineer), #502/#510 (review), #521/#522 (world width check).
 - Step 06 (docs and manual): engineer sonnet, reviewer sonnet, clean, 1 review round; commits e5c9000 and the review-fix commit; gates #528/#532/#534 (engineer) and #535 (review).
+- Overall review (opus): clean at 65a4b96; gates #537/#538/#539/#541; two doc findings fixed in the commit after it (scenes.md battle button row, manual Random recruit wording).
+- QA (sonnet): pass, no defects; evidence in .git/pr-review/play-ui-follow-ups/evidence/.
