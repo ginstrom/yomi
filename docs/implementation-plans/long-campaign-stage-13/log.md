@@ -10,6 +10,7 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | 01 | identical to start | 23 of 50, 285 days; gold at the end 85, Mind runes with no caster 0.0 (runlog-less run, `logs/guard-50.*`) |
 | 03 | identical to start | 23 of 50, 285 days (#493, 107 s at load about 30) |
 | 04 (a) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0` | trial A at `09711f4`, moved (not a reference): 24 of 50, 290 days (#561, 16 s) |
+| 04 (b) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0`, identical to (a) | `TIER_TWO_LEVEL` 3 at `d0e333d` (#568, 23 s): no early 50-campaign post reaches 3 |
 
 ## Step 01: the baseline and the record fields
 
@@ -59,3 +60,22 @@ Code commit `09711f4` (C3's `purchasable`, `buyAndRaise`, every building step th
 C6 readings, `long` (100): post level 3.2 (step 01: 2.2), workshop 1.8 (1.5), infirmary 1.4; `Kit at 10` (29 campaigns) main-hand tier fighter 1.1, archer 1.1, mage 1.0, mean 1.07 (1.07), runes worn 0.1, 0.0, 0.0 (forge-ready 1 of 29); tier-2 bought 7.1 (2.0); gold on gear 605 (200), forging 219 (458), sales 939 (811); `goldOnMaterials` 96 (0); `goldAtEnd` 151 (220); camp days 49.3 (50.5; 495.2 hit points healed); `mindRunesUncast` 0.1; runes exchanged 0.0; Source 1 of 100 (2). `Kit at 15` (3 campaigns): fighter 3.0, archer 2.3, mage 1.0. `rl10` `Kit at 10` (381 campaigns): tier 1.0 each role, 0.0 runes; materials 42 gold, `goldAtEnd` 99, tier-2 bought 0.9, post 2.6. `one`/`company`: materials 23 gold, `goldAtEnd` 72, post 1.3, workshop 0.8, gold on gear 2 and 3. No `out of days` campaign in any run.
 
 Wall times (loaded: another worktree's browser tests and a PR pre-flight; load averages 6 to 37; stop raised to 5x by the coordinator): `one` 518 s (156 expected), `company` 304 s (159), `rl10` 1454 s (350), `long` 146 s (69); all rc 0, within 5x. Logs: `logs/s13-04a-{one,company,rl10,long}.txt`, `logs/s13-04a-times.txt` (gitignored).
+
+### Trial (b): `TIER_TWO_LEVEL` 3 on top of (a) (kept)
+
+Code commit `d0e333d` (S13-A3's test; the post's level texts read `TIER_TWO_LEVEL`). Gates: `npm test` #565 (3118 passed, the guard skipped, the policy snapshot green), build #567. 50-campaign hash identical to (a)'s (#568). Kept: the approved rule.
+
+| Measure | Figure | Band | In band | Step 01 | Change from (a) |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 237; 296 days, 20.1 battles, 1.2 dead | 215 to 250 | yes | 220 | 0 |
+| `company` (500) | 231; 297 days, 1.2 dead | 220 to 260 | yes | 220 | 0 |
+| `rl10` (500) | 365; 524 days, 37.0 battles, 1.7 dead | 370 to 420 | no, out by 5 | 360 | −3 |
+| `long` (100) | Source 1; 762 days | report | n/a | 2, 710 | 0, −35 days |
+
+`one` and `company` are byte-for-byte the same campaigns as (a) (their post ends at 1.3; none reaches 3 before the Source). `Trade:` line: `one` and `company` 0.42 contacted, 0.00 routes; `rl10` 0.65 contacted, 0.17 routes; `long` 0.80 contacted, 0.52 routes (a: 0.43).
+
+C6 readings, `long` (100): post 3.2, workshop 1.8, infirmary 1.4; `Kit at 10` (28 campaigns) fighter 1.1, archer 1.1, mage 1.0, mean 1.07 (step 01 1.07, (a) 1.07), runes worn 0.1, 0.1, 0.0; tier-2 bought 6.3 ((a) 7.1); gold on gear 525 (step 01 200, (a) 605), forging 182, sales 861; `goldOnMaterials` 97; `goldAtEnd` 152; camp days 49.8 (492.9 hit points healed); `mindRunesUncast` 0.1; Source 1 of 100. `Kit at 15` (2 campaigns): fighter 3.0, archer 2.0, mage 1.0. `rl10` `Kit at 10` (379 campaigns): tier 1.0 each, 0.0 runes; tier-2 bought 0.9, post 2.6, gold on gear 80, materials 42, `goldAtEnd` 101. No `out of days` campaign.
+
+**Trial B's trigger holds:** gold on gear (525) is above step 01's 200, but the `Kit at 10` mean (1.07) is not above step 01's (1.07).
+
+Wall times (load averages 12 falling to 2; another worktree's browser run at the start): `one` 304 s, `company` 214 s, `rl10` 468 s, `long` 76 s; all rc 0, within 5x (and all but `one` within 2x). Logs: `logs/s13-04b-*.txt`, `logs/s13-04b-times.txt`.
