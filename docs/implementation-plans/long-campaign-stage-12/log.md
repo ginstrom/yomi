@@ -471,3 +471,5 @@ Step 09 (the play script): engineer opus, reviewer opus, verdict clean, 1 review
 ## Step 10: the documentation
 
 2026-11-29, over `2701dda`. Docs only; no simulation. Rules of scaling rewritten in `docs/reference/game.md` "Scaling" (rings, bands, native levels, the yardstick and expected kit, the headline and secondaries, History); `levers.md`, `bands.md` (7,930 of 8,000), `simulator.md`, the manual (two lines), the two old designs, the stage design's Implementation notes (with step 09's play notes) and the stages index row 12. Screenshots: `npm run manual:screenshots` runlog #338, 37 rewritten, 8 kept (`guild-hall`, `guild-hall-recruit`, `trading-post`, `trading-post-runes`, `trading-post-routes`, `crafting`, `crafting-runes`, `world-outer-rings`), the rest animation noise reverted. `npm test` runlog #339, 3,076 passed.
+
+Step 10 (the documentation): engineer sonnet, reviewer opus, verdict clean, 1 review round, five fixes. Gates: `npm test` #340, the reviewer's #341, screenshots #342.
