@@ -22,3 +22,4 @@
 | 2026-11-29 | Horror HP gap (370 near home vs 171 far) accepted as intended; fix the stale comment and explain it in game.md | user | rebalance in stage 13 | Stage 11 Q3 split; changing it moves the accepted early bands |
 | 2026-11-29 | Step 03 reviewer opus | orchestrator | sonnet | A reviewer at least matches its engineer |
 | 2026-11-29 | Step 05 also shows a foe's blow pierce ("Blows pierce N") where no strike dice show it, and the panel appears for such foes | orchestrator | raise as a follow-up | The follow-up's intent is that a player can see how much a monster pierces; the reviewer found nine kinds that pierce invisibly |
+| 2026-11-29 | Run pr-reviewer, then push and open the PR | user | hold until B and C | Merging gives B and C the flake and voice-race fixes |
