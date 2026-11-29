@@ -122,9 +122,10 @@ describe('the price list', () => {
     expect(buyPrice(itemById('wolfhide_boots')!)).toBe(10)
   })
 
-  it('lists tier 1 only below level 4, every family, at grades up to its level', () => {
+  // Stage 13: tier 2 from level 3 (`TIER_TWO_LEVEL`), so tier 1 alone at levels 1 and 2.
+  it('lists tier 1 only below level 3, every family, at grades up to its level', () => {
     const game = home()
-    for (const level of [1, 2, 3]) {
+    for (const level of [1, 2]) {
       game.world.tradingPost = level
       const listed = wares(game.world)
       expect(listed.every((item) => item.tier === 1)).toBe(true)
@@ -134,12 +135,13 @@ describe('the price list', () => {
     }
   })
 
-  it('refuses a tier-2 item below level 4, naming the level', () => {
+  it('refuses a tier-2 item below level 3, naming the level', () => {
     const game = home()
-    game.world.tradingPost = 3
-    expect(buy(game, game.parties[0], 'steel_longsword')).toBe('A level 4 trading post sells that.')
     game.world.tradingPost = 2
+    expect(buy(game, game.parties[0], 'steel_longsword')).toBe('A level 3 trading post sells that.')
     expect(buy(game, game.parties[0], 'iron_sword@3')).toBe('A level 3 trading post sells that.')
+    game.world.tradingPost = 1
+    expect(buy(game, game.parties[0], 'iron_sword@2')).toBe('A level 2 trading post sells that.')
     expect(game.world.stock.gold).toBe(100)
   })
 })
@@ -155,7 +157,7 @@ describe('trading post level 4', () => {
     expect(raiseTradingPost(game, game.parties[0])).toMatch(/costs/)
   })
 
-  it('sells tier 1 up to grade 3 and tier 2 at every grade from level 4', () => {
+  it('sells tier 1 up to grade 3 and tier 2 at every grade from level 3 (S13-A3)', () => {
     const game = home()
     const tierOne = (grade: number) => itemById(grade === 1 ? 'iron_sword' : `iron_sword@${grade}`)!
     const tierTwo = (grade: number) => itemById(grade === 1 ? 'steel_longsword' : `steel_longsword@${grade}`)!
@@ -168,6 +170,16 @@ describe('trading post level 4', () => {
     }
     expect(sells(game.world, itemById('iron_sword+balanced1')!)).toBe(false)
     expect(sells(game.world, STORM_WAND)).toBe(false)
+  })
+
+  it('lists tier 2 at grades 1 to 3 from a level 3 post, and none at level 2 (S13-A3)', () => {
+    const game = home()
+    const tierTwoGrades = () => [...new Set(wares(game.world).filter((item) => item.tier === 2).map((item) => item.grade ?? 1))].sort()
+    expect(TIER_TWO_LEVEL).toBe(3)
+    game.world.tradingPost = 2
+    expect(tierTwoGrades()).toEqual([])
+    game.world.tradingPost = 3
+    expect(tierTwoGrades()).toEqual([1, 2, 3])
   })
 
   it('lists 56 bases at three grades, tier 1 first and grades ascending', () => {

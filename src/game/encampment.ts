@@ -6,7 +6,7 @@ import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, homeParty, noPartyHome, upgrad
 import { MAX_WORKSHOP_LEVEL, upgradeWorkshop, workshopCost } from './crafting.ts'
 import { MAX_INFIRMARY_LEVEL, infirmaryCost, infirmaryEffect, raiseInfirmary } from './infirmary.ts'
 import { IMPROVEMENT_YIELD, MARKET_INCOME, YIELD_DAYS, type Stock } from './territory.ts'
-import { GOODS_LEVEL, MAX_TRADING_POST_LEVEL, RUNE_RANK_LEVELS, raiseTradingPost, tradingPostCost, tradingPostName } from './tradingPost.ts'
+import { GOODS_LEVEL, MAX_TRADING_POST_LEVEL, RUNE_RANK_LEVELS, TIER_TWO_LEVEL, raiseTradingPost, tradingPostCost, tradingPostName } from './tradingPost.ts'
 import { encampmentName } from './worldMap.ts'
 
 /** What the Market Hall adds to the post's stock. */
@@ -66,7 +66,9 @@ interface Facility {
 }
 
 /** The gear each level of the trading post adds to what it sells, by level - 1. */
-const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear', 'iron and steel gear']
+const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear'].map((gear, i) =>
+  i + 1 === TIER_TWO_LEVEL ? `${gear} and steel gear` : gear,
+)
 
 const FACILITIES: readonly Facility[] = [
   {
@@ -101,7 +103,8 @@ const FACILITIES: readonly Facility[] = [
     level: (game) => game.world.tradingPost,
     about: () => 'Merchants sell plain gear and runes for gold and buy what the party no longer needs.',
     effect: (game, level) => {
-      const gear = level >= 4 ? 'plain, Fine and Masterwork gear, in iron and steel' : `${['plain', 'plain and Fine', 'plain, Fine and Masterwork'][level - 1]} gear`
+      const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, 3) - 1]
+      const gear = level >= TIER_TWO_LEVEL ? `${grades} gear, in iron and steel` : `${grades} gear`
       // The runes it sells (RUNE_RANK_LEVELS): Lesser from level 2, the rank above from level 4.
       const runes = level >= RUNE_RANK_LEVELS[2]! ? ', and runes of the first two ranks' : level >= RUNE_RANK_LEVELS[1]! ? ', and Lesser runes' : ''
       const income = MARKET_INCOME[level - 1] ?? 0

@@ -1231,12 +1231,13 @@ describe('the trading post and crafting in a campaign', () => {
       return game
     }
 
-    // Stage 13: 170 gold, short of the 180 that raising the post to 4 costs with its silver bought.
-    it('buys iron at grade 3 from a level 3 post, no tier 2', () => {
-      const game = shopping(3, 170)
+    // Stage 13: tier 2 from level 3 (`TIER_TWO_LEVEL`), so a level 2 post; 100 gold, short of the 125 that raising it to 3
+    // costs with its copper bought.
+    it('buys iron at grade 2 from a level 2 post, no tier 2', () => {
+      const game = shopping(2, 100)
       const trade = visitFacilities(game, game.parties[0])
       // Its socket takes a rune bought there.
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('iron_sword@3')
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('iron_sword@2')
       expect(trade.tierTwoBought).toBe(0)
     })
 
