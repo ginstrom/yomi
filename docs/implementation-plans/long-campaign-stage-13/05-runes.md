@@ -208,12 +208,22 @@ Otherwise the step does not tune: it ends with its table to the orchestrator, wh
 
 ## 6. Completion criteria
 
-- [ ] C4 in: `rollRunes` with `kinds`, `usableRunes`, `takeRunes` passing it, both callers rolling after burial, and `exchangeForSockets` in `runecraftGear`.
-- [ ] S13-A4's tests and the policy's tests are in. `npm test` and `npm run build` pass, and the browser battle tests pass, each with its `runlog` ID.
-- [ ] The refactor guard is still skipped and its fixture unedited. The policy snapshot is green.
-- [ ] The 50-campaign hash is recorded in `log.md` ("Step 05"), with the **four** brief's table, C6's readings and the wall times.
-- [ ] The docs lines listed in §4.5 are current. The caps hold (`scripts/claudeMd.test.ts` in `npm test`).
-- [ ] Committed as "Stage 13 step 05: runes matched to the company" (more commits allowed), with the figures in the message. Files are staged by path, with no attribution lines.
-- [ ] The index's step 05 row reads done with its commits. The table has gone to the orchestrator.
+- [x] C4 in: `rollRunes` with `kinds`, `usableRunes`, `takeRunes` passing it, both callers rolling after burial, and `exchangeForSockets` in `runecraftGear`.
+- [x] S13-A4's tests and the policy's tests are in. `npm test` and `npm run build` pass, and the browser battle tests pass, each with its `runlog` ID.
+- [x] The refactor guard is still skipped and its fixture unedited. The policy snapshot is green.
+- [x] The 50-campaign hash is recorded in `log.md` ("Step 05"), with the **four** brief's table, C6's readings and the wall times.
+- [x] The docs lines listed in §4.5 are current. The caps hold (`scripts/claudeMd.test.ts` in `npm test`).
+- [x] Committed as "Stage 13 step 05: runes matched to the company" (more commits allowed), with the figures in the message. Files are staged by path, with no attribution lines.
+- [x] The index's step 05 row reads done with its commits. The table has gone to the orchestrator.
 
 ## 7. Execution record
+
+Engineer (opus), 2026-11-30, from `338fca0`.
+
+- **Built (commit `b287227`):** `rollRunes(threat, encounter, rng, kinds = RUNE_IDS)` with `kinds` threaded to `runeKind` (one draw either way); `usableRunes(game)` (`RUNE_IDS` less Mind while `!hasCaster`); `takeRunes` passes it, its doc comment stating decision 4. `BattleScene.endBattle` rolls after `rewardVictory` (the seed and `foundRunes` moved with it; the victory lines are built from them later, unchanged; trophies and `clearLocation` stay before). `fightAt` rolls (with `mindRunesUncast`) directly after the `deaths` lines, before `autoAdvance` and `noteMarks`. `UNUSED_RUNES` derived from `RUNE_IDS` and `RUNE_ORDER`; `exchangeForSockets` claims as the claim pass does; `runecraftGear` returns `exchanged` and folds the gold; `visitFacilities` adds `trade.runesExchanged`.
+- **Routine choices:** the pair is the first two held units of `UNUSED_RUNES` at the highest rank holding two, in `RUNE_IDS` order (two of one key or two kinds). When that pair is refused (gold), the socket gets no exchange; a lower rank is not tried (the step's "stop for a socket").
+- **Tests:** `loot.test.ts` (existing unedited): the seed table (200 seeds × threats 2, 4, 10, 15, 20 × five encounters, favoured and not) equal with and without `RUNE_IDS`; the stream length without Mind; `usableRunes` with a reserve mage; 10,000 casterless rolls with no Mind and every other kind; a caster buried by `rewardVictory` then rolls without Mind. `simulate.test.ts`: `UNUSED_RUNES`; two Mind II to Stone II for 10 gold; highest rank first and a mixed pair; the five do-nothing cases (no socket, no empty socket, only `RUNE_ORDER` kinds, one unused of a rank, 9 gold) and a pouch that fills the socket; two sockets and one fitting rune need one exchange; `runecraftGear` embeds it, not in the field; `visitFacilities`' `runesExchanged` and `goldOnRunes`. The four `runecraftGear` `toEqual` shapes gain `exchanged: 0`, figures unchanged.
+- **Deviation:** `--trading-post`'s "open more routes than its own post" test (4 long campaigns) tied at 2 against 2 after the change, so it counts 8 (12 against 3); the assertion is unchanged, its comment says why.
+- **Gates:** #578 baseline, #581 `npm test`, #580 build, #582 to #584 e2e (the A9 estimate-timing test is flaky under the full file, passing alone in #583), #585 50-campaign check. Measurement: `log.md` "Step 05" (one brief, four runs, ~14 min). No stop rule fired: no run failed or ran past 2x, no early `out of days`, `mindRunesUncast` 0.0 everywhere, no version raised, the policy snapshot green.
+- **For later steps:** the 50-campaign hash did not move (`63b7967b…df26d3`); the early bands are as step 04 left them (`rl10` on its floor, `one`/`company` days 296/297 at the top). `src/game/CLAUDE.md`'s `loot.ts` line stays true and was not edited. The manual's rune lines are step 10's.
+
