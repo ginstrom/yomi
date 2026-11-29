@@ -1,5 +1,5 @@
 import { SHRINE_STRENGTH } from './blight.ts'
-import { MAX_LODGE_LEVEL, MAX_SHRINE_LEVEL, canAfford, describeCost, lodgeCost, raiseLodge, raiseShrine, shrineCost } from './buildings.ts'
+import { MAX_LODGE_LEVEL, MAX_SHRINE_LEVEL, canAfford, describeCost, lodgeCost, postSellsNote, raiseLodge, raiseShrine, shrineCost } from './buildings.ts'
 import type { Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
 import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, homeParty, noPartyHome, upgradeCost, upgradeGuildHall } from './guildHall.ts'
@@ -216,7 +216,7 @@ export function setFacilityLevel(game: GameState, id: FacilityId, level: number)
 /** The encampment acts for the party at home (`homeParty`): `party` if it is, else the first that is. */
 function facilityRefusal(game: GameState, party: Expedition, cost: Stock | null): string | null {
   if (!homeParty(game, party.id)) return noPartyHome(game)
-  if (cost && !canAfford(game.world.stock, cost)) return `It costs ${describeCost(cost)}, more than the stock holds.`
+  if (cost && !canAfford(game.world.stock, cost)) return `It costs ${describeCost(cost)}, more than the stock holds.${postSellsNote(game.world.stock, cost)}`
   return null
 }
 

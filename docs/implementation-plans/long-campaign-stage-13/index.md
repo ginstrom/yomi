@@ -205,7 +205,7 @@ Steps 04 to 06 do not tune. They end with their table to the orchestrator, which
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Status |
 | --- | --- | --- | --- | --- | --- |
 | 01 | [The baseline and the record fields](01-baseline.md) | `npm ci`; C1; guard records-only, hash identical; baseline brief (C9) with C6's readings | — | sonnet / opus | done (`a2c8b97`, records `45e3187`) |
-| 02 | [The post's new trades](02-post-trades.md) | C2 in the domain with tests (S13-A1, A2, A5, A7); hash identical | 01 | sonnet / opus | pending |
+| 02 | [The post's new trades](02-post-trades.md) | C2 in the domain with tests (S13-A1, A2, A5, A7); hash identical | 01 | sonnet / opus | done (commit recorded below) |
 | 03 | [The trading post's screen](03-post-screen.md) | Goods from level 1 (materials, "Buy what is short", rumour row), the exchange on the Sell tab; smoke and e2e; hash identical | 02 | opus / opus | pending |
 | 04 | [Materials and tier 2 in the simulator](04-materials-and-tier-two.md) | guard skipped (C7); trial A (C3), `TIER_TWO_LEVEL` 3 (S13-A3), trial B if called, trial C measured; four briefs at most | 03 | opus / opus | pending |
 | 05 | [Runes matched to the company](05-runes.md) | C4: matched drops (S13-A4), both callers after burial, the exchange policy; one brief | 04 | opus / opus | pending |

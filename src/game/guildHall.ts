@@ -1,7 +1,7 @@
 import { maxHp, maxMana, type Character } from '../character/character.ts'
 import { draftCharacter, type CharacterDraft } from '../character/creation.ts'
 import { levelUp } from '../character/progression.ts'
-import { atEncampment, canAfford, describeCost, spend } from './buildings.ts'
+import { atEncampment, canAfford, describeCost, postSellsNote, spend } from './buildings.ts'
 import { MAX_PARTIES, type Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
 import { MAX_PARTY_SIZE, PREROLLS, type Preroll } from './party.ts'
@@ -68,7 +68,7 @@ export function upgradeGuildHall(game: GameState, party: Expedition): string | n
   if (!atGuildHall(world, party)) return notHere(world)
   const cost = upgradeCost(world)
   if (!cost) return 'The guild hall is as large as it gets.'
-  if (!canAfford(world.stock, cost)) return `The next level costs ${describeCost(cost)}, more than the stock holds.`
+  if (!canAfford(world.stock, cost)) return `The next level costs ${describeCost(cost)}, more than the stock holds.${postSellsNote(world.stock, cost)}`
   spend(world.stock, cost)
   world.guildHall += 1
   return null

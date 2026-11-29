@@ -23,7 +23,10 @@ import {
   lodgeCost,
   nextImprovement,
   raiseImprovement,
+  POST_MATERIALS,
+  postSellsNote,
   raiseLodge,
+  shortfall,
   raiseShrine,
   shrineCost,
   spend,
@@ -521,9 +524,16 @@ describe('the Builders\' Lodge (economy A2)', () => {
     const { game, world, party } = atHome()
     world.lodge = 2
     world.stock = { gold: 100, iron: 20, stone: 19 }
-    expect(raiseLodge(game, party)).toBe('The next level costs 100 gold, 20 iron, 20 stone, more than the stock holds.')
+    expect(raiseLodge(game, party)).toBe('The next level costs 100 gold, 20 iron, 20 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.')
     expect(world.lodge).toBe(2)
     expect(world.stock).toEqual({ gold: 100, iron: 20, stone: 19 })
+  })
+
+  it('adds no note to the Lodge\'s refusal when only gold is short', () => {
+    const { game, world, party } = atHome()
+    world.lodge = 2
+    world.stock = { gold: 99, iron: 20, stone: 20 }
+    expect(raiseLodge(game, party)).toBe('The next level costs 100 gold, 20 iron, 20 stone, more than the stock holds.')
   })
 
   it('is refused away from home or without the stock, changing nothing', () => {
@@ -534,7 +544,24 @@ describe('the Builders\' Lodge (economy A2)', () => {
     const poor = atHome()
     poor.world.stock = { gold: 30, timber: 19 }
     const before = JSON.stringify(poor.game)
-    expect(raiseLodge(poor.game, poor.party)).toBe('The next level costs 30 gold, 20 timber, more than the stock holds.')
+    expect(raiseLodge(poor.game, poor.party)).toBe('The next level costs 30 gold, 20 timber, more than the stock holds. The trading post sells timber at 3 gold a unit.')
     expect(JSON.stringify(poor.game)).toBe(before)
+  })
+})
+
+describe('the post-sells note', () => {
+  it('lists the materials the post sells that are short, in the cost\'s order', () => {
+    expect(shortfall({ gold: 10, stone: 5 }, { gold: 40, stone: 15, copper: 2 })).toEqual({ gold: 30, stone: 10, copper: 2 })
+    expect(shortfall({ gold: 40 }, { gold: 40 })).toEqual({})
+    expect(postSellsNote({ gold: 40 }, { gold: 40, stone: 15 })).toBe(' The trading post sells stone at 3 gold a unit.')
+    expect(postSellsNote({}, { gold: 40, stone: 15, copper: 5 })).toBe(' The trading post sells stone and copper at 3 gold a unit.')
+    expect(postSellsNote({}, { gold: 40, iron: 1, stone: 15, copper: 5 })).toBe(' The trading post sells iron, stone and copper at 3 gold a unit.')
+  })
+
+  it('is empty when only gold, or only far materials, are short', () => {
+    expect(postSellsNote({ stone: 15 }, { gold: 40, stone: 15 })).toBe('')
+    expect(postSellsNote({}, { gold: 40 })).toBe('')
+    expect(postSellsNote({}, { mithril: 3, starmetal: 2 })).toBe('')
+    expect(POST_MATERIALS).toHaveLength(8)
   })
 })

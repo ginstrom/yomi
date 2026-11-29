@@ -209,3 +209,21 @@ describe('the Builders\' Lodge', () => {
     expect(game.world.lodge).toBe(2)
   })
 })
+
+describe('the encampment refusal names what the post sells', () => {
+  it('says so on a short workshop button', () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.workshop = 1
+    game.world.stock = { gold: 40 }
+    const before = JSON.stringify(game)
+    expect(view(game, 'workshop').refusal).toBe('It costs 40 gold, 15 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.')
+    expect(JSON.stringify(game)).toBe(before)
+  })
+
+  it('adds nothing when only gold is short', () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.stock = { gold: 19 }
+    expect(view(game, 'shrine').refusal).toBe('It costs 20 gold, more than the stock holds.')
+  })
+})
+

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS, IRON_SWORD, SPARK_WAND, STORM_WAND, itemById } from '../inventory/inventory.ts'
 import { newGame } from './gameState.ts'
 import type { RuneKey } from '../inventory/runes.ts'
-import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyRune, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellMaterial, sellRune, sellables, sells, tradingPostName, wares } from './tradingPost.ts'
+import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyMaterial, buyMaterialRefusal, buyRune, exchangeRuneRefusal, exchangeRunes, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellMaterial, sellRune, sellables, sells, tradingPostName, wares } from './tradingPost.ts'
 
 /** A new game at home, with 100 gold. */
 function home() {
@@ -425,5 +425,106 @@ describe('partners\' goods at the Market Hall', () => {
     const before = structuredClone(game.world.stock)
     expect(buyGood(game, game.parties[0], 'mithril', 1)).not.toBeNull()
     expect(game.world.stock).toEqual(before)
+  })
+})
+
+describe('buying the home materials', () => {
+  const fresh = () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.stock = { gold: 45 }
+    return game
+  }
+
+  it('buys 15 stone for 45 gold at level 1, then raises the post with the gold left', () => {
+    const game = fresh()
+    game.world.stock.gold = 85
+    expect(buyMaterial(game, game.parties[0], 'stone', 15)).toBeNull()
+    expect(game.world.stock).toEqual({ gold: 40, stone: 15 })
+    expect(raiseTradingPost(game, game.parties[0])).toBeNull()
+    expect(game.world.tradingPost).toBe(2)
+    expect(game.world.stock.gold).toBe(0)
+  })
+
+  it('refuses in order, changing nothing', () => {
+    const game = fresh()
+    const party = game.parties[0]
+    const before = JSON.stringify(game)
+    for (const amount of [1.5, 0, -1]) expect(buyMaterialRefusal(game, party, 'stone', amount), String(amount)).toBe('Buy a whole number of at least 1.')
+    expect(buyMaterialRefusal(game, party, 'stone', 16)).toBe('It costs 48 gold, more than the stock holds.')
+    expect(buyMaterialRefusal(game, party, 'gold', 1)).toBe('The trading post does not sell gold.')
+    expect(buyMaterialRefusal(game, party, 'mithril', 1)).toBe('The trading post does not sell mithril.')
+    expect(buyMaterialRefusal(game, party, 'stone', 15)).toBeNull()
+    for (const [material, amount] of [['stone', 1.5], ['stone', 0], ['stone', 16], ['gold', 1], ['mithril', 1]] as const) {
+      expect(buyMaterial(game, party, material, amount)).not.toBeNull()
+    }
+    expect(JSON.stringify(game)).toBe(before)
+    party.position = { q: 40, r: 40 }
+    const away = JSON.stringify(game)
+    expect(buyMaterialRefusal(game, party, 'stone', 1)).toMatch(/^The trading post is at Hearthold/)
+    expect(buyMaterialRefusal(game, party, 'mithril', 1)).toMatch(/^The trading post is at /)
+    expect(buyMaterial(game, party, 'stone', 1)).toMatch(/^The trading post is at /)
+    expect(JSON.stringify(game)).toBe(away)
+  })
+
+  it('leaves partners\' goods as they were', () => {
+    const game = fresh()
+    expect(buyGoodRefusal(game, game.parties[0], 'mithril', 1)).toBe("A level 5 trading post sells partners' goods.")
+  })
+})
+
+describe('the rune exchange', () => {
+  const fresh = () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.stock = { gold: 10 }
+    game.runes = { mind2: 2 }
+    return game
+  }
+
+  it('turns two Mind II into one Ember II for 10 gold, from level 1', () => {
+    const game = fresh()
+    expect(game.world.tradingPost).toBe(1)
+    expect(exchangeRunes(game, game.parties[0], ['mind2', 'mind2'], 'ember')).toBeNull()
+    expect(game.runes).toEqual({ ember2: 1 })
+    expect(game.world.stock.gold).toBe(0)
+  })
+
+  it('charges 5 gold a rank and may give two kinds, or take a kind it was given', () => {
+    const game = fresh()
+    game.runes = { mind1: 1, life1: 1 }
+    game.world.stock.gold = 5
+    expect(exchangeRunes(game, game.parties[0], ['mind1', 'life1'], 'life')).toBeNull()
+    expect(game.runes).toEqual({ life1: 1 })
+    expect(game.world.stock.gold).toBe(0)
+  })
+
+  it('refuses each case in order, changing nothing', () => {
+    const game = fresh()
+    const party = game.parties[0]
+    const cases: Array<[string, () => void, [RuneKey, RuneKey], Parameters<typeof exchangeRunes>[3], string | RegExp]> = [
+      ['mixed ranks', () => {}, ['mind2', 'mind1'], 'ember', 'Exchange two runes of the same rank.'],
+      ['not held', () => {}, ['mind2', 'ember2'], 'ember', 'The pouch holds no Ember II.'],
+      ['held once, offered twice', () => { game.runes = { mind2: 1 } }, ['mind2', 'mind2'], 'ember', 'The pouch holds only one Mind II.'],
+      ['outside the shop kinds', () => { game.runes = { mind2: 2 } }, ['mind2', 'mind2'], 'dawn', 'The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.'],
+      ['too little gold', () => { game.world.stock.gold = 9 }, ['mind2', 'mind2'], 'ember', 'It costs 10 gold, more than the stock holds.'],
+      ['away', () => { party.position = { q: 40, r: 40 } }, ['mind2', 'mind2'], 'ember', /^The trading post is at /],
+    ]
+    const home = party.position
+    for (const [name, setup, give, take, expected] of cases) {
+      game.world.stock.gold = 10
+      game.runes = { mind2: 2, mind1: 1 }
+      party.position = home
+      setup()
+      const before = JSON.stringify(game)
+      const refusal = exchangeRuneRefusal(game, party, give, take)
+      if (typeof expected === 'string') expect(refusal, name).toBe(expected)
+      else expect(refusal, name).toMatch(expected)
+      expect(exchangeRunes(game, party, give, take), name).toBe(refusal)
+      expect(JSON.stringify(game), name).toBe(before)
+    }
+  })
+
+  it('reads a malformed key as not held', () => {
+    const game = fresh()
+    expect(exchangeRuneRefusal(game, game.parties[0], ['bogus' as RuneKey, 'mind2'], 'ember')).toBe('The pouch holds no bogus.')
   })
 })

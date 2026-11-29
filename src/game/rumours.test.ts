@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import { hex, hexDistance } from '../grid/hex.ts'
+import { boardIndex } from './blight.ts'
+import { newGame } from './gameState.ts'
+import { RUMOUR_GOLD, directionWord, hearRumour, rumourRefusal, rumourTarget } from './rumours.ts'
+import { withArticle } from './territory.ts'
+import { SOURCE_ID, encampment, type MonsterLocation } from './worldMap.ts'
+
+function fresh() {
+  const game = newGame(undefined, null, 1, 'Hearthold')
+  game.world.stock = { gold: 100 }
+  return game
+}
+
+const nests = (game: ReturnType<typeof fresh>) => game.world.locations.filter((l): l is MonsterLocation => l.kind === 'monsters' && !l.source && l.id !== SOURCE_ID)
+
+describe('rumours', () => {
+  it('names the nearest unsighted nest, then the next, spending 10 gold each and marking it seen', () => {
+    const game = fresh()
+    const { world } = game
+    const home = encampment(world).position
+    const order = nests(game)
+      .filter((l) => !world.sighted.includes(l.id))
+      .map((l, i) => ({ l, i }))
+      .sort((a, b) => hexDistance(home, a.l.position) - hexDistance(home, b.l.position) || a.i - b.i)
+      .map(({ l }) => l)
+    for (const expected of order.slice(0, 3)) {
+      const gold = world.stock.gold!
+      const rumour = hearRumour(game, game.parties[0])
+      expect(typeof rumour).toBe('object')
+      if (typeof rumour === 'string') return
+      expect(rumour.location.id).toBe(expected.id)
+      expect(world.sighted).toContain(expected.id)
+      expect(world.seen[boardIndex(world.board, expected.position)]).toBe(world.blight[boardIndex(world.board, expected.position)])
+      expect(world.stock.gold).toBe(gold - RUMOUR_GOLD)
+      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${withArticle(expected.name)} \\(threat ${expected.threat}\\), ${hexDistance(home, expected.position)} hexes (east|north-east|north-west|west|south-west|south-east) of Hearthold\\.$`))
+    }
+  })
+
+  it('breaks a tie by locations order and never picks the Source', () => {
+    const game = fresh()
+    const { world } = game
+    const home = encampment(world).position
+    const [a, b] = nests(game)
+    a.position = hex(home.q + 3, home.r)
+    b.position = hex(home.q - 3, home.r)
+    for (const l of nests(game).slice(2)) l.position = hex(home.q + 30, home.r)
+    world.sighted = []
+    expect(rumourTarget(world)!.id).toBe(a.id)
+    world.sighted = [a.id]
+    expect(rumourTarget(world)!.id).toBe(b.id)
+    for (const l of nests(game)) world.sighted.push(l.id)
+    expect(rumourTarget(world)).toBeNull()
+    expect(world.locations.some((l) => l.id === SOURCE_ID && !world.sighted.includes(l.id))).toBe(true)
+  })
+
+  it('is refused with every nest but the Source sighted, with the game untouched', () => {
+    const game = fresh()
+    for (const l of nests(game)) if (!game.world.sighted.includes(l.id)) game.world.sighted.push(l.id)
+    const before = JSON.stringify(game)
+    expect(rumourRefusal(game, game.parties[0])).toBe('Travellers know of no nest you have not found.')
+    expect(hearRumour(game, game.parties[0])).toBe('Travellers know of no nest you have not found.')
+    expect(JSON.stringify(game)).toBe(before)
+  })
+
+  it('is refused away or for too little gold, with the game untouched', () => {
+    const game = fresh()
+    game.world.stock.gold = 9
+    let before = JSON.stringify(game)
+    expect(hearRumour(game, game.parties[0])).toBe('A rumour costs 10 gold, more than the stock holds.')
+    expect(JSON.stringify(game)).toBe(before)
+    game.parties[0].position = hex(40, 40)
+    before = JSON.stringify(game)
+    expect(hearRumour(game, game.parties[0])).toBe('The trading post is at Hearthold.')
+    expect(JSON.stringify(game)).toBe(before)
+  })
+
+  it('passes no time and draws no random number', () => {
+    const game = fresh()
+    const turn = game.world.turn
+    const draw = Math.random
+    Math.random = () => {
+      throw new Error('drew')
+    }
+    try {
+      expect(typeof hearRumour(game, game.parties[0])).toBe('object')
+    } finally {
+      Math.random = draw
+    }
+    expect(game.world.turn).toBe(turn)
+  })
+})
+
+describe('directionWord', () => {
+  const o = hex(10, 10)
+  it('names each of the six directions, north up', () => {
+    expect(directionWord(o, hex(14, 10))).toBe('east')
+    expect(directionWord(o, hex(10 + 4, 10 - 4))).toBe('north-east')
+    expect(directionWord(o, hex(10, 10 - 4))).toBe('north-west')
+    expect(directionWord(o, hex(6, 10))).toBe('west')
+    expect(directionWord(o, hex(6, 14))).toBe('south-west')
+    expect(directionWord(o, hex(10, 14))).toBe('south-east')
+  })
+
+  it('rounds to the nearest and breaks an exact half-way tie anticlockwise', () => {
+    expect(directionWord(o, hex(13, 9))).toBe('east')
+    // 30 degrees exactly: between east and north-east, and 210: between west and south-west.
+    expect(directionWord(o, hex(10 + 2, 10 - 1))).toBe('north-east')
+    expect(directionWord(o, hex(10 - 2, 10 + 1))).toBe('south-west')
+  })
+})

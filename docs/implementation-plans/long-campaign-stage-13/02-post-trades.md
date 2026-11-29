@@ -149,3 +149,14 @@ The simulator never calls any of this until step 04, so the refactor guard stays
 
 ## Execution record
 
+Engineer (sonnet), 2026-11-29. C2 implemented as written: `POST_MATERIALS`, `MATERIAL_PRICE`, `shortfall`, `postSellsNote` in `buildings.ts`; the note appended in `raiseLodge`, `upgradeGuildHall` and `facilityRefusal`; `buyMaterialRefusal`/`buyMaterial`, `EXCHANGE_GOLD_PER_RANK`, `exchangeRuneRefusal`/`exchangeRunes` in `tradingPost.ts`; new `rumours.ts` (`RUMOUR_GOLD`, `Rumour`, `rumourTarget`, `rumourRefusal`, `hearRumour`, plus an exported `directionWord`). `src/game/CLAUDE.md` is 7,975 bytes.
+
+Gates: `npm test` runlog #447 (3099 passed; tsc clean); `npm run build` #453; 50-campaign check #454, `shasum` `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6`, identical. The refactor guard and policy snapshot ran unedited and green inside #447. Focused runs #443, #445 (red while writing), #446 and later.
+
+Deviations and notes for later steps:
+- **Rune words.** The exchange's "not held" refusals name the rune with `runeLabel` ("Mind II", as A5's example shows), not `runeName` ("Mind Rune" at rank 2, which would not tell ranks apart). A malformed key is named by its raw text.
+- **Which refusal gets the note.** `facilityRefusal` is the encampment *view's* `refusal` (the button text, "It costs ..."). `improveFacility` returns each facility's own text ("The next level costs ..."), so the workshop's, shrine's, infirmary's and trading post's own refusals carry no note, as C2 lists only three places. A2's text is therefore what `facilities(...)[workshop].refusal` shows (workshop level 1, 40 gold, no stone). Step 03's screen should read the view's refusal.
+- **Existing tests changed deliberately.** Two Lodge refusal tests in `buildings.test.ts` now expect the note (a home material short).
+- **Half-way direction tie.** Goes to the next direction anticlockwise (30 degrees is north-east); tested.
+- Nothing stored changed: `SAVE_VERSION` 36 and `LOG_SCHEMA_VERSION` 27 stay.
+
