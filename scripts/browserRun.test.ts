@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { caffeinateArgs, overRunLimit, vitestArgs } from './browserRun.ts'
+import { caffeinateArgs, overRunLimit, parseRunLimit, vitestArgs } from './browserRun.ts'
 
 describe('test:browser wrapper', () => {
   it('holds off idle sleep for the wrapper process on macOS only', () => {
@@ -18,5 +18,16 @@ describe('test:browser wrapper', () => {
     expect(overRunLimit(0, 10 * 60_000, 0)).toBe(false)
     expect(overRunLimit(0, 9 * 60_000, 10)).toBe(false)
     expect(overRunLimit(0, 11 * 60_000, 10)).toBe(true)
+  })
+
+  it('reads the run limit from the environment, rejecting what is not a non-negative number', () => {
+    expect(parseRunLimit(undefined)).toEqual({ minutes: 0 })
+    expect(parseRunLimit('')).toEqual({ minutes: 0 })
+    expect(parseRunLimit('0')).toEqual({ minutes: 0 })
+    expect(parseRunLimit('12.5')).toEqual({ minutes: 12.5 })
+    for (const bad of ['abc', '-3', 'Infinity', 'NaN', '5min']) {
+      const parsed = parseRunLimit(bad)
+      expect('error' in parsed && parsed.error).toContain('YOMI_BROWSER_RUN_MINUTES')
+    }
   })
 })

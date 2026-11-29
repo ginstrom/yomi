@@ -2,7 +2,13 @@
 // and an optional wall-clock limit. See "Closed lid / sleep" in docs/reference/e2e.md.
 import { spawn, spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { caffeinateArgs, overRunLimit, vitestArgs } from './browserRun.ts'
+import { caffeinateArgs, overRunLimit, parseRunLimit, vitestArgs } from './browserRun.ts'
+
+const limit = parseRunLimit(process.env.YOMI_BROWSER_RUN_MINUTES)
+if ('error' in limit) {
+  console.error(`test:browser: ${limit.error}`)
+  process.exit(2)
+}
 
 const hasCaffeinate = process.platform === 'darwin' && spawnSync('which', ['caffeinate']).status === 0
 const keepAwake = caffeinateArgs(process.platform, hasCaffeinate, process.pid)
@@ -13,7 +19,7 @@ const vitest = spawn(process.execPath, [join(import.meta.dirname, '..', 'node_mo
 
 // YOMI_BROWSER_RUN_MINUTES=n fails a run still going after n minutes by the wall clock,
 // so a run that slept through its tests is killed on wake instead of left stuck.
-const limitMinutes = Number(process.env.YOMI_BROWSER_RUN_MINUTES ?? 0)
+const limitMinutes = limit.minutes
 const startedAt = Date.now()
 let timedOut = false
 const watchdog = setInterval(() => {

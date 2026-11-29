@@ -13,7 +13,7 @@ Symptom: a browser run started before the lid closed is still "running" after th
 What the repo does:
 
 - `npm run test:browser` runs `scripts/testBrowser.ts`, which on macOS (with `caffeinate` present) holds `caffeinate -i -w <its pid>` for the run, and otherwise runs vitest plain. Arguments after `--` (files, `-t "name"`) go straight to vitest. With npm the file and `-t` arguments must come after `--`, e.g. `npm run test:browser -- e2e/menu.test.ts -t "name"`.
-- `YOMI_BROWSER_RUN_MINUTES=n npm run test:browser` kills a run still going after `n` minutes by the wall clock (off by default). The wall clock does count the time asleep, so a run that slept is stopped on wake and fails instead of hanging. Pick `n` well above a normal run.
+- `YOMI_BROWSER_RUN_MINUTES=n npm run test:browser` kills a run still going after `n` minutes by the wall clock (off by default). The wall clock does count the time asleep, so a run that slept is stopped on wake and fails instead of hanging. Pick `n` well above a normal run. A value that is not a number of minutes, 0 or more, is refused before the run starts (exit 2).
 
 What it cannot do: `caffeinate -i` stops idle sleep only. Closing the lid of a laptop on battery sleeps it regardless; `-s` (stay awake on AC power) is the machine's setting and works only on AC, and clamshell mode needs a display and power. This was reasoned from the tools' documented behaviour, not tested by closing the lid. For long runs keep the lid open or the power on. A Vite server or Chromium you start by hand: wrap it, `caffeinate -i <command>`. The `Makefile` container run does not help on macOS, as the podman VM sleeps with the host.
 

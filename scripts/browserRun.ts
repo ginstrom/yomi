@@ -18,3 +18,11 @@ export function vitestArgs(passed: string[]): string[] {
 export function overRunLimit(startedAt: number, now: number, limitMinutes: number): boolean {
   return limitMinutes > 0 && now - startedAt > limitMinutes * 60_000
 }
+
+/** The run limit in minutes from `YOMI_BROWSER_RUN_MINUTES` (0 when unset or blank), or why the value is refused. */
+export function parseRunLimit(raw: string | undefined): { minutes: number } | { error: string } {
+  if (raw === undefined || raw.trim() === '') return { minutes: 0 }
+  const minutes = Number(raw)
+  if (!Number.isFinite(minutes) || minutes < 0) return { error: `YOMI_BROWSER_RUN_MINUTES must be a number of minutes, 0 or more; got "${raw}"` }
+  return { minutes }
+}
