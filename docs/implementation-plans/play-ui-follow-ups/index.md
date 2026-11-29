@@ -10,7 +10,7 @@ Four small play-UI fixes from a played campaign: a bigger recruit pool that neve
 | --- | --- | --- | --- | --- | --- |
 | 01 | [Lair refusal](01-lair-refusal.md) | Reproduce the silent click away from a lair, then fix it; the refusal reads "Scout or wait first: <party> stands before <lair>." (R5) | none | done | 1b8e146 |
 | 02 | [Recruit pool (domain)](02-recruit-pool.md) | `HALL_RECRUITS`, `RECRUIT_POOL`, `GameState.fallen`, `recordFallen`, `randomRecruit`, SAVE_VERSION 37 (R1, R2, R4, R7) | none | done | 641fd56, 06bd838 |
-| 03 | [Hall scene](03-hall-scene.md) | The recruit view shows up to 5 faces and a Random recruit button; `BattleScene` calls `recordFallen` (R1, R2, R4) | 02 | done | see git log |
+| 03 | [Hall scene](03-hall-scene.md) | The recruit view shows up to 5 faces and a Random recruit button; `BattleScene` calls `recordFallen` (R1, R2, R4) | 02 | done | 1e8a6ab |
 | 04 | [The "+" message](04-plus-message.md) | The prompt is said once per gain of points (R3) | 01 (same file, `WorldScene.ts`) | pending | |
 | 05 | [Death chance on the button](05-forecast-label.md) | `forecastLabel` carries "a hero dies N%" (R6) | 04 (same file) | pending | |
 | 06 | [Docs and manual](06-docs-manual.md) | Reference, CLAUDE.md lines, manual text and retaken screenshots | 01 to 05 | pending | |
