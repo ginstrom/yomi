@@ -3,7 +3,7 @@
 ## State
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups". This track holds stage 12 step 09's new-design candidates 4, 5, 6 and 9 (`docs/implementation-plans/long-campaign-stage-12/log.md`, "New-design candidates"): recruits; the "+" badge; leaving a lair; the forecast's death warning.
-- Slug `play-ui-follow-ups` · Phase: verification · All 6 steps done (head 4051ec6; plan `docs/implementation-plans/play-ui-follow-ups/index.md`). Overall review (opus) and QA (sonnet) running; simulated user after them (machine load).
+- Slug `play-ui-follow-ups` · Phase: PR open · PR #16 https://github.com/ginstrom/yomi/pull/16 · head 764bbff · All 6 steps done (head 4051ec6; plan `docs/implementation-plans/play-ui-follow-ups/index.md`). Overall review (opus) and QA (sonnet) running; simulated user after them (machine load).
 - Branch: `play-ui-follow-ups` off main ef35971, in worktree `/Users/ryan/personal/yomi-play-ui` (track A uses the main checkout).
 - Links: design `docs/designs/play-ui-follow-ups.md`; status thread (shared) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none.
