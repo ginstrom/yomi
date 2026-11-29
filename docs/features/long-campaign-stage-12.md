@@ -8,7 +8,7 @@
   > - the gear lag
   > - the long run's Source at 0–1 of 100
   > - three fights too easy to win, above the top of 300–475: the Young Dragon lair at threat 15 (491), the Elder Wyrm lair at 18 (482), the Blight Cult at 18 (500)
-- Slug `long-campaign-stage-12` · Phase implementation, step 07 · Next action: step 07 trials 4–6 (replacement-party targeting); then explain any gap and go to step 08. Trials 1–3 none kept (20fa487). Step 06 clean (opus, #319, build #320).
+- Slug `long-campaign-stage-12` · Phase implementation, step 08 · Next action: step 08 (headline at 500, seeds 1 and 2, and the secondaries) engineer, sonnet; reviewer opus. Step 07 clean (opus, #326, build #327): long Source 2 of 100 kept (trial 4, lowest-threat rule for a far Source), gap explained. Step 06 clean (opus, #319, build #320).
 - Gates: step 01 review clean at fe32ba4 (npm test #273). Step 02 review clean at 11b4ea4 (npm test #274, load timeouts #276 re-run green #278/#279, build #277); fixes 61d0c80 (#280). Steps 04–05 clean (#304, #313); step 06 clean (#319, build #320). Step 03 clean in 2 rounds at 0dd72e2 (npm test #297, build #298); yd15 462, ew18 475, cu18 357, fh18k 477, hg12 422.
 - Path: stage design `docs/designs/long-campaign/stage-12-long-campaign-retune.md` marked ready for planning once stage 11 is done; skip architecture and design (role notes).
 - Branch `long-campaign-stage-12` off main 3ee8acd, with stage 11's last two record commits cherry-picked.
