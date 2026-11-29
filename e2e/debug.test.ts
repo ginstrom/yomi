@@ -169,4 +169,32 @@ describe('the debug console', () => {
     await game.click(battle.buttons.endTurn)
     await game.waitFor('Battle', (b) => b.playerControl && b.state.round >= 2)
   })
+
+  it('shows how much resistance a hovered foe\'s blows pierce, with the dice it shows', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await game.press('Shift+Backquote')
+    await command(game, 'fight ogre_camp 7')
+    await game.waitForScenes(['Battle'])
+    await game.press('Escape')
+    const battle = await game.waitFor('Battle', (b) => b.playerControl)
+    const ogre = battle.state.units.find((u) => u.side === 'enemy' && u.abilities?.includes('ogre_sweep'))!
+    await game.hover(battleHexOnScreen(battle, ogre.position))
+    const shown = await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
+    expect(shown.foeInfo.some((line) => line.endsWith(`cut by armour, pierces ${ogre.armorPierce}`))).toBe(true)
+  })
+
+  it('gives a foe with no ability a panel with its pierce', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await game.press('Shift+Backquote')
+    await command(game, 'fight wolf_pack 7')
+    await game.waitForScenes(['Battle'])
+    await game.press('Escape')
+    const battle = await game.waitFor('Battle', (b) => b.playerControl)
+    const wolf = battle.state.units.find((u) => u.side === 'enemy' && !u.abilities?.length && (u.armorPierce ?? 0) > 0)!
+    await game.hover(battleHexOnScreen(battle, wolf.position))
+    const shown = await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
+    expect(shown.foeInfo).toEqual([wolf.name, `Blows pierce ${wolf.armorPierce}`])
+  })
 })

@@ -170,7 +170,7 @@ describe.each(Object.entries(ENCOUNTERS))('the %s encounter, as the threat rises
         else expect(now.length).toBeGreaterThanOrEqual(before.length)
         if (held(threat)) expect(now).toEqual(before)
         // The Source at 20's Horror (171 hit points at its native 20) leads at 6 where the near-home one, raised from
-        // 1 to 5, had 353: it is the higher-level foe by armour class and chance to hit.
+        // 1 to 5, had 370 (66 x 5.6): it is the higher-level foe by armour class and chance to hit.
         else if (id === 'source_guardians' && threat === HOME_THREATS + 1) {
           expect(now[0].stats.ac).toBeGreaterThan(before[0].stats.ac)
           expect(now[0].stats.toHit).toBeGreaterThan(before[0].stats.toHit)

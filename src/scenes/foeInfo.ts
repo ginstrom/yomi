@@ -13,9 +13,9 @@ export const DESCRIPTION_INDENT = '  '
  * "Web: ready in 2 turns"), and under it what it does, worked out from its
  * data (`describeAbility`); then its spells and the mana it has left
  * ("Spells: Heal, Curse (16 mana)"), each spell's reach and effect under
- * them (`spellLine`); then its wards ("Wards: fire 99"); then what it
+ * them (`spellLine`); then its wards ("Wards: fire 99"); then, unless a strike line above says it, how much resistance its blows pierce ("Blows pierce 4", so a foe with no ability still has a panel); then what it
  * is immune to ("Immune to acid and poison": the statuses it refuses, by what
- * their ticks are called). [] for a unit with none of these.
+ * their ticks are called). [] for a unit with none of these (a foe that pierces is never empty).
  *
  * The panel is read on the player's turn, and a recharge counter falls as the
  * foe's own turn begins, so a counter of N means the ability is usable on the
@@ -35,6 +35,9 @@ export function foeInfoLines(unit: UnitSnapshot): string[] {
   }
   const wards = ELEMENTS.filter((e) => (unit.wards?.[e] ?? 0) > 0).map((e) => `${e} ${unit.wards![e]}`)
   if (wards.length > 0) lines.push(`Wards: ${wards.join(', ')}`)
+  // A foe whose strikes already say it ("claw 1d8, pierces 6") is not told twice.
+  const pierce = unit.armorPierce ?? 0
+  if (pierce > 0 && !lines.some((line) => line.includes(', pierces '))) lines.push(`Blows pierce ${pierce}`)
   const refused = STATUS_IDS.filter((id) => refusesStatus(unit, id)).map((id) => STATUSES[id].tickName ?? STATUSES[id].adjective)
   if (refused.length > 0) lines.push(`Immune to ${refused.join(' and ')}`)
   return lines.length > 0 ? [unit.name, ...lines] : []
@@ -77,10 +80,10 @@ export function spellLine(id: SpellId, caster: Pick<CombatantStats, 'magic'>): s
  * reach, its dice and element, half on a miss, and the status it lays. The
  * dice carry `bonus`, the user's `abilityDamageBonus`, as the engine adds it.
  */
-export function describeAbility(id: AbilityId, bonus = 0, stats: Pick<CombatantStats, 'attackApCost'> = { attackApCost: 0 }): string[] {
+export function describeAbility(id: AbilityId, bonus = 0, stats: Pick<CombatantStats, 'attackApCost' | 'armorPierce'> = { attackApCost: 0 }): string[] {
   const ability = ABILITIES[id]
   const cost = isTechnique(id) ? [costLine(id, stats)] : []
-  return [...cost, ...effectLines(ability, bonus)]
+  return [...cost, ...effectLines(ability, bonus, stats.armorPierce ?? 0)]
 }
 
 /** A hero's technique, which shows what it costs; a monster's ability does not. */
@@ -93,13 +96,13 @@ function costLine(id: AbilityId, stats: Pick<CombatantStats, 'attackApCost'>): s
   return `${costWords(id, stats)}${needs ? `, ${needs} weapon` : ''}`
 }
 
-function effectLines(ability: Ability, bonus: number): string[] {
+function effectLines(ability: Ability, bonus: number, pierce: number): string[] {
   const dice = (roll: DamageRoll) => formatDamage({ ...roll, bonus: roll.bonus + bonus })
   if (ability.strikes) {
     const laid = ability.strikes.filter((s) => s.status).map((s) => `${s.name.toLowerCase()}: ${statusPhrase(s.status!)}`)
     if (ability.strikes.some((s) => s.weapon)) return [...ability.strikes.map((s) => weaponStrike(s, ability)), ...laid]
     const strikes = ability.strikes.map((s) => `${s.name.toLowerCase()} ${dice(s.damage!)}`).join(', ')
-    return [strikes, ...laid]
+    return [`${strikes}${piercing(pierce)}`, ...laid]
   }
   if (ability.selfStatus) return [`itself: ${statusPhrase(ability.selfStatus)}`]
   if (ability.foeStatus) {
@@ -114,11 +117,16 @@ function effectLines(ability: Ability, bonus: number): string[] {
   if (harm === null) return [area.status ? `${shape}: ${statusPhrase(area.status)}` : shape]
   const notes = [
     ...(area.element ? [` ${area.element}`] : []),
-    ...(area.throughResistance ? [', cut by armour'] : []),
+    ...(area.throughResistance ? [', cut by armour', piercing(pierce)] : []),
     ...(area.halfOnMiss ? [', half on a miss'] : []),
     ...(area.bane ? [', double dice vs the regenerating and blightborn'] : []),
   ]
   return [`${shape}: ${harm}${notes.join('')}`, ...(area.status ? [`each one hit: ${statusPhrase(area.status)}`] : [])]
+}
+
+/** ", pierces 6": the points of a target's resistance the user's blows pass, as gear's one-liner says it; nothing for none. */
+function piercing(pierce: number): string {
+  return pierce > 0 ? `, pierces ${pierce}` : ''
 }
 
 /** "power attack: weapon blow, −10 to hit, +6 dmg": a technique's strike with its own weapon, and what it adds. */

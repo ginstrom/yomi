@@ -17,7 +17,19 @@ Find the real cause by running the file (`npm run test:browser -- e2e/battle.tes
 - Browser runs go under `caffeinate -i`; a hang with the lid closed is an environment failure (see step 04), retry it.
 
 ## Completion criteria
-- [ ] Cause stated; fix made; full battle e2e file green, shuffled run green
-- [ ] If a scene file changed, the other e2e files that touch it also pass; index updated
+- [x] Cause stated; fix made; full battle e2e file green, shuffled run green
+- [x] If a scene file changed, the other e2e files that touch it also pass; index updated
 
 ## Execution record
+
+2026-11-29, engineer opus. Commit `64f3246`.
+
+**Cause: the test's own race, not leaked state.** The move to (5, 4) costs 2 AP and plays with no pause after it (`playerAct`: `pause` 0 for a move), so at the test speed (10x) its animation is about 14 to 28 ms of game time and is over within the click's two frames: control is back before the probe, `startForecast` has begun a new estimate, and the assertion `forecast` null held only while that estimate was unfinished. A scratch test (not kept) that probed right after the click in six fresh games saw, every time, `playerControl: true`, `forecast: null`, label `Auto (…)`, after 6 frames from the click to the probe (runlog #375). So the "control is out" probe never saw control out; it raced the next estimate, which on a faster run (a warm page process later in the full file) lands by the probe: the stage 11 failures show a complete 40-of-40 estimate there (#105, #125). There is no module-level forecast cache (`src/game/forecast.ts` keeps none) and the scene drops its estimate in `create` and on shutdown, so nothing leaks between games.
+
+**Fix (test and driver only, no scene or domain file).** `Game.setSpeed(speed = SPEED)` in `e2e/driver.ts` sets the hook's speed (and `open`/`reload` now use it). A9 sets the speed to 0 before the click, so every scene clock and tween stands still: the move's `delayedCall` cannot fire and control stays out, deterministically. The probe now also asserts `playerControl` false (a strengthening: red without the freeze, #377), then the speed is given back and the test goes on as before. One line in `e2e/CLAUDE.md` describes `setSpeed`.
+
+**Runs.** Before: full file at 868352b passed (#367, 32 of 32): the race did not show on this run, as the stage 11 log's #105, #125, #127 show it can. Red: A9 alone with the `playerControl` assertion and no freeze failed, `expected true to be false` (#377). After: A9 alone passed (#379); full file passed (#380, 32 of 32); full file shuffled, `--sequence.shuffle --sequence.seed=7`, passed (#382, 32 of 32); `e2e/saves.test.ts` (exercises `reload` through the changed driver) passed (#388, 7 of 7); `npm test` passed (#387, 3079 tests; `scripts/simulate.test.ts` and `src/engine/policies.test.ts` untouched, no domain file edited). The machine was loaded (another worktree running browser tests): the full file took 4 to 6 minutes. No simulator run.
+
+**For later steps.** Step 04 shares `e2e/driver.ts`: `setSpeed` is new beside `frames`. Other tests that set `window.__yomi!.speed` by hand (`world.test.ts` lines 236, 331, 685) were left as they are.
+
+**Review round 1** (opus reviewer): clean, no blocking finding; reviewer gates #389, #391, #392, #394. Non-blocking point recorded: the full-file failure was never reproduced on this branch (#367 passed before the fix). The evidence for the cause is the scratch probe (#375), the red run (#377), and stage 11's failing runs (#105, #125).
