@@ -3,3 +3,7 @@
 ## Step 01: the lair silence (cause)
 
 Reproduced in the browser and the domain before the fix. The played campaign's state was (a), `confronting` set with the order idle: a click away gave Next day's refusal ("… stands before X: scout, wait or attack."), which names no walk and does not change on a second click, so the click read as doing nothing. Paths that gave no reason: (b) a scout or wait order standing before its day (the arrival retold instead; not reachable from the scene's buttons), and every other `setOrder` travel refusal (cue, no text). All now show `travelRefusal`'s reason. Details: [01-lair-refusal.md](01-lair-refusal.md), Execution record.
+
+## Outcomes
+
+- Step 01 (lair refusal): engineer opus, reviewer opus, clean, 1 review round; commit 1b8e146; gates #371/#372/#373 (engineer) and #383/#385/#386/#390 (review).

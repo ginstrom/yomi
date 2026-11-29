@@ -55,3 +55,7 @@ A click on the map that is refused must say why. Today a party standing before a
 **Gates.** `npm test` #371 (3080 passed; `scripts/simulate.test.ts` untouched), `npm run build` #372 (exit 0), lair e2e #368 (5 passed), whole `npm run test:browser` #373 (194 passed). No simulator runs; no budgets spent.
 
 **For later steps.** Step 04 edits `WorldScene.ts` near `onMapClick`/`refreshHint`; a new private `refuseWalk(refusal)` (cue + message) is there to reuse. Manual (step 06): line ~120 says "there you scout, wait or attack, or walk away"; a click before answering now says "Scout or wait first: …".
+
+**Review.** Round 1 (opus reviewer): clean; gates #383, #385, #386, plus #390 (two load timeouts in the full browser run that pass alone). Reviewer's finding 2, recorded: a selected party that is itself confronting now keeps the selection and gets its own "Scout or wait first" reason, where before `refused()` selected the first blocking party in list order and showed Next day's text.
+
+**For step 06.** The home, garrison, meet and exchange refusals still say "<party> must first answer the monsters it faces."; consider aligning them with "Scout or wait first: …" there.
