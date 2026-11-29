@@ -13,9 +13,9 @@ export const DESCRIPTION_INDENT = '  '
  * "Web: ready in 2 turns"), and under it what it does, worked out from its
  * data (`describeAbility`); then its spells and the mana it has left
  * ("Spells: Heal, Curse (16 mana)"), each spell's reach and effect under
- * them (`spellLine`); then its wards ("Wards: fire 99"); then what it
+ * them (`spellLine`); then its wards ("Wards: fire 99"); then, unless a strike line above says it, how much resistance its blows pierce ("Blows pierce 4", so a foe with no ability still has a panel); then what it
  * is immune to ("Immune to acid and poison": the statuses it refuses, by what
- * their ticks are called). [] for a unit with none of these.
+ * their ticks are called). [] for a unit with none of these (a foe that pierces is never empty).
  *
  * The panel is read on the player's turn, and a recharge counter falls as the
  * foe's own turn begins, so a counter of N means the ability is usable on the
@@ -35,6 +35,9 @@ export function foeInfoLines(unit: UnitSnapshot): string[] {
   }
   const wards = ELEMENTS.filter((e) => (unit.wards?.[e] ?? 0) > 0).map((e) => `${e} ${unit.wards![e]}`)
   if (wards.length > 0) lines.push(`Wards: ${wards.join(', ')}`)
+  // A foe whose strikes already say it ("claw 1d8, pierces 6") is not told twice.
+  const pierce = unit.armorPierce ?? 0
+  if (pierce > 0 && !lines.some((line) => line.includes(', pierces '))) lines.push(`Blows pierce ${pierce}`)
   const refused = STATUS_IDS.filter((id) => refusesStatus(unit, id)).map((id) => STATUSES[id].tickName ?? STATUSES[id].adjective)
   if (refused.length > 0) lines.push(`Immune to ${refused.join(' and ')}`)
   return lines.length > 0 ? [unit.name, ...lines] : []

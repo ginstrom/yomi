@@ -69,8 +69,8 @@ describe('foeInfoLines', () => {
       expect(describe1({ abilities: ['ogre_sweep'], armorPierce: 4 })).toEqual(['Sweep: ready', '  burst 1, around itself, foes only: 2d8+2, cut by armour, pierces 4'])
     })
 
-    it('leaves pierce off an area that resistance does not touch', () => {
-      expect(describe1({ abilities: ['fire_spit'], armorPierce: 6 })).toEqual(describe1({ abilities: ['fire_spit'] }))
+    it('leaves pierce off the line of an area that resistance does not touch (the panel\'s own line says it)', () => {
+      expect(describe1({ abilities: ['fire_spit'], armorPierce: 6 })).toEqual([...describe1({ abilities: ['fire_spit'] }), 'Blows pierce 6'])
     })
 
     it('adds the foe\'s level to the dice (abilityDamageBonus), as the engine does', () => {
@@ -81,6 +81,25 @@ describe('foeInfoLines', () => {
         '  cone 2: 4d6+4 fire, half on a miss',
         '  each one hit: seared 1 turn (no regeneration)',
       ])
+    })
+  })
+
+  describe('says how much a foe\'s blows pierce when no strike line does', () => {
+    it('a foe with no ability still has a panel: its name and the pierce', () => {
+      expect(foeInfoLines(unit({ name: 'Wolf', armorPierce: 4 }))).toEqual(['Wolf', 'Blows pierce 4'])
+    })
+
+    it('a foe with only a gaze or spells: the line comes after them', () => {
+      expect(describe1({ abilities: ['basilisk_gaze'], armorPierce: 9 }).at(-1)).toBe('Blows pierce 9')
+      const lich = unit({ name: 'Blight Lich', armorPierce: 14, mana: 5, magic: { maxMana: 5, skill: 100, spells: ['dark_shield'] } })
+      expect(foeInfoLines(lich).at(-1)).toBe('Blows pierce 14')
+    })
+
+    it('a foe whose routine strikes already say it is not told twice, and none for no pierce', () => {
+      const lines = describe1({ abilities: ['worg_strikes'], armorPierce: 6 })
+      expect(lines).toContain('  spear 1d8+2, bite 1d6+1, pierces 6')
+      expect(lines.some((line) => line.startsWith('Blows pierce'))).toBe(false)
+      expect(foeInfoLines(unit({ name: 'Kobold', armorPierce: 0 }))).toEqual([])
     })
   })
 
