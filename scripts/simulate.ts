@@ -1434,8 +1434,9 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
  * Where a careful party goes next. First the nest pushing hardest on the held
  * site nearest to falling, if the party is up to its threat; then the nearest
  * nest raiding an open route (`routeRaiders`) that it is up to; then the
- * nearest nest it is up to (a threat no higher than its lowest level), or the
- * nearest of all if none; and the Source once every member has `readyLevel`
+ * nearest nest it is up to (a threat no higher than its lowest level); if none,
+ * with the Source far (above `NEAR_SOURCE`'s threat) the nearest of the lowest
+ * threat left (stage 12 step 07), with it near the nearest of all; and the Source once every member has `readyLevel`
  * (`SOURCE_READY_LEVEL` unless told otherwise) or nothing else is left.
  */
 export function nextTarget(world: WorldState, party: Expedition, readyLevel = SOURCE_READY_LEVEL, taken: ReadonlySet<string> = new Set()): MonsterLocation | null {

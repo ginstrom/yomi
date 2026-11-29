@@ -327,3 +327,5 @@ Logs `logs/s12-07-t{4,5,6}-*` (with `.jsonl`). C1: no encounter, block or count 
 ## Step 07 outcome (engineer)
 
 Kept trial 4 (`nextTarget`'s lowest-threat rule, gated to the far Source). `long` (100): Source 2 of 100, 710 days. The 50-campaign hash `ce0eb94e…4133b6` and 20 `rl10` campaigns `a84c1c08…1d0598` identical in every trial; the refactor guard and policy snapshot unedited and green. Gates: `npm test` #324 (3,076 passed), build #325.
+
+Step 07 (the long-campaign retune): engineer opus, reviewer opus, verdict clean, 1 review round, three non-blocking fixes made. Kept trial 4 (the lowest threat first with the Source far); `long` (100) Source 2 of 100, the gap explained. Commits `20fa487`, `e4f8b50`, `0b4e252` and the close-out commit. Gates: `npm test` #324, build #325; the reviewer's `npm test` #326, build #327; the close-out's #328. The 50-campaign hash is identical.
