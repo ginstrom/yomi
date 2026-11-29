@@ -4,11 +4,11 @@
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups" (the follow-ups listed in `docs/features/long-campaign-stage-12.md`). This track holds the small fixes and the Horror HP check.
 - Scope: `battleEngine.test.ts:641` flake (unseeded engine); `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs; armour pierce shown in no hover; the manual lacks the Steading and Cult counts; near-home Blight Horror 370 HP vs the far Source's 171: accepted as intended; step 06 fixes the stale "353" test comment and explains the gap in `docs/reference/game.md`.
-- Slug `stage-12-fixes` · Phase: implementation (small path, no architecture or design) · Next: step 01.
+- Slug `stage-12-fixes` · Phase: implementation (small path, no architecture or design) · Steps 01–04 done; next 05.
 - Branch: `stage-12-fixes` off main.
 - Links: plan `docs/implementation-plans/stage-12-fixes/index.md`; history `.../log.md`; status thread (shared by tracks A–C) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none.
-- Tiers (engineer / reviewer): planner sonnet; Horror investigation opus; 01 sonnet/sonnet, 02 opus/opus, 03 opus/opus (planner said sonnet reviewer; raised to match), 04 sonnet/sonnet, 05 sonnet/opus, 06 sonnet/sonnet. No escalations.
+- Tiers (engineer / reviewer): planner sonnet; Horror investigation opus; 01 sonnet/sonnet, 02 opus/opus, 03 opus/opus (planner said sonnet reviewer; raised to match), 04 sonnet/opus (reviewer raised: the step rewrites the browser test entry point, with signal handling), 05 sonnet/opus, 06 sonnet/sonnet. No escalations.
 - Carried: run npm with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; sprite tool `/Users/ryan/.local/bin/sprite`; 50-check ce0eb94e…4133b6; SAVE_VERSION 36.
 
 ## Decision log
