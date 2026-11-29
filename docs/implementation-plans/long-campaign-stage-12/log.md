@@ -362,7 +362,7 @@ Wall times: long 69 s, long-one 59 s, waiting 97 s, one 156 s, company 159 s, rl
 
 ### Brief C (500 each)
 
-Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, bc4 454, bc5 494 (out by 4, as at Now), sn5 451, sp5 475, sg7 0, sg10 0 (accepted), tl5 0, f1 500, f2 500, f3 463. Sweep: all within 300 to 475 (ew18 475 on the edge); `k` cells not at 500 (bco9k 499, bco12k 254, fh15k 477, fh18k 477, sgk20 445). Band-end cells in reading except lc17 484 (over 475, as at Now). Cells at 500: gr3, f1, f2 only. Cell times 3 to 28 s.
+Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, bc4 454, bc5 494 (out by 4, as at Now), sn5 451, sp5 475, sg7 0, sg10 0 (accepted), tl5 0, f1 500, f2 500, f3 463. Sweep: every non-`k` cell is inside 300 to 475 (wp7 319, wr7 463, oc7 405, wp9 358, wr9 326, oc9 442, wy9 312, wy12 399, bw12 473, bl12 445, hg12 422, hg15 400, go15 366, cu15 381, yd15 462, cu18 357, yd18 375, lc18 439, ew18 475 on the edge, sgk20 445; sgk20 is not a `k` cell). The `k` cells are held only to "not 500", all met: bc7k 225, sn7k 490, sp7k 463, sn9k 485, sp9k 397, bco9k 499, bco12k 254, fh15k 477, fh18k 477 (bc7k, sn7k, sn9k, bco9k, bco12k, fh15k and fh18k sit outside 300 to 475, as at Now). Band-end cells in reading except lc17 484 (over 475, as at Now). Cells at 500: gr3, f1, f2 only. Cell times 3 to 28 s.
 
 ### C6
 
@@ -373,9 +373,11 @@ Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, 
 | No ring won 100% | no sweep cell at 500 | met |
 | Walking: `long` below `long-one` | 651.4 against 582.8 | missed (not covered by step 07's explanation: more parties, more replacements walking) |
 | Waiting earns less | yes | met |
-| Gear within a tier (C5, seed 1 500) | mark 5 tier 1.0 v 2: yes; mark 10 1.1, 1.0, 1.0 v 3: no; mark 15 fighter 2.7, archer 2.0, mage 1.0 v 4: fighter only; mark 20 not reached by 10 | missed at 10 and 15, explained; runes 0.0 to 0.8 against 1–4, report only |
+| Gear within a tier (C5, seed 1 500) | mark 5 tier 1.0 v 2: yes; mark 10 1.1, 1.0, 1.0 v 3: no; mark 15 fighter 2.7, archer 2.0, mage 1.0 v 4: no role within a tier; mark 20 not reached by 10 | missed at 10 and 15, explained; runes 0.0 to 0.8 against 1–4, report only |
 | Early guard | one 220, company 220, rl10 360 | in band, as step 06 (rl10 accepted) |
 
 ## Step 08 outcome (engineer)
 
 Measured, nothing tuned. Band figures unchanged from step 06; the 50-campaign hash identical. Headline and C3, C5 missed and explained (the user's step 07 decision); walking missed.
+
+Step 08 (the headline and the secondary measures): engineer sonnet, reviewer opus, verdict clean, 1 review round, four record fixes. Gates: `npm test` #329; the reviewer's #330. The 50-campaign hash is identical.

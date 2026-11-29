@@ -134,16 +134,18 @@ No code, constant, band or test change. No re-record of the refactor guard or sn
 
 ## 6. Completion criteria
 
-- [ ] 50-campaign check identical to step 06's reference, recorded.
-- [ ] `long` 500 from seeds 1 and 2 measured and timed; a run past 60 minutes brought to the orchestrator.
-- [ ] `long-one` and `long --waiting` (100), `one`, `company`, `rl10` (500) measured.
-- [ ] The standard cells, the C1 sweep and the band-end cells measured.
-- [ ] Every C6 target read as met or missed; every miss brought to the orchestrator and answered.
-- [ ] `bands.md` "Now" updated, with the early guard named for later work; `npm test` passes.
-- [ ] `log.md` "Step 08" written; the Execution record's "Final figures" list written; the index updated; committed.
+- [x] 50-campaign check identical to step 06's reference, recorded.
+- [x] `long` 500 from seeds 1 and 2 measured and timed; a run past 60 minutes brought to the orchestrator.
+- [x] `long-one` and `long --waiting` (100), `one`, `company`, `rl10` (500) measured.
+- [x] The standard cells, the C1 sweep and the band-end cells measured.
+- [x] Every C6 target read as met or missed; every miss brought to the orchestrator and answered.
+- [x] `bands.md` "Now" updated, with the early guard named for later work; `npm test` passes.
+- [x] `log.md` "Step 08" written; the Execution record's "Final figures" list written; the index updated; committed.
 
 ## 7. Execution record
 
 Measured over `2667290`; figures, tables and C6 in `log.md` "Step 08". No code change.
 
 Final figures: `long` 500 Source 6 (seed 1), 5 (seed 2), about 6.5 min each; C3 8 of 500 (seed 2: 9); `long` (100) 2, 710 days, Walking 651.4 against `long-one` 582.8 (missed); waiting earns less; `one` 220, 295 days, 1.2 dead; `company` 220; `rl10` 360; every cell equal to Now (bc5 494, sg10 0, lc17 484 out as before); no sweep cell at 500; C5 missed at marks 10 and 15; 50-check `ce0eb94e…4133b6` identical.
+
+Review round 1 (opus, clean, `npm test` #330): four record fixes made: C6 gear row mark 15 "no"; Brief C sentence lists the sweep and `k` cells by figure; `bands.md` pointer to `log.md` "Step 08"; section 6 ticked. Walking stays "missed", with the user.
