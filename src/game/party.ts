@@ -74,6 +74,59 @@ export const PREROLLS: readonly Preroll[] = [
   },
 ]
 
+/**
+ * More pre-rolled heroes for the guild hall's recruit view, beyond `PREROLLS`
+ * (which the party screen and the simulator list and must stay as they are).
+ * Roles distinct from each other and from `PREROLLS`; the faces are the four
+ * portraits `PREROLLS` leaves unused.
+ */
+export const HALL_RECRUITS: readonly Preroll[] = [
+  {
+    role: 'Shield tank',
+    draft: {
+      name: 'Durgan',
+      portrait: 'dwarf',
+      attributes: { strength: 8, perception: 3, endurance: 10, intelligence: 2, agility: 4, luck: 5 },
+      tagged: 'melee',
+      raises: { melee: 10, archery: 0, magic: 0 },
+      perks: ['toughness', 'shield_wall', 'weapon_training'],
+    },
+  },
+  {
+    role: 'Healer',
+    draft: {
+      name: 'Maren',
+      portrait: 'priestess',
+      attributes: { strength: 2, perception: 5, endurance: 4, intelligence: 9, agility: 5, luck: 7 },
+      tagged: 'magic',
+      raises: { melee: 0, archery: 0, magic: 10 },
+      perks: ['heal', 'mending', 'shield'],
+    },
+  },
+  {
+    role: 'Skirmisher',
+    draft: {
+      name: 'Sable',
+      portrait: 'rogue',
+      attributes: { strength: 4, perception: 5, endurance: 4, intelligence: 3, agility: 10, luck: 6 },
+      tagged: 'melee',
+      raises: { melee: 10, archery: 0, magic: 0 },
+      perks: ['dodger', 'sprint', 'backstab'],
+    },
+  },
+  {
+    role: 'Berserker',
+    draft: {
+      name: 'Kord',
+      portrait: 'barbarian',
+      attributes: { strength: 9, perception: 3, endurance: 6, intelligence: 1, agility: 5, luck: 8 },
+      tagged: 'melee',
+      raises: { melee: 10, archery: 0, magic: 0 },
+      perks: ['heavy_hand', 'weapon_training', 'keen_eye'],
+    },
+  },
+]
+
 /** The ready-made party: a soldier, an archer and a mage, each the specialist of one skill. */
 export const READY_MADE: readonly CharacterDraft[] = PREROLLS.slice(0, 3).map((preroll) => preroll.draft)
 

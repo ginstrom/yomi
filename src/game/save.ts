@@ -46,7 +46,7 @@ import { CUTSCENE_IDS } from '../story/cutscenes.ts'
  * freely, as a character stores no derived number and an item is saved by
  * its id.
  */
-export const SAVE_VERSION = 36
+export const SAVE_VERSION = 37
 
 /** One slot's contents. */
 export interface SaveFile {
@@ -256,6 +256,7 @@ export function parseSave(raw: string | null): SaveFile | null {
     check(game.runes && typeof game.runes === 'object' && !Array.isArray(game.runes))
     check(Object.entries(game.runes).every(([key, n]) => isRuneKey(key) && Number.isInteger(n) && (n as number) >= 1))
     check(Array.isArray(game.reserves) && Number.isInteger(world.guildHall) && world.guildHall >= 1 && world.guildHall <= MAX_GUILD_HALL_LEVEL)
+    check(Array.isArray(game.fallen) && game.fallen.every((name) => typeof name === 'string'))
     check(game.slot === null || typeof game.slot === 'number')
     const { story } = game
     check(story && typeof story === 'object' && typeof story.tutorial === 'boolean')
