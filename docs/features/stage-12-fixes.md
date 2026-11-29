@@ -4,7 +4,7 @@
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups" (the follow-ups listed in `docs/features/long-campaign-stage-12.md`). This track holds the small fixes and the Horror HP check.
 - Scope: `battleEngine.test.ts:641` flake (unseeded engine); `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs; armour pierce shown in no hover; the manual lacks the Steading and Cult counts; near-home Blight Horror 370 HP vs the far Source's 171: accepted as intended; step 06 fixes the stale "353" test comment and explains the gap in `docs/reference/game.md`.
-- Slug `stage-12-fixes` · Phase: implementation (small path, no architecture or design) · Steps 01–05 done; next 06.
+- Slug `stage-12-fixes` · Phase: verification · All 6 steps done (head dd0ae27); overall review (opus) and QA (sonnet) running.
 - Branch: `stage-12-fixes` off main.
 - Links: plan `docs/implementation-plans/stage-12-fixes/index.md`; history `.../log.md`; status thread (shared by tracks A–C) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none.
