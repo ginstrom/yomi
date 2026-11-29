@@ -9,6 +9,7 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | start | `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6` | stage 12 step 06 (23 of 50, 285 days) |
 | 01 | identical to start | 23 of 50, 285 days; gold at the end 85, Mind runes with no caster 0.0 (runlog-less run, `logs/guard-50.*`) |
 | 03 | identical to start | 23 of 50, 285 days (#493, 107 s at load about 30) |
+| 04 (a) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0` | trial A at `09711f4`, moved (not a reference): 24 of 50, 290 days (#561, 16 s) |
 
 ## Step 01: the baseline and the record fields
 
@@ -37,3 +38,24 @@ Code only in `src/scenes/` (`TradingPostScene.ts`, `goodsView.ts`, new `runeExch
 
 
 Step 03 outcome: engineer opus, reviewer opus, clean, 1 review round (four non-blocking fixes). Gates #484/#491 and #519/#520 `npm test` (load timeouts rerun alone), #492 build, #493 50-campaign check (hash identical), #479 trading post e2e, #494/#508/#513 full browser (load timeouts rerun; #515/#518 the tier-2 node test times out at HEAD too); review #523 `npm test`, #524 trading post e2e, #527 layout shots; fixes #530 focused, #531 `npm test` (3112 passed), #533 encampment e2e (35 passed).
+
+## Step 04: materials and tier 2 in the simulator
+
+The refactor guard's `it` is under `it.skip` from `09711f4` (C7's comment); the fixture is unedited. Each trial is measured by the four brief (seed 1), against step 01's figures.
+
+### Trial (a): trial A, buildings buy the post's materials short (kept)
+
+Code commit `09711f4` (C3's `purchasable`, `buyAndRaise`, every building step through it, `hallErrand` on `purchasable`). 50-campaign hash `de82ebf5…8841d0` (#561): 24 of 50, 290 days. Kept: the approved rule. `goldOnMaterials` > 0 in `long` (96), so the buying is wired.
+
+| Measure | Figure | Band | In band | Step 01 | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 237; 296 days, 20.1 battles, 1.2 dead | 215 to 250 | yes | 220 | +17 |
+| `company` (500) | 231; 297 days, 1.2 dead | 220 to 260 | yes | 220 | +11 |
+| `rl10` (500) | 368; 522 days, 36.9 battles, 1.7 dead | 370 to 420 | no, out by 2 | 360 | +8 |
+| `long` (100) | Source 1; 797 days | report | n/a | 2, 710 | −1, +87 days |
+
+`Trade:` line: `one` 0.42 partners contacted, 0.00 routes opened; `company` 0.42 contacted, 0.00 routes (no walk to a contact moved: the post stays below 4 in the early campaigns, 1.3 at the end). `rl10`: 0.65 contacted, 0.18 routes opened.
+
+C6 readings, `long` (100): post level 3.2 (step 01: 2.2), workshop 1.8 (1.5), infirmary 1.4; `Kit at 10` (29 campaigns) main-hand tier fighter 1.1, archer 1.1, mage 1.0, mean 1.07 (1.07), runes worn 0.1, 0.0, 0.0 (forge-ready 1 of 29); tier-2 bought 7.1 (2.0); gold on gear 605 (200), forging 219 (458), sales 939 (811); `goldOnMaterials` 96 (0); `goldAtEnd` 151 (220); camp days 49.3 (50.5; 495.2 hit points healed); `mindRunesUncast` 0.1; runes exchanged 0.0; Source 1 of 100 (2). `Kit at 15` (3 campaigns): fighter 3.0, archer 2.3, mage 1.0. `rl10` `Kit at 10` (381 campaigns): tier 1.0 each role, 0.0 runes; materials 42 gold, `goldAtEnd` 99, tier-2 bought 0.9, post 2.6. `one`/`company`: materials 23 gold, `goldAtEnd` 72, post 1.3, workshop 0.8, gold on gear 2 and 3. No `out of days` campaign in any run.
+
+Wall times (loaded: another worktree's browser tests and a PR pre-flight; load averages 6 to 37; stop raised to 5x by the coordinator): `one` 518 s (156 expected), `company` 304 s (159), `rl10` 1454 s (350), `long` 146 s (69); all rc 0, within 5x. Logs: `logs/s13-04a-{one,company,rl10,long}.txt`, `logs/s13-04a-times.txt` (gitignored).
