@@ -27,3 +27,11 @@ Note from step 03 (optional, while this step is in these files): step 03 added `
 - [ ] `docs/reference/e2e.md` documents the symptom and workaround; index updated
 
 ## Execution record
+
+Decisions (R4):
+- `npm run test:browser` is now `node scripts/testBrowser.ts` (pure decisions in `scripts/browserRun.ts`, unit-tested in `scripts/browserRun.test.ts`). On darwin with `caffeinate` it starts `caffeinate -i -w <wrapper pid>` for the run and kills it on exit; elsewhere plain. It runs `node node_modules/vitest/vitest.mjs run --config vitest.browser.config.ts <args>` directly (not via `npx`, so a kill reaches vitest), so `-- file` and `-t` pass through. The Makefile is unchanged (it calls `npm run test:browser`, which in the Linux container takes the plain branch).
+- Optional watchdog `YOMI_BROWSER_RUN_MINUTES=n` (default off, so no CI-like run can flake on it): a 5 s interval compares `Date.now()` (wall clock, includes time asleep) with the start; past the limit it SIGTERMs vitest (SIGKILL after 15 s) and exits 1. Tested by running world.test.ts with 0.05 minutes: exit 1, no orphan vitest or Chromium. A first version used SIGKILL and left the vitest worker and Chromium running; SIGTERM lets vitest tear down.
+- Timeouts: left alone. Vitest `testTimeout`/`hookTimeout` are already 60 s; Playwright's default action, navigation and `waitForFunction` timeouts are already 30 s, so `setDefaultTimeout` would add nothing. `teardownTimeout` default (10 s) kept: raising it would not make a hang fail sooner, lowering it risks flaking a slow close under load. Node timers use a monotonic clock that stops while asleep, and a frozen worker or lost CDP connection never answers, so timeouts cannot be relied on after wake; hence the wall-clock watchdog.
+- Not testable here: the lid was not closed and the machine not slept. Checked instead: the wrapper through runlog with and without args (menu.test.ts, `-t` matching nothing), the watchdog kill path, the decision function per platform, and `caffeinate`'s documented `-i`/`-w` behaviour. `caffeinate -i` stops idle sleep only; lid close on battery still sleeps (docs say so).
+- Step 03's note: `e2e/world.test.ts` three hand-set speeds now use `game.setSpeed(0.25 | 0.2)`.
+- Docs: "Closed lid / sleep" in `docs/reference/e2e.md`; one line in `e2e/CLAUDE.md` (5.1 KB, under cap).

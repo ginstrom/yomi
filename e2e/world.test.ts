@@ -232,9 +232,7 @@ describe('the world map', () => {
     const start = await game.newGame()
     const to = earlyHex(11, 19)
     // Slower than life, so the walk lasts long enough to press Home during it.
-    await game.page.evaluate(() => {
-      window.__yomi!.speed = 0.25
-    })
+    await game.setSpeed(0.25)
     await game.click(worldHexOnScreen(start, to))
     expect((await game.probe('World'))!.walking).toBe(true)
     await game.press('Home')
@@ -327,9 +325,7 @@ describe('the world map', () => {
     const game = await games.open()
     const start = await game.newGame()
     const to = earlyHex(11, 19)
-    await game.page.evaluate(() => {
-      window.__yomi!.speed = 0.25
-    })
+    await game.setSpeed(0.25)
     await game.click(worldHexOnScreen(start, to))
     expect((await game.probe('World'))!.walking).toBe(true)
     await game.click(start.parties[0])
@@ -682,7 +678,7 @@ describe('the world map', () => {
     })
 
     /** Slows the game below life speed, so that a walk lasts long enough to be seen under way however slow the frames. */
-    const slowly = (game: Game) => game.page.evaluate(() => (window.__yomi!.speed = 0.2))
+    const slowly = (game: Game) => game.setSpeed(0.2)
     const savedTurn = (game: Game) => game.page.evaluate(() => JSON.parse(localStorage.getItem('yomi.save.1')!).game.world.turn as number)
 
     it('draws what is left of a walk cut short until it arrives, across a reload', async () => {
