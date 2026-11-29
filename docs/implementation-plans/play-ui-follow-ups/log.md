@@ -7,3 +7,4 @@ Reproduced in the browser and the domain before the fix. The played campaign's s
 ## Outcomes
 
 - Step 01 (lair refusal): engineer opus, reviewer opus, clean, 1 review round; commit 1b8e146; gates #371/#372/#373 (engineer) and #383/#385/#386/#390 (review).
+- Step 02 (recruit pool, domain): engineer sonnet, reviewer opus, clean, 2 review rounds; commits 641fd56, 06bd838 and the role rename; gates #393/#395/#398 and #402 (engineer) and #396/#397/#400 (review).

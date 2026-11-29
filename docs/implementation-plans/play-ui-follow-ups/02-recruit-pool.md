@@ -41,11 +41,12 @@ All Phaser-free. The hall's pool of recruitable pre-rolls grows from 4 to 8; a h
 
 ## Execution record
 
-- Drafted `HALL_RECRUITS` in `party.ts`: Durgan (dwarf, Shield tank: melee, toughness/shield_wall/weapon_training), Maren (priestess, Healer: magic, heal/mending/shield), Sable (rogue, Skirmisher: melee, dodger/sprint/backstab), Kord (barbarian, Berserker: melee, heavy_hand/weapon_training/keen_eye). Names are 4 to 6 letters.
+- Drafted `HALL_RECRUITS` in `party.ts`: Durgan (dwarf, Shield tank: melee, toughness/shield_wall/weapon_training), Maren (priestess, Healer: magic, heal/mending/shield), Sable (rogue, Skirmisher: melee, dodger/sprint/backstab), Kord (barbarian; first drafted as a melee Berserker, rebuilt in round 1, see below). Names are 4 to 6 letters.
 - Deviation: the task said `game.world.day`; `WorldState` has `turn`, so `randomRecruit` seeds `mulberry32(game.world.turn * 977 + company(game).length)`.
 - `availablePrerolls` now returns up to 8, so `GuildHallScene` (not yet sliced; step 03) shows all of them until step 03.
 - The existing guildHall test that expected `['Garrick']` / `[]` after hiring was updated: the pool is now 8, a deliberate change.
 - Docs: `docs/reference/game.md` (party, guild hall, save version); no CLAUDE.md line was wrong.
 - Gate: `npm test` runlog #393 (3088 passed, includes `scripts/simulate.test.ts` untouched); build in the same session passed.
 
-- Review round 1 (non-blocking): Kord rebuilt as an archery-tagged 'Crit hunter' (marksmanship, keen_eye, backstab; str 6, per 8, end 5, int 1, agi 4, luck 8) so no hall recruit repeats Aldric's melee style; the no-stream test now spies on `Math.random` instead of comparing two fresh generators. Note for step 06: `docs/designs/play-ui-follow-ups.md` (~line 36) says `world.day`; it should say `world.turn`.
+- Review round 1 (non-blocking): Kord rebuilt as an archery-tagged 'Sharpshooter' (the role string had stayed 'Berserker' until round 2) (marksmanship, keen_eye, backstab; str 6, per 8, end 5, int 1, agi 4, luck 8) so no hall recruit repeats Aldric's melee style; the no-stream test now spies on `Math.random` instead of comparing two fresh generators. Note for step 06: `docs/designs/play-ui-follow-ups.md` (~line 36) says `world.day`; it should say `world.turn`.
+- Review round 2 (non-blocking): the role string had stayed 'Berserker' after the rebuild; now 'Sharpshooter' (distinct from Brenna's 'Archer'). Gates: #402 `npm test` exit 0, 3088 passed. Re-review of 06bd838 clean (#400).

@@ -115,7 +115,7 @@ export const HALL_RECRUITS: readonly Preroll[] = [
     },
   },
   {
-    role: 'Berserker',
+    role: 'Sharpshooter',
     draft: {
       name: 'Kord',
       portrait: 'barbarian',
