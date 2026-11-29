@@ -167,7 +167,7 @@ export function travelRefusal(game: GameState, party: Expedition, to: Hex): stri
 function travelPlan(game: GameState, party: Expedition, to: Hex): string | Hex[] {
   const { world } = game
   if (!worldActive(world)) return 'The game is over.'
-  if (party.confronting !== null) return `Scout or wait first: ${standsBefore(game, party)}.`
+  if (party.confronting !== null) return `Scout or wait first, then you can walk away: ${standsBefore(game, party)}.`
   // Its walk would stop a hex short of them (partyDay): those monsters are the other party's, and a meet joins it there.
   const there = locationAt(world, to)
   const holder = there?.kind === 'monsters' ? game.parties.find((p) => p !== party && hexEquals(p.position, to)) : undefined

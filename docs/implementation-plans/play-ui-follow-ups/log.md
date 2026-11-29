@@ -15,3 +15,4 @@ Reproduced in the browser and the domain before the fix. The played campaign's s
 - Overall review (opus): clean at 65a4b96; gates #537/#538/#539/#541; two doc findings fixed in the commit after it (scenes.md battle button row, manual Random recruit wording).
 - QA (sonnet): pass, no defects; evidence in .git/pr-review/play-ui-follow-ups/evidence/.
 - Simulated user: two recruit-view fixes (cost said twice with a poor company; a click on a face while refused did nothing), both pre-existing (the hall text and the disabled-face wiring predate this branch), fixed test-first in the hall view; e2e/encampment.test.ts #549 (36 passed), npm test #550; guild-hall-recruit not retaken (its content is unchanged).
+- Lair refusal wording (user-approved): "Scout or wait first, then you can walk away: <party> stands before <lair>." (company.ts travelRefusal only); company.test.ts red #551 (3 failed), green #552.

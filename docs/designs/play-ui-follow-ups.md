@@ -14,7 +14,7 @@ Non-goals: new rules, gold or level changes for recruits, new art, a stored buil
 - **R2 No dead hero offered again.** A hero who died is not offered by name again while another is left in the pool.
 - **R3 Quieter "+" prompt.** The world map's "N heroes have points to spend" is said once per gain of points, not after every win; the portrait's "+" stays truthful.
 - **R4 Quick random recruit.** One button hires a random pre-roll from the pool, with no other click.
-- **R5 Say why a click away does nothing.** A refused walk shows its reason on the message line: "Scout or wait first: <party> stands before <lair>."
+- **R5 Say why a click away does nothing.** A refused walk shows its reason on the message line: "Scout or wait first, then you can walk away: <party> stands before <lair>."
 - **R6 Death chance on the Auto-resolve button.** The label carries the chance a hero dies, whenever the estimate saw one.
 - **R7 No outcome changes.** The simulator's results and every battle's dice are unchanged.
 
@@ -42,7 +42,7 @@ Recommended (Q2): keep `canAdvance` and the portrait "+" as they are. Change onl
 
 ### Leaving a lair (R5)
 
-Add a pure `travelRefusal(game, party, to): string | null` in `company.ts` (or reuse `setOrder`'s text) returning, for a party that faces monsters, `"<partyNoun> stands before <lair>: scout or wait first."`, else the existing `setOrder` reason. `onMapClick` shows any refusal on `messageText` with the error cue. Change the hint at a lair with `confronting === null` to not promise a click works unless it does. Keep the first line for the party's own wording ("Scout or wait first") so the same text serves the hint, the message and Next day.
+Add a pure `travelRefusal(game, party, to): string | null` in `company.ts` (or reuse `setOrder`'s text) returning, for a party that faces monsters, `"<partyNoun> stands before <lair>: scout or wait first."`, else the existing `setOrder` reason. `onMapClick` shows any refusal on `messageText` with the error cue. Change the hint at a lair with `confronting === null` to not promise a click works unless it does. Keep the first line for the party's own wording ("Scout or wait first", then you can walk away) so the same text serves the hint, the message and Next day.
 
 ### Death chance on the button (R6)
 

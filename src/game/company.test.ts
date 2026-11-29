@@ -551,7 +551,7 @@ describe('startTravel', () => {
 })
 
 describe('leaving monsters (R5)', () => {
-  const REFUSAL = 'Scout or wait first: The party stands before the Nest.'
+  const REFUSAL = 'Scout or wait first, then you can walk away: The party stands before the Nest.'
 
   /** Expects a click's walk to `to` refused with `refusal`, leaving the game as it was. */
   function refusedWalk(game: GameState, party: Expedition, to: Hex, refusal: string): void {
@@ -591,7 +591,7 @@ describe('leaving monsters (R5)', () => {
 
   it('names the party in a company, and gives setOrder’s other reasons where no monsters hold it', () => {
     const { game, party, second } = withSecond(confronting())
-    expect(travelRefusal(game, party, NEAR())).toBe('Scout or wait first: First Company stands before the Nest.')
+    expect(travelRefusal(game, party, NEAR())).toBe('Scout or wait first, then you can walk away: First Company stands before the Nest.')
     expect(travelRefusal(game, second, party.position)).toBe('First Company already stands before the Nest: meet it there instead.')
     expect(travelRefusal(game, second, offsetToHex(-1, 0))).toBe('There is no way there.')
     game.world.status = 'lost'

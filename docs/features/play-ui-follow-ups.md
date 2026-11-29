@@ -17,3 +17,6 @@
 | 2026-11-29 | Medium path: design, plan, implement, verify; no architecture | orchestrator | architecture first | No new components or contracts expected |
 | 2026-11-29 | Design approved with its defaults (Q1 pool 8, show 5; Q2 message-only, no stored build plan; Q3 a fallen name may return once the pool is exhausted) | user | stored build plans; no name returns | — |
 | 2026-11-29 | Own worktree per track | orchestrator | one checkout | Engineers sharing a tree stage each other's files |
+| 2026-11-29 | Lair refusal reads "Scout or wait first, then you can walk away: …" | user | keep as designed | Simulated player: the message said why, not how to leave |
+| 2026-11-29 | Fix the recruit view's doubled cost line and silent face click | orchestrator | leave | Simulated player found both; in the changed view |
+| 2026-11-29 | Merge main (PR #15) into the branch before its PR | orchestrator | rebase | Brings the flake and voice-race fixes; no history rewrite |

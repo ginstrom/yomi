@@ -394,7 +394,7 @@ describe('the world map', () => {
 
     await game.click(worldHexOnScreen(among, earlyHex(11, 19)))
     const held = (await game.probe('World'))!
-    expect(held.message).toBe('Scout or wait first: The party stands before the Goblin Raiders.')
+    expect(held.message).toBe('Scout or wait first, then you can walk away: The party stands before the Goblin Raiders.')
     expect((await cues()).slice(heard)).toContain('ui.error')
     expect(held.partyAt).toEqual(RAIDERS.position)
     expect(held.world.turn).toBe(among.world.turn)
