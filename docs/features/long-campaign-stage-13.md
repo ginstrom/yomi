@@ -6,7 +6,7 @@
 - Slug `long-campaign-stage-13` · Phase: implementation (moves balance; bands are the user's) · Next: step 01 (plan `docs/implementation-plans/long-campaign-stage-13/index.md`, 10 steps).
 - Branch: `long-campaign-stage-13` off main ef35971, in worktree `/Users/ryan/personal/yomi-stage-13` (one branch per stage). Simulator runs only in this worktree, one at a time.
 - Links: design `docs/designs/long-campaign/stage-13-economy-healing-exploration.md`; status thread (shared) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
-- Open questions: U1 (trial C's test: mean main-hand tier of three roles on `long` 100 seed 1, no role falling), U2 (offsets that move cells sg7/sg10 and rings 7/9 are re-measured; `FOE_HP_PER_LEVEL` stop-and-ask), U3 (three trials a pushed band, then the user). Plan defaults; block step 04 at the earliest.
+- Open questions: none (U1–U3 answered 2026-11-29: plan defaults).
 - Tiers (engineer / reviewer): designer opus; planner opus; 01 sonnet/opus; 02 sonnet/opus; 03–05 opus/opus; 06 sonnet/opus; 07 opus/opus; 08 sonnet/opus; 09 opus/opus; 10 sonnet/opus. No escalations.
 
 ## Decision log
@@ -20,3 +20,4 @@
 | 2026-11-29 | O1: skip the refactor guard in steps 04–06; restore and re-record it once in step 07 | orchestrator | provisional re-record each step | The design re-records once; steps 04–06 only measure |
 | 2026-11-29 | O2: new constants in `buildings.ts`; rumours in a new `rumours.ts` | orchestrator | `tradingPost.ts` | No new import edge |
 | 2026-11-29 | O3: roll runes after burial in both the scene and the simulator | orchestrator | keep the mismatch | A caster who died must not count; the two paths agree |
+| 2026-11-29 | U1–U3: trial C's test is the mean main-hand tier of the three roles at level 10 on `long` 100 seed 1, +0.2 with no role falling; offsets that move sg7/sg10 and ring 7/9 cells are re-measured, `FOE_HP_PER_LEVEL` stops and asks; at most three trials a pushed band | user | fighter only; ask before any; five trials | Plan defaults |
