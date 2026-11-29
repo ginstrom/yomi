@@ -165,3 +165,28 @@ Wall times (load 1.3 to 3.3): `one` 148 s, `company` 150 s, `rl10` 353 s (overla
 Bands moved out; none tuned (step 07).
 
 Step 06 outcome: engineer sonnet, reviewer opus, findings fixed in 1 review round (`6a57ba9`). Two findings, both non-blocking in effect but fixed: (1) S13-A6's test built a level 10 warrior with 69 maximum and asserted `Math.ceil(max / 10)` etc., mirroring the code, so it did not check A6's 89 → 9, 18, 30, 89; it now levels Aldric to 10 (89) and asserts the figures literally; the 5-max hero's cursed ring is now followed by `clampHp` (hp had stayed at 24 over a 5 maximum) and a day's `rest` heals it 3 to 4; the `as never` on the ring's icon is gone (`'ring'` is an `ItemIcon`). (2) `WorldScene.onCamp`'s doc comment still said "a hit point each": reworded to `rest`'s share. Gates: review #602 `npm test` (3148 passed, 1 skipped: the guard; policy snapshot green), #603 build, #604 e2e idle healing and "shows Camping" (2 passed); no simulation code changed, so no 50-campaign rerun (hash stays `d133d6de…2e80f41`). Judged: the seeded-session re-record (`worldMap.test.ts`, 146 → 126 turns) is the healing rule alone: at `00e66f3` with only `naturalHealing` set back to 1 and the dressings to 3 (scratch worktree), the old `SESSION_TURN` 146 and SHA `c93b37ca…3fa3962` pass. "Shows Camping" still covers Camping then Idle after one Next day: the camp order rests first, then `autoHeal` casts only while a wound is at least the cheapest heal (6), so from 4 hp the day ends at 32 of 35 (4 heals, 3 left), where the old rule's 1 a day left 30 for 5 heals; from 7 the day ends whole. That is `autoHeal`'s existing no-overheal rule (unchanged, out of scope), not a bug. Figures match `logs/s13-06-*.txt` line for line (and `logs/guard-50.txt` for row 06; its 197.3 hp equal to `one`'s is a coincidence of the two runs); camp days fell 26.9 → 11.3 (`one`) and 53.8 → 16.9 (`long`) as rest heals more a day. The manual's Camp line, idle line (115) and infirmary are listed in step 10's table.
+
+## Step 07: the retune and the guards
+
+Starting point (step 06's brief, trial 0; not re-run): `one` 214 (band 215 to 250, out by 1), `company` 216 (220 to 260, out by 4), `rl10` 357 (370 to 420, out by 13, and **below A7's 360 floor**); days 263 (243 to 297) and heroes dead 1.1 (2.0 or fewer) in band. `Trade:` in `one`/`company` 0.42 contacted, 0.00 routes (step 01: no routes either), so no contact errand is involved. Trial C: **not kept in step 04** (reverted there), so 4.2 has nothing to drop.
+
+Offsets available for these directions in design §6: `one` below 215 has no row; `company` below 220 has (1) trial B's order, already kept in step 04, so not available, then (2) the hall's purchases left out of trial A; `rl10` below 360 has none (a stop, A7). Order: `one`/`company` first, so trial 1 is `company`'s offset (2).
+
+### Trial 1 (`s13-07-t1`): the hall's purchases left out of trial A (reverted)
+
+Change: `hallErrand` back to `canAfford(world.stock, cost)` for the hall's next level, and `visitGuildHall` raising with `upgradeGuildHall` from the stock alone (no `buyAndRaise`). Everything else as step 06's head `8dc4aeb`.
+
+| Measure | Figure | Band | In band | Step 06 | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 235; 287 days, 19.9 battles, 1.2 dead | 215 to 250 | yes | 214 | +21 (+24 days) |
+| `company` (500) | 237; 287 days, 1.2 dead | 220 to 260 | yes | 216 | +21 |
+| `rl10` (500) | 339; 489 days, 35.7 battles, 1.6 dead | 370 to 420 | **no, out by 31; below 360** | 357 | **−18** |
+| `long` (100) | Source 2; 786 days; 1 out of days; 3.6 dead | report | n/a | 0; 807 days | +2, −21 days |
+
+Other lines: `one`/`company` post, workshop, infirmary 1.3, 0.8, 0.6; materials 21 gold; `goldAtEnd` 69; camp 11.4 days (197.0 hp); `Trade:` 0.64 contacted, 0.00 routes; walking 270.3 (64.2 home); no `Kit at 10`. `rl10`: 2.4, 1.2, 1.0; gold on gear 88; materials 30; `goldAtEnd` 98; camp 25.2 days (605.8 hp); `Trade:` 0.83 contacted, 0.17 routes; `Kit at 10` (349) fighter 1.0, archer 1.1 (0.1 runes), mage 1.0.
+
+C6 readings, `long` (100): post 3.4, workshop 1.6, infirmary 1.4; `Kit at 10` (32) fighter 1.2 (0.3 runes), archer 1.4 (0.9), mage 1.1 (0.1), mean 1.23 (step 06 1.20); forge-ready 1 of 32; `Kit at 15` (5) 2.9, 2.2, 2.0; tier-2 bought 6.0; gold on gear 555 (598), forging 448; `goldOnMaterials` 56 (66); `runesExchanged` 1.4 (1.3); `goldAtEnd` 146 (145); `mindRunesUncast` 0.0; runes 20.1 found, 1.8 bought, 1.1 fused, 104 gold, 0.7 sockets filled; camp 17.4 days (548.4 hp); `Trade:` 1.26 contacted, 0.99 routes; walking 759.8 (168.3 home). The 1 out of days is in `long`, not an early run.
+
+Not kept: it brings `one` and `company` into band, but takes `rl10` 18 further below A7's 360 floor (the keep rule: toward the band without pushing another out). Reverted with `git checkout -- scripts/simulate.ts`. Wall times (load about 2): `one` 158 s, `company` 160 s, `rl10` 342 s, `long` 84 s; all rc 0, within 2x. Logs: `logs/s13-07-t1-{one,company,rl10,long,times}.txt`.
+
+**Stopped** (4.4: `rl10` below 360, no offset in the design; `one` below 215 has no design offset; `company`'s only remaining offset is trial 1). Brought to the orchestrator with the options; nothing re-recorded.
