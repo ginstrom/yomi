@@ -53,3 +53,6 @@ Read `src/scenes/CLAUDE.md` and the `yomi-manual` skill first.
 - Found: foes that pierce with their basic blow (Wolf 4, Barrow Wight 8, Basilisk 9, Stone Golem 9, Blight Cultist 10, Blight Lich 14, Blight Horror 2, Hobgoblin Chief 1, Armoured Troll 1) showed it nowhere; the manual's "claw 1d4+2 ... pierces 3" example was no real monster.
 - Fixed: `foeInfoLines` adds "Blows pierce N" (N > 0) after the wards unless a strike line already says ", pierces N"; a foe with no abilities now has a panel (name and that line). Tests in `foeInfo.test.ts` (no-ability foe, gaze and spell foes, routine-strike foe not repeated, zero pierce empty; the fire-spit test now expects the line too). E2e: wolf pack hover in `e2e/debug.test.ts`. Manual: real Worg Rider line and the "Blows pierce" line described. No screenshot retaken: the salamander has no pierce, the dragon's panel already says it in its strike line.
 - Gates: foeInfo #449 (25 passed), e2e debug #452 (7 passed; #450 failed on my first e2e draft, a wrong unit-name lookup), build #451, `npm test` #455 (3087 passed).
+
+### Review round 2 (re-review of d7cb87c)
+- Verdict clean (reviewer gates #457, #459, #462). Non-blocking point, left as is: for the Ogre and Hill Giant the "no repeat" rule hides "Blows pierce N", because their area line already says ", pierces N".
