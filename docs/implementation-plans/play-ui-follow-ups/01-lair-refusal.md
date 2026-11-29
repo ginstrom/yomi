@@ -38,3 +38,20 @@ A click on the map that is refused must say why. Today a party standing before a
 
 ## Execution record
 
+
+**Reproduction (before any fix).** A throwaway e2e drove the real game (new game, ready-made party, travel to the Goblin Raiders) and read the world probe after each click; domain tests in `src/game/company.test.ts` ("leaving monsters (R5)") covered each state with a stub `travelRefusal` returning null (runlog #364: 3 failed, the reasons null).
+
+| State | What a click away did (unmodified code) |
+| --- | --- |
+| (a) `confronting` set, order idle: the arrival state, the one the played campaign hit (inferred from its log: "Only Scout frees it") | Refused by `refused()` with Next day's words, "The party stands before the Goblin Raiders: scout, wait or attack." (error cue). Not silent in text, but it answers why no *day* passes, not why the *walk* fails, and a second click leaves the line unchanged, so the click looks dead. |
+| (b) `confronting` set, a scout or wait order standing, its day not passed | **No reason given**: `advanceRefusal` is null, `setOrder` refuses ("must first answer the monsters it faces."), and `onMapClick` drops the text; as `confronting !== null` it plays no error cue but falls into `follow` with an empty walk, which retells the arrival ("You come upon …", the confront cue). Unreachable from the scene's buttons (Scout and Wait `act`, passing the day at once); reachable by `orderAction`. |
+| (c, d) `confronting` null at the lair, after a scout or wait day | Walks away (observed in the browser and in the domain). The hint's promise holds, except while another party's monsters hold up the days (then `refused()`). |
+| Other `setOrder` travel refusals ("There is no way there.", another party already holds the nest) | Error cue, **no text**. |
+
+**Fix.** `travelRefusal(game: GameState, party: Expedition, to: Hex): string | null` in `company.ts` (signature as planned), with a private `travelPlan` that `setOrder`'s travel case now uses, so the route is planned once and the refusals are one source. A party confronting monsters gets "Scout or wait first: <partyNoun> stands before <the lair>." (`partyNoun` verbatim, so "Scout or wait first: The party stands before the Goblin Raiders." with one party). `setOrder`'s travel refusal while confronting changes from "must first answer the monsters it faces." to that sentence (home, garrison and meet keep theirs). A private `standsBefore` builds "<party> stands before <the lair>" for both this and Next day's refusal (whose text is unchanged). `WorldScene.onMapClick`: the selected party's own confrontation is answered first with `travelRefusal` (cue + message line); then `refused()` for another party's; then any `travelRefusal` before `walkTo`. The hint at a lair with `confronting === null` offers "or click a hex to move away" only while `advanceRefusal` is null.
+
+**Tests.** Domain: 4 tests in "leaving monsters (R5)" (paths a, b, c/d, the company's wording and the other reasons; each refused case checks `setOrder` and `walkTo` leave the game byte-identical). e2e (`e2e/world.test.ts`): "says why a click away from monsters is refused, until a scout frees the party (R5)" (red on the old code, runlog #366: the old Next-day text), and "promises no click away from monsters a party has answered while another's hold up the days (R5)" (red with the hint fix reverted, checked by hand; green #369).
+
+**Gates.** `npm test` #371 (3080 passed; `scripts/simulate.test.ts` untouched), `npm run build` #372 (exit 0), lair e2e #368 (5 passed), whole `npm run test:browser` #373 (194 passed). No simulator runs; no budgets spent.
+
+**For later steps.** Step 04 edits `WorldScene.ts` near `onMapClick`/`refreshHint`; a new private `refuseWalk(refusal)` (cue + message) is there to reuse. Manual (step 06): line ~120 says "there you scout, wait or attack, or walk away"; a click before answering now says "Scout or wait first: …".

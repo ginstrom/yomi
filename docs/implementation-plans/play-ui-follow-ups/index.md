@@ -8,7 +8,7 @@ Four small play-UI fixes from a played campaign: a bigger recruit pool that neve
 
 | Step | Task | Outcome | Needs | Status | Commits |
 | --- | --- | --- | --- | --- | --- |
-| 01 | [Lair refusal](01-lair-refusal.md) | Reproduce the silent click away from a lair, then fix it; the refusal reads "Scout or wait first: <party> stands before <lair>." (R5) | none | pending | |
+| 01 | [Lair refusal](01-lair-refusal.md) | Reproduce the silent click away from a lair, then fix it; the refusal reads "Scout or wait first: <party> stands before <lair>." (R5) | none | done | see git log ("step 01: lair refusal") |
 | 02 | [Recruit pool (domain)](02-recruit-pool.md) | `HALL_RECRUITS`, `RECRUIT_POOL`, `GameState.fallen`, `recordFallen`, `randomRecruit`, SAVE_VERSION 37 (R1, R2, R4, R7) | none | pending | |
 | 03 | [Hall scene](03-hall-scene.md) | The recruit view shows up to 5 faces and a Random recruit button; `BattleScene` calls `recordFallen` (R1, R2, R4) | 02 | pending | |
 | 04 | [The "+" message](04-plus-message.md) | The prompt is said once per gain of points (R3) | 01 (same file, `WorldScene.ts`) | pending | |
@@ -42,7 +42,7 @@ Strictly 01, 02, 03, 04, 05, 06. No parallel group: 01, 04 and 05 all edit `Worl
   - `src/game/party.ts`: `export const HALL_RECRUITS: readonly Preroll[]` (4 drafts; step 02).
   - `src/game/guildHall.ts`: `export const RECRUIT_POOL: readonly Preroll[]` (`[...PREROLLS, ...HALL_RECRUITS]`), `export const RECRUITS_SHOWN = 5`, `availablePrerolls(game): Preroll[]` (pool, minus company names, minus `game.fallen`; if empty, pool minus company names), `recordFallen(game: GameState, dead: readonly Character[]): void`, `randomRecruit(game: GameState): Preroll | null` (step 02; consumed by 03).
   - `src/game/gameState.ts`: `GameState.fallen: string[]` (oldest first, capped at `RECRUIT_POOL.length`, no duplicates); `newGame` gives `[]`.
-  - `src/game/company.ts`: `export function travelRefusal(game: GameState, party: Expedition, to: Hex): string | null` (step 01; the exact shape may be adjusted by step 01's finding, which records the final signature in its execution record and here; consumed by `WorldScene.onMapClick`).
+  - `src/game/company.ts`: `export function travelRefusal(game: GameState, party: Expedition, to: Hex): string | null` (step 01, final as planned; `setOrder`'s travel case shares its checks; consumed by `WorldScene.onMapClick`).
   - `src/game/forecast.ts`: `forecastLabel(forecast, short)` keeps its signature (step 05).
   - `src/scenes/worldEvents.ts`: a pure helper for the re-prompt rule (step 04), name and signature fixed by step 04 and recorded in its execution record.
   - Probe additions (step 03, `src/testHook.ts`): the hall's probe lists the Random recruit button as `randomRecruit` beside `create` and `back`, and the recruit view's faces as it lists them now.

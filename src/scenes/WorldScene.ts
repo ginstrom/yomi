@@ -4,7 +4,7 @@ import { canAdvance } from '../character/progression.ts'
 import { MAX_BLIGHT, blightAt, blightGrowth, boardHex, boardIndex, type WorldEvent } from '../game/blight.ts'
 import { atEncampment, improvementSite, towerSiteRefusal } from '../game/buildings.ts'
 import { exchangePartners } from './exchangeView.ts'
-import { UNTIL_LIMIT, act, actionBlocked, advance, advanceRefusal, blockingParty, partyNoun, passDay, setOrder, type DayReport } from '../game/company.ts'
+import { UNTIL_LIMIT, act, actionBlocked, advance, advanceRefusal, blockingParty, partyNoun, passDay, setOrder, travelRefusal, type DayReport } from '../game/company.ts'
 import { campUntilHealed, canCamp, describeCamp, partyWounded } from '../game/camp.ts'
 import { FIRST_PARTY_ID, presences, type DayAction, type Expedition, type PartyPresence } from '../game/expedition.ts'
 import { newGame, selectedParty, type GameState } from '../game/gameState.ts'
@@ -1365,7 +1365,8 @@ export class WorldScene extends Phaser.Scene {
         : expedition.confronting !== null
           ? 'Monsters! Scout them, wait, attack or auto-resolve.'
           : monstersHere(this.world, expedition)
-            ? 'Scout, wait, attack or auto-resolve, or click a hex to move away.'
+            ? // A click away works only while no other party's monsters hold up the days.
+              `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
             : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.',
     )
     this.fitStatus()
@@ -1426,29 +1427,46 @@ export class WorldScene extends Phaser.Scene {
   /**
    * A press let go where it was made: on a hex where another party stands,
    * the selected party goes to meet it (the first there in list order); on
-   * any other, it travels there. While any party faces monsters it has not
-   * answered, no order is given: the refusal is Next day's (`refused`).
+   * any other, it travels there. Before monsters it has not answered, the
+   * selected party is told to scout or wait first (`travelRefusal`); while
+   * another party faces its own, no order is given and the refusal is Next
+   * day's (`refused`). A refused walk says why.
    */
   private onMapClick(at: Point): void {
     if (this.walking || this.outcomeShade.visible) return
     const clicked = this.hexAt(at.x, at.y)
     if (!clicked) return
+    const expedition = this.expedition()
+    if (expedition.confronting !== null) {
+      this.refuseWalk(travelRefusal(this.gameState, expedition, clicked)!)
+      return
+    }
     // No day can pass while a party faces monsters: no order is given, and that party is selected, as Next day does.
     if (this.refused()) return
-    const expedition = this.expedition()
     const other = meetTarget(this.gameState, expedition, clicked)
     if (other) {
       this.follow(followOrder(this.gameState, expedition, { kind: 'meet', party: other.id }, UNTIL_LIMIT), `Meeting ${other.name}`)
       return
     }
+    const refusal = travelRefusal(this.gameState, expedition, clicked)
+    if (refusal !== null) {
+      this.refuseWalk(refusal)
+      return
+    }
     const order = travelLabel(this.world, clicked)
     const walk = walkTo(this.gameState, expedition, clicked)
-    // Refused, nothing changed; blocked at its first hex, the party now stands before what is there.
+    // Blocked at its first hex (no day passed): the party now stands before what is there, if anything; else nothing came of the click.
     if (walk.reports.length === 0 && expedition.confronting === null) {
       playCue(this, 'ui.error')
       return
     }
     this.follow(walk, order)
+  }
+
+  /** A walk refused: the error cue, and the reason on the message line; no order is given. */
+  private refuseWalk(refusal: string): void {
+    playCue(this, 'ui.error')
+    this.messageText.setText(refusal)
   }
 
   /** Home: the selected party walks back to the encampment, as a click there would send it but by its own order. */

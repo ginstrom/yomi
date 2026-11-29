@@ -118,8 +118,13 @@ function dayRefusal(game: GameState, orderOf: (party: Expedition) => Order): str
   if (!worldActive(world)) return 'The game is over.'
   const party = firstBlocking(game, orderOf)
   if (!party) return null
-  const name = world.locations.find((l) => l.id === party.confronting)?.name ?? 'monsters'
-  return `${partyNoun(game, party)} stands before ${theName(name)}: scout, wait or attack.`
+  return `${standsBefore(game, party)}: scout, wait or attack.`
+}
+
+/** "<party> stands before <the monsters>", of a party confronting them: the words Next day's and a walk's refusals share. */
+function standsBefore(game: GameState, party: Expedition): string {
+  const name = game.world.locations.find((l) => l.id === party.confronting)?.name ?? 'monsters'
+  return `${partyNoun(game, party)} stands before ${theName(name)}`
 }
 
 /** The first party whose confrontation makes `advanceRefusal` refuse, or null: the one the map should show. */
@@ -147,6 +152,29 @@ export function advanceRefusal(game: GameState): string | null {
   return dayRefusal(game, (party) => party.order)
 }
 
+/**
+ * Why party `party` cannot be given a travel order to `to` (a click on the
+ * map), or null when it can; changes nothing. Before monsters it has not
+ * yet passed a day answering, it must scout or wait first, even while that
+ * order stands.
+ */
+export function travelRefusal(game: GameState, party: Expedition, to: Hex): string | null {
+  const plan = travelPlan(game, party, to)
+  return typeof plan === 'string' ? plan : null
+}
+
+/** `travelRefusal`'s refusal, or the route a travel order to `to` would walk. */
+function travelPlan(game: GameState, party: Expedition, to: Hex): string | Hex[] {
+  const { world } = game
+  if (!worldActive(world)) return 'The game is over.'
+  if (party.confronting !== null) return `Scout or wait first: ${standsBefore(game, party)}.`
+  // Its walk would stop a hex short of them (partyDay): those monsters are the other party's, and a meet joins it there.
+  const there = locationAt(world, to)
+  const holder = there?.kind === 'monsters' ? game.parties.find((p) => p !== party && hexEquals(p.position, to)) : undefined
+  if (there && holder) return `${holder.name} already stands before ${theName(there.name)}: meet it there instead.`
+  return routeTo(world, party, to) ?? 'There is no way there.'
+}
+
 /** Gives party `id` an order, replacing the one it had. Returns the refusal, or null. */
 export function setOrder(game: GameState, id: string, request: OrderRequest): string | null {
   const party = partyById(game, id)
@@ -157,14 +185,8 @@ export function setOrder(game: GameState, id: string, request: OrderRequest): st
       party.order = IDLE
       return null
     case 'travel': {
-      if (!worldActive(world)) return 'The game is over.'
-      if (party.confronting !== null) return `${partyNoun(game, party)} must first answer the monsters it faces.`
-      // Its walk would stop a hex short of them (partyDay): those monsters are the other party's, and a meet joins it there.
-      const there = locationAt(world, request.to)
-      const holder = there?.kind === 'monsters' ? game.parties.find((p) => p !== party && hexEquals(p.position, request.to)) : undefined
-      if (there && holder) return `${holder.name} already stands before ${theName(there.name)}: meet it there instead.`
-      const route = routeTo(world, party, request.to)
-      if (!route) return 'There is no way there.'
+      const route = travelPlan(game, party, request.to)
+      if (typeof route === 'string') return route
       party.order = { kind: 'travel', to: request.to, route }
       return null
     }

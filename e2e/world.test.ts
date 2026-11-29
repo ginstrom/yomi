@@ -384,6 +384,28 @@ describe('the world map', () => {
     await game.travelTo(earlyHex(11, 19))
   })
 
+  it('says why a click away from monsters is refused, until a scout frees the party (R5)', async () => {
+    const game = await games.open()
+    await game.newGame()
+    const among = await game.travelTo(RAIDERS.position)
+    expect(among.hint).not.toContain('click a hex')
+    const cues = () => game.page.evaluate(() => window.__yomi!.audioLog().map((entry) => entry.cue))
+    const heard = (await cues()).length
+
+    await game.click(worldHexOnScreen(among, earlyHex(11, 19)))
+    const held = (await game.probe('World'))!
+    expect(held.message).toBe('Scout or wait first: The party stands before the Goblin Raiders.')
+    expect((await cues()).slice(heard)).toContain('ui.error')
+    expect(held.partyAt).toEqual(RAIDERS.position)
+    expect(held.world.turn).toBe(among.world.turn)
+    expect(held.walking).toBe(false)
+
+    await game.click(among.buttons.scout)
+    const scouted = await game.waitFor('World', (w) => w.confronting === null)
+    expect(scouted.hint).toContain('click a hex to move away')
+    await game.travelTo(earlyHex(11, 19))
+  })
+
   it('starts a battle when the party attacks', async () => {
     const game = await games.open()
     const battle = await game.enterBattle()
@@ -947,6 +969,16 @@ describe('the world map', () => {
       await game.waitForScenes(['World'])
       const reloaded = await game.settled('World', (w) => w.figures.length === 2)
       expect(reloaded.parties.map((p) => p.order)).toEqual(['Idle', 'Before the Goblin Raiders'])
+    })
+
+    it('promises no click away from monsters a party has answered while another’s hold up the days (R5)', async () => {
+      const game = await games.open()
+      const world = await blockedCompany(game, { position: RAIDERS.position })
+      expect(world.confronting).toBeNull()
+      expect(world.hint).toBe('Scout, wait, attack or auto-resolve.')
+      await game.click(worldHexOnScreen(world, at(11, 19)))
+      const refused = await game.waitFor('World', (w) => w.selectedParty === 'party_2')
+      expect(refused.message).toBe(BLOCKED)
     })
 
     it('refuses Return home, Camp and Craft while another party stands before monsters, selecting that party each time', async () => {
