@@ -15,7 +15,7 @@ Six small, independent fixes carried from stage 12 ("Follow-ups outside the stag
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Status |
 |---|---|---|---|---|---|
 | 01 | [engine test flake](01-engine-test-flake.md) | `battleEngine.test.ts` ~line 641 deterministic | none | sonnet / sonnet | done (146ef79) |
-| 02 | [stopVoice race](02-stopvoice-race.md) | the fade race found, described, fixed, tested | none | opus / opus | done |
+| 02 | [stopVoice race](02-stopvoice-race.md) | the fade race found, described, fixed, tested | none | opus / opus | done (1872678) |
 | 03 | [battle e2e A9 order](03-e2e-a9-order.md) | A9 passes in the full file, in any order | none | opus / opus | pending |
 | 04 | [closed-lid hangs](04-closed-lid-hangs.md) | browser runs fail instead of hanging, or the workaround is documented | 03 (same e2e files) | sonnet / sonnet | pending |
 | 05 | [armour pierce in hovers](05-armour-pierce-hover.md) | an attack's pierce shown wherever its other numbers are | none | sonnet / opus | pending |
