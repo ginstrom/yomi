@@ -119,10 +119,10 @@ export const HALL_RECRUITS: readonly Preroll[] = [
     draft: {
       name: 'Kord',
       portrait: 'barbarian',
-      attributes: { strength: 9, perception: 3, endurance: 6, intelligence: 1, agility: 5, luck: 8 },
-      tagged: 'melee',
-      raises: { melee: 10, archery: 0, magic: 0 },
-      perks: ['heavy_hand', 'weapon_training', 'keen_eye'],
+      attributes: { strength: 6, perception: 8, endurance: 5, intelligence: 1, agility: 4, luck: 8 },
+      tagged: 'archery',
+      raises: { melee: 0, archery: 10, magic: 0 },
+      perks: ['marksmanship', 'keen_eye', 'backstab'],
     },
   },
 ]

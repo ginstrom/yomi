@@ -48,3 +48,4 @@ All Phaser-free. The hall's pool of recruitable pre-rolls grows from 4 to 8; a h
 - Docs: `docs/reference/game.md` (party, guild hall, save version); no CLAUDE.md line was wrong.
 - Gate: `npm test` runlog #393 (3088 passed, includes `scripts/simulate.test.ts` untouched); build in the same session passed.
 
+- Review round 1 (non-blocking): Kord rebuilt as an archery-tagged 'Crit hunter' (marksmanship, keen_eye, backstab; str 6, per 8, end 5, int 1, agi 4, luck 8) so no hall recruit repeats Aldric's melee style; the no-stream test now spies on `Math.random` instead of comparing two fresh generators. Note for step 06: `docs/designs/play-ui-follow-ups.md` (~line 36) says `world.day`; it should say `world.turn`.

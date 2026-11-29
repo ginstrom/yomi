@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { maxHp, maxMana } from '../character/character.ts'
 import { canAdvance, levelUp } from '../character/progression.ts'
 import { newExpedition } from './expedition.ts'
@@ -29,7 +29,6 @@ import {
   upgradeGuildHall,
 } from './guildHall.ts'
 import { HALL_RECRUITS, PREROLLS } from './party.ts'
-import { mulberry32 } from '../combat/rng.ts'
 import { draftCharacter, draftProblems } from '../character/creation.ts'
 import { earlyHex } from './worldMap.ts'
 
@@ -250,12 +249,13 @@ describe('the recruit pool', () => {
     expect(randomRecruit(spent)).toBeNull()
   })
 
-  it('moves no stream of the game: a battle seed, the world and the state are the same after', () => {
+  it('moves no stream of the game: it never calls Math.random and leaves the state as it was', () => {
     const game = atHome()
     const before = JSON.stringify(game)
-    const battle = mulberry32(5)
+    const random = vi.spyOn(Math, 'random')
     randomRecruit(game)
+    expect(random).not.toHaveBeenCalled()
+    random.mockRestore()
     expect(JSON.stringify(game)).toBe(before)
-    expect(battle()).toBe(mulberry32(5)())
   })
 })
