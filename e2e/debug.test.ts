@@ -154,7 +154,7 @@ describe('the debug console', () => {
     const battle = await game.waitFor('Battle', (b) => b.playerControl)
     const wolf = battle.state.units.find((u) => u.side === 'enemy' && !u.abilities?.length && (u.armorPierce ?? 0) > 0)!
     await game.hover(battleHexOnScreen(battle, wolf.position))
-    await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
-    expect((await game.waitFor('Battle')).foeInfo).toEqual([wolf.name, `Blows pierce ${wolf.armorPierce}`])
+    const shown = await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
+    expect(shown.foeInfo).toEqual([wolf.name, `Blows pierce ${wolf.armorPierce}`])
   })
 })
