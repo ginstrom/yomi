@@ -868,7 +868,7 @@ describe('a seeded session of walks and camps (characterization)', () => {
 // Re-recorded in stage 9 step 04 (153 turns before): the 140 × 72 board, the locations and targets moved by EARLY_SHIFT,
 // the Source 122 hexes out and the blight's spawn constants for the larger board.
 // Re-recorded in stage 9 step 05 (150 turns before): the outer rings' nests blight the far land, which changes the spawns.
-const SESSION_TURN = 146
+const SESSION_TURN = 126
 // Re-recorded in skill trees step 03: the party's characters hold the trees' nodes (and no spell picks), and Aldric's Toughness changed his hit points.
 // Re-recorded in skill trees step 04: every hero has mana (camping fills it), and the mage 2 more for each Mage and Cleric node.
 // Re-recorded in skill trees step 28: the characters' `perkPicks` renamed `perkPoints`, nothing else (the old hash held with the name put back).
@@ -891,7 +891,9 @@ const SESSION_TURN = 146
 // name); nothing else differs (18 values in the digested JSON, diffed before and after); SESSION_TURN unchanged.
 // Re-recorded in stage 12 step 06: `SPAWN_DIVISOR` 840 → 250, so the corrupted land spawns more nests, sooner, and the
 // world's locations, blight and RNG differ; SESSION_TURN is unchanged.
-const SESSION_SHA256 = 'c93b37ca2f1dff4b1a3a83a7e3a3211067b998bdd7782887ca7a14ca93fa3962'
+// Re-recorded in stage 13 step 06: rest heals a tenth of the maximum (4, 2 and 2 a day for the ready-made three, not 1),
+// so the camps take fewer days: 126 turns, not 146, and the journeys, camps and spawns that follow differ.
+const SESSION_SHA256 = '9aae723c28618cf0ca8319a00fdc091b6685b0c7a7dda930c241b4680f44b4ec'
 
 describe('the trade partners on a new world', () => {
   const kinds = (world: WorldState) => world.locations.map((l) => l.kind)

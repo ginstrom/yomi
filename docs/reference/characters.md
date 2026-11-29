@@ -127,7 +127,7 @@ A foe's worth is fixed by its kind and level, while each level costs more than t
 
 A member who fell in a won battle is dead (permadeath): out of the party for good, what they wore and carried put in the baggage, and named on the victory screen; the party fights on smaller until the guild hall fills the place. A battle is lost only when every member has fallen, and it wipes the party out (`wipeParty`): its heroes are dead, what they wore and carried and its baggage lie at the location as its loot, and the party is gone. The game ends only when no hero is left in any party or the reserves, and the last party wiped with reserves left is replaced at once by one formed from them at the encampment (up to the party limit, the lowest free id and its default name).
 
-Wounds are carried from battle to battle. A new level heals fully; otherwise hit points come back by healing spells, in battle or on the world map, and by camping, a hit point a day. Mana spent on the world map is refilled by a day of camping, but not by waiting or travel.
+Wounds are carried from battle to battle. A new level heals fully; otherwise hit points come back by healing spells, in battle or on the world map, and by camping, a tenth of a hero's maximum hit points a day (at least 1; more at the infirmary). Mana spent on the world map is refilled by a day of camping, but not by waiting or travel.
 
 ### What a level brings
 

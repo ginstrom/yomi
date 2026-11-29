@@ -9,14 +9,20 @@ import { encampmentName, type WorldState } from './worldMap.ts'
  * The infirmary at the encampment (docs/designs/expeditions-and-encampment.md
  * §4.4): what a day's camping heals. Level 1 heals a third of each member's
  * hit points a day at the encampment, level 2 all of them, and level 3 adds
- * field dressings, `FIELD_DRESSING_PER_DAY` a day anywhere else. It raises no
+ * field dressings, a fifth of them (`DRESSING_SHARE`) a day anywhere else.
+ * Elsewhere, and without an infirmary, a day heals a tenth (`REST_SHARE`). It raises no
  * one from the dead, and mana fills as ever.
  */
 
-/** What a day's rest heals each member without an infirmary's help. */
-export const NATURAL_HEALING_PER_DAY = 1
-/** What a day's rest heals away from the encampment once the infirmary reaches its top level. */
-export const FIELD_DRESSING_PER_DAY = 3
+/** A day's natural rest heals this share of a member's maximum hit points: a tenth. */
+export const REST_SHARE = 10
+/** A day's rest heals this share away from the encampment once the infirmary reaches its top level: a fifth. */
+export const DRESSING_SHARE = 5
+
+/** What a day's rest heals `member` without an infirmary's help: a tenth of their maximum hit points, at least 1. */
+export function naturalHealing(member: Character): number {
+  return Math.max(1, Math.ceil(maxHp(member) / REST_SHARE))
+}
 
 /** What building the infirmary and raising it to each level costs. */
 export const INFIRMARY_COSTS: readonly Stock[] = [
@@ -46,7 +52,7 @@ export function raiseInfirmary(game: GameState, party: Expedition): string | nul
 export function infirmaryEffect(level: number, home: string): string {
   if (level <= 1) return `A day camped at ${home} heals each member a third of their hit points.`
   if (level === 2) return `A day camped at ${home} heals every member fully.`
-  return `A day camped at ${home} heals fully, and elsewhere field dressings heal ${FIELD_DRESSING_PER_DAY} a day.`
+  return `A day camped at ${home} heals fully, and elsewhere field dressings heal a fifth of each member's hit points a day.`
 }
 
 /** What a day's camping where the party stands heals `member`, before its maximum caps it. */
@@ -55,7 +61,7 @@ export function restHealing(world: WorldState, party: Expedition, member: Charac
     if (world.infirmary >= 2) return maxHp(member)
     if (world.infirmary === 1) return Math.ceil(maxHp(member) / 3)
   } else if (world.infirmary >= 3) {
-    return FIELD_DRESSING_PER_DAY
+    return Math.max(1, Math.ceil(maxHp(member) / DRESSING_SHARE))
   }
-  return NATURAL_HEALING_PER_DAY
+  return naturalHealing(member)
 }

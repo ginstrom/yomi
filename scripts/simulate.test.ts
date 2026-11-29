@@ -10,6 +10,7 @@ import { capstoneOf } from '../src/character/trees.ts'
 import { banditStats } from '../src/game/bandits.ts'
 import { newGame } from '../src/game/gameState.ts'
 import { heroId } from '../src/game/encounters.ts'
+import { naturalHealing } from '../src/game/infirmary.ts'
 import { readyMadeParty } from '../src/game/party.ts'
 import { IMPROVEMENT_COSTS, LODGE_COSTS, TOWER_COST, towerHexRefusal } from '../src/game/buildings.ts'
 import { GUARD_RADIUS, ROUTE_TIMBER, isContacted, roadTo, routeLimit, type TradeRoute } from '../src/game/trade.ts'
@@ -2509,9 +2510,12 @@ describe('the campaign’s policy on the day loop', () => {
     party.members[0].hp = 1
     const reports = advance(game, 1)
     expect(reports).toHaveLength(1)
-    expect(party.members[0].hp).toBe(2)
+    // A tenth of Aldric's maximum, at least 1, from the stage 13 rest rule.
+    const healed = naturalHealing(party.members[0])
+    expect(healed).toBeGreaterThan(1)
+    expect(party.members[0].hp).toBe(1 + healed)
     takeDays(run, reports)
-    expect(run.record.healedHp).toBe(1)
+    expect(run.record.healedHp).toBe(healed)
     expect(run.record.campDays).toBe(0)
   })
 

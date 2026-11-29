@@ -11,15 +11,12 @@ import { monstersHere, worldActive, type WorldState } from './worldMap.ts'
  * Camping on the world map: the party rests where it stands, a day at a
  * time. A day is a world turn, as a hex of travel is; it fills every
  * caster's mana and heals every member what the infirmary says
- * (`restHealing`: `NATURAL_HEALING_PER_DAY` without one). Camping
+ * (`restHealing`: a tenth of their maximum without one). Camping
  * until healed casts the party's heals as a careful player would (`autoHeal`)
  * and camps another day while anyone is still wounded, so that mana is spent
  * on wounds before each night refills it, unless a notable event on the map
  * (`isNotable`) breaks camp first.
  */
-
-/** What a day's rest heals each member without an infirmary, besides what a caster's refilled mana can heal. */
-export { NATURAL_HEALING_PER_DAY } from './infirmary.ts'
 
 /** What came of camping: the days it took, the hit points restored by rest and by spells, what happened on the map meanwhile, and the event that broke camp if one did. */
 export interface CampResult {

@@ -7,6 +7,7 @@ import { campUntilHealed, partyWounded } from './camp.ts'
 import { UNTIL_LIMIT, act, actionBlocked, defaultPartyName, disband, exchange, formParty, heroesLeft, wipeParty, type ExchangeMove, moveHero, renameParty, advance, advanceRefusal, blockingParty, orderAction, partyNoun, passDay, setOrder, startTravel, worldInterrupt, type DayReport } from './company.ts'
 import { PARTY_NAMES, newExpedition, type Expedition, partyId, presences, type DayAction } from './expedition.ts'
 import { MAX_RESERVES } from './guildHall.ts'
+import { naturalHealing } from './infirmary.ts'
 import { newGame, type GameState } from './gameState.ts'
 import type { ItemPlace } from './itemPlace.ts'
 import { readyMadeParty } from './party.ts'
@@ -105,18 +106,18 @@ describe('passDay with one party', () => {
   it('rests and heals a camping party each day, filling mana, and ends the order once whole', () => {
     const { game, party } = fresh()
     const [aldric, , delwyn] = party.members
-    aldric.hp = maxHp(aldric) - 8
+    aldric.hp = maxHp(aldric) - 20
     delwyn.mana = 0
     expect(setOrder(game, party.id, { kind: 'camp' })).toBeNull()
     const first = passDay(game)!
-    expect(first.parties[0]).toMatchObject({ rested: 1 })
+    expect(first.parties[0]).toMatchObject({ rested: naturalHealing(aldric) })
     expect(first.parties[0].cast).toBeGreaterThan(0)
     expect(first.partyEvents).toEqual([])
     expect(party.order).toEqual({ kind: 'camp' })
     const reports = [first, ...advance(game, Infinity)]
     expect(partyWounded(party.members)).toBe(false)
     expect(reports.at(-1)!.partyEvents).toEqual([{ type: 'order_done', party: party.id }])
-    expect(reports.reduce((sum, r) => sum + r.parties[0].rested + r.parties[0].cast, 0)).toBe(8)
+    expect(reports.reduce((sum, r) => sum + r.parties[0].rested + r.parties[0].cast, 0)).toBe(20)
     expect(party.order).toEqual({ kind: 'idle' })
     expect(delwyn.mana).toBeLessThanOrEqual(maxMana(delwyn))
   })
@@ -215,7 +216,8 @@ describe('advance', () => {
 
   it('stops on an order ending', () => {
     const { game, party } = quiet()
-    party.members[0].hp = maxHp(party.members[0]) - 2
+    // Aldric rests 4 a day, so 5 wounds take two days.
+    party.members[0].hp = maxHp(party.members[0]) - 5
     party.members.pop()
     setOrder(game, party.id, { kind: 'camp' })
     const reports = advance(game)
@@ -282,7 +284,7 @@ describe('orders past an interrupt', () => {
     setOrder(game, party.id, { kind: 'camp' })
     expect(advance(game)).toHaveLength(1)
     expect(party.order).toEqual({ kind: 'camp' })
-    expect(passDay(game)!.parties[0].rested).toBe(1)
+    expect(passDay(game)!.parties[0].rested).toBe(naturalHealing(party.members[0]))
   })
 })
 
@@ -379,8 +381,8 @@ describe('act with one party', () => {
     party.members[2].hp = 3
     party.members[2].mana = 0
     const report = actedDay(game, { kind: 'camp' })
-    expect(report.parties[0]).toMatchObject({ rested: 2, cast: 0, made: null })
-    expect(party.members.map((m) => m.hp)).toEqual([6, maxHp(party.members[1]), 4])
+    expect(report.parties[0]).toMatchObject({ rested: naturalHealing(party.members[0]) + naturalHealing(party.members[2]), cast: 0, made: null })
+    expect(party.members.map((m) => m.hp)).toEqual([5 + naturalHealing(party.members[0]), maxHp(party.members[1]), 3 + naturalHealing(party.members[2])])
     expect(party.members[2].mana).toBe(maxMana(party.members[2]))
   })
 
@@ -632,13 +634,14 @@ function days(game: GameState, n: number): DayReport[] {
 }
 
 describe('natural healing while idle', () => {
-  it.each(['home', 'field', 'garrison'] as const)('heals each wounded member 1 HP per day at %s, capped at maximum, without camp benefits', (where) => {
+  it.each(['home', 'field', 'garrison'] as const)('heals each wounded member a tenth of their maximum a day at %s, capped at maximum, without camp benefits', (where) => {
     const { game, world, party } = where === 'garrison' ? onGoldSeam() : quiet()
     if (where === 'field') party.position = NEAR()
     if (where === 'garrison') expect(setOrder(game, party.id, { kind: 'garrison' })).toBeNull()
     world.infirmary = 3
     const [aldric, brenna, delwyn] = party.members
-    aldric.hp = maxHp(aldric) - 3
+    // Aldric (35) heals 4 a day, Brenna (18) 2; Delwyn is whole, and a fallen member is not healed.
+    aldric.hp = maxHp(aldric) - 9
     brenna.hp = maxHp(brenna) - 1
     delwyn.mana = 0
     const position = { ...party.position }
@@ -646,12 +649,20 @@ describe('natural healing while idle', () => {
     expect(party.members.map((m) => m.hp)).toEqual([maxHp(aldric) - 1, maxHp(brenna), maxHp(delwyn)])
     expect(delwyn.mana).toBe(0)
     expect(reports.map((r) => r.parties[0])).toEqual([
-      { party: party.id, walked: null, rested: 2, cast: 0, made: null },
-      { party: party.id, walked: null, rested: 1, cast: 0, made: null },
+      { party: party.id, walked: null, rested: 4 + 1, cast: 0, made: null },
+      { party: party.id, walked: null, rested: 4, cast: 0, made: null },
     ])
     expect(party.position).toEqual(position)
     expect(party.order).toEqual({ kind: where === 'garrison' ? 'garrison' : 'idle' })
     expect(reports.flatMap((r) => r.partyEvents)).toEqual([])
+  })
+
+  it('heals no fallen member', () => {
+    const { game, party } = quiet()
+    party.members[0].hp = 0
+    party.members[1].hp = 1
+    passDay(game)
+    expect([party.members[0].hp, party.members[1].hp]).toEqual([0, 1 + naturalHealing(party.members[1])])
   })
 
   it('heals every idle party during thirty quiet days without interrupting on full health', () => {
@@ -661,7 +672,7 @@ describe('natural healing while idle', () => {
     expect(reports).toHaveLength(UNTIL_LIMIT)
     expect(reports.every((r) => r.interrupt === null)).toBe(true)
     for (const p of [party, second]) {
-      expect(p.members[0].hp).toBe(Math.min(maxHp(p.members[0]), 1 + UNTIL_LIMIT))
+      expect(p.members[0].hp).toBe(Math.min(maxHp(p.members[0]), 1 + UNTIL_LIMIT * naturalHealing(p.members[0])))
       expect(reports.reduce((sum, r) => sum + r.parties.find((d) => d.party === p.id)!.rested, 0)).toBe(p.members[0].hp - 1)
     }
   })
@@ -671,8 +682,9 @@ describe('natural healing while idle', () => {
     party.members[0].hp = second.members[0].hp = 1
     const report = act(game, party.id, { kind: 'camp' })
     if (typeof report === 'string') throw new Error(report)
-    expect([party.members[0].hp, second.members[0].hp]).toEqual([2, 2])
-    expect(report.parties.map((d) => d.rested)).toEqual([1, 1])
+    const healed = naturalHealing(party.members[0])
+    expect([party.members[0].hp, second.members[0].hp]).toEqual([1 + healed, 1 + healed])
+    expect(report.parties.map((d) => d.rested)).toEqual([healed, healed])
   })
 
   it('starts healing the day after arrival, with no natural healing while travelling', () => {
@@ -682,8 +694,8 @@ describe('natural healing while idle', () => {
     expect(setOrder(game, party.id, { kind: 'travel', to })).toBeNull()
     expect(passDay(game)!.parties[0]).toMatchObject({ walked: to, rested: 0 })
     expect(party.members[0].hp).toBe(1)
-    expect(passDay(game)!.parties[0].rested).toBe(1)
-    expect(party.members[0].hp).toBe(2)
+    expect(passDay(game)!.parties[0].rested).toBe(naturalHealing(party.members[0]))
+    expect(party.members[0].hp).toBe(1 + naturalHealing(party.members[0]))
   })
 
   it('does not heal while building, or among monsters even after scouting', () => {

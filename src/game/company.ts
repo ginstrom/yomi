@@ -3,10 +3,11 @@ import { maxHp, type Character } from '../character/character.ts'
 import type { Item } from '../inventory/inventory.ts'
 import type { WorldEvent } from './blight.ts'
 import { canBuildTower, improveRefusal, improvementSite, raiseImprovement, raiseTower } from './buildings.ts'
-import { NATURAL_HEALING_PER_DAY, canCamp, partyWounded, rest } from './camp.ts'
+import { canCamp, partyWounded, rest } from './camp.ts'
 import { applyCraft, craftRefusal, craftTier } from './crafting.ts'
 import { MAX_PARTIES, PARTY_NAMES, newExpedition, partyId, presences, type DayAction, type Expedition, type Order, type PartyPresence } from './expedition.ts'
 import { partyById, type GameState } from './gameState.ts'
+import { naturalHealing } from './infirmary.ts'
 import { MAX_RESERVES, homeParties, noPartyHome, maxParties, partyLimit, rested } from './guildHall.ts'
 import { autoHeal, buryAll } from './party.ts'
 import { applyEmbed, embedRefusal } from './runecraft.ts'
@@ -308,7 +309,7 @@ function partyDay(game: GameState, party: Expedition): PartyDayDone {
       if (!canCamp(world, party)) break
       for (const member of party.members) {
         if (member.hp <= 0) continue
-        const healed = Math.min(NATURAL_HEALING_PER_DAY, Math.max(0, maxHp(member) - member.hp))
+        const healed = Math.min(naturalHealing(member), Math.max(0, maxHp(member) - member.hp))
         member.hp += healed
         done.day.rested += healed
       }
