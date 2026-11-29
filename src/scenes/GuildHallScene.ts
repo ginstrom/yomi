@@ -175,7 +175,7 @@ export class GuildHallScene extends Phaser.Scene {
       prerolls: prerolls.map(({ draft }, index) => ({
         ...onScreen(faceAt(index, prerolls.length, PREROLL_Y)),
         visible: !roster,
-        enabled: !roster,
+        enabled: !roster && recruitRefusal(this.gameState, this.expedition) === null,
         name: draft.name,
       })),
       buttons: {
@@ -270,7 +270,7 @@ export class GuildHallScene extends Phaser.Scene {
     const refusal = recruitRefusal(this.gameState, this.expedition)
     this.frame.add(
       this.add
-        .text(CENTRE_X, 110, `A recruit costs ${describeCost(RECRUIT_COST)} and joins the reserves at level ${recruitLevel(this.gameState)}.\n${refusal ?? 'Choose a pre-rolled hero, or create one.'}`, {
+        .text(CENTRE_X, 110, refusal ?? `A recruit costs ${describeCost(RECRUIT_COST)} and joins the reserves at level ${recruitLevel(this.gameState)}.\nChoose a pre-rolled hero, or create one.`, {
           fontFamily: FONT,
           fontSize: '13px',
           color: refusal ? '#ffb74d' : TEXT,
@@ -281,7 +281,7 @@ export class GuildHallScene extends Phaser.Scene {
     const prerolls = recruitOffer(this.gameState)
     prerolls.forEach(({ draft, role }, index) => {
       const at = faceAt(index, prerolls.length, PREROLL_Y)
-      this.addPortrait(draft.portrait, draft.name, role, at, refusal === null, () => this.hire(draft))
+      this.addPortrait(draft.portrait, draft.name, role, at, refusal === null, () => (refusal === null ? this.hire(draft) : this.act(refusal, '')))
     })
     if (prerolls.length === 0) {
       this.frame.add(this.add.text(CENTRE_X, PREROLL_Y, 'Every pre-rolled hero is in the company.', { fontFamily: FONT, fontSize: '13px', color: DIM }).setOrigin(0.5))
@@ -336,15 +336,16 @@ export class GuildHallScene extends Phaser.Scene {
     const edge = this.add
       .rectangle(at.x, at.y, PORTRAIT_SIZE, PORTRAIT_SIZE)
       .setStrokeStyle(marked ? 3 : 2, rest)
-      .setInteractive({ useHandCursor: enabled })
+      .setInteractive({ useHandCursor: true })
     if (enabled) {
       edge.on('pointerover', () => edge.setStrokeStyle(marked ? 3 : 2, 0xe8c766))
       edge.on('pointerout', () => edge.setStrokeStyle(marked ? 3 : 2, rest))
-      edge.on('pointerdown', () => {
-        playCue(this, 'ui.click')
-        this.time.delayedCall(0, onClick)
-      })
     }
+    // A face that is refused still answers a click: `onClick` tells why.
+    edge.on('pointerdown', () => {
+      if (enabled) playCue(this, 'ui.click')
+      this.time.delayedCall(0, onClick)
+    })
     this.frame.add([
       this.add.image(at.x, at.y, portraitKey(portrait)).setScale(PORTRAIT_SCALE).setAlpha(enabled ? 1 : 0.4),
       edge,

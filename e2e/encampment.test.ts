@@ -360,6 +360,19 @@ describe('the encampment', () => {
     expect(offer.buttons.create.enabled).toBe(false)
   })
 
+  it('says why a click on a face is refused when the company cannot pay, and the faces probe as refused', async () => {
+    const game = await games.open()
+    const hall = await openHall(game, { gold: 4 }, { 'world.guildHall': 2 })
+    await game.click(hall.buttons.recruit)
+    const offer = await game.settled('GuildHall', (h) => h.view === 'recruit')
+    expect(offer.prerolls.every((p) => !p.enabled)).toBe(true)
+    await game.click(offer.prerolls[0])
+    const told = await game.settled('GuildHall', (h) => h.message !== '')
+    expect(told.message).toBe('A recruit costs 10 gold, more than the stock holds.')
+    expect(told.view).toBe('recruit')
+    expect(told.reserves).toHaveLength(0)
+  })
+
   it('leads through the guild hall to character creation for a recruit and back again', async () => {
     const game = await games.open()
     await richAtHome(game)
