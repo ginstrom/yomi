@@ -4,7 +4,7 @@
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups" (the follow-ups listed in `docs/features/long-campaign-stage-12.md`). This track holds the small fixes and the Horror HP check.
 - Scope: `battleEngine.test.ts:641` flake (unseeded engine); `stopVoice` fade race; battle e2e A9 order-dependent; a closed lid hangs browser runs; armour pierce shown in no hover; the manual lacks the Steading and Cult counts; near-home Blight Horror 370 HP vs the far Source's 171: accepted as intended; step 06 fixes the stale "353" test comment and explains the gap in `docs/reference/game.md`.
-- Slug `stage-12-fixes` · Phase: implementation (small path, no architecture or design) · Steps 01–04 done; next 05.
+- Slug `stage-12-fixes` · Phase: implementation (small path, no architecture or design) · Steps 01–05 done; next 06.
 - Branch: `stage-12-fixes` off main.
 - Links: plan `docs/implementation-plans/stage-12-fixes/index.md`; history `.../log.md`; status thread (shared by tracks A–C) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none.
@@ -21,3 +21,4 @@
 | 2026-11-29 | Small path for A: planner straight from the follow-up list | orchestrator | short design | Each item is a cohesive fix with no new contract |
 | 2026-11-29 | Horror HP gap (370 near home vs 171 far) accepted as intended; fix the stale comment and explain it in game.md | user | rebalance in stage 13 | Stage 11 Q3 split; changing it moves the accepted early bands |
 | 2026-11-29 | Step 03 reviewer opus | orchestrator | sonnet | A reviewer at least matches its engineer |
+| 2026-11-29 | Step 05 also shows a foe's blow pierce ("Blows pierce N") where no strike dice show it, and the panel appears for such foes | orchestrator | raise as a follow-up | The follow-up's intent is that a player can see how much a monster pierces; the reviewer found nine kinds that pierce invisibly |
