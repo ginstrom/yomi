@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { createWarrior, maxHp, maxMana } from '../character/character.ts'
+import { clampHp, createWarrior, maxHp, maxMana } from '../character/character.ts'
 import { levelUp } from '../character/progression.ts'
-import { campDay } from './camp.ts'
+import { campDay, rest } from './camp.ts'
 import { newGame } from './gameState.ts'
 import { DRESSING_SHARE, REST_SHARE, infirmaryEffect, naturalHealing, raiseInfirmary, restHealing } from './infirmary.ts'
 
@@ -45,33 +45,39 @@ describe('the infirmary', () => {
   })
 
   it('heals a tenth in the field, a fifth with dressings, a third at home with level 1, all with level 2 (S13-A6)', () => {
-    const hero = createWarrior('Veteran')
-    while (hero.level < 10) levelUp(hero)
-    const max = maxHp(hero)
-    expect(max).toBeGreaterThan(60)
+    // Aldric, the ready-made fighter, at level 10: 89 hit points, derived from his level and nodes.
     const game = newGame(undefined, null, 1, 'Hearthold')
     const party = game.parties[0]
-    const away = { ...party }
-    away.position = { q: party.position.q + 1, r: party.position.r }
+    const hero = party.members[0]
+    while (hero.level < 10) levelUp(hero)
+    expect(maxHp(hero)).toBe(89)
+    const away = { ...party, position: { q: party.position.q + 1, r: party.position.r } }
     const heal = (level: number, at: typeof party) => {
       game.world.infirmary = level
       return restHealing(game.world, at, hero)
     }
-    expect(naturalHealing(hero)).toBe(Math.ceil(max / 10))
-    expect([heal(0, away), heal(2, away), heal(3, away)]).toEqual([Math.ceil(max / 10), Math.ceil(max / 10), Math.ceil(max / 5)])
-    expect([heal(0, party), heal(1, party), heal(2, party), heal(3, party)]).toEqual([Math.ceil(max / 10), Math.ceil(max / 3), max, max])
+    expect(naturalHealing(hero)).toBe(9)
+    expect([heal(0, away), heal(2, away), heal(3, away)]).toEqual([9, 9, 18])
+    expect([heal(0, party), heal(1, party), heal(2, party), heal(3, party)]).toEqual([9, 30, 89, 89])
   })
 
   it('heals a 5-hit-point hero 1 a day, by rest or dressings', () => {
     const game = newGame(undefined, null, 1, 'Hearthold')
     const party = game.parties[0]
     const frail = createWarrior('Frail')
-    // A cursed ring takes the maximum down to exactly 5; the maximum is still derived.
-    frail.equipment.ring1 = { id: 'cursed', name: 'Cursed ring', slot: 'ring1', description: '', icon: 'ring' as never, stats: { maxHp: 5 - maxHp(frail) } }
-    expect(maxHp(frail)).toBe(5)
+    // A cursed ring takes the maximum down to exactly 5: the maximum is still derived, and the worn gear's change ends with clampHp.
+    const before = maxHp(frail)
+    frail.equipment.ring1 = { id: 'cursed', name: 'Cursed ring', slot: 'ring1', description: '', icon: 'ring', stats: { maxHp: 5 - before } }
+    clampHp(frail, before)
+    expect([maxHp(frail), frail.hp]).toEqual([5, 5])
+    frail.hp = 3
     const away = { ...party, position: { q: party.position.q + 1, r: party.position.r } }
+    expect(naturalHealing(frail)).toBe(1)
     game.world.infirmary = 3
-    expect([naturalHealing(frail), restHealing(game.world, away, frail)]).toEqual([1, 1])
+    expect(restHealing(game.world, away, frail)).toBe(1)
+    away.members = [frail]
+    expect(rest(game.world, away)).toBe(1)
+    expect(frail.hp).toBe(4)
   })
 
   it('words its top level as the share', () => {
