@@ -7,3 +7,21 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | Step | 50-campaign hash | Note |
 | --- | --- | --- |
 | start | `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6` | stage 12 step 06 (23 of 50, 285 days) |
+| 01 | identical to start | 23 of 50, 285 days; gold at the end 85, Mind runes with no caster 0.0 (runlog-less run, `logs/guard-50.*`) |
+
+## Step 01: the baseline and the record fields
+
+Code commit `a2c8b97` (tree clean when measured; seed 1). Guard: `GUARD_RECORDS` gained the four fields (`goldAtEnd` 82, 76, 83, 68, 15; the rest 0), `GUARD_EVENTS_SHA256` unchanged. 50-campaign hash identical (23 of 50, 285 days). Every figure equals stage 12's closing figure, so play is unmoved.
+
+| Measure | Figure | Band | In band | Now | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 220; 295 days, 19.3 battles, 1.2 dead | 215 to 250 | yes | 220 | 0 |
+| `company` (500) | 220; 295 days, 1.1 dead | 220 to 260 | yes (on its floor) | 220 | 0 |
+| `rl10` (500) | 360; 493 days, 35.2 battles, 1.5 dead | 370 to 420 | no, out by 10 (accepted at stage 12) | 360 | 0 |
+| `long` (100) | Source 2; 710 days | report | n/a | 2, 710 | 0 |
+| `long-one` (100) | Source 3; 644 days | report | n/a | 3, 644 | 0 |
+| `long --waiting` (100) | Source 2; income 1.8 a day campaigning, 0.9 waiting at home: waiting earns less | report | n/a | same | 0 |
+
+C6 readings, `long` (100): post level 2.2, workshop 1.5, infirmary 1.5; `Kit at 10` main-hand tier fighter 1.1, archer 1.1, mage 1.0 (mean 1.07), runes worn 0.0 (forge-ready, 2 of 30: fighter 2.1, archer 1.5, mage 1.0); tier-2 bought 2.0; gold on gear 200, forging 458, sales 811; `goldAtEnd` 220; camp days 50.5 (531.6 hit points healed); `mindRunesUncast` 0.0; goldOnMaterials 0; runesExchanged 0.0; Source 2 of 100. `Kit at 15` (4 campaigns): fighter 2.5, archer 2.0, mage 1.0. Walking 651.4 days, 153.6 walking home. `long-one`: `goldAtEnd` 348, Mind runes with no caster 0.1, Kit at 10 tier 1.0 each, Walking 582.8 (167.4 home). `rl10` `Kit at 10` (366 campaigns): tier 1.0 each role, 0.0 runes; goldAtEnd 97; tier-2 bought 0.4. `one`/`company` `goldAtEnd` 86.
+
+Wall times (loaded: other worktrees running tests and browser runs; load averages 5 to 47, peak at 18:31 during `rl10`): `one` 389 s (156 expected), `company` 386 s (159), `rl10` 1240 s (350), `long` 226 s (69), `long-one` 200 s (59), `long --waiting` 297 s (97). An earlier attempt was stopped at 2x for `one` (312 s at load about 30, no figures); the coordinator raised the stop to 5x while other worktrees are busy, and the rerun passed it everywhere. Logs: `logs/s13-01-{one,company,rl10,long,long-one,long-waiting}.txt` (gitignored).

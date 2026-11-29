@@ -165,3 +165,9 @@ Read from `long` (100, seed 1) unless marked; report only, against design §6:
 
 ## 7. Execution record
 
+Engineer (sonnet-class), 2026-11-29. Code commit `a2c8b97`. Tests written first (`hasCaster` in `loot.test.ts`; the fields and `materialsLines` in `simulate.test.ts`).
+- `npm test`: 3079 passed (runlog #381; an earlier run #378 failed only on my new test's 5 s default timeout under load, fixed with 60 s). `npm run build` passed (#384).
+- 50-campaign check: hash identical to `ce0eb94e...4133b6`, 23 of 50, 285 days; not under runlog.
+- Baseline brief: all figures equal stage 12's; see `log.md` "Step 01".
+- Deviations: the first measuring attempt was stopped at 2x on `one` under load (about 30); the coordinator raised the limit to 5x for loaded machines and the brief was rerun, all runs within it. The new test calls `runCampaign` and so carries a 60 s timeout.
+- For later steps: `mindRunesUncast` is counted at the `takeRunes` call in `fightAt` (step 05 moves it); `goldAtEnd` on `long` is 220 and `Kit at 10` mean tier 1.07 are trial B's trigger references (step 04). The guard doc comment records the four fields.
