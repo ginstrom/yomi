@@ -639,7 +639,8 @@ describe('BattleEngine flanking', () => {
   })
 
   it('previews the flanking and hit chance of a legal attack', () => {
-    const engine = new BattleEngine(setup([WARRIOR, GOBLIN, GOBLIN2, flanker('cleric')]))
+    // FUMBLE: leaving the goblin's zone of control draws a free attack, which must miss.
+    const engine = new BattleEngine(setup([WARRIOR, GOBLIN, GOBLIN2, flanker('cleric')]), { rng: sequence([FUMBLE]) })
     // Warrior +4 vs AC 13 hits on 9+ (60%); one flanker makes it 7+ (70%).
     expect(engine.previewAttack('warrior', 'goblin')).toEqual({
       flankers: ['cleric'],

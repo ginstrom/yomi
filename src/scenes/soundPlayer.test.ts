@@ -305,6 +305,44 @@ describe('review round 1', () => {
   })
 })
 
+describe('a line that runs out mid-fade', () => {
+  // Phaser's `complete` handler destroyed the clip while the fade's tween still
+  // held it; a destroyed WebAudioSound throws on the tween's next volume write.
+  it('ends the fade with the line: the tween stops, the hook goes, and it is destroyed once', () => {
+    const { scene, added, tweens, ramps, shutdown } = fakeScene()
+    player.playVoice(scene, 'voice_intro.opening')
+    player.stopVoice(80)
+    const destroy = vi.spyOn(added[0], 'destroy')
+    added[0].complete?.()
+    expect(added[0].destroyed).toBe(true)
+    expect(ramps[0].stopped).toBe(true)
+    expect(shutdown).toHaveLength(0)
+    tweens[0].onComplete?.()
+    expect(destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the next line playing when the faded one runs out under it', () => {
+    const { scene, added, ramps } = fakeScene()
+    player.playVoice(scene, 'voice_intro.opening')
+    player.stopVoice(80)
+    player.playVoice(scene, 'voice_intro.opening')
+    added[0].complete?.()
+    expect(ramps[0].stopped).toBe(true)
+    expect(added[1].destroyed).toBe(false)
+    expect(player.voicePlaying()).toBe(true)
+  })
+
+  it('ends the fade on the scene it ran on when the line was played on another', () => {
+    const first = fakeScene()
+    const second = fakeScene()
+    player.playVoice(first.scene, 'voice_intro.opening')
+    player.stopVoice(80, second.scene)
+    first.added[0].complete?.()
+    expect(second.ramps[0].stopped).toBe(true)
+    expect(second.shutdown).toHaveLength(0)
+  })
+})
+
 describe('installLimiter', () => {
   it('puts a compressor between the master gain and the destination', () => {
     const param = () => ({ value: 0 })

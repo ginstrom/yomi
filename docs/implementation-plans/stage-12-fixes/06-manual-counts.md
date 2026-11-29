@@ -25,3 +25,13 @@ The user accepted the near-home Horror's 370 HP against the far Source Horror's 
 - [ ] Counts added for both encounters, checked against the code; index updated, feature record State updated by the orchestrator
 
 ## Execution record
+
+Engineer (sonnet), 2026-11-29. Docs and a test comment only.
+- Counts, from `src/game/encounters.ts`: `HILL_GIANT_STEADING` line 588 (`counts: [4, 4, 3, 3]`, band 12 to 15; slots lines 469-474: Hill Giant, Giant Chief, Ogre Thrall, Young Giant) gives 4 at 12 and 13, 3 at 14 and 15; `BLIGHT_CULT` line 603 (`counts: [5, 4, 4, 5, 6]`, band 14 to 18; slots lines 486-493: cultists and Risen/Grave Wights) gives 5 at 14, 4 at 15 and 16, 5 at 17, 6 at 18. Both agree with the `FALLS` table in `encounters.test.ts` (which asserts the same differences by building each encounter). The manual says "foes" (giants plus an Ogre Thrall; cultists plus wights).
+- Manual (`docs/manual/README.md`, Threat 12 and 15 bullets): one clause each. No screenshot shows these counts; none retaken.
+- Comment `src/game/encounters.test.ts` ~line 172: "had 353" -> "had 370 (66 x 5.6)". 66 is `BLIGHT_HORROR_STATS.maxHp` (combat.ts:406), `foeAtLevel` scales by (1 + 1.15 x 4) = 5.6, giving 369.6 rounded to 370. Assertion untouched.
+- `docs/reference/game.md`: one paragraph after "Native levels and `foeAtLevel`" on the Horror gap (66 x 5.6 = 370 against 171, `SOURCE_HORROR_STATS` combat.ts:833, stage 11 Q3).
+- Gate: `npm test` passed, runlog #466 (3087 tests; guard and policies untouched). No simulator run, no browser run (no scene change).
+- Not recorded by the plan: the manual could not say "a lair near the band's bottom holds more" as a general rule for the Steading (it falls) and for the Cult (it rises again at 17), so the prose gives the counts by threat instead.
+
+Review round 1 (sonnet reviewer, npm test #469 on 6428814): clean. Coordinator tidy-ups applied: the Blight Cult clause is its own sentence in the manual; the game.md Horror paragraph no longer names a plan ("accepted as intended, 2026-11-29"). Gate after the tidy-ups: npm test #471, 3087 passed.
