@@ -2786,9 +2786,13 @@ export interface CampaignSummary {
   avgGoldOnRunes: number
   /** Gold spent forging and tempering, a campaign. */
   avgGoldOnForging: number
+  /** Gold spent buying materials at the post, a campaign (0 until step 04). */
   avgGoldOnMaterials: number
+  /** Rune exchanges made at the post, a campaign (0 until step 05). */
   avgRunesExchanged: number
+  /** The stock's gold when the campaign ended, a campaign (report only). */
   avgGoldAtEnd: number
+  /** Mind runes taken as loot while no hero of the company knew a spell, a campaign. */
   avgMindRunesUncast: number
   /**
    * For each mark, the campaigns whose party reached it (`kitAtLevel`) and, by
@@ -3027,7 +3031,7 @@ export function sourceLevelLine(records: readonly CampaignRecord[], readyLevel: 
   return `At the Source at ${SOURCE_THREAT}: ${levels.length} of ${records.length} campaigns fought it, ${ready} with the lowest level at ${readyLevel} or more (lowest ${mean(levels).toFixed(1)} on average)`
 }
 
-/** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
+/** The summary's two stage 13 lines: materials bought and runes exchanged, then the gold at the end and the Mind runes found with no caster. */
 export function materialsLines(summary: Pick<CampaignSummary, 'avgGoldOnMaterials' | 'avgRunesExchanged' | 'avgGoldAtEnd' | 'avgMindRunesUncast'>): string[] {
   return [
     `Materials bought: ${summary.avgGoldOnMaterials.toFixed(0)} gold a campaign; runes exchanged: ${summary.avgRunesExchanged.toFixed(1)} a campaign`,
@@ -3035,6 +3039,7 @@ export function materialsLines(summary: Pick<CampaignSummary, 'avgGoldOnMaterial
   ]
 }
 
+/** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
 export function walkingLine(summary: Pick<CampaignSummary, 'avgVanguardWalkDays' | 'avgVanguardWalkHomeDays'>): string {
   return `Walking: the vanguard walked ${summary.avgVanguardWalkDays.toFixed(1)} days a campaign, ${summary.avgVanguardWalkHomeDays.toFixed(1)} of them walking home`
 }

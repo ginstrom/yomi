@@ -286,12 +286,13 @@ describe('hasCaster', () => {
     const game = newGame()
     const caster = game.parties[0].members.find((hero) => knownSpells(hero).length > 0)!
     const others = game.parties[0].members.filter((hero) => hero !== caster)
-    game.parties[0].members = others
-    expect(hasCaster(game)).toBe(others.some((hero) => knownSpells(hero).length > 0))
+    const casterless = others.filter((hero) => knownSpells(hero).length === 0)
+    expect(casterless).toEqual(others)
+    game.parties[0].members = casterless
+    expect(hasCaster(game)).toBe(false)
     game.reserves = [caster]
     expect(hasCaster(game)).toBe(true)
     game.reserves = []
-    game.parties[0].members = others.filter((hero) => knownSpells(hero).length === 0)
     expect(hasCaster(game)).toBe(false)
   })
 })
