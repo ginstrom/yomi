@@ -20,6 +20,8 @@ No game code, no domain code.
 - `npm run test:browser -- e2e/menu.test.ts` still runs and passes through the wrapper, with and without extra args; on a non-macOS platform branch (unit-test the helper's decision function if it has one, with the platform passed in).
 - `npm test` passes (includes `scripts/claudeMd.test.ts`). Guard: no outcome code touched; refactor guard and 50-campaign hash cannot move.
 
+Note from step 03 (optional, while this step is in these files): step 03 added `Game.setSpeed(speed = SPEED)` to `e2e/driver.ts`, and `e2e/world.test.ts` lines 236, 331 and 685 still set `window.__yomi!.speed` by hand and could use it.
+
 ## Completion criteria
 - [ ] Wrapper and/or timeouts in place, or the record says why nothing in the repo can help and the workaround is documented
 - [ ] `docs/reference/e2e.md` documents the symptom and workaround; index updated
