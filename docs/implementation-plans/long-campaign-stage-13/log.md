@@ -99,3 +99,26 @@ Change set: in (5) the post is raised with buying only up to `TIER_TWO_LEVEL`, t
 C6 readings, `long` (100): post 3.3, workshop 1.8, infirmary 1.4; `Kit at 10` (34 campaigns) fighter 1.2, archer 1.4, mage 1.1, mean 1.23 ((b) 1.07), runes worn 0.3, 0.4, 0.1 (forge-ready 1 of 34); tier-2 bought 8.2 ((b) 6.3); gold on gear 717 (525), forging 846 (182), sales 1325; `goldOnMaterials` 61 (97); `goldAtEnd` 142 (152); camp days 56.8 (49.8; 612.6 hit points healed); `mindRunesUncast` 0.1; Source 1 of 100. `Kit at 15` (5 campaigns): fighter 3.0, archer 2.0, mage 1.7. `rl10` `Kit at 10` (383 campaigns): fighter 1.0, archer 1.1, mage 1.0, 0.0 runes; tier-2 bought 0.8, post 2.5, materials 33, `goldAtEnd` 99.
 
 Wall times (load averages 1.4 to 3; unloaded): `one` 170 s, `company` 190 s, `rl10` 381 s, `long` 116 s; all rc 0, within 2x. Logs: `logs/s13-04B-*.txt`, `logs/s13-04B-times.txt`.
+
+### Trial C: the buy errand, on top of B (reverted)
+
+Change set (uncommitted, reverted): `buyErrand(game, party)` as C3 states (no held site threatened; every member's main hand tier 1 with a tier 2 of its family; the stock's gold pays for the post's raise to `TIER_TWO_LEVEL`, its materials bought level by level by `purchasable`, plus tier 2 grade 1 of each main hand), in `decide`'s `errand()` after `hallErrand` under `world.threatened.length === 0`, with four tests (true at the gold and not a gold less; the raise and its copper counted; false with a tier 2 main hand; false while a held site is threatened). Simulator tests #573 (245 passed). 50-campaign hash identical to B's (#574): no early 50-campaign party affords the errand.
+
+**Reverted:** `long`'s `Kit at 10` mean is 1.23, the same as B's 1.23 (fighter 1.2, archer 1.4, mage 1.1 in both); the keep rule asks a rise of at least 0.2.
+
+| Measure | Figure | Band | In band | Change from B |
+| --- | --- | --- | --- | --- |
+| `one` (500) | 238; 296 days, 20.1 battles, 1.2 dead | 215 to 250 | yes | 0 (same campaigns; days 296) |
+| `company` (500) | 233; 297 days, 1.2 dead | 220 to 260 | yes | 0 |
+| `rl10` (500) | 371; 510 days, 36.5 battles, 1.6 dead | 370 to 420 | yes | +1 |
+| `long` (100) | Source 3; 957 days; 2 out of days | report | n/a | +2, +39 days |
+
+`Trade:` line: `one`/`company` 0.42 contacted, 0.00 routes; `rl10` 0.64, 0.14; `long` 0.96, 0.62.
+
+C6 readings, `long` (100): post 3.3, workshop 1.8, infirmary 1.4; `Kit at 10` (33 campaigns) 1.2, 1.4, 1.1, mean 1.23, runes 0.3, 0.4, 0.1; tier-2 bought 8.4; gold on gear 733, forging 1075, sales 1513; `goldOnMaterials` 61; `goldAtEnd` 163; camp days 59.1 (623.2 hit points healed); `mindRunesUncast` 0.0; Source 3 of 100. `Kit at 15` (6): 2.8, 2.0, 1.7. `rl10` `Kit at 10` (383): 1.0, 1.1, 1.0, 0.0 runes.
+
+Wall times (load averages 1.4 to 3.2): `one` 165 s, `company` 171 s, `rl10` 426 s, `long` 105 s; all rc 0. Logs: `logs/s13-04C-*.txt`, `logs/s13-04C-times.txt`.
+
+### Step 04's kept state
+
+Trial A, (b) and trial B kept; trial C reverted. Against step 01: `one` 238 (+18), `company` 233 (+13), `rl10` 370 (+10, on its floor), `long` Source 1 of 100 (−1) in 918 days (2 out of days). `long` Kit at 10 mean 1.23 (1.07), gold on gear 717 (200), tier-2 bought 8.2 (2.0), post 3.3 (2.2), `goldAtEnd` 142 (220), camp days 56.8 (50.5). Kept hash `63b7967b…df26d3`. Every early band is in; `one` days 296 and `company` 297 sit at the days band's top (297).
