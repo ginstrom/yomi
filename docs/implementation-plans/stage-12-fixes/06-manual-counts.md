@@ -33,3 +33,5 @@ Engineer (sonnet), 2026-11-29. Docs and a test comment only.
 - `docs/reference/game.md`: one paragraph after "Native levels and `foeAtLevel`" on the Horror gap (66 x 5.6 = 370 against 171, `SOURCE_HORROR_STATS` combat.ts:833, stage 11 Q3).
 - Gate: `npm test` passed, runlog #466 (3087 tests; guard and policies untouched). No simulator run, no browser run (no scene change).
 - Not recorded by the plan: the manual could not say "a lair near the band's bottom holds more" as a general rule for the Steading (it falls) and for the Cult (it rises again at 17), so the prose gives the counts by threat instead.
+
+Review round 1 (sonnet reviewer, npm test #469 on 6428814): clean. Coordinator tidy-ups applied: the Blight Cult clause is its own sentence in the manual; the game.md Horror paragraph no longer names a plan ("accepted as intended, 2026-11-29"). Gate after the tidy-ups: npm test #471, 3087 passed.

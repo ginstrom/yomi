@@ -3,3 +3,4 @@
 - Step 03 (64f3246, 881e9ac): engineer opus, reviewer opus, verdict clean, 1 review round, gates runlog #380/#382/#387/#388 (engineer) and #389/#391/#392/#394 (reviewer).
 - Step 04 (2aa1593, eff3cc1, c0e62b7): engineer sonnet, reviewer opus, verdict clean, 1 review round, gates runlog #399/#401/#403 and #419/#420 (engineer) and #410/#411/#413/#414 (reviewer).
 - Step 05 (b36013b, 2ecca2e, d7cb87c): engineer sonnet, reviewer opus, verdict clean, 2 review rounds, gates runlog #422/#424/#431/#438/#449/#451/#452/#455 (engineer) and #440/#441/#442/#457/#459/#462 (reviewer).
+- Step 06 (2c57267, 6428814 and the close-out): engineer sonnet, reviewer sonnet, verdict clean, 1 review round, gates runlog #466 and #471 (engineer) and #469 (reviewer).
