@@ -11,7 +11,7 @@ Four small play-UI fixes from a played campaign: a bigger recruit pool that neve
 | 01 | [Lair refusal](01-lair-refusal.md) | Reproduce the silent click away from a lair, then fix it; the refusal reads "Scout or wait first: <party> stands before <lair>." (R5) | none | done | 1b8e146 |
 | 02 | [Recruit pool (domain)](02-recruit-pool.md) | `HALL_RECRUITS`, `RECRUIT_POOL`, `GameState.fallen`, `recordFallen`, `randomRecruit`, SAVE_VERSION 37 (R1, R2, R4, R7) | none | done | 641fd56, 06bd838 |
 | 03 | [Hall scene](03-hall-scene.md) | The recruit view shows up to 5 faces and a Random recruit button; `BattleScene` calls `recordFallen` (R1, R2, R4) | 02 | done | 1e8a6ab |
-| 04 | [The "+" message](04-plus-message.md) | The prompt is said once per gain of points (R3) | 01 (same file, `WorldScene.ts`) | pending | |
+| 04 | [The "+" message](04-plus-message.md) | The prompt is said once per gain of points (R3) | 01 (same file, `WorldScene.ts`) | done | HASH |
 | 05 | [Death chance on the button](05-forecast-label.md) | `forecastLabel` carries "a hero dies N%" (R6) | 04 (same file) | pending | |
 | 06 | [Docs and manual](06-docs-manual.md) | Reference, CLAUDE.md lines, manual text and retaken screenshots | 01 to 05 | pending | |
 
@@ -44,7 +44,7 @@ Strictly 01, 02, 03, 04, 05, 06. No parallel group: 01, 04 and 05 all edit `Worl
   - `src/game/gameState.ts`: `GameState.fallen: string[]` (oldest first, capped at `RECRUIT_POOL.length`, no duplicates); `newGame` gives `[]`.
   - `src/game/company.ts`: `export function travelRefusal(game: GameState, party: Expedition, to: Hex): string | null` (step 01, final as planned; `setOrder`'s travel case shares its checks; consumed by `WorldScene.onMapClick`).
   - `src/game/forecast.ts`: `forecastLabel(forecast, short)` keeps its signature (step 05).
-  - `src/scenes/worldEvents.ts`: a pure helper for the re-prompt rule (step 04), name and signature fixed by step 04 and recorded in its execution record.
+  - `src/scenes/worldEvents.ts`: `promptedAdvance(members, seen: Map<string, number>): string` (step 04, done).
   - Probe additions (step 03, `src/testHook.ts`): the hall's probe lists the Random recruit button as `randomRecruit` beside `create` and `back`, and the recruit view's faces as it lists them now.
 - **Commits.** One commit per step once the gate passes, on `play-ui-follow-ups`, no push; files staged by path; message "Play UI follow-ups step NN: title"; no attribution lines. Record the hash in the table above.
 - **Docs per step.** Each step fixes the CLAUDE.md / `docs/reference/` lines its own change makes wrong (caps: `scripts/claudeMd.test.ts`; `src/game/CLAUDE.md` is near its 8,000 byte cap, so keep edits to a few words or move detail to `docs/reference/game.md`). Step 06 does the manual and the rest.
