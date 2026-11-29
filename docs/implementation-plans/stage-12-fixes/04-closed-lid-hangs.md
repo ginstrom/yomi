@@ -35,3 +35,5 @@ Decisions (R4):
 - Not testable here: the lid was not closed and the machine not slept. Checked instead: the wrapper through runlog with and without args (menu.test.ts, `-t` matching nothing), the watchdog kill path, the decision function per platform, and `caffeinate`'s documented `-i`/`-w` behaviour. `caffeinate -i` stops idle sleep only; lid close on battery still sleeps (docs say so).
 - Step 03's note: `e2e/world.test.ts` three hand-set speeds now use `game.setSpeed(0.25 | 0.2)`.
 - Docs: "Closed lid / sleep" in `docs/reference/e2e.md`; one line in `e2e/CLAUDE.md` (5.1 KB, under cap).
+
+Review round 1 (opus, clean; gates #410/#411/#413/#414): four non-blocking findings, all fixed in c0e62b7 (gates #419 npm test, #420 menu e2e): the watchdog now clears itself on first firing; the docs say a stopped run's forks and Chromium may outlive it briefly; the hung-run advice no longer says `pkill -f vite` and shows how to find this run's own processes; the vitest path resolves from the script's location. Follow-up (not done): `manual:screenshots` (vitest.manual.config.ts) is left unwrapped and gets no keep-awake.
