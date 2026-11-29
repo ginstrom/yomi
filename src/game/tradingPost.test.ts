@@ -469,6 +469,8 @@ describe('buying the home materials', () => {
   it('leaves partners\' goods as they were', () => {
     const game = fresh()
     expect(buyGoodRefusal(game, game.parties[0], 'mithril', 1)).toBe("A level 5 trading post sells partners' goods.")
+    game.world.tradingPost = 5
+    expect(buyGoodRefusal(game, game.parties[0], 'mithril', 1)).toBe('No partner sells mithril here.')
   })
 })
 

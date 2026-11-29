@@ -21,7 +21,7 @@ The simulator never calls any of this until step 04, so the refactor guard stays
 - **S13-R5.** At the post, from level 1, two held runes of the same rank are exchanged for one rune of that rank, of a kind in `SHOP_RUNES`, for `EXCHANGE_GOLD_PER_RANK` (5) × rank gold. Every refusal is checked before anything changes. It is a trade, not a sale: it gives a rank 2 rune before the Market only from rank 2 runes already held.
 - **S13-R7.** A rumour, for `RUMOUR_GOLD`, sights the unsighted monster location nearest the encampment. It is never the Source. It marks the location's hex seen, and it says what was learned or why no rumour can be had. No time passes and no RNG is drawn.
 - **Acceptance criteria covered here:**
-  - **S13-A1.** A party at the encampment with 45 gold and no stone buys 15 stone at a level 1 post, then raises the post to 2 with the 40 gold left. Each of these is refused with the game untouched: buying away from home, a fraction, 0, and more than the gold covers. Mithril is refused below level 5 and without a contacted Stonehollow, as before (through `buyGoodRefusal`; `buyMaterialRefusal` refuses it as not sold).
+  - **S13-A1.** A party at the encampment with 85 gold and no stone buys 15 stone (45 gold) at a level 1 post, then raises the post to 2 with the 40 gold left. Each of these is refused with the game untouched: buying away from home, a fraction, 0, and more than the gold covers. Mithril is refused below level 5 and without a contacted Stonehollow, as before (through `buyGoodRefusal`; `buyMaterialRefusal` refuses it as not sold).
   - **S13-A2.** Raising the workshop to 2 with no stone is refused with `It costs 40 gold, 15 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.`
   - **S13-A5.** Exchanging Mind II + Mind II for Ember II costs 10 gold and leaves the pouch with one Ember II. Each of these is refused with the pouch and stock untouched: mixed ranks, a rune not held (or held once and offered twice), a kind outside `SHOP_RUNES`, too little gold, and being away.
   - **S13-A7.** On a new world, the first rumour names the nearest unsighted nest and adds it to `sighted`. Repeated rumours name the next nearest, ties going by `world.locations` order. With every nest but the Source sighted, the rumour is refused (`Travellers know of no nest you have not found.`) and no gold is spent.
@@ -50,7 +50,7 @@ The simulator never calls any of this until step 04, so the refactor guard stays
 - `exchangeRuneRefusal(game, party, give: readonly [RuneKey, RuneKey], take: RuneId): string | null` checks, in order:
   1. away: `notHere`;
   2. ranks differ: `Exchange two runes of the same rank.`;
-  3. a rune not held, counting a key named twice as two: `The pouch holds no <runeName>.` or `The pouch holds only one <runeName>.`;
+  3. a rune not held, counting a key named twice as two: `The pouch holds no <runeLabel>.` or `The pouch holds only one <runeLabel>.` (a malformed key is named by its raw text);
   4. `take` not in `SHOP_RUNES`: `The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.`;
   5. gold below `EXCHANGE_GOLD_PER_RANK × rank`: `It costs <N> gold, more than the stock holds.`
 - `exchangeRunes(game, party, give, take): string | null` takes both runes from the pouch, adds `runeKey(take, rank)` and spends the gold. It works from post level 1.
@@ -123,7 +123,7 @@ The simulator never calls any of this until step 04, so the refactor guard stays
 ## Verification
 
 - **Domain tests,** each asserting the game is untouched on refusal:
-  - S13-A1 in `tradingPost.test.ts`: 45 gold, buy 15 stone, then `raiseTradingPost` succeeds with 5 gold left. Refusals: away, `1.5`, `0`, `-1`, over the gold, `'gold'`, `'mithril'`. Also check `buyGoodRefusal('mithril')` still refuses below level 5 and without Stonehollow.
+  - S13-A1 in `tradingPost.test.ts`: 85 gold, buy 15 stone, then `raiseTradingPost` succeeds with 0 gold left. Refusals: away, `1.5`, `0`, `-1`, over the gold, `'gold'`, `'mithril'`. Also check `buyGoodRefusal('mithril')` still refuses below level 5 and without Stonehollow.
   - S13-A2 in `encampment.test.ts`: the workshop's refusal text exactly, and a two-material case ("stone and copper") and a three-material case for the joining. Also `guildHall.test.ts` (the hall's suffix) and `buildings.test.ts` (the Lodge's suffix, `shortfall` and `postSellsNote` returning `''` with only gold short).
   - S13-A5 in `tradingPost.test.ts`: Mind II + Mind II → Ember II for 10 gold leaves one Ember II and no Mind II. Each of the five refusals in order, with the pouch and stock unchanged. Works at post level 1.
   - S13-A7 in `rumours.test.ts`: on `newWorld(1)` (or the project's new-game helper), the first rumour is the nearest unsighted non-Source monster location and is pushed to `sighted`, with `seen` set at its hex. Then:
@@ -159,4 +159,6 @@ Deviations and notes for later steps:
 - **Existing tests changed deliberately.** Two Lodge refusal tests in `buildings.test.ts` now expect the note (a home material short).
 - **Half-way direction tie.** Goes to the next direction anticlockwise (30 degrees is north-east); tested.
 - Nothing stored changed: `SAVE_VERSION` 36 and `LOG_SCHEMA_VERSION` 27 stay.
+
+Review round 1 (opus): one blocking finding, documentation only. Fixed: C2's rune words now read `<runeLabel>` in the index, 02, 03 and 05 (a malformed key is named by its raw text); the A1 verification line now says 85 gold, 0 left after the raise (matches the design and the test); added the A1 assertion that mithril is refused at post level 5 with no Stonehollow contacted ("No partner sells mithril here."). Judged no gap by the reviewer and left as is: the four raise functions' own refusals (workshop, shrine, infirmary, trading post) carry no note, since every refusal a player sees goes through `facilityRefusal`.
 

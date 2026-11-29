@@ -85,7 +85,7 @@ Task files copy each contract they produce or consume unchanged. "Existing" mean
 - `exchangeRuneRefusal(game, party, give: readonly [RuneKey, RuneKey], take: RuneId): string | null` checks, in order:
   1. away: `notHere`;
   2. ranks differ: `Exchange two runes of the same rank.`;
-  3. a rune not held, counting a key named twice as two: `The pouch holds no <runeName>.` or `The pouch holds only one <runeName>.`;
+  3. a rune not held, counting a key named twice as two: `The pouch holds no <runeLabel>.` or `The pouch holds only one <runeLabel>.` (a malformed key is named by its raw text);
   4. `take` not in `SHOP_RUNES`: `The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.`;
   5. gold below `EXCHANGE_GOLD_PER_RANK × rank`: `It costs <N> gold, more than the stock holds.`
 - `exchangeRunes(game, party, give, take): string | null` takes both runes from the pouch, adds `runeKey(take, rank)` and spends the gold. It works from post level 1.
