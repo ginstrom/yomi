@@ -246,3 +246,20 @@ export function advanceMessage(members: readonly Character[]): string {
   if (ready.length === 1) return `${ready[0].name} has points to spend: click the portrait marked "+".`
   return `${ready.length} heroes have points to spend: click a portrait marked "+".`
 }
+
+/**
+ * The prompt to spend points for the heroes whose points rose since `seen` last
+ * noted them (or that `seen` has not met and that can advance), worded as
+ * `advanceMessage` words it; empty when none has. `seen` is updated in place:
+ * every member's skill plus perk points now, so a hero is prompted again only
+ * on a gain, not on every overlay close or scene start. Not saved.
+ */
+export function promptedAdvance(members: readonly Character[], seen: Map<string, number>): string {
+  const gained = members.filter((member) => {
+    const total = member.skillPoints + member.perkPoints
+    const before = seen.get(member.name)
+    seen.set(member.name, total)
+    return canAdvance(member) && (before === undefined || total > before)
+  })
+  return advanceMessage(gained)
+}

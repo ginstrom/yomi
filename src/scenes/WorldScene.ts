@@ -50,7 +50,7 @@ import { UnitFigure } from './UnitFigure.ts'
 import { heroLook, SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { FRAME_ACTIVE_COLOR, HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roadsView.ts'
-import { advanceMessage, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
+import { advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
 import { headerLines, measureCharWidth } from './headerLines.ts'
 import { improveLabel } from './improveButton.ts'
 import { hexInfo } from './hexInfo.ts'
@@ -241,6 +241,10 @@ export class WorldScene extends Phaser.Scene {
   private messageText!: Phaser.GameObjects.Text
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
+  /** Each hero's skill plus perk points when the prompt last noted them (not saved), so the prompt is said once per gain. */
+  private promptedFor = new Map<string, number>()
+  /** The game `promptedFor` belongs to: another game (a new one, a load) starts it afresh. */
+  private promptedGame: GameState | null = null
   /** Scout, Wait, Attack and Auto-resolve, shown while the party stands among monsters. */
   private buttons: Phaser.GameObjects.Container[] = []
   /** Camp, Camp until healed and Craft, shown wherever else the party stands still, and Build Watchtower where one may stand. */
@@ -505,7 +509,11 @@ export class WorldScene extends Phaser.Scene {
 
     const here = monstersHere(this.world, this.expedition())
     // Only the prompt to spend points is the advance prompt; a threat line is kept as it is when an overlay closes.
-    this.advancePrompt = this.world.status === 'won' || here ? '' : advanceMessage(this.expedition().members)
+    if (this.promptedGame !== this.gameState) {
+      this.promptedGame = this.gameState
+      this.promptedFor = new Map()
+    }
+    this.advancePrompt = this.world.status === 'won' || here ? '' : promptedAdvance(this.expedition().members, this.promptedFor)
     this.messageText.setText(this.world.status !== 'won' && here ? describeStanding(this.gameState, this.expedition(), here) : this.advancePrompt)
     this.refresh()
     // After the first refresh: the view centres on where the party stands.
@@ -1827,7 +1835,9 @@ export class WorldScene extends Phaser.Scene {
   private promptAdvance(): void {
     const shown = this.messageText.text
     if (shown !== '' && shown !== this.advancePrompt) return
-    this.advancePrompt = this.world.status === 'won' ? '' : advanceMessage(this.expedition().members)
+    const members = this.expedition().members
+    // A gain brings the prompt up; otherwise one already shown only follows what can still advance, and none is said again.
+    this.advancePrompt = this.world.status === 'won' ? '' : promptedAdvance(members, this.promptedFor) || (shown === '' ? '' : advanceMessage(members))
     this.messageText.setText(this.advancePrompt)
   }
 

@@ -34,3 +34,10 @@ The world map's "N heroes have points to spend" prompt appears once per gain of 
 
 ## Execution record
 
+
+Engineer sonnet-tier. Helper: `promptedAdvance(members: readonly Character[], seen: Map<string, number>): string` in `src/scenes/worldEvents.ts`. It returns `advanceMessage` of the members who can advance and whose skill plus perk points are above `seen`'s entry (or unseen), and updates `seen` in place with every member's total (so spending lowers it and a later gain prompts again). It returns the message directly rather than `{message, seen}`.
+
+- `WorldScene`: `promptedFor` map plus `promptedGame` (the map restarts when `gameState` is another object, a new game or a load); at create the prompt is `promptedAdvance(...)`; `promptAdvance()` (overlay close) shows a new gain's prompt, else only follows `advanceMessage` while a prompt is already shown, and says nothing when the line is empty. The portrait "+" is untouched.
+- Tests: `worldEvents.test.ts` "promptedAdvance" (3 tests; runlog 427); `e2e/character.test.ts` "says the prompt to spend points once per gain, not after every overlay (R3)" (the plan named `e2e/world.test.ts`; the debug-console `xp` helper lives in `character.test.ts`). It failed on the old `WorldScene` (assertion on the repeated prompt) and passes now (runlog 429).
+- Gate: `npm test` 3094 passed (430), `npm run build` (433). Full browser run (434): 5 failed of 197, all 60 s load timeouts under a loaded machine (character drag/tier-2, debug, party, world far-east drag); rerun alone below.
+- Docs: `docs/reference/scenes.md` worldEvents line.
