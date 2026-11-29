@@ -20,3 +20,8 @@ Only `src/engine/battleEngine.test.ts`. Also grep the file (and `src/engine/*.te
 - [ ] `npm test` passes; index status and commit hash updated
 
 ## Execution record
+
+- Cause confirmed: the free attack from leaving the goblin's zone of control rolls on the unseeded stream. Forcing `rng: sequence([0.99])` (a crit) and `[0.99, 0.99]` on the unfixed test made it fail; `[0]`, `[0.5]`, `[0.99, 0]` and `[0.01, 0.99]` passed. 40 fixed seeds (1-40) all passed, so the failure needs a crit, a rare roll (the flake is rare).
+- Fix: `{ rng: sequence([FUMBLE]) }` on the test's engine, with a one-line comment (the file's convention). Only `src/engine/battleEngine.test.ts` changed.
+- Audit: the other unseeded `new BattleEngine(` calls in `src/engine/*.test.ts` only preview, query, or step end-turn or non-provoking moves (read each in `battleEngine.test.ts`); none roll. Other files already pass `rng` or `seed`.
+- Verification: `battleEngine.test.ts` run 20 times, 0 failures; `npm test` passed, 3076 tests (runlog #353).
