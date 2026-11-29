@@ -1,9 +1,11 @@
 import type { RNG } from '../combat/combat.ts'
 import { mulberry32 } from '../combat/rng.ts'
+import { knownSpells } from '../character/perks.ts'
 import { RUNE_IDS, addToPouch, runeKey, type Rank, type RuneId, type RuneKey } from '../inventory/runes.ts'
 import type { UnitId } from '../engine/battleEngine.ts'
 import { TROPHIES, type EncounterId, type FoeKind, type Trophy, type UnitKind } from './encounters.ts'
 import type { GameState } from './gameState.ts'
+import { company } from './guildHall.ts'
 import type { Stock } from './territory.ts'
 import { SOURCE_THREAT } from './worldMap.ts'
 
@@ -88,6 +90,11 @@ export function takeRunes(game: GameState, threat: number, encounter: EncounterI
   const found = rollRunes(threat, encounter, lootRng(battleSeed))
   for (const key of found) addToPouch(game.runes, key)
   return found
+}
+
+/** Whether some hero of the company (the parties and the reserves) knows a spell. */
+export function hasCaster(game: GameState): boolean {
+  return company(game).some((hero) => knownSpells(hero).length > 0)
 }
 
 /** The trophies of a won battle's foes: each foe its kind's trophy in `table`, summed; a hero ('warrior') leaves none. Draws nothing. */

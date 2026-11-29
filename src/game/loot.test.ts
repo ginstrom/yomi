@@ -4,8 +4,9 @@ import { mulberry32 } from '../combat/rng.ts'
 import { RUNE_IDS } from '../inventory/runes.ts'
 import type { UnitId } from '../engine/battleEngine.ts'
 import { ENCOUNTER_COUNTS, TROPHIES, banditCamp, basiliskLair, ogreCamp, wolfPack, wyvernRoost, youngDragon, elderWyrm, type FoeKind, type Trophy, type UnitKind } from './encounters.ts'
-import { FAVOURED_CHANCE, FAVOURED_RUNES, lootRng, rollRunes, takeRunes, takeTrophies, trophiesFor } from './loot.ts'
+import { FAVOURED_CHANCE, FAVOURED_RUNES, hasCaster, lootRng, rollRunes, takeRunes, takeTrophies, trophiesFor } from './loot.ts'
 import { newGame } from './gameState.ts'
+import { knownSpells } from '../character/perks.ts'
 import { SOURCE_THREAT } from './worldMap.ts'
 
 const scripted = (values: number[]) => () => values.shift() ?? 0
@@ -271,5 +272,26 @@ describe('trophies', () => {
     expect(takeTrophies(game, banditCamp([], 7).kinds)).toEqual({})
     expect(takeTrophies(game, { foe_0: 'troll', foe_1: 'bandit_brute', foe_2: 'ogre' })).toEqual({})
     expect(JSON.stringify(game)).toBe(before)
+  })
+})
+
+describe('hasCaster', () => {
+  it('is true with the ready-made party, whose mage knows a spell', () => {
+    const game = newGame()
+    expect(game.parties[0].members.some((hero) => knownSpells(hero).length > 0)).toBe(true)
+    expect(hasCaster(game)).toBe(true)
+  })
+
+  it('is true with only a reserve caster, and false with no spell-knower in the parties or reserves', () => {
+    const game = newGame()
+    const caster = game.parties[0].members.find((hero) => knownSpells(hero).length > 0)!
+    const others = game.parties[0].members.filter((hero) => hero !== caster)
+    game.parties[0].members = others
+    expect(hasCaster(game)).toBe(others.some((hero) => knownSpells(hero).length > 0))
+    game.reserves = [caster]
+    expect(hasCaster(game)).toBe(true)
+    game.reserves = []
+    game.parties[0].members = others.filter((hero) => knownSpells(hero).length === 0)
+    expect(hasCaster(game)).toBe(false)
   })
 })

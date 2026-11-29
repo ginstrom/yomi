@@ -111,10 +111,10 @@ import type { ItemStats } from '../src/inventory/inventory.ts'
 import { GRADES, GRADE_DEFS, type Grade } from '../src/inventory/grades.ts'
 import { BASE_ITEMS, baseItem, craftedItem, itemById, withRunes, strengthShortfall, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
 import { MODIFIERS, type ModifierId } from '../src/inventory/modifiers.ts'
-import { RANKS, pouchCount, pouchKeys, runeFits, runeKey, slotClass, socketsOf, type Rank, type RuneId, type RuneKey, type SlotClass } from '../src/inventory/runes.ts'
+import { RANKS, parseRuneKey, pouchCount, pouchKeys, runeFits, runeKey, slotClass, socketsOf, type Rank, type RuneId, type RuneKey, type SlotClass } from '../src/inventory/runes.ts'
 import { clampHp, deriveCombatStats, maxHp } from '../src/character/character.ts'
 import { removeAt, replaceAt, type ItemPlace } from '../src/game/itemPlace.ts'
-import { takeRunes, takeTrophies } from '../src/game/loot.ts'
+import { hasCaster, takeRunes, takeTrophies } from '../src/game/loot.ts'
 import { embed, extract, extractCost, extractRefusal, fuse, fuseCost, fuseRefusal, embedCost } from '../src/game/runecraft.ts'
 import { buyRune, buyRuneRefusal, runePrice, runeWares } from '../src/game/tradingPost.ts'
 
@@ -525,6 +525,14 @@ export interface CampaignRecord {
   goldOnRunes: number
   /** Gold spent forging and tempering at the workshop (tiers 3 to 5). */
   goldOnForging: number
+  /** Stage 13: gold spent buying `POST_MATERIALS` at the post (0 until step 04). */
+  goldOnMaterials: number
+  /** Stage 13: rune exchanges made at the post (0 until step 05). */
+  runesExchanged: number
+  /** Stage 13, report only: the stock's gold when the campaign ended. */
+  goldAtEnd: number
+  /** Stage 13: Mind runes taken as loot while no hero of the company knew a spell. */
+  mindRunesUncast: number
   /** Each member's level when the campaign ended. */
   finalLevels: number[]
   /** The vanguard's heroes at the end: how many have each path as a calling (the deepest, a tie counting every tied path), and how many hold each capstone. */
@@ -760,6 +768,9 @@ export interface Trade {
   goldOnRunes: number
   /** Gold spent forging and tempering. */
   goldOnForging: number
+  /** Stage 13: gold spent buying materials, and exchanges of runes made (0 until steps 04 and 05). */
+  goldOnMaterials: number
+  runesExchanged: number
   /** The `route_opened` events of the routes opened, for the run to tally. */
   events: WorldEvent[]
 }
@@ -1253,7 +1264,7 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 export function visitFacilities(game: GameState, party: Expedition, parties = 1, target: () => MonsterLocation | null = () => nextTarget(game.world, party)): Trade {
   const { world } = game
   const trade: Trade = {
-    goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, events: [],
+    goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, events: [],
   }
   const gold = () => world.stock.gold ?? 0
   const sellAll = () => {
@@ -1605,7 +1616,7 @@ export function startCampaign(campaign: number, seed: number, args: CliArgs, fir
     outcome: 'timeout', days: 0, battles: 0, spawns: 0, captured: 0, lost: 0, blighted: 0, healedHp: 0, campDays: 0,
     towersBuilt: 0, towersLost: 0, deaths: 0, recruits: 0, hallLevel: 1, shrineLevel: 0,
     tradingPostLevel: 1, workshopLevel: 0, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 0, tierTwoBought: 0, crafted: 0, fieldCraftDays: 0,
-    runesFound: 0, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0,
+    runesFound: 0, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 0, mindRunesUncast: 0,
     finalLevels: [], callings: {}, capstones: {}, deathsAtLevel: [], battlesToLevel: {}, kitAtLevel: {},
     roles: { vanguard: { battles: 0, wipes: 0, finalLevels: [] }, guard: { battles: 0, wipes: 0, finalLevels: [] } },
     wipes: 0, promotions: 0, vanguardWalkDays: 0, vanguardWalkHomeDays: 0, guardBattles: 0,
@@ -2125,7 +2136,9 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   record.deathsAtLevel.push(...dead.map((member) => member.level))
   for (const member of members) autoAdvance(member, playerPlan(run.args.plans, member))
   noteMarks(record, members, battles.length, game.world.workshop)
-  record.runesFound += takeRunes(game, target.threat, target.encounter, battleSeed).length
+  const runes = takeRunes(game, target.threat, target.encounter, battleSeed)
+  record.runesFound += runes.length
+  if (!hasCaster(game)) record.mindRunesUncast += runes.filter((key) => parseRuneKey(key)?.id === 'mind').length
   // The hides and scales of the kinds `TROPHIES` names (wolves and worg riders from stage 11's ring 7, wyverns from ring 9, basilisks from ring 12, young dragons from ring 15, elder wyrms from ring 18), to the stock.
   takeTrophies(game, encounter.kinds)
   clearLocation(game, target.id)
@@ -2214,6 +2227,8 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
       record.runesFused += trade.runesFused
       record.goldOnRunes += trade.goldOnRunes
       record.goldOnForging += trade.goldOnForging
+      record.goldOnMaterials += trade.goldOnMaterials
+      record.runesExchanged += trade.runesExchanged
       tally(run, trade.events)
       return null
     }
@@ -2386,6 +2401,7 @@ export function finishCampaign(run: CampaignRun, outcome: CampaignOutcome): Camp
   record.workshopLevel = world.workshop
   record.infirmaryLevel = world.infirmary
   record.lodgeLevel = world.lodge
+  record.goldAtEnd = world.stock.gold ?? 0
   record.improvementLevels = [0, 0, 0, 0]
   for (const site of sites(world)) {
     if (site.id !== ENCAMPMENT_ID && world.held.includes(site.id)) record.improvementLevels[siteImprovement(world, site.id)]++
@@ -2770,6 +2786,10 @@ export interface CampaignSummary {
   avgGoldOnRunes: number
   /** Gold spent forging and tempering, a campaign. */
   avgGoldOnForging: number
+  avgGoldOnMaterials: number
+  avgRunesExchanged: number
+  avgGoldAtEnd: number
+  avgMindRunesUncast: number
   /**
    * For each mark, the campaigns whose party reached it (`kitAtLevel`) and, by
    * kit role, the mean main-hand tier and runes worn of the members of that
@@ -2906,6 +2926,10 @@ export function summarizeCampaigns(events: readonly LoggedEvent[], records: read
     avgSocketsFilled: avg((r) => r.socketsFilled),
     avgGoldOnRunes: avg((r) => r.goldOnRunes),
     avgGoldOnForging: avg((r) => r.goldOnForging),
+    avgGoldOnMaterials: avg((r) => r.goldOnMaterials),
+    avgRunesExchanged: avg((r) => r.runesExchanged),
+    avgGoldAtEnd: avg((r) => r.goldAtEnd),
+    avgMindRunesUncast: avg((r) => r.mindRunesUncast),
     kit: LEVEL_MARKS.map((level) => kitSummary(records, level)),
     kitForgeReady: LEVEL_MARKS.map((level) => kitSummary(records.filter((r) => r.forgeReadyAt?.includes(level)), level)),
     avgLowestFinalLevel: mean(ended.map((r) => Math.min(...r.finalLevels))),
@@ -3004,6 +3028,13 @@ export function sourceLevelLine(records: readonly CampaignRecord[], readyLevel: 
 }
 
 /** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
+export function materialsLines(summary: Pick<CampaignSummary, 'avgGoldOnMaterials' | 'avgRunesExchanged' | 'avgGoldAtEnd' | 'avgMindRunesUncast'>): string[] {
+  return [
+    `Materials bought: ${summary.avgGoldOnMaterials.toFixed(0)} gold a campaign; runes exchanged: ${summary.avgRunesExchanged.toFixed(1)} a campaign`,
+    `Gold at the end: ${summary.avgGoldAtEnd.toFixed(0)} a campaign; Mind runes found with no caster: ${summary.avgMindRunesUncast.toFixed(1)} a campaign`,
+  ]
+}
+
 export function walkingLine(summary: Pick<CampaignSummary, 'avgVanguardWalkDays' | 'avgVanguardWalkHomeDays'>): string {
   return `Walking: the vanguard walked ${summary.avgVanguardWalkDays.toFixed(1)} days a campaign, ${summary.avgVanguardWalkHomeDays.toFixed(1)} of them walking home`
 }
@@ -3104,6 +3135,7 @@ function main(): void {
     `Trading post, workshop, infirmary: levels ${summary.avgTradingPostLevel.toFixed(1)}, ${summary.avgWorkshopLevel.toFixed(1)}, ${summary.avgInfirmaryLevel.toFixed(1)} at the end; ${summary.avgGoldOnGear.toFixed(0)} gold on gear, ${summary.avgGoldOnForging.toFixed(0)} on forging and tempering and ${summary.avgGoldFromSales.toFixed(0)} from sales, ${summary.avgCrafted.toFixed(1)} items crafted (${summary.avgFieldCraftDays.toFixed(1)} days in the field) a campaign`,
   )
   console.log(`Tier-2 items bought: ${summary.avgTierTwoBought.toFixed(1)} a campaign`)
+  for (const line of materialsLines(summary)) console.log(line)
   console.log(
     `Runes: ${summary.avgRunesFound.toFixed(1)} found, ${summary.avgRunesBought.toFixed(1)} bought and ${summary.avgRunesFused.toFixed(1)} fused a campaign, ${summary.avgGoldOnRunes.toFixed(0)} gold on runes; ${summary.avgSocketsFilled.toFixed(1)} sockets filled at the end`,
   )
