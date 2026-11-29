@@ -37,6 +37,7 @@ No rule, constant, band or fixture changes in this step, and no simulation runs.
 | Document | What changes | Notes |
 | --- | --- | --- |
 | `docs/manual/README.md` §3 "Camping and other actions" (line 226) | camping heals a tenth of each hero's hit points a day (at least 1); idle and garrisoned parties likewise | `e2e/world.test.ts`'s camp lines were changed in step 06; the manual's text must match the game's words |
+| §"Tiers" paragraph (line 642, "Only a level 4 trading post sells them") | tier 2 from a level 3 post (`TIER_TWO_LEVEL`, step 04) | found by step 04's review |
 | §3 "Fog of war" (line 155) | rumours: what they reveal, their price, never the Source | — |
 | §9 "The trading post" (line 656) and the facilities table (line 589) | materials at 3 gold from level 1; tier 2 from level 3 ("level 3 adds tier 2"); the exchange; rumours; the Goods filter from level 1 (materials and the rumour row first, partners' goods from the Market Hall); "Buy what is short" | the table's "Sells …" cell moves steel gear to level 3 |
 | §9 "Runes" (line 721) | Mind drops only while someone in the company knows a spell; the exchange (two for one, 5 gold a rank, for the post's six kinds) | — |

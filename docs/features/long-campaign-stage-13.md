@@ -3,7 +3,7 @@
 ## State
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups". This track holds stage 12 step 09's new-design candidates 1, 2, 3, 7 and 8 (`docs/implementation-plans/long-campaign-stage-12/log.md`, "New-design candidates"): a way past the stone wall in the home rings; gold sinks before the Market; rune drops matched to the party; healing without a healer; exploration aids.
-- Slug `long-campaign-stage-13` · Phase: implementation (moves balance; bands are the user's) · Steps 01–03 done; step 04 engineered (head e31bfa5): (a), (b), B kept, C reverted; kept hash 63b7967b…df26d3 (#571); figures in log.md. For the user: `long` Source 2→1 of 100, days 710→918, 2 of 100 out of days (B and C). Next: step 04 reviewer (opus); then step 05.
+- Slug `long-campaign-stage-13` · Phase: implementation (moves balance; bands are the user's) · Steps 01–04 done (step 04 head bb7396f: (a), (b), B kept, C reverted; kept hash 63b7967b…df26d3; review clean after 1 doc fix; long's 2 out-of-days campaigns are slow play, not a loop). Reported to the user: `long` Source 2→1 of 100, days 710→918; early bands in. Next: step 05 (runes), engineer opus. Log labels must differ by more than case (macOS: s13-04B overwrote s13-04b).
 - Branch: `long-campaign-stage-13` off main ef35971, in worktree `/Users/ryan/personal/yomi-stage-13` (one branch per stage). Simulator runs only in this worktree, one at a time.
 - Links: design `docs/designs/long-campaign/stage-13-economy-healing-exploration.md`; status thread (shared) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none (U1–U3 answered 2026-11-29: plan defaults).
