@@ -381,3 +381,85 @@ Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, 
 Measured, nothing tuned. Band figures unchanged from step 06; the 50-campaign hash identical. Headline and C3, C5 missed and explained (the user's step 07 decision); walking met on the user's reading (walking home).
 
 Step 08 (the headline and the secondary measures): engineer sonnet, reviewer opus, verdict clean, 1 review round, four record fixes. Gates: `npm test` #329; the reviewer's #330. The 50-campaign hash is identical.
+
+## Step 09: the play script
+
+2026-11-29, head `87c20f7`, clean tree. One campaign from a new game (ready-made party, tutorial unticked, Oakvale), played through the day loop in the dev build by an agent driving headless Chromium with Playwright: clicks at the scenes' probes, as `e2e/driver.ts` does, from a throwaway script in the session scratchpad. `?seed=42`. **Result: the vanguard reached the threat-12 ring on day 684 and fought one nest there, the Thornwall Lair (basilisk lair, threat 12), on day 753, and lost it; with no reserves, that wipe ended the campaign.** In all, 20 battles: 19 won, 1 lost (observed). Every statement below is marked **(observed)**, what the game showed, or **(inferred)**, my reading of it. A careful player would not have fought that last battle. It was fought because the step asks for a battle at threat 12 (see Fast-forwards).
+
+### Pacing table
+
+The day is the first battle in the ring. Levels are the party's lowest and highest after the ring's last battle. Tier is the main hand's tier (enchanted counts 0, as in the kit lines). All of it observed.
+
+| Ring (threat) | First battle, day | Battles | Levels | Main-hand tier (fighter / archer / mage) | Runes worn |
+| --- | --- | --- | --- | --- | --- |
+| 1 (t1) | 5 | 2 | 2–2 | 1 / 1 / 1 (wand) | 0 |
+| 2 (t2) | 23 | 4 | 3–4 (recruit Garrick 3) | 1 / 1 / 1 | 0 |
+| 3 (t3) | 195 | 2 | 5–5 | 1 / 1 / 1 | 0 |
+| 4 (t4) | 360 | 3 | 5–6 | Emberblade (0) / 1 / 1 | 0 |
+| 5 (t5) | 547 | 4 | 7–8 | 0 / Hawkeye Bow (0) / Wand of Storms (0) | 0 |
+| 7 (t7) | 592 | 2 | 8–8 | 0 / 0 / 0 | 0 |
+| 9 (t9) | 619 | 2 | 9–10 | 0 / 0 / mage dead | 0 |
+| 12 (t12) | 753 (reached 684) | 1, lost | 9–10 | 0 / 0 / — | 0 |
+
+For comparison, the simulator's `long` runs average 789 days and 26.2 battles (step 08), and most of its campaigns fall at ring 9. This campaign got past ring 9 with four heroes of levels 9–10 (observed). The likely reason is a fourth and a fifth hero, which the simulator's three-hero vanguard does not have (inferred).
+
+### 1. Pacing
+
+- **Days are mostly walking and exploring (observed).** Battles per ring were 2–4. The days between battles ran from 5 to over 100: rings 1–2 took to day 176, and ring 4 to ring 5 was days 411 to 547 with no battle. Nests have to be found in the fog. A sweep that clears the fog ring by ring costs about 100 days a ring, while marching straight east (days 528–684) crossed rings 5, 7 and 9 in 160 days with 8 battles (observed).
+- **The home rings feel slow and the outer ones fast (inferred).** By ring 5 every battle forecast >95% and was won at once, and levels came quickly (5 to 10 in 230 days). Then ring 12 jumped from a forecast of 75% (the ring 9 Wyvern Roost) to under 5% (both basilisk lairs).
+- **Healing without a healer is a wall of days (observed).** After the mage died (day 625) the party camped 54 days to heal 63 HP at 1 HP a day, more than all the days spent fighting in rings 5 to 9. While the mage lived, camping took 0 to 4 days a battle.
+- **The interrupts are many but light (observed).** Each sighting stops a walk, and the order carries on with one more click. A lair cannot be left until the party has scouted or waited; a click on a neighbouring hex does nothing, and the message does not say why. Only "Scout" frees it (day 684).
+
+### 2. The company's feel
+
+- **No guard was ever formed: 0 guard battles of 20 (observed).** The hall reached level 3 (a party of 5) on day 298, and no second home visit followed. Hall 4 (a second party) was affordable from about day 600 (382 gold at day 684), but the vanguard was 85 hexes from home. A trip home is about 85 days each way, and guarding a held site would have meant about 170 days without the vanguard (inferred).
+- **Auto-resolve:** every battle was resolved by the world map's Auto-resolve, except the first and the threat-12 battle, which used Attack and then the battle's Auto. All of them were instant: "Auto-resolved in N rounds", under a second of wall time (observed). Auto-resolve already exists, so company §8.3's question is answered by the game as it stands. With it, battles cost no player time (observed), and the time cost of a guard is walking, not fighting (inferred).
+- **The forecast is the careful player's main tool (observed).** It read ">95%" for 18 of 20 battles, 75% at the Deepcrag Roost (won), and "<5%" at both threat-12 lairs ("a hero dies in over 95%"). It did not warn of deaths: both deaths came at a >95% forecast (Garrick at the Bandit Camp, t3, day 195; Delwyn at the Bandit Troop, t9, day 625), the battles still won (observed). The tooltip does say "a hero dies in N%". That figure was not read for those two battles (inferred: it may have warned).
+- **Recruiting (observed).** The hall's recruit view offered one pre-roll (Garrick). After Garrick died, it offered Garrick again, the dead hero by name, and nothing else once he was taken. The fifth place could be filled only through character creation (attributes, skills, three perks, name: about 40 clicks). A recruit joins at the hall's level (2, then 3) while the vanguard was 4 to 5.
+- **The "+" badge never cleared (observed).** The portraits kept "+" for most of the campaign, because the build plan saves perk points for a tier-2 or tier-3 node while a tier-1 node is open. The world map's message repeated "3 heroes have points to spend" after almost every win.
+
+### 3. The economy
+
+- **Always short: stone, with copper, silver and salt (observed).** The Old Quarry, Silver Lode, Copper Pit and Salt Flats were at blight 3 every time they were seen (days 298 to 528). So the trading post stayed at level 1 (plain gear only; level 2 asks 15 stone) and the workshop at level 1 (level 2 asks 15 stone) for the whole campaign. The shrine stayed at 1 (level 2 asks 15 silver). No works or fort was possible: an outpost on the Peat Bog was the only improvement. This is the wall that `simulator.md`, "Campaigns", describes, met in play (observed).
+- **Piled up unused (observed, day 739):** 426 gold, 234 iron, 208 timber, 297 peat, 72 crystal (Crystal Cave, captured on the way out), 12 wyvern hide, 5 wolfhide, and runes: 8 Mind II, 2 Mind I, 1 Rime II. The gold had nothing to buy: the post's plain stock was bought on day 298, and the upgrades all asked stone or silver.
+- **Selling the starting kit (observed).** The ready-made heroes and recruits carry packs of spare plain weapons. Selling 27 of them on day 298 brought 172 gold, more than every yield up to then.
+- **Spent (observed):** hall 2 and 3 (90 gold, 45 iron), workshop 1, shrine 1, lodge 1, infirmary 1 and 2 (peat met infirmary 2's ask), the outpost, and 64 gold of plain helms, gauntlets, greaves, caps, gloves and boots. No trade route was opened: the post never reached level 4, so no partner was contacted (Millbrook and Saltmere were seen, not visited).
+
+### 4. The blight
+
+- **No roads, towers or forts were built (observed).** Roads need the Market (post 4) and Lodge 3. Forts need works, and works need stone. Watchtowers were affordable (10 iron, 5 gold), but my driving script never built one, so the question of whether roads and forts made the blight too easy cannot be answered from this run (inferred: they were out of reach for the economic reason above, apart from towers).
+- **Threats (observed).** In the counted campaign (after the reload) no held site was threatened. In the discarded first pass (below), the Peat Bog was threatened on day 373 and lost on day 453 while the party was far away. Day 684: 1,046 of 3,645 explored hexes were seen at blight 2 or more (29%). The far rings were blight 3 around every nest.
+
+### 5. Gear
+
+- **No tier felt earned; none was reachable (observed).** Every bought item was plain tier 1 (the post sells nothing else at level 1). Every main-hand upgrade came from lairs as an enchanted item: the Emberblade (day 271), two Hawkeye Bows (day 407) and the Wand of Storms (day 411). The fighter Garrick fought the whole game with the plain Iron Longsword. Tier 2 (post 4) and tiers 3–5 (workshop 4–6) were never in view: the 12 wyvern hide and 72 crystal sat in the stock with no forge to take them.
+- **Runes created no choice (observed).** The lairs dropped Mind runes (wand or staff only) and one Rime II. The only socketed items were the Emberblade, the Hawkeye Bows and the Wand of Storms (1 each). A field craft sets only Lesser runes. No rune was ever set: runes worn were 0 all game. After the mage fell (day 625), the 10 Mind runes had no one to use them.
+- **Magic items carried the gear curve (inferred).** Ring 7 and 9 forecasts of 75–97% came from four or five heroes in tier-1 armour with enchanted weapons. At ring 12 the forecast was under 5% (observed). The threat-12 battle's start shows Aldric at AC 41, resistance 5, Emberblade 1d8+8 (observed, `battle_start`).
+
+### New-design candidates (nothing changed here)
+
+1. **A way to stone (or past it) in the home rings.** Every post and workshop level from 2 asks stone, copper or silver, and their sites can stay corrupted all game. Possible levers: a second stone source, buying materials at the post, or upgrades that ask iron or timber. This is the same wall `simulator.md` names.
+2. **Gold sinks before the Market**, or cheaper tier 2: 400 gold sat unspent from day 600.
+3. **Rune drops matched to the party** (no Mind runes for a party without a caster), or a rune exchange at the post.
+4. **Recruits:** more than one pre-roll on offer, no dead hero offered again by name, and a quick "random recruit".
+5. **The "+" badge**, which nags while a build saves points: show it only when something is affordable in the hero's plan, or say "saving for X".
+6. **Leaving a lair:** say why a click away does nothing ("Scout or wait first").
+7. **Healing without a healer:** 1 HP a day made a 54-day camp. A field-dressing ration, or rest scaled to max HP, would help.
+8. **Exploration aids:** for a player, fogged rings cost about 100 days each. Rumours of nests, or a watchtower placed for sight, would help.
+9. **The forecast's death warning**: put "a hero dies in N%" in the button label, not only in the tooltip, as both deaths came at ">95%".
+
+### Fast-forwards and departures (every one)
+
+- **Life speed 10×** (`window.__yomi.speed = 10`, as `e2e/` does) for the whole run. It changes animation time only.
+- **Auto-resolve** for 18 battles. Attack and then the battle's Auto for battle 1 (Goblin Raiders, day 5) and battle 20 (Thornwall Lair, day 753). All of them are the AI's play.
+- **Points spent by the build plan:** each level's skill and perk points were spent by clicks in the character panel, chosen by running `autoAdvance` on a copy of the hero read from the save. Recruit Wren was made in creation with Brenna's build, less 3 attribute points.
+- **Reload (environment and driver, not play):** the first pass's exploration rule swept the north and west of rings 1–3 from day 271 to 485, letting the Peat Bog fall. I reloaded the game's own autosave from day 271 (written after the Goblin Marauders battle) and replayed from there. Days 1–271 are counted once. The first pass's figures are not in the table.
+- **The threat-12 battle** was fought at a forecast under 5%, to meet the play script's "fought a nest in the threat-12 ring". A careful player would have turned back.
+- **No debug command** was used (no `level`, `xp`, `stock`, `give`, `facility`, `days` or `goto`). Every figure above is representative of play.
+- **Driver limits (inferred to matter):** no watchtowers, no second home visit after day 298, no partner contacted. A player could do all three. The blight and trade answers are weaker for it.
+
+### Evidence and environment
+
+- **The threat-12 battle (observed):** the play log line reads `T12 result winner enemy: The party has fallen. The journey ends here. / Auto-resolved in 11 rounds.` The forecast was `Auto-resolve (win <5%)`, with the tooltip "Estimate from 40 trial battles with the AI playing your side: it wins under 5% of them, and a hero dies in over 95%." Foes: Basilisk, Basilisk Mate and Ogre Keeper (from the battle log).
+- **Screenshots** (scratchpad, not committed): `/private/tmp/claude-501/-Users-ryan-personal-yomi/966fb8d3-a7f6-4818-8eec-b1389645ad58/scratchpad/play/thornwall-forecast.png`, `.../thornwall-battle-start.png`, `.../thornwall-result.png` and `.../basilisk-forecast.png`. The full play log is `.../play.log`, and the first pass is `.../play-first-pass.log`.
+- **Environment:** commit `87c20f7`, seed 42, Vite dev server on port 5390 and Chromium's CDP on port 9339, both started by the scratchpad's `server.ts` under `caffeinate -i`. No browser hang and no restart, apart from the reload above. About 2 hours of wall time. Both servers were stopped, and both ports were checked free.

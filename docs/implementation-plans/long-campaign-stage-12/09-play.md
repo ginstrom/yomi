@@ -129,3 +129,22 @@ Stop the dev server and any Chromium you started. Check the port is free and no 
 - [ ] Handoff to step 10: the notes' location, and the screenshot paths if any are proposed for the manual.
 
 ## 7. Execution record
+
+2026-11-29, engineer (Opus 5.5, model unset). The user's Q6: the agent plays.
+
+**What was done.** One campaign from a new game, played through the day loop in the dev build (`?seed=42`, 10× life speed). Playwright drove headless Chromium over CDP, from throwaway scripts in the session scratchpad (`.../scratchpad/play/`: `server.ts`, `lib.ts`, `act.ts`, `run.ts`, `do.ts`), clicking at the scenes' probes as `e2e/driver.ts` does. The vanguard reached the threat-12 ring on day 684 and fought the Thornwall Lair (threat 12) on day 753, which it lost. That wipe ended the campaign (no reserves). 20 battles: 19 won, 1 lost. The notes are in `log.md`, "Step 09: the play script": the five questions, the pacing table, the new-design candidates, the fast-forwards and the environment.
+
+**Deviations.**
+- (1) The first pass's exploration rule wasted days 271–485 sweeping the north and west of rings 1–3. I reloaded the game's own day-271 autosave and replayed from there. This is recorded under the fast-forwards, and the first pass is kept in the scratchpad.
+- (2) The threat-12 battle was fought at a forecast under 5%, to meet the step's requirement.
+- (3) Driver limits: no watchtowers, one home visit (day 298), no partner contacted. They weaken the blight and trade answers, and the notes say so.
+- No debug command was used.
+
+**Checks.**
+- `git status --short` before the commit: only `log.md`, this file and `index.md`.
+- The server and Chromium were stopped. Ports 5390 and 9339 had no listener afterwards, and no `vite`, `server.ts` or headless-shell process was left.
+- A stray `server.json`, written into the repository root by the script's `chdir`, was moved to the scratchpad before the commit.
+- The refactor guard and the 50-campaign hash were not run: no code changed (C7).
+- `npm test`: exit 0, 109 files, 3076 tests passed (runlog, label `s12-09 engineer`).
+
+**For step 10.** The notes are in `log.md`, "Step 09". No screenshot is proposed for the manual. The scratchpad shots are of a lost battle and its forecast.
