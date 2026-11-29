@@ -449,8 +449,9 @@ const WYVERN_ROOST_SLOTS: readonly FoeSlot[] = [
 ]
 
 // Ring 12 (long-campaign stage 11): the barrow's dead, its king first, and at 11 a living kobold robbing their graves; a pair of basilisks and the ogre that keeps
-// them; a steading of two hill giants and their ogre. Three foes are each line-up's whole (a fourth was won 0 times
-// in 500 at the lair's top threat and 19 at the steading's), so the plan's second ogre of each has no slot.
+// them; a steading of two hill giants and their ogre. The lair's three foes are its whole line-up (a fourth was won 0
+// times in 500 at its top threat), so the plan's second ogre has no slot; the steading's fourth slot is a Young Giant,
+// fielded only at threats 12 and 13 (stage 12 step 03), not a second ogre.
 const BARROW_WIGHTS_SLOTS: readonly FoeSlot[] = [
   { id: 'king', kind: 'barrow_wight', name: 'Barrow King', at: [9, 4] },
   { id: 'wight', kind: 'barrow_wight', name: 'Barrow Wight', at: [7, 3] },
@@ -581,8 +582,8 @@ const BASILISK_LAIR: EncounterDef = { slots: BASILISK_LAIR_SLOTS, band: { min: 1
 /**
  * The Hill Giant Steading, threats 12 to 15: the Hill Giant, the Giant Chief and their Ogre (an Ogre raised to these
  * levels is the tougher of the two kinds, so the steading fields one, not two), and at 12 and 13 a Young Giant with them
- * (stage 12 step 03: three at 12 were won 495 times in 500, four 422; the Hill Giant's armour class 56 gave 483 at 12
- * and took 45 off 15). So one of the encounters whose numbers fall as the threat rises.
+ * (stage 12 step 03: three at 12 were won 495 times in 500, four 422; a rejected trial raising the Hill Giant's armour
+ * class to 56 gave 483 at 12 and took 45 off 15). So one of the encounters whose numbers fall as the threat rises.
  */
 const HILL_GIANT_STEADING: EncounterDef = { slots: HILL_GIANT_STEADING_SLOTS, band: { min: 12, max: 15 }, counts: [4, 4, 3, 3] }
 /**

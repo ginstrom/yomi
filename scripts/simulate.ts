@@ -1674,6 +1674,7 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
         if (meeting && !plan.skipReinforce) return { kind: 'order', order: { kind: 'meet', party: meeting.id } }
         const home = world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position
         const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard')
+        // The workshop check repeats forgeErrand's own, so nextTarget is not walked on every decide below level 4.
         const errand = () =>
           hallErrand(game, party, args.parties, guarded) ||
           (world.workshop >= FORGE_LEVEL[3] && forgeErrand(game, party, leadFoeResistance(party, nextTarget(world, party, args.readyLevel, takenTargets(run, party)))))
