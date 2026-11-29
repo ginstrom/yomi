@@ -38,20 +38,26 @@ import {
   IMPROVEMENT_COSTS,
   IMPROVEMENT_LODGE,
   LODGE_COSTS,
+  MATERIAL_PRICE,
   MAX_LODGE_LEVEL,
+  POST_MATERIALS,
   ROAD_LODGE_LEVEL,
   SHRINE_COSTS,
   TOWER_COST,
+  atEncampment,
   canAfford,
   canBuildTower,
   improveRefusal,
+  lodgeCost,
   nextImprovement,
   raiseLodge,
   raiseShrine,
+  shortfall,
+  shrineCost,
   towerHexRefusal,
 } from '../src/game/buildings.ts'
 import { ABANDON_AFTER, GUARD_RADIUS, ROUTE_TIMBER, isContacted, openRoute, openRouteRefusal, partners, raiders, roadTo, routeLimit, routeOf } from '../src/game/trade.ts'
-import { FORGE_LEVEL, WORKSHOP_COSTS, craft, craftRefusal, craftTier, forge, forgeCost, forgeOptions, highestGrade, temper, temperCost, temperRefusal, upgradeWorkshop, type ForgeOption } from '../src/game/crafting.ts'
+import { FORGE_LEVEL, WORKSHOP_COSTS, craft, craftRefusal, craftTier, forge, forgeCost, forgeOptions, highestGrade, temper, temperCost, temperRefusal, upgradeWorkshop, workshopCost, type ForgeOption } from '../src/game/crafting.ts'
 import { MAX_PARTIES, presenceOf, type DayAction, type Expedition } from '../src/game/expedition.ts'
 import { newGame, partyById, type GameState } from '../src/game/gameState.ts'
 import {
@@ -86,8 +92,8 @@ import {
   type ExchangeMove,
   type OrderRequest,
 } from '../src/game/company.ts'
-import { INFIRMARY_COSTS, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TRADING_POST_COSTS, buy, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, wares } from '../src/game/tradingPost.ts'
+import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -682,7 +688,8 @@ function guardWanted(game: GameState, parties: number): boolean {
 
 /**
  * Whether the careful party should go home to the guild hall: to raise it,
- * once the stock affords the next level up to `hallCap(parties)` and no held
+ * once the stock affords the next level up to `hallCap(parties)`, the post's
+ * materials bought with its gold where short (`purchasable`), and no held
  * site is under threat; or to fill an empty place in the party when the stock
  * affords a recruit, unless `guarded` (the vanguard of a company with a guard,
  * whose places the guard fills by promotion). It never walks home only to
@@ -693,7 +700,8 @@ function guardWanted(game: GameState, parties: number): boolean {
 export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded = false): boolean {
   const { world } = game
   const cost = world.guildHall < hallCap(parties) ? upgradeCost(world) : null
-  if (cost && canAfford(world.stock, cost) && world.threatened.length === 0) return true
+  const needs = cost && purchasable(world, cost)
+  if (needs !== null && needs <= (world.stock.gold ?? 0) && world.threatened.length === 0) return true
   return !guarded && party.members.length < partyLimit(world) && canAfford(world.stock, RECRUIT_COST)
 }
 
@@ -707,13 +715,20 @@ function hire(game: GameState, party: Expedition, at: number): boolean {
 }
 
 /**
- * At the guild hall: raises it as far as the stock allows, up to
- * `hallCap(parties)`, then fills the party's empty places with recruits, the
+ * At the guild hall: raises it as far as the gold allows, up to
+ * `hallCap(parties)`, buying the post's materials it lacks (`buyAndRaise`, the
+ * gold added to `trade`), then fills the party's empty places with recruits, the
  * pre-rolls in turn (renamed when the name is taken), their points spent by
  * `autoAdvance`. Returns how many it hired.
  */
-export function visitGuildHall(game: GameState, party: Expedition, parties = 1, plans: CliArgs['plans'] = {}): number {
-  while (game.world.guildHall < hallCap(parties) && upgradeGuildHall(game, party) === null);
+export function visitGuildHall(
+  game: GameState,
+  party: Expedition,
+  parties = 1,
+  plans: CliArgs['plans'] = {},
+  trade: Pick<Trade, 'goldOnMaterials'> = { goldOnMaterials: 0 },
+): number {
+  while (game.world.guildHall < hallCap(parties) && buyAndRaise(game, party, upgradeCost(game.world), () => upgradeGuildHall(game, party), trade) === null);
   let hired = 0
   while (party.members.length < partyLimit(game.world) && recruitRefusal(game, party) === null) {
     if (!hire(game, party, party.members.length + game.reserves.length)) break
@@ -752,6 +767,45 @@ export function formGuard(game: GameState, parties: number, plans: CliArgs['plan
     autoAdvance(formed.members.at(-1)!, playerPlan(plans, formed.members.at(-1)!))
   }
   return { party: formed, hired }
+}
+
+/**
+ * The gold `cost` needs with the post's materials bought where the stock is
+ * short (stage 13): its gold and `MATERIAL_PRICE` a unit of each
+ * `POST_MATERIALS` material short; null when a material the post does not sell
+ * is short. Affordable when it is at most the stock's gold.
+ */
+export function purchasable(world: WorldState, cost: Stock): number | null {
+  let gold = cost.gold ?? 0
+  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
+    if (material === 'gold') continue
+    if (!POST_MATERIALS.includes(material)) return null
+    gold += MATERIAL_PRICE * lack
+  }
+  return gold
+}
+
+/**
+ * Raises a building whose next level costs `cost` (null at the top), buying
+ * at the post exactly the materials the stock lacks (`buyMaterial`) and adding
+ * their gold to `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and
+ * nothing changed, away from home, at the top level, or when `purchasable`
+ * gold is more than the stock holds.
+ */
+export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | null, raise: () => string | null, trade: Pick<Trade, 'goldOnMaterials'>): string | null {
+  const { world } = game
+  if (!atEncampment(world, party)) return 'The trading post is not here.'
+  if (!cost) return 'There is no next level.'
+  const gold = purchasable(world, cost)
+  if (gold === null) return 'The trading post does not sell what is short.'
+  if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
+  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
+    if (material === 'gold') continue
+    const refused = buyMaterial(game, party, material, lack)
+    if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
+    trade.goldOnMaterials += MATERIAL_PRICE * lack
+  }
+  return raise()
 }
 
 /** What a home visit or a field craft traded and made, for the campaign's record. */
@@ -1242,22 +1296,24 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 /**
  * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
  * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
- * vanguard, the forge errand (`forgeErrand`):
+ * vanguard, the forge errand (`forgeErrand`). From stage 13 (trial A) every building of 1, 5 and 8 is raised as far as
+ * the gold allows, buying at the post the home materials the stock lacks (`buyAndRaise`, `purchasable`):
  * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
  * 2. guards formed where the hall allows them (`formGuard`);
  * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post, the workshop and the infirmary raised as the stock allows; routes opened to the contacted
- *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
+ * 5. the trading post, the workshop and the infirmary raised as the gold allows, their materials bought where short;
+ *    routes opened to the contacted partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`), the same way;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
  *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
  *    can, else sold with it);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
- *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left.
+ *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
+ *    bought where short.
  * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
  * the order is the one stages 4 to 11 measured. `target` is the party's next target, read for the fighter's war hammer.
  */
@@ -1290,15 +1346,16 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     while (upgradeWorkshop(game, party) === null);
     forge()
   }
-  while (raiseTradingPost(game, party) === null);
-  while (upgradeWorkshop(game, party) === null);
-  while (raiseInfirmary(game, party) === null);
+  // Stage 13 trial A: each building as far as the gold allows, the post's materials bought where the stock is short.
+  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
+  while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
+  while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
   // Routes to the contacted partners, the shortest road first; each opened changes the stock and the slots left.
   for (const id of routeChoices(game, party)) {
     if (openRouteRefusal(game, party, id) === null) trade.events.push(openRoute(game, party, id))
   }
   // Last of the buildings for the gold; to 2, and to 3 (its roads) once a route is open.
-  while (game.world.lodge < lodgeCap(world) && raiseLodge(game, party) === null);
+  while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
   // Tiers 3 to 5 before the post's tiers 1 and 2, by role (decision 12: from tier 3 only); here for a workshop that reached level 4 above.
   forge()
   for (const [member, hero] of party.members.entries()) {
@@ -1340,7 +1397,7 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   trade.goldOnRunes += runes.gold
   // Without a workshop, crafting here would be the field's, a day each: that waits for the road.
   if (craftTier(world, party) !== 'field') trade.crafted += craftGear(game, party).crafted
-  while (raiseShrine(world, party) === null);
+  while (buyAndRaise(game, party, shrineCost(world), () => raiseShrine(world, party), trade) === null);
   return trade
 }
 
@@ -2211,7 +2268,9 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
     case 'finish':
       return decision.outcome
     case 'hall': {
-      record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans)
+      const bought = { goldOnMaterials: 0 }
+      record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans, bought)
+      record.goldOnMaterials += bought.goldOnMaterials
       // Then a guard, or two, where the hall allows them and the company can man them.
       for (let formed; (formed = formGuard(game, run.args.parties, run.args.plans)); ) {
         record.recruits += formed.hired
