@@ -41,3 +41,6 @@ Engineer sonnet-tier. Helper: `promptedAdvance(members: readonly Character[], se
 - Tests: `worldEvents.test.ts` "promptedAdvance" (3 tests; runlog 427); `e2e/character.test.ts` "says the prompt to spend points once per gain, not after every overlay (R3)" (the plan named `e2e/world.test.ts`; the debug-console `xp` helper lives in `character.test.ts`). It failed on the old `WorldScene` (assertion on the repeated prompt) and passes now (runlog 429).
 - Gate: `npm test` 3094 passed (430), `npm run build` (433). Full browser run (434): 5 failed of 197, all 60 s load timeouts under a loaded machine (character drag/tier-2, debug, party, world far-east drag); reruns: the four files passed except debug.test.ts (444), which passed alone (461).
 - Docs: `docs/reference/scenes.md` worldEvents line.
+
+### Review round 1 (sonnet): clean
+Gates #465 (`npm test`) and #468 (character and world e2e, 85 passed). Non-blocking notes, none fixed: the e2e lives in `e2e/character.test.ts` (not `world.test.ts`); no test covers the reset on a different `GameState`, a win that gives points, or several parties. The index states the string-returning `promptedAdvance` signature.
