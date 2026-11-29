@@ -143,3 +143,7 @@ No code, constant, band or test change. No re-record of the refactor guard or sn
 - [ ] `log.md` "Step 08" written; the Execution record's "Final figures" list written; the index updated; committed.
 
 ## 7. Execution record
+
+Measured over `2667290`; figures, tables and C6 in `log.md` "Step 08". No code change.
+
+Final figures: `long` 500 Source 6 (seed 1), 5 (seed 2), about 6.5 min each; C3 8 of 500 (seed 2: 9); `long` (100) 2, 710 days, Walking 651.4 against `long-one` 582.8 (missed); waiting earns less; `one` 220, 295 days, 1.2 dead; `company` 220; `rl10` 360; every cell equal to Now (bc5 494, sg10 0, lc17 484 out as before); no sweep cell at 500; C5 missed at marks 10 and 15; 50-check `ce0eb94e…4133b6` identical.

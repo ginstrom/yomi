@@ -329,3 +329,53 @@ Logs `logs/s12-07-t{4,5,6}-*` (with `.jsonl`). C1: no encounter, block or count 
 Kept trial 4 (`nextTarget`'s lowest-threat rule, gated to the far Source). `long` (100): Source 2 of 100, 710 days. The 50-campaign hash `ce0eb94e…4133b6` and 20 `rl10` campaigns `a84c1c08…1d0598` identical in every trial; the refactor guard and policy snapshot unedited and green. Gates: `npm test` #324 (3,076 passed), build #325.
 
 Step 07 (the long-campaign retune): engineer opus, reviewer opus, verdict clean, 1 review round, three non-blocking fixes made. Kept trial 4 (the lowest threat first with the Source far); `long` (100) Source 2 of 100, the gap explained. Commits `20fa487`, `e4f8b50`, `0b4e252` and the close-out commit. Gates: `npm test` #324, build #325; the reviewer's `npm test` #326, build #327; the close-out's #328. The 50-campaign hash is identical.
+
+## Step 08: the headline and the secondary measures
+
+2026-11-29, head `2667290`, clean tree. Label `s12-08`, logs `logs/s12-08-*`. Seed 1 unless stated; one simulation at a time. The 50-campaign hash `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6`, identical to step 06's (run directly, no runlog ID). Run times far under the estimates.
+
+### Headline (`long` 500, `--log none`, ready level 18)
+
+| | Seed 1 | Seed 2 |
+| --- | --- | --- |
+| Beat the Source | 6 of 500 (1.2%) | 5 of 500 (1.0%) |
+| Fell / lost / out of days | 494 / 0 / 0 | 492 / 0 / 3 |
+| Campaign | 789 days, 26.2 battles | 791 days, 26.3 battles |
+| Heroes dead; recruits | 3.3; 18.0 | 3.6; 17.7 |
+| Parties wiped | 3.7 | 3.6 |
+| Win rate 7 / 9 / 12 / 15 / 20 | 0.864 / 0.300 / 0.603 / 0.884 / 0.6 | 0.853 / 0.323 / 0.7 / 0.577 / 0.556 |
+| Levels at the end (lowest, highest) | 5.2, 6.9 | 5.2, 7.0 |
+| Wall time | about 6.5 min | about 6.5 min |
+
+### Brief B (100 unless stated)
+
+| Measure | Figure | Step 07 / Now |
+| --- | --- | --- |
+| `long` | Source 2, 710 days, 24.4 battles; Walking 651.4 (153.6 home); at the Source at 20: 4 of 100 | same |
+| `long-one` | Source 3, 644 days, 24.6 battles; Walking 582.8 (167.4 home); 9 of 100 at the Source | none |
+| `long --waiting` | Source 2, 710 days; "income 1.8 a day campaigning, 0.9 waiting at home: waiting earns less" | stage 7: 1.3 v 1.0 |
+| `one` (500) | 220; 295 days; 1.2 heroes dead | 220, 295, 1.2 |
+| `company` (500) | 220; 1.1 dead | 220 |
+| `rl10` (500) | 360 (accepted, step 06); 493 days; 1.5 dead | 360 |
+
+Wall times: long 69 s, long-one 59 s, waiting 97 s, one 156 s, company 159 s, rl10 350 s.
+
+### Brief C (500 each)
+
+Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, bc4 454, bc5 494 (out by 4, as at Now), sn5 451, sp5 475, sg7 0, sg10 0 (accepted), tl5 0, f1 500, f2 500, f3 463. Sweep: all within 300 to 475 (ew18 475 on the edge); `k` cells not at 500 (bco9k 499, bco12k 254, fh15k 477, fh18k 477, sgk20 445). Band-end cells in reading except lc17 484 (over 475, as at Now). Cells at 500: gr3, f1, f2 only. Cell times 3 to 28 s.
+
+### C6
+
+| Target | Figure | Met / missed |
+| --- | --- | --- |
+| Headline about 2 in 3 | 6 and 5 of 500 | missed, explained (`simulator.md`, "Campaigns"; step 07) |
+| Level before the Source, more than 250 at 18+ | 8 of 500 | missed, explained |
+| No ring won 100% | no sweep cell at 500 | met |
+| Walking: `long` below `long-one` | 651.4 against 582.8 | missed (not covered by step 07's explanation: more parties, more replacements walking) |
+| Waiting earns less | yes | met |
+| Gear within a tier (C5, seed 1 500) | mark 5 tier 1.0 v 2: yes; mark 10 1.1, 1.0, 1.0 v 3: no; mark 15 fighter 2.7, archer 2.0, mage 1.0 v 4: fighter only; mark 20 not reached by 10 | missed at 10 and 15, explained; runes 0.0 to 0.8 against 1–4, report only |
+| Early guard | one 220, company 220, rl10 360 | in band, as step 06 (rl10 accepted) |
+
+## Step 08 outcome (engineer)
+
+Measured, nothing tuned. Band figures unchanged from step 06; the 50-campaign hash identical. Headline and C3, C5 missed and explained (the user's step 07 decision); walking missed.
