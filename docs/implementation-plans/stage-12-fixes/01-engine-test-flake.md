@@ -25,3 +25,4 @@ Only `src/engine/battleEngine.test.ts`. Also grep the file (and `src/engine/*.te
 - Fix: `{ rng: sequence([FUMBLE]) }` on the test's engine, with a one-line comment (the file's convention). Only `src/engine/battleEngine.test.ts` changed.
 - Audit: the other unseeded `new BattleEngine(` calls in `src/engine/*.test.ts` only preview, query, or step end-turn or non-provoking moves (read each in `battleEngine.test.ts`); none roll. Other files already pass `rng` or `seed`.
 - Verification: `battleEngine.test.ts` run 20 times, 0 failures; `npm test` passed, 3076 tests (runlog #353).
+- Review round 1: reviewer sonnet, clean, no blocking findings (found 0, fixed 0, disputed 0); reviewer npm test runlog #354 at e84c39c.
