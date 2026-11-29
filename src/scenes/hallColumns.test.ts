@@ -1,13 +1,36 @@
 import { describe, expect, it } from 'vitest'
 import { formParty } from '../game/company.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
-import { hallAct, hallColumns, typeInRename } from './hallColumns.ts'
+import { RECRUITS_SHOWN, availablePrerolls } from '../game/guildHall.ts'
+import { hallAct, hallColumns, recruitOffer, typeInRename } from './hallColumns.ts'
 
 function hall(level = 4): GameState {
   const game = newGame(undefined, null, 1, 'Hearthold')
   game.world.guildHall = level
   return game
 }
+
+describe('the recruit offer', () => {
+  it('shows the five of the pool the company has not hired', () => {
+    const game = hall()
+    expect(RECRUITS_SHOWN).toBe(5)
+    expect(recruitOffer(game)).toHaveLength(5)
+    expect(availablePrerolls(game)).toHaveLength(5)
+  })
+  it('leaves out a fallen hero', () => {
+    const game = hall()
+    const [first] = recruitOffer(game)
+    game.fallen.push(first.draft.name)
+    expect(recruitOffer(game).map((p) => p.draft.name)).not.toContain(first.draft.name)
+    expect(recruitOffer(game)).toHaveLength(4)
+  })
+  it('shows no more than five once the company is smaller', () => {
+    const game = hall()
+    game.parties[0].members.length = 0
+    expect(availablePrerolls(game).length).toBeGreaterThan(5)
+    expect(recruitOffer(game)).toHaveLength(5)
+  })
+})
 
 describe('the hall columns', () => {
   it('lists each party at home, then the reserves', () => {

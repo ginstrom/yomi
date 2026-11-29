@@ -31,9 +31,16 @@ Show the pool in the Guild Hall's recruit view (up to 5 faces), add a Random rec
 
 ## Completion criteria
 
-- [ ] 5 faces, 3 buttons at the 720 frame, nothing overlapping at the minimum 840x560 game size.
-- [ ] Dead heroes not re-offered (e2e); Random recruit works and refuses like the faces.
-- [ ] Gate green; commit "Play UI follow-ups step 03: hall recruit view"; hash in the index.
+- [x] 5 faces, 3 buttons at the 720 frame, nothing overlapping at the minimum 840x560 game size.
+- [x] Dead heroes not re-offered (e2e); Random recruit works and refuses like the faces.
+- [x] Gate green; commit "Play UI follow-ups step 03: hall recruit view"; hash in the index.
 
 ## Execution record
 
+
+- Added `recruitOffer(game)` (`hallColumns.ts`, Phaser-free: `availablePrerolls(game).slice(0, RECRUITS_SHOWN)`) so the slice has a domain-project test (`hallColumns.test.ts`); the jsdom scene test cannot render the hall. `GuildHallScene` uses it for the faces and the probe; a `hire(draft)` method is shared by the faces and Random recruit. Buttons Create new, Random recruit, Back at `buttonAt(0..2, 3)`; `randomRecruit` is enabled when the faces are and `randomRecruit(game)` is non-null; added to `GuildHallProbe.buttons` (`testHook.ts`).
+- `BattleScene.endBattle`: `recordFallen(game, reward.dead)` after the victory reward and `recordFallen(game, wipe.dead)` after `wipeParty`, both before the save.
+- e2e: `encampment.test.ts` fresh offer is now Garrick, Durgan, Maren, Sable, Kord (five, all shown); new tests for a planted `fallen: ['Garrick']` (not offered, Random recruit hires one of the rest, buttons a width apart) and for Random recruit disabled with no stock; `battle.test.ts` A9 test now names the second party for pool heroes and asserts `saved.game.fallen` equals their names after the wipe.
+- Deviation: the probe's buttons carry no width (only `buttonProbe` ones do), so the overlap check is spacing between button centres (>= 124). Faces of a poor company still probe as enabled (`!roster`, unchanged); the refusal is the buttons' and the message line's.
+- Docs: `docs/reference/scenes.md` (hall's Recruit, victory/wipe recording). No CLAUDE.md line was wrong. The manual's recruit paragraph and its `guild-hall-recruit` screenshot are step 06's.
+- Gate: `npm test` #407 (3091 passed, guard untouched), `npm run build` #408, whole `npm run test:browser` #409 (193 passed, 3 failed: my two new tests' probe-width and face-enabled assumptions, and a `saves.test.ts` load timeout with an uncaught "Cannot set properties of null (setting 'volume')", the machine being loaded); after fixing my tests, `encampment` + `saves` #412 (42 passed). Final `npm test` after the last edit: see the report.

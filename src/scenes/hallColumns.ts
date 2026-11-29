@@ -2,7 +2,8 @@ import type { Character } from '../character/character.ts'
 import { typeInName } from '../character/creation.ts'
 import { exchange, moveHero, type HeroRef } from '../game/company.ts'
 import type { GameState } from '../game/gameState.ts'
-import { homeParties, swap } from '../game/guildHall.ts'
+import { RECRUITS_SHOWN, availablePrerolls, homeParties, swap } from '../game/guildHall.ts'
+import type { Preroll } from '../game/party.ts'
 import { partyById } from '../game/gameState.ts'
 
 /**
@@ -25,6 +26,9 @@ export function hallColumns(game: GameState): HallColumn[] {
     { party: null, name: RESERVES_NAME, heroes: game.reserves },
   ]
 }
+
+/** The pre-rolled heroes the recruit view shows: the first `RECRUITS_SHOWN` of those on offer. */
+export const recruitOffer = (game: GameState): Preroll[] => availablePrerolls(game).slice(0, RECRUITS_SHOWN)
 
 export interface HallPick {
   party: string | null

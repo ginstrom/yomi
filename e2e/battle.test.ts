@@ -488,7 +488,8 @@ describe('a battle', () => {
       const second = JSON.parse(JSON.stringify(first))
       second.id = 'party_2'
       second.name = 'Second Company'
-      for (const member of second.members) member.name = `${member.name}2`
+      // Named for pool heroes who are not in the company, so the fall can be seen in the recruit pool's record.
+      second.members.forEach((member: { name: string }, i: number) => (member.name = ['Garrick', 'Durgan', 'Maren'][i]))
       second.baggage = ['iron_sword']
       saved.game.parties.push(second)
       localStorage.setItem('yomi.save.1', JSON.stringify(saved))
@@ -516,6 +517,7 @@ describe('a battle', () => {
     expect(over.result.some((line) => line.includes('cost'))).toBe(false)
     const saved = await game.page.evaluate(() => JSON.parse(localStorage.getItem('yomi.save.1')!))
     expect(saved.battle).toBeNull()
+    expect(saved.game.fallen).toEqual(['Garrick', 'Durgan', 'Maren'])
     expect(saved.game.parties.map((p: { id: string }) => p.id)).toEqual(['party_1'])
     // The fallen party's panel has no one left to show: C, I and S do nothing on the result screen.
     for (const key of ['KeyC', 'KeyI', 'KeyS']) await game.press(key)

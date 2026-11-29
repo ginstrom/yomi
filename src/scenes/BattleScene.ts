@@ -22,6 +22,7 @@ import { ENCOUNTERS, heroId, xpReward, type EncounterId, type UnitKind } from '.
 import { newGame, selectedParty, takeLoot, type GameState } from '../game/gameState.ts'
 import { takeRunes, takeTrophies } from '../game/loot.ts'
 import { Ground, pileChanges } from '../game/ground.ts'
+import { recordFallen } from '../game/guildHall.ts'
 import { describeRewards, partyFighters, rewardVictory } from '../game/party.ts'
 import { FORECAST_SLICE_MS, Forecaster, battleForecastBase, forecastHint, forecastLabel, workFor, type Forecast } from '../game/forecast.ts'
 import type { SavedBattle } from '../game/save.ts'
@@ -2464,9 +2465,11 @@ export class BattleScene extends Phaser.Scene {
       playCue(this, 'stings.level_up', Math.max(0, levelUpDelayMs() - elapsed))
     }
     this.xpReward = 0
+    if (reward) recordFallen(this.gameState, reward.dead)
     // A lost battle wipes the party out: its heroes dead, what they had left lying here.
     const wipe = playerWon ? null : wipeParty(this.gameState, this.expedition.id, this.location)
     this.wipe = wipe
+    if (wipe) recordFallen(this.gameState, wipe.dead)
     if (!wipe?.lost) {
       // Kept as it happens: a page reloaded on the result screen opens the world map with the win, or without the fallen party.
       this.save()
