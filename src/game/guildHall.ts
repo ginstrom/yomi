@@ -120,6 +120,9 @@ export function recordFallen(game: GameState, dead: readonly Character[]): void 
   game.fallen.splice(0, Math.max(0, game.fallen.length - RECRUIT_POOL.length))
 }
 
+/** Spreads `randomRecruit`'s seeds by turn, wider than any company, so each turn and company size draws from a seed of its own. */
+const RECRUIT_SEED_TURN_STRIDE = 977
+
 /**
  * One of `availablePrerolls`, chosen by the hall's own draw from the turn and
  * the company's size (no battle, world or loot stream, so the same state
@@ -128,7 +131,7 @@ export function recordFallen(game: GameState, dead: readonly Character[]): void 
 export function randomRecruit(game: GameState): Preroll | null {
   const available = availablePrerolls(game)
   if (available.length === 0) return null
-  const draw = mulberry32(game.world.turn * 977 + company(game).length)
+  const draw = mulberry32(game.world.turn * RECRUIT_SEED_TURN_STRIDE + company(game).length)
   return available[Math.floor(draw() * available.length)]
 }
 

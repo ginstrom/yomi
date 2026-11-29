@@ -288,7 +288,9 @@ export class GuildHallScene extends Phaser.Scene {
     }
     const random = randomRecruit(this.gameState)
     this.button('create', buttonAt(0, 3), 'Create new', () => this.openCreation(), refusal === null)
-    this.button('randomRecruit', buttonAt(1, 3), 'Random recruit', () => random && this.hire(random.draft), refusal === null && random !== null)
+    this.button('randomRecruit', buttonAt(1, 3), 'Random recruit', () => {
+      if (random) this.hire(random.draft)
+    }, refusal === null && random !== null)
     this.button('back', buttonAt(2, 3), 'Back', () => this.show('roster'))
   }
 

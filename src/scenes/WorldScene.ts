@@ -1445,8 +1445,10 @@ export class WorldScene extends Phaser.Scene {
     const clicked = this.hexAt(at.x, at.y)
     if (!clicked) return
     const expedition = this.expedition()
-    if (expedition.confronting !== null) {
-      this.refuseWalk(travelRefusal(this.gameState, expedition, clicked)!)
+    // Before monsters it has not answered, the party is told to scout or wait first: travelRefusal always refuses it.
+    const unanswered = expedition.confronting !== null ? travelRefusal(this.gameState, expedition, clicked) : null
+    if (unanswered !== null) {
+      this.refuseWalk(unanswered)
       return
     }
     // No day can pass while a party faces monsters: no order is given, and that party is selected, as Next day does.
