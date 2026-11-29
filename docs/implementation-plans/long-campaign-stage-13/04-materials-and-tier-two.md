@@ -189,3 +189,11 @@ Do **not** tune when a band is pushed out: this step measures. Bands out of rang
 
 ## Execution record
 
+Resumed by a second engineer (opus) after a usage-limit stop at `09711f4` (trial A committed and measured, (b) uncommitted).
+
+- **Trial A** (`09711f4`): measured before the stop (`logs/s13-04a-*`); figures written to `log.md` in `e0139ab`; its 50-campaign hash rerun at `09711f4` with (b) stashed (#561, `de82ebf5…`). `goldOnMaterials` 96 in `long`. The forge-first raise of the workshop in (4) is left as it was (it runs only from a level 4 workshop, which the early campaign never reaches).
+- **(b)** (`d0e333d`): `TIER_TWO_LEVEL` 3; red checked with it at 4 (three tests fail), then green. Two price-list tests that pinned tier 2 at level 4 moved to level 3 (titles and a comment say so). `simulator.md`'s "tier 2 from level 4" updated. Gates `npm test` #565 (#564 failed on those two tests before the fix), build #567, 50-check #568 (hash identical to A's). Figures `03c31e8`.
+- **Trial B** (`6552ba2`): its trigger held (Kit at 10 mean 1.07, not above step 01's 1.07). In (5) the post buys up to `TIER_TWO_LEVEL`, and the post past it, the workshop, the infirmary and the Lodge raise from the stock; 7b raises the four with buying after the gear. Two tests (one red under A), and the home-visit test's figures moved to B's. Kept: Kit at 10 mean 1.23 against (b)'s 1.07. Gates #570, `npm test` #572, 50-check #571 (`63b7967b…`). `visitFacilities`' doc comment, `scripts/CLAUDE.md`'s policy line (1,596 bytes) and `simulator.md`'s home visit match.
+- **Trial C**: `buyErrand` with four tests (red, then green, #573), 50-check #574 identical to B's. Reverted: Kit at 10 mean 1.23, the same as B's (needs +0.2). Figures `ed79d14`.
+- No stop rule fired: no early `out of days` (`long` with B and C shows 2 of 100, not an early run), no run past the raised 5x time (trial A's `one` 518 s and `rl10` 1454 s passed 2x under load), no version change, the policy snapshot green throughout.
+- For later steps: the manual still says tier 2 comes at a level 4 post (`docs/manual/README.md`, the facilities table and "Tiers"): step 10's. `one` 296 and `company` 297 days sit at the days band's top. `rl10` is 370, on its floor. The contact errand stays gated at post 4; `one` and `company` show 0.42 contacts and no routes in every trial.

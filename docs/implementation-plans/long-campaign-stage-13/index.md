@@ -207,7 +207,7 @@ Steps 04 to 06 do not tune. They end with their table to the orchestrator, which
 | 01 | [The baseline and the record fields](01-baseline.md) | `npm ci`; C1; guard records-only, hash identical; baseline brief (C9) with C6's readings | — | sonnet / opus | done (`a2c8b97`, records `45e3187`) |
 | 02 | [The post's new trades](02-post-trades.md) | C2 in the domain with tests (S13-A1, A2, A5, A7); hash identical | 01 | sonnet / opus | done (`d213724`) |
 | 03 | [The trading post's screen](03-post-screen.md) | Goods from level 1 (materials, "Buy what is short", rumour row), the exchange on the Sell tab; smoke and e2e; hash identical | 02 | opus / opus | done (`1871b97`) |
-| 04 | [Materials and tier 2 in the simulator](04-materials-and-tier-two.md) | guard skipped (C7); trial A (C3), `TIER_TWO_LEVEL` 3 (S13-A3), trial B if called, trial C measured; four briefs at most | 03 | opus / opus | in progress |
+| 04 | [Materials and tier 2 in the simulator](04-materials-and-tier-two.md) | guard skipped (C7); trial A (C3), `TIER_TWO_LEVEL` 3 (S13-A3), trial B if called, trial C measured; four briefs at most | 03 | opus / opus | done (`09711f4` A, `d0e333d` (b), `6552ba2` B; C reverted; figures `e0139ab`, `03c31e8`, `ed79d14`) |
 | 05 | [Runes matched to the company](05-runes.md) | C4: matched drops (S13-A4), both callers after burial, the exchange policy; one brief | 04 | opus / opus | pending |
 | 06 | [Rest scaled to maximum hit points](06-rest.md) | C5 (S13-A6), e2e camp lines; one brief | 05 | sonnet / opus | pending |
 | 07 | [The retune and the guards](07-retune.md) | the bands held by §6's offsets (or the user decides); trial C confirmed or dropped; guard and 50-check re-recorded once | 06 | opus / opus | pending |
