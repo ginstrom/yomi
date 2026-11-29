@@ -1,9 +1,199 @@
-import { describe, expect, it } from 'vitest'
+import Phaser from 'phaser'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { newGame, type GameState } from '../game/gameState.ts'
+import { exchangeRuneRefusal } from '../game/tradingPost.ts'
+import type { Stock } from '../game/territory.ts'
+import type { ButtonProbe, TradingPostProbe } from '../testHook.ts'
 import { TradingPostScene } from './TradingPostScene.ts'
 
 describe('TradingPostScene', () => {
   it('registers itself under the "TradingPost" scene key', () => {
     const scene = new TradingPostScene()
     expect(scene.sys.settings.key).toBe('TradingPost')
+  })
+})
+
+/*
+ * The post's screen run in a headless Phaser game over jsdom: the scene is
+ * driven through its probe, as the in-browser tests drive it, by pressing the
+ * interactive object under a probed point. jsdom loads no image, so an image's
+ * `src` fires its load at once (Phaser's texture manager waits for its own).
+ */
+const imageSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!
+beforeAll(() => {
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    configurable: true,
+    get(this: HTMLImageElement) {
+      return this.getAttribute('src') ?? ''
+    },
+    set(this: HTMLImageElement, value: string) {
+      this.setAttribute('src', value)
+      setTimeout(() => this.onload?.(new Event('load')), 0)
+    },
+  })
+})
+afterAll(() => Object.defineProperty(HTMLImageElement.prototype, 'src', imageSrc))
+
+let running: Phaser.Game | null = null
+afterEach(() => {
+  running?.destroy(true)
+  running = null
+})
+
+const frames = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** A new game at home with `stock` and the post at `level`, its trading post open. */
+async function openPost(stock: Stock, level = 1, change: (game: GameState) => void = () => {}) {
+  running?.destroy(true)
+  const game = newGame(undefined, null, 1, 'Hearthold')
+  game.world.stock = stock
+  game.world.tradingPost = level
+  change(game)
+  running = new Phaser.Game({ type: Phaser.HEADLESS, width: 840, height: 560, banner: false, audio: { noAudio: true }, scene: [] })
+  running.scene.add('TradingPost', TradingPostScene, true, { game })
+  let scene: TradingPostScene | null = null
+  for (let i = 0; i < 100 && !scene?.sys.isActive(); i++) {
+    await frames(10)
+    scene = running.scene.getScene('TradingPost') as TradingPostScene | null
+  }
+  await frames()
+  return { game, scene: scene! }
+}
+
+/** Presses the topmost interactive object under the point, and waits out the next-tick redraw. */
+async function press(scene: Phaser.Scene, at: { x: number; y: number; visible?: boolean }): Promise<TradingPostProbe> {
+  // The dimmed backdrop takes clicks too: a control not shown would press it.
+  expect(at.visible, 'the control is shown').not.toBe(false)
+  const hits: Phaser.GameObjects.GameObject[] = []
+  const walk = (list: Phaser.GameObjects.GameObject[]) => {
+    for (const object of list) {
+      if (object instanceof Phaser.GameObjects.Container) walk(object.list)
+      else if (object.input?.enabled && (object as Phaser.GameObjects.Rectangle).getBounds().contains(at.x, at.y)) hits.push(object)
+    }
+  }
+  walk(scene.children.list)
+  expect(hits.length, `something to press at ${at.x}, ${at.y}`).toBeGreaterThan(0)
+  hits.at(-1)!.emit('pointerdown')
+  await frames()
+  return (scene as TradingPostScene).probe()
+}
+
+const row = (probe: TradingPostProbe, id: string) => probe.rows.find((r) => r.id === id)!
+const state = (button: ButtonProbe) => ({ visible: button.visible, enabled: button.enabled })
+
+describe('the trading post’s Goods filter', () => {
+  it('shows at level 1 and lists Stone at 3 gold a unit, and the rumour last, all on one page', async () => {
+    const { scene } = await openPost({ gold: 100 })
+    const post = scene.probe()
+    expect(post.goodsButton.visible).toBe(true)
+    const goods = await press(scene, post.goodsButton)
+    expect(goods.filter.slot).toBe('goods')
+    expect(goods.familyButtons).toEqual([])
+    expect(row(goods, 'post:stone')).toMatchObject({ kind: 'good', label: 'Stone: 3 gold a unit', visible: true })
+    expect(goods.rows.at(-1)).toMatchObject({ id: 'rumour', kind: 'rumour', label: 'A rumour of a nest: 10 gold', visible: true })
+    expect(goods.buttons.next.visible).toBe(false)
+  })
+
+  it('enables Buy 1 and Buy 5 only when buyMaterialRefusal allows each', async () => {
+    const { scene, game } = await openPost({ gold: 5 })
+    const goods = await press(scene, scene.probe().goodsButton)
+    const stone = await press(scene, row(goods, 'post:stone'))
+    expect(stone.details[0]).toBe('The stock holds 0 stone.')
+    expect(state(stone.buttons.confirm)).toEqual({ visible: true, enabled: true })
+    expect(state(stone.buttons.confirmAll)).toEqual({ visible: true, enabled: false })
+    const bought = await press(scene, stone.buttons.confirm)
+    expect(bought.message).toBe('Bought 1 stone for 3 gold.')
+    expect(game.world.stock).toEqual({ gold: 2, stone: 1 })
+    expect(state(bought.buttons.confirm)).toEqual({ visible: true, enabled: false })
+  })
+
+  it('offers "Buy what is short" for the first facility the stock lacks the material for, and buys exactly that', async () => {
+    const { scene, game } = await openPost({ gold: 300, stone: 3 })
+    const goods = await press(scene, scene.probe().goodsButton)
+    const stone = await press(scene, row(goods, 'post:stone'))
+    expect(state(stone.buttons.buyShort)).toEqual({ visible: true, enabled: true })
+    const short = stone.details.find((line) => line.includes('short'))!
+    const amount = Number(/short (\d+) stone/.exec(short)![1])
+    const bought = await press(scene, stone.buttons.buyShort)
+    expect(game.world.stock.stone).toBe(3 + amount)
+    expect(game.world.stock.gold).toBe(300 - 3 * amount)
+    expect(bought.message).toBe(`Bought ${amount} stone for ${3 * amount} gold.`)
+  })
+
+  it('greys "Buy what is short" without the gold, and leaves it out when nothing is short', async () => {
+    const poor = await openPost({ gold: 2 })
+    let goods = await press(poor.scene, poor.scene.probe().goodsButton)
+    expect(state((await press(poor.scene, row(goods, 'post:stone'))).buttons.buyShort)).toEqual({ visible: true, enabled: false })
+    const stocked = await openPost({ gold: 300, stone: 999 })
+    goods = await press(stocked.scene, stocked.scene.probe().goodsButton)
+    expect((await press(stocked.scene, row(goods, 'post:stone'))).buttons.buyShort.visible).toBe(false)
+  })
+
+  it('enables the rumour’s Buy only when rumourRefusal allows it, and tells the rumour', async () => {
+    const poor = await openPost({ gold: 9 })
+    let goods = await press(poor.scene, poor.scene.probe().goodsButton)
+    let rumour = await press(poor.scene, row(goods, 'rumour'))
+    expect(state(rumour.buttons.confirm)).toEqual({ visible: true, enabled: false })
+    expect(rumour.buttons.confirmAll.visible).toBe(false)
+
+    const { scene, game } = await openPost({ gold: 10 })
+    goods = await press(scene, scene.probe().goodsButton)
+    rumour = await press(scene, row(goods, 'rumour'))
+    expect(state(rumour.buttons.confirm)).toEqual({ visible: true, enabled: true })
+    const heard = await press(scene, rumour.buttons.confirm)
+    expect(heard.message).toMatch(/^Travellers tell of .+ \(threat \d\), \d+ hexes [a-z-]+ of .+\.$/)
+    expect(game.world.stock.gold).toBe(0)
+    expect(state(heard.buttons.confirm)).toEqual({ visible: true, enabled: false })
+  })
+})
+
+describe('the trading post’s rune exchange', () => {
+  /** The Sell tab with `key` selected and its Exchange pressed. */
+  async function exchanging(gold: number, runes: GameState['runes'], key: string) {
+    const opened = await openPost({ gold }, 1, (game) => (game.runes = runes))
+    let picked = await press(opened.scene, opened.scene.probe().buttons.sellTab)
+    while (!row(picked, `rune:${key}`).visible) picked = await press(opened.scene, picked.buttons.next)
+    picked = await press(opened.scene, row(picked, `rune:${key}`))
+    expect(state(picked.buttons.exchange)).toEqual({ visible: true, enabled: true })
+    return { ...opened, probe: await press(opened.scene, picked.buttons.exchange) }
+  }
+
+  it('offers only runes of the same rank, and enables the confirm once the refusal is null', async () => {
+    const { scene, game, probe } = await exchanging(10, { mind2: 2, ember1: 1 }, 'mind2')
+    expect(probe.exchange!.give).toBe('mind2')
+    // A rune of another rank is never offered: the pair would be refused.
+    expect(probe.exchange!.partners.map((p) => p.key)).toEqual(['mind2'])
+    expect(exchangeRuneRefusal(game, game.parties[0], ['mind2', 'ember1'], 'ember')).toBe('Exchange two runes of the same rank.')
+    expect(state(probe.buttons.exchangeConfirm)).toEqual({ visible: true, enabled: false })
+    expect(probe.exchange!.kinds.map((k) => k.kind)).toEqual(['ember', 'rime', 'storm', 'stone', 'wind', 'life'])
+    const partnered = await press(scene, probe.exchange!.partners[0])
+    expect(state(partnered.buttons.exchangeConfirm)).toEqual({ visible: true, enabled: false })
+    const ready = await press(scene, partnered.exchange!.kinds[0])
+    expect(ready.exchange!.line).toBe('Exchange Mind II and Mind II for Ember II: 10 gold')
+    expect(ready.exchange!.refusal).toBeNull()
+    expect(state(ready.buttons.exchangeConfirm)).toEqual({ visible: true, enabled: true })
+    const done = await press(scene, ready.buttons.exchangeConfirm)
+    expect(game.runes).toEqual({ ember1: 1, ember2: 1 })
+    expect(game.world.stock.gold).toBe(0)
+    expect(done.message).toBe('Exchanged Mind II and Mind II for Ember II for 10 gold.')
+    expect(done.exchange).toBeNull()
+  })
+
+  it('greys the confirm and says why when the stock lacks the gold', async () => {
+    const { scene, probe } = await exchanging(4, { mind1: 1, dawn1: 1 }, 'mind1')
+    expect(probe.exchange!.partners.map((p) => p.key)).toEqual(['dawn1'])
+    const partnered = await press(scene, probe.exchange!.partners[0])
+    const refused = await press(scene, partnered.exchange!.kinds[5])
+    expect(refused.exchange!.line).toBe('Exchange Mind I and Dawn I for Life I: 5 gold')
+    expect(refused.exchange!.refusal).toBe('It costs 5 gold, more than the stock holds.')
+    expect(state(refused.buttons.exchangeConfirm)).toEqual({ visible: true, enabled: false })
+  })
+
+  it('goes back to the rune’s details', async () => {
+    const { scene, probe } = await exchanging(10, { mind1: 2 }, 'mind1')
+    const back = await press(scene, probe.buttons.exchangeBack)
+    expect(back.exchange).toBeNull()
+    expect(back.selected).toBe('rune:mind1')
+    expect(back.buttons.confirm.visible).toBe(true)
   })
 })

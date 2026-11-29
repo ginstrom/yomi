@@ -11,7 +11,7 @@ import type { WorldState } from './game/worldMap.ts'
 import type { Hex } from './grid/hex.ts'
 import type { FamilyId } from './inventory/catalog.ts'
 import type { EquipmentSlot } from './inventory/inventory.ts'
-import type { RuneKey } from './inventory/runes.ts'
+import type { RuneId, RuneKey } from './inventory/runes.ts'
 import type { Point } from './scenes/boardGeometry.ts'
 import type { Rect } from './scenes/mapScroll.ts'
 import { audioLog, limiter, musicVolume, playCue, type AudioLogEntry } from './scenes/soundPlayer.ts'
@@ -299,24 +299,36 @@ export interface TradingPostProbe {
    * Every line of the tab, those of other pages not visible: an item's id when buying, else where it lies
    * (`baggage:<index>`, `pack:<member>:<index>`) or `material:<material>`; a click shows its details.
    */
-  rows: Array<ButtonProbe & { id: string; kind: 'item' | 'material' | 'rune' | 'good'; price: number; label: string }>
+  rows: Array<ButtonProbe & { id: string; kind: 'item' | 'material' | 'rune' | 'good' | 'rumour'; price: number; label: string }>
   /** The Buy tab's filter: the slot shown (or 'runes', the runes it sells, `rune:<key>`) and the family, null for all of the slot. Sell is not filtered; it lists the pouch's runes after the materials. */
   filter: { slot: EquipmentSlot | 'runes' | 'goods'; family: FamilyId | null }
   /** One for each slot the post sells for, in the order mainHand, offHand, armor, head, gloves, boots; empty on the Sell tab. */
   slotButtons: Array<ButtonProbe & { slot: EquipmentSlot }>
   /** The Buy tab's Runes filter, after the slot buttons; not visible on the Sell tab. */
   runesButton: ButtonProbe
-  /** The Buy tab's Goods filter (partners' goods, `good:<partner>:<material>` rows with Buy 1 on `confirm` and Buy 5 on `confirmAll`), after Runes; not visible below the Market Hall or on the Sell tab. */
+  /**
+   * The Buy tab's Goods filter, after Runes, from level 1; not visible on the Sell tab. Its rows (kind `good`) are the post's materials
+   * (`post:<material>`), then the partners' goods from the Market Hall (`good:<partner>:<material>`), each with Buy 1 on `confirm`, Buy 5
+   * on `confirmAll` and, for a post's material some facility's next level is short of, `buyShort`; then the rumour (`rumour`, kind
+   * `rumour`), bought on `confirm`.
+   */
   goodsButton: ButtonProbe
   /** "All" (family null), then each family of the slot shown, in FAMILIES order; empty on the Sell tab. */
   familyButtons: Array<ButtonProbe & { family: FamilyId | null }>
-  /** `confirm` buys or sells the line shown (a material two at a time); `confirmAll` sells all of a material. */
+  /**
+   * `confirm` buys or sells the line shown (a material two at a time); `confirmAll` sells all of a material. `buyShort` buys what is short
+   * (Goods). On the Sell tab a rune's `exchange` opens its exchange, whose `exchangeConfirm` and `exchangeBack` sit where `confirm` was.
+   */
   buttons: {
     buyTab: ButtonProbe
     sellTab: ButtonProbe
     routesTab: ButtonProbe
     confirm: ButtonProbe
     confirmAll: ButtonProbe
+    buyShort: ButtonProbe
+    exchange: ButtonProbe
+    exchangeConfirm: ButtonProbe
+    exchangeBack: ButtonProbe
     prev: ButtonProbe
     next: ButtonProbe
     close: ButtonProbe
@@ -327,6 +339,18 @@ export interface TradingPostProbe {
    * the partner id whose road the minimap draws, or null.
    */
   routes: Array<{ partner: string; status: 'open' | 'raided' | 'closed'; line: string; open: ButtonProbe | null; selected: boolean }>
+  /**
+   * The Sell tab's exchange of the rune selected, or null: the held runes of its rank it may go with (`partners`), the kinds the post
+   * trades for (`kinds`, `SHOP_RUNES` order), each `marked` once picked; the confirm line once both are picked, and `exchangeRuneRefusal`'s
+   * words for the pair (null when it can be done).
+   */
+  exchange: {
+    give: RuneKey
+    partners: Array<ButtonProbe & { key: RuneKey; marked: boolean }>
+    kinds: Array<ButtonProbe & { kind: RuneId; marked: boolean }>
+    line: string | null
+    refusal: string | null
+  } | null
   /** The Buy tab's inline refusal, top and bottom on screen; null with none (a refused click's message says it instead). */
   refusalBox: { top: number; bottom: number } | null
   /** The refusal shown under the Routes tab's minimap for the chosen closed row, or null; never the same words as `message`. */

@@ -8,6 +8,7 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | --- | --- | --- |
 | start | `ce0eb94e77e2865e2c988ad2621674c5b0cdb384b12be98763a2511baf4133b6` | stage 12 step 06 (23 of 50, 285 days) |
 | 01 | identical to start | 23 of 50, 285 days; gold at the end 85, Mind runes with no caster 0.0 (runlog-less run, `logs/guard-50.*`) |
+| 03 | identical to start | 23 of 50, 285 days (#493, 107 s at load about 30) |
 
 ## Step 01: the baseline and the record fields
 
@@ -29,3 +30,8 @@ Wall times (loaded: other worktrees running tests and browser runs; load average
 Step 01 outcome: engineer sonnet, reviewer opus, clean, 1 round (three non-blocking fixes). Gates #381 `npm test`, #384 build; review #426 `npm test`, #432 50-campaign check identical, #435 build; fixes #439 `npm test` (#437 timed out under load, same tree).
 
 Step 02 outcome: engineer sonnet, reviewer opus, clean, 2 review rounds. Gates #447 `npm test`, #453 build, #454 50-campaign check (hash identical), #467 `npm test` after fixes; review runs #456, #458, #460, #463, #464, #470. One battleEngine "previews the flanking and hit chance" flake in #456, fixed on stage-12-fixes step 01; this branch gets the fix when main has it.
+
+## Step 03: the trading post's screen
+
+Code only in `src/scenes/` (`TradingPostScene.ts`, `goodsView.ts`, new `runeExchange.ts`), `src/testHook.ts` and `e2e/encampment.test.ts`; no simulator file. 50-campaign check #493: hash identical (`ce0eb94e…4133b6`), 23 of 50, 285 days. Gates: `npm test` #484 (two unrelated domain timeouts at load about 40, both files green alone in #491), build #492, focused e2e #479 (15 passed). Full `npm run test:browser` #494: 182 passed, 12 timed out at load about 43 in files this step does not touch but one (`encampment`'s guild hall test); rerun one file at a time #508 (10 passed), then #513 (saves, passed); `character`'s "takes a tier-2 node" times out at 60 s alone too (#515), and at HEAD without this step's change (#518), so it is load, not this step.
+
