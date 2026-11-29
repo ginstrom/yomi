@@ -371,13 +371,13 @@ Every cell equals its Now figure (`bands.md`): standard cells gr3 500, bc3 455, 
 | Headline about 2 in 3 | 6 and 5 of 500 | missed, explained (`simulator.md`, "Campaigns"; step 07) |
 | Level before the Source, more than 250 at 18+ | 8 of 500 | missed, explained |
 | No ring won 100% | no sweep cell at 500 | met |
-| Walking: `long` below `long-one` | 651.4 against 582.8 | missed (not covered by step 07's explanation: more parties, more replacements walking) |
+| Walking: the company cuts the vanguard's walking days home (parties reference §7.2) | walking home 153.6 (`long`, 100) against 167.4 (`long-one`); seed-1 500: 160.9 | met (walking home, the user's reading, 2026-11-29). Note: total walking is higher, 651.4 against 582.8; likely cause, untested: more wipes, more replacement vanguards walking out |
 | Waiting earns less | yes | met |
 | Gear within a tier (C5, seed 1 500) | mark 5 tier 1.0 v 2: yes; mark 10 1.1, 1.0, 1.0 v 3: no; mark 15 fighter 2.7, archer 2.0, mage 1.0 v 4: no role within a tier; mark 20 not reached by 10 | missed at 10 and 15, explained; runes 0.0 to 0.8 against 1–4, report only |
 | Early guard | one 220, company 220, rl10 360 | in band, as step 06 (rl10 accepted) |
 
 ## Step 08 outcome (engineer)
 
-Measured, nothing tuned. Band figures unchanged from step 06; the 50-campaign hash identical. Headline and C3, C5 missed and explained (the user's step 07 decision); walking missed.
+Measured, nothing tuned. Band figures unchanged from step 06; the 50-campaign hash identical. Headline and C3, C5 missed and explained (the user's step 07 decision); walking met on the user's reading (walking home).
 
 Step 08 (the headline and the secondary measures): engineer sonnet, reviewer opus, verdict clean, 1 review round, four record fixes. Gates: `npm test` #329; the reviewer's #330. The 50-campaign hash is identical.

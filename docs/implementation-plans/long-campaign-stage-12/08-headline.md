@@ -146,6 +146,8 @@ No code, constant, band or test change. No re-record of the refactor guard or sn
 
 Measured over `2667290`; figures, tables and C6 in `log.md` "Step 08". No code change.
 
-Final figures: `long` 500 Source 6 (seed 1), 5 (seed 2), about 6.5 min each; C3 8 of 500 (seed 2: 9); `long` (100) 2, 710 days, Walking 651.4 against `long-one` 582.8 (missed); waiting earns less; `one` 220, 295 days, 1.2 dead; `company` 220; `rl10` 360; every cell equal to Now (bc5 494, sg10 0, lc17 484 out as before); no sweep cell at 500; C5 missed at marks 10 and 15; 50-check `ce0eb94e…4133b6` identical.
+Final figures: `long` 500 Source 6 (seed 1), 5 (seed 2), about 6.5 min each; C3 8 of 500 (seed 2: 9); `long` (100) 2, 710 days, Walking home 153.6 against `long-one` 167.4: met (the user's reading, 2026-11-29); total walking 651.4 against 582.8, likely cause untested: more wipes, more replacement vanguards walking out; waiting earns less; `one` 220, 295 days, 1.2 dead; `company` 220; `rl10` 360; every cell equal to Now (bc5 494, sg10 0, lc17 484 out as before); no sweep cell at 500; C5 missed at marks 10 and 15; 50-check `ce0eb94e…4133b6` identical.
 
-Review round 1 (opus, clean, `npm test` #330): four record fixes made: C6 gear row mark 15 "no"; Brief C sentence lists the sweep and `k` cells by figure; `bands.md` pointer to `log.md` "Step 08"; section 6 ticked. Walking stays "missed", with the user.
+Review round 1 (opus, clean, `npm test` #330): four record fixes made: C6 gear row mark 15 "no"; Brief C sentence lists the sweep and `k` cells by figure; `bands.md` pointer to `log.md` "Step 08"; section 6 ticked. Walking was then settled by the user: met on walking home.
+
+Walking: met (walking home, the user's reading, 2026-11-29).
