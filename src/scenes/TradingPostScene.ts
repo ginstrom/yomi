@@ -568,7 +568,7 @@ export class TradingPostScene extends Phaser.Scene {
       // Deliberately the reverse of the names' order: Buy 1 (`confirm`) sits on the upper row, at CONFIRM_ALL_Y, and Buy 5 (`confirmAll`) below it, at CONFIRM_Y; "Buy what is short" above both.
       this.button('confirmAll', at(CONFIRM_Y), buyLabel(many, row.price), () => this.onBuyGood(row, many), refusals[1] === null)
       this.button('confirm', at(CONFIRM_ALL_Y), buyLabel(one, row.price), () => this.onBuyGood(row, one), refusals[0] === null)
-      if (short) this.button('buyShort', at(SHORT_Y), 'Buy what is short', () => this.onBuyGood(row, short.amount), shortRefusal === null)
+      if (short) this.button('buyShort', at(SHORT_Y), `Buy ${short.amount} short for ${short.amount * row.price} gold`, () => this.onBuyGood(row, short.amount), shortRefusal === null)
     } else if (this.tab === 'buy') {
       const refusal = row.rune ? buyRuneRefusal(this.gameState, this.expedition, row.rune) : buyRefusal(this.gameState, this.expedition, row.id)
       if (refusal && refusal !== this.message) {
@@ -802,6 +802,8 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   private select(id: string | null): void {
+    // Another Goods line: the last purchase's words were about the line before.
+    if (this.tab === 'buy' && this.filter.slot === 'goods' && id !== this.selected) this.message = ''
     this.selected = id
     this.exchange = null
     this.render()

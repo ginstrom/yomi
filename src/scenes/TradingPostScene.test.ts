@@ -40,7 +40,16 @@ afterEach(() => {
   running = null
 })
 
-const frames = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms))
+const frames = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Polls until `ready` holds, for up to two seconds; returns whether it did. */
+async function until(ready: () => boolean): Promise<boolean> {
+  for (let waited = 0; waited < 2000; waited += 5) {
+    if (ready()) return true
+    await frames(5)
+  }
+  return ready()
+}
 
 /** A new game at home with `stock` and the post at `level`, its trading post open. */
 async function openPost(stock: Stock, level = 1, change: (game: GameState) => void = () => {}) {
@@ -49,18 +58,18 @@ async function openPost(stock: Stock, level = 1, change: (game: GameState) => vo
   game.world.stock = stock
   game.world.tradingPost = level
   change(game)
-  running = new Phaser.Game({ type: Phaser.HEADLESS, width: 840, height: 560, banner: false, audio: { noAudio: true }, scene: [] })
+  running = new Phaser.Game({ type: Phaser.HEADLESS, width: 840, height: 560, banner: false, autoFocus: false, audio: { noAudio: true }, scene: [] })
   running.scene.add('TradingPost', TradingPostScene, true, { game })
   let scene: TradingPostScene | null = null
   for (let i = 0; i < 100 && !scene?.sys.isActive(); i++) {
     await frames(10)
     scene = running.scene.getScene('TradingPost') as TradingPostScene | null
   }
-  await frames()
+  await until(() => scene!.probe().goodsButton.visible)
   return { game, scene: scene! }
 }
 
-/** Presses the topmost interactive object under the point, and waits out the next-tick redraw. */
+/** Presses the topmost interactive object under the point, and waits for the next-tick redraw to change what the probe shows (every press here does). */
 async function press(scene: Phaser.Scene, at: { x: number; y: number; visible?: boolean }): Promise<TradingPostProbe> {
   // The dimmed backdrop takes clicks too: a control not shown would press it.
   expect(at.visible, 'the control is shown').not.toBe(false)
@@ -73,8 +82,9 @@ async function press(scene: Phaser.Scene, at: { x: number; y: number; visible?: 
   }
   walk(scene.children.list)
   expect(hits.length, `something to press at ${at.x}, ${at.y}`).toBeGreaterThan(0)
+  const before = JSON.stringify((scene as TradingPostScene).probe())
   hits.at(-1)!.emit('pointerdown')
-  await frames()
+  expect(await until(() => JSON.stringify((scene as TradingPostScene).probe()) !== before), 'the press changed the screen').toBe(true)
   return (scene as TradingPostScene).probe()
 }
 
@@ -105,6 +115,8 @@ describe('the trading post’s Goods filter', () => {
     expect(bought.message).toBe('Bought 1 stone for 3 gold.')
     expect(game.world.stock).toEqual({ gold: 2, stone: 1 })
     expect(state(bought.buttons.confirm)).toEqual({ visible: true, enabled: false })
+    // Another line clears the purchase's words.
+    expect((await press(scene, row(bought, 'post:iron'))).message).toBe('')
   })
 
   it('offers "Buy what is short" for the first facility the stock lacks the material for, and buys exactly that', async () => {

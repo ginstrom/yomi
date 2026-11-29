@@ -18,8 +18,10 @@ export default defineConfig({
           name: 'scenes',
           environment: 'jsdom',
           setupFiles: ['vitest-canvas-mock'],
-          // Each file would otherwise re-import Phaser in a fresh jsdom; the scene
-          // tests don't mutate globals, so sharing one module graph is safe.
+          // Each file would otherwise re-import Phaser in a fresh jsdom, so the files
+          // share one module graph and one set of globals. A file that patches a
+          // global restores it when done (TradingPostScene.test.ts stubs
+          // HTMLImageElement.prototype.src and restores it in afterAll).
           isolate: false,
           include: ['src/scenes/*Scene.test.ts'],
         },
