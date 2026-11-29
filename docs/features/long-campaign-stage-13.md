@@ -21,3 +21,4 @@
 | 2026-11-29 | O2: new constants in `buildings.ts`; rumours in a new `rumours.ts` | orchestrator | `tradingPost.ts` | No new import edge |
 | 2026-11-29 | O3: roll runes after burial in both the scene and the simulator | orchestrator | keep the mismatch | A caster who died must not count; the two paths agree |
 | 2026-11-29 | U1–U3: trial C's test is the mean main-hand tier of the three roles at level 10 on `long` 100 seed 1, +0.2 with no role falling; offsets that move sg7/sg10 and ring 7/9 cells are re-measured, `FOE_HP_PER_LEVEL` stops and asks; at most three trials a pushed band | user | fighter only; ask before any; five trials | Plan defaults |
+| 2026-11-29 | A measurement's stop is 5x its expected wall time (not 2x) while other worktrees run tests | orchestrator | wait for A and B to finish | Seeded runs: load moves wall time, not figures; step 01's `one` hit 2x at load 22–31 |
