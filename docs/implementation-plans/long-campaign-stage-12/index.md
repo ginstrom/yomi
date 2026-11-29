@@ -130,7 +130,7 @@ One change set, its measures run by one `yomi-measure` brief, its figures in `lo
 | 07 | [The long-campaign retune](07-long-retune.md) | `long` (100) toward 2 in 3 with C6's secondaries, the design's levers in order | 06 | opus / opus | done (`20fa487`, `e4f8b50`; Source 2 of 100, the gap explained) |
 | 08 | [The headline and the secondary measures](08-headline.md) | C6 in full: `long` 500 seeds 1 and 2, the rest; `bands.md` "Now" | 07 | sonnet / opus | done |
 | 09 | [The play script](09-play.md) | A campaign to the threat-12 ring in the game; notes on pacing, company, economy, blight, gear | 07 | opus / sonnet | done (see log; threat 12 fought day 753, lost) |
-| 10 | [Document](10-document.md) | Rules of scaling, modules, simulator, manual and screenshots, old designs, implementation notes, stages index | 08, 09 | sonnet / opus | pending |
+| 10 | [Document](10-document.md) | Rules of scaling, modules, simulator, manual and screenshots, old designs, implementation notes, stages index | 08, 09 | sonnet / opus | done (see log; commit "Stage 12 step 10: documentation") |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons.
 

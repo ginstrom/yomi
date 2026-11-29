@@ -235,6 +235,8 @@ Closing notes: the retune was done in the blight's Source encounter (`source_gua
 
 ## 8. Verification
 
+**Answered by [stage 6](long-campaign/stage-06-multiple-parties.md)** (the long campaign) for the rows written for a single party: the hall's "fourth place" and the party that "fights on smaller" now sit in a company of up to three parties with the reserves (hall levels 4 and 5 allow the second and third; `formParty`, `moveHero`, `exchange`), and a party beaten in battle is wiped (`wipeParty`) without ending the game while any party or reserve has a hero. The other rows (sight, spawns, towers, determinism) hold as written.
+
 | Scenario | Requirements |
 | --- | --- |
 | A new game shows the home valley and the Source's hex; the rest is black. Travelling reveals hexes, and the land behind the party stays as last seen while the blight changes underneath. | R8, R9 |
