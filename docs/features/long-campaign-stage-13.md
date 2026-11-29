@@ -3,7 +3,7 @@
 ## State
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups". This track holds stage 12 step 09's new-design candidates 1, 2, 3, 7 and 8 (`docs/implementation-plans/long-campaign-stage-12/log.md`, "New-design candidates"): a way past the stone wall in the home rings; gold sinks before the Market; rune drops matched to the party; healing without a healer; exploration aids.
-- Slug `long-campaign-stage-13` · Phase: implementation (moves balance; bands are the user's) · Steps 01–06 done (06 review clean at e881c06; hash d133d6de…2e80f41). After 06 the early bands are below their floors (one 214, company 216, rl10 357; long Source 0 of 100): step 07 offsets them (REST_SHARE up first). Next: step 07 (retune), engineer opus; its end is a checkpoint (bands, or a question for the user). Log labels must differ by more than case (macOS).
+- Slug `long-campaign-stage-13` · Phase: implementation (moves balance; bands are the user's) · Steps 01–06 done. Step 07 stopped after trial 1 (reverted; rl10 339) at 201941a; user chose REST_SHARE up (12, then 15). Next: step 07 engineer resumes with REST_SHARE trials; then the re-record. Hash d133d6de…2e80f41. Log labels must differ by more than case (macOS).
 - Branch: `long-campaign-stage-13` off main ef35971, in worktree `/Users/ryan/personal/yomi-stage-13` (one branch per stage). Simulator runs only in this worktree, one at a time.
 - Links: design `docs/designs/long-campaign/stage-13-economy-healing-exploration.md`; status thread (shared) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none (U1–U3 answered 2026-11-29: plan defaults).
@@ -22,3 +22,4 @@
 | 2026-11-29 | O3: roll runes after burial in both the scene and the simulator | orchestrator | keep the mismatch | A caster who died must not count; the two paths agree |
 | 2026-11-29 | U1–U3: trial C's test is the mean main-hand tier of the three roles at level 10 on `long` 100 seed 1, +0.2 with no role falling; offsets that move sg7/sg10 and ring 7/9 cells are re-measured, `FOE_HP_PER_LEVEL` stops and asks; at most three trials a pushed band | user | fighter only; ask before any; five trials | Plan defaults |
 | 2026-11-29 | A measurement's stop is 5x its expected wall time (not 2x) while other worktrees run tests | orchestrator | wait for A and B to finish | Seeded runs: load moves wall time, not figures; step 01's `one` hit 2x at load 22–31 |
+| 2026-11-30 | Step 07: REST_SHARE up (12, then 15; up to 3 trials) to lift the early scores below their floors, though days (263) are above 243 | user | accept rl10 339 with trial 1; Horror HP down; pause | Only lever shown to move rl10; trial 1 (hall from stock) pushed rl10 to 339 |
