@@ -28,7 +28,7 @@ import { modifiersFor } from '../src/inventory/modifiers.ts'
 import { maxHp, type Character } from '../src/character/character.ts'
 import { worldHealing } from '../src/character/worldCasting.ts'
 import { lootRng, rollRunes } from '../src/game/loot.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, raiseTradingPost, runePrice, salePrice, tradingPostCost } from '../src/game/tradingPost.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, raiseTradingPost, runePrice, salePrice, tradingPostCost } from '../src/game/tradingPost.ts'
 import { pouchKeys, socketsOf } from '../src/inventory/runes.ts'
 import { boardIndex, monsterStrength, seedBlight, type WorldEvent } from '../src/game/blight.ts'
 import { LOSS_LEVEL, daysToFall, type Stock } from '../src/game/territory.ts'
@@ -1206,11 +1206,13 @@ describe('the trading post and crafting in a campaign', () => {
     const trade = visitFacilities(game, game.parties[0])
     expect(game.parties[0].baggage).toEqual([])
     expect(trade.goldFromSales).toBeGreaterThan(0)
-    // Stage 13: the post's 20 silver and the workshop's 10 crystal bought (90 gold), which leaves tier 2 at grade 1 for the sword.
-    expect([game.world.tradingPost, game.world.workshop, game.world.infirmary]).toEqual([4, 3, 1])
-    expect(trade.goldOnMaterials).toBe(90)
+    // Stage 13 trial B: the post raised to tier 2 from the stock, the gear bought before any material (tier 2 at grade 3
+    // for the sword), and too little gold left to buy the post's silver or the workshop's crystal (trial A: [4, 3, 1], 90
+    // gold on materials, grade 1).
+    expect([game.world.tradingPost, game.world.workshop, game.world.infirmary]).toEqual([3, 2, 1])
+    expect(trade.goldOnMaterials).toBe(0)
     const sword = game.parties[0].members[0].equipment.mainHand!
-    expect([sword.base, sword.grade, sword.mod?.id]).toEqual(['steel_longsword', 1, 'light'])
+    expect([sword.base, sword.grade, sword.mod?.id]).toEqual(['steel_longsword', 3, 'light'])
     expect(trade.goldOnGear).toBeGreaterThan(0)
     expect(trade.crafted).toBeGreaterThan(0)
   })
@@ -1239,6 +1241,26 @@ describe('the trading post and crafting in a campaign', () => {
       // Its socket takes a rune bought there.
       expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('iron_sword@2')
       expect(trade.tierTwoBought).toBe(0)
+    })
+
+    // Stage 13 trial B: the gear before the buildings' bought materials. 100 gold would raise the workshop to 3 with its
+    // 10 crystal bought (90 gold); the steel sword (grade 2, 75 gold) comes first, and the workshop waits.
+    it('buys tier 2 before buying a building\'s materials, once the post sells tier 2 (trial B)', () => {
+      const game = shopping(TIER_TWO_LEVEL, 100)
+      game.world.workshop = 2
+      const trade = visitFacilities(game, game.parties[0])
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toMatch(/^steel_longsword/)
+      expect(game.world.workshop).toBe(2)
+      expect(trade.goldOnMaterials).toBe(0)
+    })
+
+    // Stage 13 trial B: below tier 2 the post is still raised first, its copper bought (80 gold and 15 copper, 125).
+    it('raises the post to tier 2 with its materials bought before the gear (trial B)', () => {
+      const game = shopping(TIER_TWO_LEVEL - 1, 200)
+      const trade = visitFacilities(game, game.parties[0])
+      expect(game.world.tradingPost).toBe(TIER_TWO_LEVEL)
+      expect(trade.goldOnMaterials).toBe(45)
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toMatch(/^steel_longsword/)
     })
 
     // Stage 13: a post at its top, as 500 gold would raise a level 4 post to 5 first, its silver and stone bought.

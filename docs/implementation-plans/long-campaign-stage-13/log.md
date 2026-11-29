@@ -11,6 +11,7 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | 03 | identical to start | 23 of 50, 285 days (#493, 107 s at load about 30) |
 | 04 (a) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0` | trial A at `09711f4`, moved (not a reference): 24 of 50, 290 days (#561, 16 s) |
 | 04 (b) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0`, identical to (a) | `TIER_TWO_LEVEL` 3 at `d0e333d` (#568, 23 s): no early 50-campaign post reaches 3 |
+| 04 B | `63b7967b95db5f729caa531e8a184fbeaba754f23a68e2516673114becdf26d3` | trial B on (b) (#571, 16 s): 25 of 50, moved (not a reference) |
 
 ## Step 01: the baseline and the record fields
 
@@ -79,3 +80,22 @@ C6 readings, `long` (100): post 3.2, workshop 1.8, infirmary 1.4; `Kit at 10` (2
 **Trial B's trigger holds:** gold on gear (525) is above step 01's 200, but the `Kit at 10` mean (1.07) is not above step 01's (1.07).
 
 Wall times (load averages 12 falling to 2; another worktree's browser run at the start): `one` 304 s, `company` 214 s, `rl10` 468 s, `long` 76 s; all rc 0, within 5x (and all but `one` within 2x). Logs: `logs/s13-04b-*.txt`, `logs/s13-04b-times.txt`.
+
+### Trial B: the post to tier 2 first, the other buildings' buying after the gear (kept)
+
+Change set: in (5) the post is raised with buying only up to `TIER_TWO_LEVEL`, then the post, workshop, infirmary and Lodge from the stock alone; a new step 7b after the gear raises the four again with buying. Tests: "buys tier 2 before buying a building's materials, once the post sells tier 2 (trial B)" (red under A), "raises the post to tier 2 with its materials bought before the gear (trial B)", and the home-visit test's figures moved to B's ([3, 2, 1], 0 on materials, steel grade 3; trial A's in its comment). Simulator tests #570, `npm test` #572 (3120 passed, the guard skipped, the policy snapshot green). 50-campaign hash `63b7967b…df26d3` (#571): 25 of 50.
+
+**Kept:** `long`'s `Kit at 10` mean is 1.23, above (b)'s 1.07 (the keep rule).
+
+| Measure | Figure | Band | In band | Step 01 | Change from (b) |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 238; 296 days, 20.1 battles, 1.2 dead | 215 to 250 | yes | 220 | +1 |
+| `company` (500) | 233; 297 days, 1.2 dead | 220 to 260 | yes | 220 | +2 |
+| `rl10` (500) | 370; 511 days, 36.6 battles, 1.6 dead | 370 to 420 | yes, on its floor | 360 | +5 |
+| `long` (100) | Source 1; 918 days; 2 out of days | report | n/a | 2, 710 | 0, +156 days |
+
+`Trade:` line: `one` and `company` 0.42 contacted, 0.00 routes; `rl10` 0.64 contacted, 0.14 routes; `long` 0.94 contacted, 0.59 routes. No `out of days` in the early runs; `long` has 2 of 100 (none in (a) or (b)), not an early run, so no stop rule, but a reading for the reviewer.
+
+C6 readings, `long` (100): post 3.3, workshop 1.8, infirmary 1.4; `Kit at 10` (34 campaigns) fighter 1.2, archer 1.4, mage 1.1, mean 1.23 ((b) 1.07), runes worn 0.3, 0.4, 0.1 (forge-ready 1 of 34); tier-2 bought 8.2 ((b) 6.3); gold on gear 717 (525), forging 846 (182), sales 1325; `goldOnMaterials` 61 (97); `goldAtEnd` 142 (152); camp days 56.8 (49.8; 612.6 hit points healed); `mindRunesUncast` 0.1; Source 1 of 100. `Kit at 15` (5 campaigns): fighter 3.0, archer 2.0, mage 1.7. `rl10` `Kit at 10` (383 campaigns): fighter 1.0, archer 1.1, mage 1.0, 0.0 runes; tier-2 bought 0.8, post 2.5, materials 33, `goldAtEnd` 99.
+
+Wall times (load averages 1.4 to 3; unloaded): `one` 170 s, `company` 190 s, `rl10` 381 s, `long` 116 s; all rc 0, within 2x. Logs: `logs/s13-04B-*.txt`, `logs/s13-04B-times.txt`.

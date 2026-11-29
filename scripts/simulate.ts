@@ -93,7 +93,7 @@ import {
   type OrderRequest,
 } from '../src/game/company.ts'
 import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -1296,21 +1296,24 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 /**
  * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
  * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
- * vanguard, the forge errand (`forgeErrand`). From stage 13 (trial A) every building of 1, 5 and 8 is raised as far as
- * the gold allows, buying at the post the home materials the stock lacks (`buyAndRaise`, `purchasable`):
+ * vanguard, the forge errand (`forgeErrand`). From stage 13 the buildings buy at the post the home materials the stock lacks (`buyAndRaise`,
+ * `purchasable`): those of 1 and 8 (trial A), the post up to `TIER_TWO_LEVEL` in 5, and the rest in 7b (trial B):
  * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
  * 2. guards formed where the hall allows them (`formGuard`);
  * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post, the workshop and the infirmary raised as the gold allows, their materials bought where short;
- *    routes opened to the contacted partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`), the same way;
+ * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; then the post, the workshop and the
+ *    infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
+ *    Lodge raised (to `lodgeCap`) from the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
  *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
  *    can, else sold with it);
+ * 7b. the post, the workshop, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
+ *    where short (stage 13 trial B: the gear first);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
  *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
  *    bought where short.
@@ -1346,16 +1349,18 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     while (upgradeWorkshop(game, party) === null);
     forge()
   }
-  // Stage 13 trial A: each building as far as the gold allows, the post's materials bought where the stock is short.
-  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
-  while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
-  while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
+  // Stage 13 trial B: the post raised to tier 2 (`TIER_TWO_LEVEL`), its materials bought where short; the rest from the
+  // stock alone here, and with buying in 7b, after the gear.
+  while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
+  while (raiseTradingPost(game, party) === null);
+  while (upgradeWorkshop(game, party) === null);
+  while (raiseInfirmary(game, party) === null);
   // Routes to the contacted partners, the shortest road first; each opened changes the stock and the slots left.
   for (const id of routeChoices(game, party)) {
     if (openRouteRefusal(game, party, id) === null) trade.events.push(openRoute(game, party, id))
   }
   // Last of the buildings for the gold; to 2, and to 3 (its roads) once a route is open.
-  while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
+  while (game.world.lodge < lodgeCap(world) && raiseLodge(game, party) === null);
   // Tiers 3 to 5 before the post's tiers 1 and 2, by role (decision 12: from tier 3 only); here for a workshop that reached level 4 above.
   forge()
   for (const [member, hero] of party.members.entries()) {
@@ -1387,6 +1392,11 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
       trade.goldOnRunes += wear(game, party, member, slot, bought)
     }
   }
+  // 7b (stage 13 trial B): what the gold leaves after the gear raises the buildings, their materials bought where short.
+  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
+  while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
+  while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
+  while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
   // What was replaced is sold before the tempering, the runes and the crafts, which the gold may pay for.
   sellAll()
   trade.goldOnForging += temperGear(game, party)
