@@ -13,7 +13,7 @@ Four small play-UI fixes from a played campaign: a bigger recruit pool that neve
 | 03 | [Hall scene](03-hall-scene.md) | The recruit view shows up to 5 faces and a Random recruit button; `BattleScene` calls `recordFallen` (R1, R2, R4) | 02 | done | 1e8a6ab |
 | 04 | [The "+" message](04-plus-message.md) | The prompt is said once per gain of points (R3) | 01 (same file, `WorldScene.ts`) | done | dd4c1bb |
 | 05 | [Death chance on the button](05-forecast-label.md) | `forecastLabel` carries "a hero dies N%" (R6) | 04 (same file) | done | 1ea3337 |
-| 06 | [Docs and manual](06-docs-manual.md) | Reference, CLAUDE.md lines, manual text and retaken screenshots | 01 to 05 | pending | |
+| 06 | [Docs and manual](06-docs-manual.md) | Reference, CLAUDE.md lines, manual text and retaken screenshots | 01 to 05 | done | (this commit) |
 
 ## Tiers (recommended; the reviewer at least matches the engineer)
 

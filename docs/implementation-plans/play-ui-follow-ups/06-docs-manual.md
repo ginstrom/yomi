@@ -28,3 +28,11 @@ Bring every document in line with steps 01 to 05, and retake the affected manual
 
 ## Execution record
 
+
+Engineer (sonnet).
+
+- Manual (`docs/manual/README.md`): the walk-away line (~120) and the lair section's "click a hex to walk away" now name the "Scout or wait first" refusal; the lair Auto-resolve bullet and the Battle chapter's estimate paragraph carry the death clause ("Auto-resolve (win 90%, a hero dies 25%)", "Auto (90%, dies 25%)"; no death seen adds nothing; an estimate that can miss a rare death); the "+" paragraph says the map prompt is said once per gain; the recruit paragraph says up to 5 of 8, the fallen not offered again while another is left, and Random recruit.
+- Reference: `docs/reference/game.md` (the `travelRefusal` reason, `randomRecruit`'s seed `world.turn * 977 + company size`; pool, `fallen` and SAVE_VERSION 37 were already there from steps 02/03); `docs/reference/scenes.md` (the battle label with the death clause, `setAutoLabel` widening and `layout()`). No CLAUDE.md line was wrong (searched `availablePrerolls`, `PREROLLS`, pre-roll, `forecastLabel`, `advanceMessage`); the caps test ran in `npm test`.
+- `docs/designs/play-ui-follow-ups.md`: `world.day` corrected to `world.turn` (step 02's note).
+- Not done, on purpose: aligning the home, garrison, meet and exchange refusals ("must first answer the monsters it faces") with "Scout or wait first". It changes five test expectations in `company.test.ts` and no outcome; left as an optional follow-up (recommend skipping: those texts are accurate).
+- Screenshots: `npm run manual:screenshots` (runlog #528, 12 passed) rewrote 27 images; only four changed in content and are committed: `guild-hall-recruit` (five faces Garrick, Durgan, Maren, Sable, Kord and the Create new / Random recruit / Back row), `battle-bandits` ("Auto (<5%, dies >95%)"), `battle-dragon` (same label, buttons re-spaced by width), `battle-salamander` ("Auto (25%, dies 95%)"). The rest (including `world-confront`, `battle-start`, `battle-attack`: labels unchanged) were animation noise and reverted. Each committed image was viewed.
