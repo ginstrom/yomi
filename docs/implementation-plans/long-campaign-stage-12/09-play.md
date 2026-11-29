@@ -137,7 +137,7 @@ Stop the dev server and any Chromium you started. Check the port is free and no 
 **Deviations.**
 - (1) The first pass's exploration rule wasted days 271–485 sweeping the north and west of rings 1–3. I reloaded the game's own day-271 autosave and replayed from there. This is recorded under the fast-forwards, and the first pass is kept in the scratchpad.
 - (2) The threat-12 battle was fought at a forecast under 5%, to meet the step's requirement.
-- (3) Driver limits: no watchtowers, one home visit (day 298), no partner contacted. They weaken the blight and trade answers, and the notes say so.
+- (3) Driver limits: no watchtowers, two home visits only (days 126 and 298), no partner contacted. They weaken the blight and trade answers, and the notes say so.
 - No debug command was used.
 
 **Checks.**
@@ -148,3 +148,10 @@ Stop the dev server and any Chromium you started. Check the port is free and no 
 - `npm test`: exit 0, 109 files, 3076 tests passed (runlog, label `s12-09 engineer`).
 
 **For step 10.** The notes are in `log.md`, "Step 09". No screenshot is proposed for the manual. The scratchpad shots are of a lost battle and its forecast.
+
+**Review round 1** (opus reviewer, `npm test` #336; spot-checks against `play.log` matched). Verdict: clean. It asked for three record fixes, all made in the close-out commit:
+- (1) The home visits were two (days 126 and 298), not one. Fixed here (Deviations (3)) and in `log.md`'s company and driver-limits lines.
+- (2) The 172 gold from selling and the 1,046 of 3,645 hexes figure are not in `play.log`. Their sources are now cited: the scratchpad's `notes.md` (the sell helper's output) and `report.ts`'s output on day 684.
+- (3) The first Hawkeye Bow came from the Troll Lair on day 360 and the second on day 407. "85 hexes" is now marked as the straight-line distance.
+
+Docs test after the fixes: `scripts/claudeMd.test.ts`, runlog #337, 17 tests passed.
