@@ -647,7 +647,7 @@ describe('auto-resolve on the battle screen', () => {
     await game.enterBattle()
     const ready = await game.waitFor('Battle', (b) => b.forecast !== null)
     expect(ready.forecast!.samples).toBe(FORECAST_SAMPLES)
-    expect(ready.autoLabel).toMatch(/^Auto \((>95%|<5%|\d+%)\)$/)
+    expect(ready.autoLabel).toMatch(/^Auto \((>95%|<5%|\d+%)(, dies (>95%|\d+%))?\)$/)
     expect(ready.autoLabel).toBe(forecastLabel(ready.forecast, true))
 
     // Hovering Auto puts the whole estimate in the hint; moving off brings the turn's hint back.
@@ -675,7 +675,7 @@ describe('auto-resolve on the battle screen', () => {
     expect(playing.autoLabel).toBe('Auto (…)')
     const moved = await game.awaitTurn()
     expect(moved.log.length).toBeGreaterThan(ready.log.length)
-    expect((await game.waitFor('Battle', (b) => b.forecast !== null)).autoLabel).toMatch(/^Auto \((>95%|<5%|\d+%)\)$/)
+    expect((await game.waitFor('Battle', (b) => b.forecast !== null)).autoLabel).toMatch(/^Auto \((>95%|<5%|\d+%)(, dies (>95%|\d+%))?\)$/)
 
     // While the enemy plays there is none.
     await game.click(moved.buttons.endTurn)

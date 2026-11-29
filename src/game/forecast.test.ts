@@ -320,11 +320,21 @@ describe('words', () => {
   })
 
   it('forecastLabel, short and long', () => {
-    expect(forecastLabel(f(36, 6), true)).toBe('Auto (90%)')
+    expect(forecastLabel(f(36, 0), true)).toBe('Auto (90%)')
     expect(forecastLabel(null, true)).toBe('Auto (…)')
-    expect(forecastLabel(f(36, 6), false)).toBe('Auto-resolve (win 90%)')
+    expect(forecastLabel(f(36, 0), false)).toBe('Auto-resolve (win 90%)')
     expect(forecastLabel(null, false)).toBe('Auto-resolve (…)')
     expect(forecastLabel(f(40, 0), false)).toBe('Auto-resolve (win >95%)')
+  })
+
+  it('forecastLabel adds the death chance only when a trial saw a death', () => {
+    expect(forecastLabel(f(36, 10), false)).toBe('Auto-resolve (win 90%, a hero dies 25%)')
+    expect(forecastLabel(f(36, 10), true)).toBe('Auto (90%, dies 25%)')
+    expect(forecastLabel(f(2, 40), false)).toBe('Auto-resolve (win 5%, a hero dies >95%)')
+    expect(forecastLabel(f(2, 40), true)).toBe('Auto (5%, dies >95%)')
+    expect(forecastLabel(f(0, 1), false)).toBe('Auto-resolve (win <5%, a hero dies 5%)')
+    expect(forecastLabel(f(36, 0), true)).toBe('Auto (90%)')
+    expect(forecastLabel(null, true)).toBe('Auto (…)')
   })
 
   it('forecastHint', () => {

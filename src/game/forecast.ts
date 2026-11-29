@@ -158,11 +158,18 @@ export function forecastFigure(share: number | null, of: number): string {
   return `${Math.min(95, Math.max(5, percent))}%`
 }
 
-/** short: "Auto (90%)" / "Auto (…)"; long: "Auto-resolve (win 90%)" / "Auto-resolve (…)". */
+/**
+ * short: "Auto (90%)" / "Auto (…)"; long: "Auto-resolve (win 90%)" / "Auto-resolve (…)".
+ * When a trial saw a hero fall the death chance follows: "Auto (90%, dies 25%)",
+ * "Auto-resolve (win 90%, a hero dies 25%)". The label is an estimate: a death
+ * no trial saw cannot show, so no figure never promises safety.
+ */
 export function forecastLabel(forecast: Forecast | null, short: boolean): string {
   const figure = forecastFigure(forecast?.wins ?? null, forecast?.samples ?? 0)
-  if (short) return `Auto (${figure})`
-  return forecast ? `Auto-resolve (win ${figure})` : `Auto-resolve (${figure})`
+  const dies = forecast && forecast.heroLost > 0 ? forecastFigure(forecast.heroLost, forecast.samples) : null
+  if (short) return dies ? `Auto (${figure}, dies ${dies})` : `Auto (${figure})`
+  if (!forecast) return `Auto-resolve (${figure})`
+  return dies ? `Auto-resolve (win ${figure}, a hero dies ${dies})` : `Auto-resolve (win ${figure})`
 }
 
 /** The hint line; "Estimating how auto-resolve would go…" for null. */

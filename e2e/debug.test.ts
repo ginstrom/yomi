@@ -103,6 +103,24 @@ describe('the debug console', () => {
     expect(after.world.blight).toEqual(before.world.blight)
   })
 
+  it('puts the death chance on the Auto button of a deadly battle, and the button fits at the least window size (R6)', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    await game.newGame()
+    await game.press('Shift+Backquote')
+    await command(game, 'fight source_guardians 5')
+    await game.waitForScenes(['Battle'])
+    await game.press('Escape')
+    const ready = await game.waitFor('Battle', (b) => b.playerControl && b.forecast !== null)
+    expect(ready.forecast!.heroLost).toBeGreaterThan(0)
+    expect(ready.autoLabel).toMatch(/^Auto \(.+, dies (>95%|\d+%)\)$/)
+    // The row holds: Auto is wide enough for its label, clear of End Turn, and inside the window.
+    const { auto, endTurn } = ready.buttons
+    expect(auto.width!).toBeGreaterThanOrEqual(ready.autoLabel.length * 10)
+    expect(auto.x - auto.width! / 2).toBeGreaterThanOrEqual(endTurn.x + endTurn.width! / 2)
+    expect(auto.x + auto.width! / 2).toBeLessThanOrEqual(840)
+  })
+
   it('shows a foe with abilities its ability list on hover, and nothing over a hero, through the foe\'s turn', async () => {
     const game = await games.open()
     await game.newGame()

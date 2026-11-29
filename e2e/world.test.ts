@@ -416,7 +416,7 @@ describe('the world map', () => {
   })
 
   describe('the auto-resolve estimate', () => {
-    const FIGURE = /^Auto-resolve \(win (>95%|<5%|\d{1,2}%)\)$/
+    const FIGURE = /^Auto-resolve \(win (>95%|<5%|\d{1,2}%)(, a hero dies (>95%|\d{1,2}%))?\)$/
 
     it('labels Auto-resolve with its estimate and tells the whole of it on hover (A9)', async () => {
       const game = await games.open()

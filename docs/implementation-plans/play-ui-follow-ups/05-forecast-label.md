@@ -30,8 +30,16 @@ The Auto-resolve button's label carries the chance a hero dies whenever the esti
 
 ## Completion criteria
 
-- [ ] Label shows the death figure only when seen; widths fit in world and battle.
-- [ ] Gate green; commit "Play UI follow-ups step 05: death chance on auto-resolve"; hash in the index.
+- [x] Label shows the death figure only when seen; widths fit in world and battle.
+- [x] Gate green; commit "Play UI follow-ups step 05: death chance on auto-resolve"; hash in the index.
 
 ## Execution record
 
+
+**Done.** `forecastLabel` adds the death figure when `heroLost > 0` ("Auto-resolve (win 90%, a hero dies 25%)", "Auto (90%, dies 25%)"); a comment notes it is an estimate. With a death seen the minimum figure is "5%" (one death in 40 rounds up), so a "<5%" death figure never shows; ">95%" does.
+
+Width check: the battle button was a fixed 140 px, which "Auto (90%, dies 25%)" (20 letters, about 192 px at 16px monospace) overflows. Deviation (within the step): `BattleScene.setAutoLabel` widens the Auto button to `max(140, letters x 10 + 20)` and `layout()` places the four buttons by width with a 20 px gap (identical to the old 160 px spacing at 140 px). Widest row (long label, `>95%` both) is about 690 px of the 760 px right of the party column at 840x560. The world row already re-lays itself (`setAutoLabel` there), unchanged.
+
+Tests: `forecast.test.ts` (labels with/without deaths, long/short, null, `>95%`, `<5%` win); the old label test now uses `heroLost` 0. `e2e/debug.test.ts` "puts the death chance on the Auto button of a deadly battle" (`fight source_guardians 5` at 840x560: label has "dies", button wide enough, clear of End Turn, inside the window). The label regexes in `e2e/battle.test.ts` and `e2e/world.test.ts` allow the death clause (a default fight may show one).
+
+Gates: runlog #480 `npm test` (5 load timeouts only; #476 earlier 10 incl. one stale label assertion, fixed), #482 the five timed-out files rerun with `--testTimeout=120000`: 418 passed; #485 build ok; #488 browser debug+battle+world 105 passed, 1 failed (world "last yield line ... another game", the stopVoice `volume` race), #500 same race again alone, #501 passed alone (baseline #496/#499 also passed). Refactor guard unchanged (simulate.test.ts passed in #482). No simulator runs.
