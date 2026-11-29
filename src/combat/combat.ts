@@ -400,11 +400,12 @@ export const GOBLIN_SHAMAN_STATS: CombatantStats = {
  * What guards the blight's Source: a hulk of corrupted flesh that tears with
  * its claws, through some of any armour, and breathes the blight out as
  * Death Cloud and Bane. Fought only at the top threat, so its level 1 block
- * is a sketch for `foeAtLevel` to raise.
+ * is a sketch for `foeAtLevel` to raise. Its hit points are the near-home
+ * Source's lever: 63 (skill trees step 25), 66 from stage 12 step 06.
  */
 export const BLIGHT_HORROR_STATS: CombatantStats = {
   name: 'Blight Horror',
-  maxHp: 63,
+  maxHp: 66,
   ac: 15,
   toHit: 70,
   critChance: 5,
@@ -753,7 +754,7 @@ export const YOUNG_DRAGON_STATS: CombatantStats = {
   resistance: 4,
   toHit: 100,
   critChance: 5,
-  armorPierce: 10,
+  armorPierce: 14,
   damage: { count: 1, sides: 8, bonus: 3 },
   weapon: 'Claws',
   attackApCost: 4,
@@ -904,17 +905,26 @@ const FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> =
 ]
 
 /**
- * The same fighter in gear §5.8's expected kit at the low end of each range (long-campaign stage 11, decision 5):
+ * The same fighter in gear §5.8's expected kit (long-campaign stage 11, decision 5; stage 12, S12-R1):
  * [level, hero hit, hit points, mean damage a turn] of the ready-made fighter raised to each level and dressed by
- * `expectedGear(fighter, level, 0)` (`scripts/simulate.ts`), read from `deriveCombatStats`: its chance to hit,
- * its hit points, and its attacks a turn times the mean of its damage roll and on-hit damage. Measured
- * 2026-11-26 by `kittedFighterRow`; a test in `scripts/simulate.test.ts` recomputes the rows and must match.
- * Stage 12's measurement replaces it.
+ * `expectedGear(fighter, level, 0)` (`scripts/simulate.ts`, measured from `expectedKit`), read from
+ * `deriveCombatStats`: its chance to hit, its hit points, and its attacks a turn times the mean of its damage roll
+ * and on-hit damage. Rows at both ends of each of `expectedKit`'s tiers (1-4, 5-8, 9-12, 13-16, 17-20), and at 10
+ * and 15, so the interpolation never crosses a change of tier. Measured 2026-11-28 by `kittedFighterRow`; a test in
+ * `scripts/simulate.test.ts` recomputes the rows and must match.
  */
 export const KITTED_FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> = [
+  [1, 65, 35, 11.5],
+  [4, 81, 53, 11.5],
   [5, 83, 59, 15.5],
+  [8, 89, 77, 15.5],
+  [9, 96, 83, 18.5],
   [10, 98, 89, 18.5],
+  [12, 102, 101, 18.5],
+  [13, 104, 107, 21.5],
   [15, 105, 119, 21.5],
+  [16, 105, 125, 21.5],
+  [17, 115, 131, 28.5],
   [20, 115, 149, 28.5],
 ]
 
@@ -944,9 +954,10 @@ export interface FoeYardstick {
  * hit of 80 to 100, hit points 3 to 6 of the fighter's blows, and a turn's
  * damage a sixth to a tenth of the fighter's hit points. A yardstick for
  * a new kind, not a rule: a kind outside it should say why. `kit` picks the
- * fighter: `'bare'`, in its starting gear (`FIGHTER_GROWTH`), which today's
- * kinds are held to; `'expected'`, in the expected kit (`KITTED_FIGHTER_GROWTH`),
- * which the kinds of long-campaign stage 11 are held to until stage 12 measures again.
+ * fighter: `'expected'`, in the expected kit (`KITTED_FIGHTER_GROWTH`), which
+ * every kind is held to at its native level (long-campaign stage 12, S12-R1);
+ * `'bare'`, in its starting gear (`FIGHTER_GROWTH`), kept as the reference for
+ * the bare fighter's table and its tests.
  */
 export function foeYardstick(level: number, kit: 'bare' | 'expected' = 'bare'): FoeYardstick {
   const table = kit === 'expected' ? KITTED_FIGHTER_GROWTH : FIGHTER_GROWTH

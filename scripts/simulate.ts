@@ -92,6 +92,7 @@ import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Mater
 import {
   ENCAMPMENT_ID,
   PARTNERS,
+  SOURCE_THREAT,
   clearLocation,
   earlyHex,
   encampment,
@@ -549,6 +550,11 @@ export interface CampaignRecord {
   vanguardWalkHomeDays: number
   /** Battles fought by guards. */
   guardBattles: number
+  /**
+   * The vanguard's lowest level (before the fight's experience) the first time it fought the Source at a threat
+   * above `NEAR_SOURCE`'s 5; absent if it never did, so a `--near-source` record has no such key (stage 12, C3).
+   */
+  sourceLowestLevel?: number
 }
 
 /** A party's part in the company: the vanguard marches on the nests and the Source, a guard keeps the land near home. */
@@ -907,21 +913,48 @@ export function kittedFighterRow(level: number): [number, number, number, number
  * counting 0): a family switch, such as the fighter's longsword and war hammer
  * as the lead foe's resistance crosses `HAMMER_RESISTANCE` between visits,
  * waits for the next tier, so the weapon never flips back and forth.
+ * `anywhere` judges an option by the stock alone, as if the party stood at
+ * the workshop (for the forge errand, away from home).
  */
-export function forgeChoice(game: GameState, party: Expedition, member: number, slot: EquipmentSlot, leadResistance: number): ForgeOption | null {
+export function forgeChoice(game: GameState, party: Expedition, member: number, slot: EquipmentSlot, leadResistance: number, anywhere = false): ForgeOption | null {
   const hero = party.members[member]
   const worn = hero.equipment[slot]
   // A two-handed weapon leaves no hand for a shield.
   if (slot === 'offHand' && hero.equipment.mainHand?.stats?.twoHanded) return null
   let best: ForgeOption | null = null
   for (const option of forgeOptions(game, party, slot)) {
-    if (option.refusal !== null || !wantsFamily(hero, slot, option.family, option.item.stats ?? {}, leadResistance)) continue
+    const usable = anywhere ? canAfford(game.world.stock, option.cost) : option.refusal === null
+    if (!usable || !wantsFamily(hero, slot, option.family, option.item.stats ?? {}, leadResistance)) continue
     const better = !best || option.tier > best.tier || (option.tier === best.tier && armourScore(option.item.stats ?? {}) > armourScore(best.item.stats ?? {}))
     if (better) best = option
   }
   if (!best) return null
   const wornTier = (worn && baseItem(worn) && worn.tier) || 0
   return best.tier > wornTier ? best : null
+}
+
+/**
+ * Whether the careful party should go home to forge (stage 12 step 04): the
+ * workshop forges (level `FORGE_LEVEL[3]`, 4, or more) and the stock pays,
+ * together, for every member's next main hand that `forgeChoice` would forge
+ * (one of a higher tier than worn), at least one. Never below a level 4
+ * workshop, which the early campaign (`--near-source`) never reaches. The
+ * visit raises the workshop before it forges (`visitFacilities` item 4), which
+ * can spend the gold this priced, so the walk home may forge nothing. Kept so
+ * (step 05): the raise needs the next tier's metal and opens that tier to the
+ * forge, and in the long run a level 4 workshop is rarely reached at all.
+ */
+export function forgeErrand(game: GameState, party: Expedition, leadResistance: number): boolean {
+  if (game.world.workshop < FORGE_LEVEL[3]) return false
+  const cost: Stock = {}
+  let any = false
+  for (const member of party.members.keys()) {
+    const choice = forgeChoice(game, party, member, 'mainHand', leadResistance, true)
+    if (!choice) continue
+    any = true
+    for (const [material, amount] of Object.entries(choice.cost)) cost[material as Material] = (cost[material as Material] ?? 0) + (amount ?? 0)
+  }
+  return any && canAfford(game.world.stock, cost)
 }
 
 /**
@@ -1196,18 +1229,26 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 ])
 
 /**
- * At the encampment, after the guild hall: sells the baggage (the careful
- * party fights without loot, so all of it is surplus) and the materials
- * beyond `materialNeeds` (never those of `NEVER_SOLD`); raises the trading post, the workshop and the
- * infirmary as the stock allows; opens routes to the contacted partners
- * (`routeChoices`); raises the Builders' Lodge (to `lodgeCap`); forges, from a
- * level 4 workshop, the families of each member's role at tiers 3 to 5 (`forgeGear`);
- * buys each member the best grade it can of its weapon, shield and armour of
- * tiers 1 and 2 (the dearest of the worn family the post sells), the old one sold (its runes taken out first
- * where the workshop can, else sold with it); tempers the tier-3+ gear (`temperGear`);
- * fuses, buys and embeds runes (`runecraftGear`); crafts the best it can on
- * the gear (`craftGear`); and raises the shrine with what is left.
- * `target` is the party's next target, read for the fighter's war hammer.
+ * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
+ * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
+ * vanguard, the forge errand (`forgeErrand`):
+ * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
+ * 2. guards formed where the hall allows them (`formGuard`);
+ * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
+ *    `materialNeeds` (never those of `NEVER_SOLD`);
+ * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
+ *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
+ * 5. the trading post, the workshop and the infirmary raised as the stock allows; routes opened to the contacted
+ *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
+ * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
+ *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
+ * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
+ *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
+ *    can, else sold with it);
+ * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
+ *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left.
+ * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
+ * the order is the one stages 4 to 11 measured. `target` is the party's next target, read for the fighter's war hammer.
  */
 export function visitFacilities(game: GameState, party: Expedition, parties = 1, target: () => MonsterLocation | null = () => nextTarget(game.world, party)): Trade {
   const { world } = game
@@ -1228,6 +1269,16 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     const lots = surplus - (surplus % 2)
     if (material !== 'gold' && !NEVER_SOLD.has(material) && lots >= 2 && sellMaterial(game, party, material, lots) === null) trade.goldFromSales += lots / 2
   }
+  // From a workshop that forges, the forge before the other buildings: the workshop raised as far as the stock allows, then tiers 3 to 5.
+  const forge = () => {
+    const forged = forgeGear(game, party, () => leadFoeResistance(party, target()))
+    trade.goldOnForging += forged.gold
+    trade.goldOnRunes += forged.runeGold
+  }
+  if (world.workshop >= FORGE_LEVEL[3]) {
+    while (upgradeWorkshop(game, party) === null);
+    forge()
+  }
   while (raiseTradingPost(game, party) === null);
   while (upgradeWorkshop(game, party) === null);
   while (raiseInfirmary(game, party) === null);
@@ -1237,10 +1288,8 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   }
   // Last of the buildings for the gold; to 2, and to 3 (its roads) once a route is open.
   while (game.world.lodge < lodgeCap(world) && raiseLodge(game, party) === null);
-  // Tiers 3 to 5 at the workshop first, by role (decision 12: from tier 3 only).
-  const forged = forgeGear(game, party, () => leadFoeResistance(party, target()))
-  trade.goldOnForging += forged.gold
-  trade.goldOnRunes += forged.runeGold
+  // Tiers 3 to 5 before the post's tiers 1 and 2, by role (decision 12: from tier 3 only); here for a workshop that reached level 4 above.
+  forge()
   for (const [member, hero] of party.members.entries()) {
     for (const slot of GEAR_SLOTS) {
       const worn = hero.equipment[slot]
@@ -1250,11 +1299,17 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
       // The post sells tiers 1 and 2 only: a forged item has no price there, and nothing it sells is better.
       const wornPrice = buyPrice(craftedItem(base, worn.grade ?? 1))
       if (wornPrice === null) continue
-      // The dearest item of the family the post sells that costs more than the worn one (modifier aside); a tie goes to the later, the higher tier or grade.
+      // The highest tier of the family the post sells, at least the worn one's, then its dearest grade, costing more than
+      // the worn one where the tier is the same (modifier aside); a tie goes to the later. Stage 12 step 06: before, the
+      // dearest won, and tier 1 grade 3 (8 times the price) outpriced tier 2 at grades 1 and 2 (2.5 and 7.5).
+      const wornTier = base.tier ?? 1
       let bought: Item | undefined
       for (const candidate of wares(world, { family: worn.family })) {
         const price = buyPrice(candidate)!
-        if (price > wornPrice && price <= gold() && (!bought || price >= buyPrice(bought)!)) bought = candidate
+        const tier = candidate.tier ?? 1
+        const better = tier > wornTier || (tier === wornTier && price > wornPrice)
+        const beats = !bought || tier > (bought.tier ?? 1) || (tier === (bought.tier ?? 1) && price >= buyPrice(bought)!)
+        if (better && price <= gold() && beats) bought = candidate
       }
       if (!bought || buy(game, party, bought.id) !== null) continue
       trade.goldOnGear += buyPrice(bought)!
@@ -1379,8 +1434,9 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
  * Where a careful party goes next. First the nest pushing hardest on the held
  * site nearest to falling, if the party is up to its threat; then the nearest
  * nest raiding an open route (`routeRaiders`) that it is up to; then the
- * nearest nest it is up to (a threat no higher than its lowest level), or the
- * nearest of all if none; and the Source once every member has `readyLevel`
+ * nearest nest it is up to (a threat no higher than its lowest level); if none,
+ * with the Source far (above `NEAR_SOURCE`'s threat) the nearest of the lowest
+ * threat left (stage 12 step 07), with it near the nearest of all; and the Source once every member has `readyLevel`
  * (`SOURCE_READY_LEVEL` unless told otherwise) or nothing else is left.
  */
 export function nextTarget(world: WorldState, party: Expedition, readyLevel = SOURCE_READY_LEVEL, taken: ReadonlySet<string> = new Set()): MonsterLocation | null {
@@ -1405,7 +1461,11 @@ export function nextTarget(world: WorldState, party: Expedition, readyLevel = SO
   const near = (a: MonsterLocation, b: MonsterLocation) => (hexDistance(party.position, b.position) < hexDistance(party.position, a.position) ? b : a)
   const raiding = routeRaiders(world).filter((l) => upTo.includes(l))
   if (raiding.length > 0) return raiding.reduce(near)
-  const pool = upTo.length > 0 ? upTo : nests
+  // None at its level: with the Source far (above `NEAR_SOURCE`'s threat), the lowest threat left, so a party of
+  // recruits clears ring 7 before ring 9 (stage 12 step 07); with it near, the nearest, as before.
+  const far = source !== null && source.threat > NEAR_SOURCE.threat
+  const lowest = Math.min(...nests.map((l) => l.threat))
+  const pool = upTo.length > 0 ? upTo : far ? nests.filter((l) => l.threat === lowest) : nests
   if (pool.length === 0) return null
   return pool.reduce(near)
 }
@@ -1608,9 +1668,17 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
           walk(plan, 'target', facing.position)
           continue
         }
+        // A guard walking to meet the vanguard: the vanguard walks to meet it too (stage 12 step 06; the guard's walk
+        // alone left promotions at about 0 in the long campaign).
+        const meeting = game.parties.find((p) => p !== party && p.order.kind === 'meet' && p.order.party === party.id && !hexEquals(p.position, party.position))
+        if (meeting && !plan.skipReinforce) return { kind: 'order', order: { kind: 'meet', party: meeting.id } }
         const home = world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position
         const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard')
-        if (hallErrand(game, party, args.parties, guarded) && !hexEquals(party.position, home)) walk(plan, 'home', home)
+        // The workshop check repeats forgeErrand's own, so nextTarget is not walked on every decide below level 4.
+        const errand = () =>
+          hallErrand(game, party, args.parties, guarded) ||
+          (world.workshop >= FORGE_LEVEL[3] && forgeErrand(game, party, leadFoeResistance(party, nextTarget(world, party, args.readyLevel, takenTargets(run, party)))))
+        if (!hexEquals(party.position, home) && errand()) walk(plan, 'home', home)
         else plan.phase = 'hall'
         continue
       }
@@ -2032,6 +2100,9 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
     partyLevels: members.map((member) => member.level),
     party: party.id,
     role,
+  }
+  if (role === 'vanguard' && target.encounter === 'source_guardians' && target.threat > NEAR_SOURCE.threat && record.sourceLowestLevel === undefined) {
+    record.sourceLowestLevel = Math.min(...meta.partyLevels)
   }
   const battleId = run.firstBattleId + battles.length
   const battleSeed = (run.seed + battles.length) >>> 0
@@ -2921,6 +2992,17 @@ export function kitLines(summary: Pick<CampaignSummary, 'kit' | 'kitForgeReady'>
     })
 }
 
+/**
+ * The summary's Source-level line (stage 12, C3): of the campaigns, how many fought the far Source, how many of those
+ * with the vanguard's lowest level at `readyLevel` or more, and that level's mean; null when none fought it.
+ */
+export function sourceLevelLine(records: readonly CampaignRecord[], readyLevel: number): string | null {
+  const levels = records.flatMap((r) => (r.sourceLowestLevel === undefined ? [] : [r.sourceLowestLevel]))
+  if (levels.length === 0) return null
+  const ready = levels.filter((level) => level >= readyLevel).length
+  return `At the Source at ${SOURCE_THREAT}: ${levels.length} of ${records.length} campaigns fought it, ${ready} with the lowest level at ${readyLevel} or more (lowest ${mean(levels).toFixed(1)} on average)`
+}
+
 /** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
 export function walkingLine(summary: Pick<CampaignSummary, 'avgVanguardWalkDays' | 'avgVanguardWalkHomeDays'>): string {
   return `Walking: the vanguard walked ${summary.avgVanguardWalkDays.toFixed(1)} days a campaign, ${summary.avgVanguardWalkHomeDays.toFixed(1)} of them walking home`
@@ -3035,6 +3117,8 @@ function main(): void {
   console.log(
     `Levels at the end (the vanguard's, or as the company fell): lowest ${summary.avgLowestFinalLevel.toFixed(1)}, highest ${summary.avgHighestFinalLevel.toFixed(1)} on average (ready level ${args.readyLevel}); heroes died at level ${diedAt}`,
   )
+  const atSource = sourceLevelLine(records, args.readyLevel)
+  if (atSource !== null) console.log(atSource)
   console.log(
     `Battles to level ${summary.toLevel.map(({ level, campaigns, avgBattles }) => `${level}: ${campaigns > 0 ? avgBattles.toFixed(1) : '—'} (${campaigns} campaigns)`).join('; ')}`,
   )

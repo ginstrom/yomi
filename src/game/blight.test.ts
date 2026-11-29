@@ -469,26 +469,35 @@ describe('the numbers of one party, pinned', () => {
     // Re-pinned in stage 11 step 10: ring 12's three kinds joined the eligible ones at threat 12 (five where two were),
     // so the same draw picks a Giant Steading where it picked a Wyvern Roost: that one spawned event's name is all that
     // differs (the events diffed before and after).
-    expect(events.length).toBe(4970)
-    expect(sha(events)).toBe('ada503dcc04d5c95511f49e3efb5d5f3db8a2a1ccbc2afa028ebb42183cf3ffb')
+    // Re-pinned in stage 12 step 06: `SPAWN_DIVISOR` 840 → 250, so the pressure grows over three times as fast: twelve
+    // spawns where five were (the world RNG, the spawns' blight and the cells below move with them).
+    expect(events.length).toBe(5094)
+    expect(sha(events)).toBe('d67068bc17c4a47b694d9301c50b70dcbb1958d611911a479fcfd1cf769bdfe6')
     expect(events.filter((e) => e.type === 'spawned')).toEqual([
       { type: 'spawned', location: 'spawn_1', name: 'Goblin Brood', at: moved(36, 24), threat: 4 },
-      { type: 'spawned', location: 'spawn_2', name: 'Giant Steading', at: moved(48, 53), threat: 12 },
-      { type: 'spawned', location: 'spawn_3', name: 'Bandit Troop', at: moved(62, 33), threat: 9 },
-      { type: 'spawned', location: 'spawn_4', name: 'Wolf Pack', at: moved(76, 15), threat: 9 },
-      { type: 'spawned', location: 'spawn_5', name: 'Freebooter Band', at: moved(122, 0), threat: 18 },
+      { type: 'spawned', location: 'spawn_2', name: 'Wyvern Roost', at: moved(37, 51), threat: 9 },
+      { type: 'spawned', location: 'spawn_3', name: 'Kobold Nest', at: moved(39, 33), threat: 5 },
+      { type: 'spawned', location: 'spawn_4', name: 'Salamander Spring', at: moved(64, 15), threat: 7 },
+      { type: 'spawned', location: 'spawn_5', name: 'Freebooter Band', at: moved(119, 0), threat: 18 },
+      { type: 'spawned', location: 'spawn_6', name: 'Bandit Gang', at: moved(39, 11), threat: 4 },
+      { type: 'spawned', location: 'spawn_7', name: 'Barrow', at: moved(85, -14), threat: 12 },
+      { type: 'spawned', location: 'spawn_8', name: 'Bandit Troop', at: moved(58, 39), threat: 9 },
+      { type: 'spawned', location: 'spawn_9', name: 'Worg Band', at: moved(62, 22), threat: 7 },
+      { type: 'spawned', location: 'spawn_10', name: 'Ogre Camp', at: moved(69, 15), threat: 9 },
+      { type: 'spawned', location: 'spawn_11', name: 'Ogre Camp', at: moved(71, 0), threat: 9 },
+      { type: 'spawned', location: 'spawn_12', name: 'Wyvern Roost', at: moved(92, 12), threat: 12 },
     ])
-    expect(world.spawnPressure).toBe(0)
-    expect(world.spawns).toBe(5)
-    expect(world.rng).toBe(-1391553733)
+    expect(world.spawnPressure).toBe(23.649599999999996)
+    expect(world.spawns).toBe(12)
+    expect(world.rng).toBe(-1015482851)
     const cell = (q: number, r: number) => [world.blight[boardIndex(world.board, moved(q, r))], world.shift[boardIndex(world.board, moved(q, r))]]
     expect([cell(34, 19), cell(34, 18), cell(33, 19), cell(34, 20)]).toEqual([
       [0, 0],
-      [2, -5.399999999999999],
+      [2, 11.399999999999999],
       [1, -11],
       [3, 0],
     ])
-    expect(sha([world.blight, world.shift, world.seen])).toBe('ac07a1b85c685de7ed6335ab05e2e96371efd551e128371c2f6a7be820390f60')
+    expect(sha([world.blight, world.shift, world.seen])).toBe('b8f72b89ca4d36413dc8344a10dcd34c1f3dcfc1ee77d3122ce114eee55a1b49')
   })
 
   it('gives the same blight days alone', () => {
@@ -501,12 +510,12 @@ describe('the numbers of one party, pinned', () => {
     }
     // Re-pinned in stage 9 step 04, as above (645 events before); and in step 05, as above (944 before); and in stage 11
     // step 08, as above (the same two spawns' names, nothing else); and in its step 09, as above (two spawns' names);
-    // and in its step 10, as above (one spawn's name).
-    expect(events.length).toBe(4952)
-    expect(sha(events)).toBe('a6ef271099c062ebe8ac3b6dcb20f2ec7b365d7b818a06f49a2b6bfac3032a1f')
-    expect(world.spawnPressure).toBe(0)
-    expect(world.rng).toBe(-1391553733)
-    expect(sha([world.blight, world.shift])).toBe('5881e1d4ad46f156d049e79d5fc709be7538f52121269739fb76d142e590df53')
+    // and in its step 10, as above (one spawn's name); and in stage 12 step 06, as above (`SPAWN_DIVISOR` 250).
+    expect(events.length).toBe(5076)
+    expect(sha(events)).toBe('a52d60fcbee39c058aec0e3da3e7073db1e92a5435660a048474c22e8dab3836')
+    expect(world.spawnPressure).toBe(23.649599999999996)
+    expect(world.rng).toBe(-1015482851)
+    expect(sha([world.blight, world.shift])).toBe('a5fa46d890fde7e38ebc54eda0881aaa0b3b50d71579b685b90b167e6e2a0105')
   })
 })
 

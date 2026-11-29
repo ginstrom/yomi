@@ -57,8 +57,12 @@ export const BLIGHT_GROWTH = 0.1
 export const GROWTH_DAYS = 30
 export const MAX_BLIGHT_GROWTH = 0.5
 
-/** Each day spawn pressure grows by the corrupted hexes over this, times the growth: 200 × (140 × 72) / (60 × 40), stage 8's pressure per hex on today's board... */
-export const SPAWN_DIVISOR = 840
+/**
+ * Each day spawn pressure grows by the corrupted hexes over this, times the growth. 840 (stage 8's 200 scaled by the
+ * board's area, 140 × 72 over 60 × 40) until stage 12 step 06, which lowered it to 250 for the early figures: more
+ * nests at home, shorter early campaigns (331 → 295 days) and `rl10` 344 → 360 (the plan's log has the trials)...
+ */
+export const SPAWN_DIVISOR = 250
 /** ...and a monster location appears when it reaches this. */
 export const SPAWN_COST = 30
 /** A spawn keeps this many hexes from every party, other monster locations, held sites and watchtowers. */

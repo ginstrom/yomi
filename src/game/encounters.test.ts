@@ -82,17 +82,19 @@ const HOME_THREATS = 5
 /** Ring 7's counts, from each band's first threat up (stage 11 step 08; the cells' tuning is in the plan's log). */
 const WOLF_PACK_COUNTS = [4, 4, 4, 5]
 const WORG_RIDERS_COUNTS = [3, 3, 5]
-const OGRE_CAMP_COUNTS = [3, 3, 3, 4]
+const OGRE_CAMP_COUNTS = [3, 3, 4, 4]
 /** Ring 9's counts (stage 11 step 09; the cells' tuning is in the plan's log). */
 const WYVERN_ROOST_COUNTS = [4, 4, 3, 3]
 /** Ring 12's counts (stage 11 step 10; the cells' tuning is in the plan's log). */
 /** The Barrow Wights' fifth, a kobold Grave Robber, at 11 only (stage 11's verification tuning). */
 const BARROW_WIGHTS_COUNTS = [5, 4, 4, 4]
 const BASILISK_LAIR_COUNTS = [3, 3, 3, 3]
-const HILL_GIANT_STEADING_COUNTS = [3, 3, 3, 3]
+/** The Hill Giant Steading's fourth, a Young Giant, at 12 and 13 (long-campaign stage 12 step 03: three at 12 were won 495 times in 500, four 422). */
+const HILL_GIANT_STEADING_COUNTS = [4, 4, 3, 3]
 /** Ring 15's counts (stage 11 step 11; the cells' tuning is in the plan's log). */
 const GOLEM_RUIN_COUNTS = [4, 4, 4, 5]
-const BLIGHT_CULT_COUNTS = [5, 4, 4, 5, 5]
+/** The Blight Cult's sixth, a Cult Zealot, at 18 (long-campaign stage 12 step 03: five were won 500 times in 500). */
+const BLIGHT_CULT_COUNTS = [5, 4, 4, 5, 6]
 const YOUNG_DRAGON_COUNTS = [2, 2, 3, 3]
 /** Ring 18's counts (stage 11 step 12; the cells' tuning is in the plan's log). */
 const BLIGHT_LICH_COURT_COUNTS = [5, 5, 5, 4]
@@ -143,10 +145,12 @@ describe.each(Object.entries(ENCOUNTERS))('the %s encounter, as the threat rises
    * from 12, as four were won 486 times in 500 at 11 (485 in the old placement) and the robber brings it to 425 without touching 12 to 14.
    * And the Source's guardians (stage 11 step 13): four near home at 5, then the Source at 20's three, fought at 20
    * from threat 6 up, so its threats 7 to 20 are its threat 6 (`held`), and its three at 6 are worth more than the four.
+   * And the Hill Giant Steading (long-campaign stage 12 step 03, the orchestrator's go-ahead): four at 12 and 13 (a
+   * Young Giant with the three), three from 14, as the expected kit steps up at 13 and three at 12 were won 495 times in 500.
    */
-  const falls = id === 'wyvern_roost' || id === 'barrow_wights' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
+  const falls = id === 'wyvern_roost' || id === 'barrow_wights' || id === 'hill_giant_steading' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
   /** Where a falling encounter's count changes, by how many foes: the threats not named keep their count. */
-  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, blight_cult: { 15: -1, 17: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
+  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, hill_giant_steading: { 14: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
   /** A threat fought as the one below it: the Source's from 7 (all at 20). */
   const held = (threat: number) => id === 'source_guardians' && threat > HOME_THREATS + 1
   const fallsAt = (threat: number) => FALLS[id as EncounterId]?.[threat] ?? 0
@@ -222,10 +226,11 @@ describe('goblinRaid', () => {
 describe('sourceGuardians', () => {
   it('fights the Source near home (threats 1 to 5) exactly as before long-campaign stage 11 step 13', () => {
     // A sha256 of the setups, kinds and threats for a party of three and of four, at threats 0, 1, 2, 3, 3.7, 4 and 5,
-    // recorded at `2ca3559` (before the Source at 20 was split off).
+    // recorded at `2ca3559` (before the Source at 20 was split off); re-recorded in stage 12 step 06 for the Horror's
+    // hit points, 63 → 66, the one change (with 63 put back the old digest holds).
     const parties = [partyFighters(readyMadeParty()), party()]
     const json = JSON.stringify(parties.map((p) => [0, 1, 2, 3, 3.7, 4, 5].map((t) => sourceGuardians(p, t))))
-    expect(createHash('sha256').update(json).digest('hex')).toBe('baf6304439dc6fb2b7ac293c94968890203cf74a5d31358ac24ef2fb8abe008a')
+    expect(createHash('sha256').update(json).digest('hex')).toBe('8908b368f3cdfd29c64b84c896a262d692f0e6ee9238787b826f8ee56bb3d163')
   })
 
   it('fields the Blight Horror at every threat, a caster of its level', () => {
@@ -423,8 +428,9 @@ describe.each([
     id: 'freebooter_host' as const,
     build: freebooterHost,
     band: { min: 14, max: 20 },
-    counts: [4, 4, 4, 5, 5, 5, 5],
-    kinds: ['bandit_captain', 'bandit_brute', 'bandit_crossbowman', 'bandit_mage', 'bandit_archer'],
+    // A sixth, the Freebooter Bosun (a second brute), from 18 (long-campaign stage 12 step 03: five at 18 were won 500 times in 500 in the expected kit).
+    counts: [4, 4, 4, 5, 6, 6, 6],
+    kinds: ['bandit_captain', 'bandit_brute', 'bandit_crossbowman', 'bandit_mage', 'bandit_archer', 'bandit_brute'],
     names: ['Freebooter Captain'],
   },
 ])('the far bandits: $id', ({ id, build, band, counts, kinds, names }) => {
@@ -483,31 +489,36 @@ describe('spiderNest', () => {
       .setup.units.filter((u) => u.side === 'enemy')
       .map((u) => u.id)
 
-  it('is registered, with the band 4 to 9 and the counts 3 at threat 4 and 4 from 5', () => {
+  it('is registered, with the band 4 to 9 and the counts 3 at threat 4, 4 at 5 and 6 and 5 from 7', () => {
     expect(ENCOUNTERS.spider_nest).toBe(spiderNest)
     expect(ENCOUNTER_BANDS.spider_nest).toEqual({ min: 4, max: 9 })
-    expect(ENCOUNTER_COUNTS.spider_nest).toEqual([3, 4, 4, 4, 4, 4])
+    expect(ENCOUNTER_COUNTS.spider_nest).toEqual([3, 4, 4, 5, 5, 5])
   })
 
-  it('fields a Giant Spider, a Kobold Sneak and a Brood Spider at threat 4, and a Nest Spider too from threat 5 to 9', () => {
+  it('fields a Giant Spider, a Kobold Sneak and a Brood Spider at threat 4, a Nest Spider too at 5 and 6, and an Old Spider from 7 to 9', () => {
     for (const threat of [1, 4]) {
       expect(field(threat)).toEqual(['spider', 'sneak', 'spider2'])
       expect(spiderNest(party(), threat).threat).toBe(4)
     }
-    for (const threat of [5, 9, 12]) {
+    for (const threat of [5, 6]) {
       expect(field(threat)).toEqual(['spider', 'sneak', 'spider2', 'spider3'])
+      expect(spiderNest(party(), threat).threat).toBe(threat)
+    }
+    for (const threat of [7, 9, 12]) {
+      expect(field(threat)).toEqual(['spider', 'sneak', 'spider2', 'spider3', 'spider4'])
       expect(spiderNest(party(), threat).threat).toBe(Math.min(threat, 9))
     }
     expect(spiderNest(party()).threat).toBe(5)
   })
 
   it('names and places its foes', () => {
-    const units = spiderNest(party(), 5).setup.units.filter((u) => u.side === 'enemy')
+    const units = spiderNest(party(), 7).setup.units.filter((u) => u.side === 'enemy')
     expect(units.map((u) => [u.id, u.stats.name, u.position])).toEqual([
       ['spider', 'Giant Spider', offsetToHex(8, 4)],
       ['sneak', 'Kobold Sneak', offsetToHex(9, 2)],
       ['spider2', 'Brood Spider', offsetToHex(8, 6)],
       ['spider3', 'Nest Spider', offsetToHex(9, 6)],
+      ['spider4', 'Old Spider', offsetToHex(10, 4)],
     ])
   })
 
@@ -517,21 +528,24 @@ describe('spiderNest', () => {
 })
 
 describe('salamanderPool', () => {
-  it('is registered, with the band 5 to 9 and the count 3 at each', () => {
+  it('is registered, with the band 5 to 9 and the counts 3 at 5 and 6, 4 at 7 and 8 and 5 at 9', () => {
     expect(ENCOUNTERS.salamander_pool).toBe(salamanderPool)
     expect(ENCOUNTER_BANDS.salamander_pool).toEqual({ min: 5, max: 9 })
-    expect(ENCOUNTER_COUNTS.salamander_pool).toEqual([3, 3, 3, 3, 3])
+    expect(ENCOUNTER_COUNTS.salamander_pool).toEqual([3, 3, 4, 4, 5])
   })
 
-  it('fields a Salamander between two Kobolds at any threat, fought as the nearest of 5 to 9', () => {
-    for (const threat of [1, 5, 9, 12]) {
+  it('fields a Salamander between two Kobolds, fought as the nearest of 5 to 9, and more Salamanders behind them from 7', () => {
+    const near = [
+      ['salamander', 'Salamander', offsetToHex(8, 4)],
+      ['kobold', 'Kobold Stoker', offsetToHex(8, 2)],
+      ['kobold2', 'Kobold Warden', offsetToHex(8, 6)],
+    ]
+    const second = ['salamander2', 'Pool Salamander', offsetToHex(10, 4)]
+    const third = ['salamander3', 'Ember Salamander', offsetToHex(10, 2)]
+    for (const [threat, foes] of [[1, near], [5, near], [6, near], [7, [...near, second]], [8, [...near, second]], [9, [...near, second, third]], [12, [...near, second, third]]] as const) {
       const pool = salamanderPool(party(), threat)
       expect(pool.threat).toBe(Math.min(Math.max(threat, 5), 9))
-      expect(pool.setup.units.filter((u) => u.side === 'enemy').map((u) => [u.id, u.stats.name, u.position])).toEqual([
-        ['salamander', 'Salamander', offsetToHex(8, 4)],
-        ['kobold', 'Kobold Stoker', offsetToHex(8, 2)],
-        ['kobold2', 'Kobold Warden', offsetToHex(8, 6)],
-      ])
+      expect(pool.setup.units.filter((u) => u.side === 'enemy').map((u) => [u.id, u.stats.name, u.position])).toEqual(foes)
     }
     expect(salamanderPool(party()).threat).toBe(5)
   })
@@ -703,7 +717,7 @@ describe('ring 12\'s encounters (long-campaign stage 11 step 10)', () => {
   }
   const WIGHTS = [['barrow_wight', 'Barrow King'], ['barrow_wight', 'Barrow Wight'], ['barrow_wight', 'Grave Wight'], ['barrow_wight', 'Pale Wight'], ['kobold', 'Grave Robber']]
   const LAIR = [['basilisk', 'Basilisk'], ['ogre', 'Ogre Keeper'], ['basilisk', 'Basilisk Mate']]
-  const STEADING = [['hill_giant', 'Hill Giant'], ['hill_giant', 'Giant Chief'], ['ogre', 'Ogre Thrall']]
+  const STEADING = [['hill_giant', 'Hill Giant'], ['hill_giant', 'Giant Chief'], ['ogre', 'Ogre Thrall'], ['hill_giant', 'Young Giant']]
 
   it('are registered after the Wyvern Roost, in order, with their bands and counts', () => {
     const ids = Object.keys(ENCOUNTERS)
@@ -760,7 +774,7 @@ describe('ring 15\'s encounters (long-campaign stage 11 step 11)', () => {
     return foes.map((u) => [kinds[u.id], u.stats.name])
   }
   const RUIN = [['stone_golem', 'Stone Golem'], ['barrow_wight', 'Ruin Wight'], ['stone_golem', 'Stone Warden'], ['barrow_wight', 'Pale Wight'], ['stone_golem', 'Stone Sentinel']]
-  const CULT = [['blight_cultist', 'Blight Cultist'], ['barrow_wight', 'Risen Wight'], ['blight_cultist', 'Cult Acolyte'], ['barrow_wight', 'Grave Wight'], ['blight_cultist', 'Cult Elder']]
+  const CULT = [['blight_cultist', 'Blight Cultist'], ['barrow_wight', 'Risen Wight'], ['blight_cultist', 'Cult Acolyte'], ['barrow_wight', 'Grave Wight'], ['blight_cultist', 'Cult Elder'], ['blight_cultist', 'Cult Zealot']]
   const LAIR = [['young_dragon', 'Young Dragon'], ['wyvern', 'Lair Wyvern'], ['wyvern', 'Wyvern Mate']]
 
   it('are registered after the Hill Giant Steading, in order, with their bands and counts', () => {
@@ -802,8 +816,9 @@ describe('ring 15\'s encounters (long-campaign stage 11 step 11)', () => {
   })
 
   it('pierces enough of the expected kit\'s resistance (13 at 14 to 16) for each kind\'s blow to tell; the cultist\'s is a dart thrown 4 hexes', () => {
-    // The line under the plan's C3: wolf 4, worg rider 6, ogre 5, wyvern 11, wight 8, basilisk 9, giant 9; the golem 9, the cultist 10, the dragon 10.
-    expect([STONE_GOLEM_STATS.armorPierce, BLIGHT_CULTIST_STATS.armorPierce, YOUNG_DRAGON_STATS.armorPierce]).toEqual([9, 10, 10])
+    // The line under the plan's C3: wolf 4, worg rider 6, ogre 5, wyvern 11, wight 8, basilisk 9, giant 9; the golem 9, the cultist 10, the dragon 14
+    // (10 until long-campaign stage 12 step 03, which raised it to bring the lair at 15 and the wyrm's at 18 inside the reading).
+    expect([STONE_GOLEM_STATS.armorPierce, BLIGHT_CULTIST_STATS.armorPierce, YOUNG_DRAGON_STATS.armorPierce]).toEqual([9, 10, 14])
     expect(BLIGHT_CULTIST_STATS).toMatchObject({ weapon: 'Blight Dart', attackRange: 4 })
   })
 })
@@ -960,37 +975,34 @@ describe('foeStats', () => {
 
 describe('the foe yardstick', () => {
   type Field = 'ac' | 'toHit' | 'maxHp' | 'meanDamage'
-  /** The fields a kind is meant to sit outside the yardstick on, and why. */
-  const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
-    { kind: 'goblin', field: 'maxHp', reason: 'level 1 foes are a hero\'s own size or less: a hero at level 1 has 32 hit points' },
-    { kind: 'goblin', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'kobold', field: 'maxHp', reason: 'the Kobold is a weak foe, worth 50 XP, and dies to a blow or two' },
-    { kind: 'kobold', field: 'toHit', reason: 'the Kobold is a weak foe, and level 1 foes hit less often than the band' },
-    { kind: 'shaman', field: 'maxHp', reason: 'the Goblin Shaman is frail, a caster to be hunted down' },
-    { kind: 'shaman', field: 'toHit', reason: 'the Goblin Shaman\'s weapon is a staff it seldom uses; its spells strike by their own skill' },
-    { kind: 'horror', field: 'meanDamage', reason: 'the Blight Horror is a boss: two claws of 2d6+2 a turn and a death cloud, meant to be fought at the top threat only' },
-    { kind: 'horror', field: 'toHit', reason: 'a boss\'s level 1 block is a sketch for foeAtLevel to raise; it hits as other level 1 foes do' },
-    { kind: 'hobgoblin', field: 'maxHp', reason: 'the Hobgoblin Chief\'s mail (resistance 4) stands for hit points, so its pool is small' },
-    { kind: 'hobgoblin', field: 'meanDamage', reason: 'a morning star that pierces armour; a level 1 foe\'s damage is high against a 32 hit point fighter' },
-    { kind: 'hobgoblin', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'troll', field: 'maxHp', reason: 'the Troll regenerates 3 a turn, which does the work of hit points' },
-    { kind: 'troll', field: 'meanDamage', reason: 'two claws a turn, to make up for hit points a regenerating foe loses' },
-    { kind: 'troll', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-    { kind: 'armored_troll', field: 'maxHp', reason: 'plates (resistance 5) and regeneration stand for hit points, so its pool is small' },
-    { kind: 'armored_troll', field: 'meanDamage', reason: 'one heavy blow of 2d6+2 a turn, the damage of a foe that is a danger in melee' },
-    { kind: 'giant_spider', field: 'maxHp', reason: 'the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
-    { kind: 'giant_spider', field: 'meanDamage', reason: 'its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
-    { kind: 'salamander', field: 'maxHp', reason: 'the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
-    { kind: 'armored_troll', field: 'toHit', reason: 'level 1 foes hit less often than the band; they catch up by 5 a level' },
-  ]
-
   /**
-   * The kinds added in long-campaign stage 11, held to the kitted yardstick (`foeYardstick(level, 'expected')`) until
-   * stage 12 measures again; every other kind stays on the bare one. Each ring step adds its kinds here.
+   * The fields a kind is meant to sit outside the yardstick on, and why. Every kind is held to the yardstick of the
+   * expected kit (`foeYardstick(level, 'expected')`, long-campaign stage 12, S12-R1). A kind fought at threats 1 to 5
+   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned.
    */
-  const STAGE_11_KINDS: readonly MonsterKind[] = ['wolf', 'worg_rider', 'ogre', 'wyvern', 'barrow_wight', 'basilisk', 'hill_giant', 'stone_golem', 'blight_cultist', 'young_dragon', 'blight_lich', 'elder_wyrm', 'source_horror']
-  /** The fields a stage 11 kind is meant to sit outside the kitted yardstick on, and why. */
-  const STAGE_11_EXCEPTIONS: typeof EXCEPTIONS = [
+  const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
+    { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a bare hero at level 1 has 32 hit points (35 in the expected kit)' },
+    { kind: 'goblin', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'kobold', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, worth 50 XP, and dies to a blow or two' },
+    { kind: 'kobold', field: 'toHit', reason: 'tuned to the user\'s early bands: the Kobold is a weak foe, and level 1 foes hit less often than the band' },
+    { kind: 'shaman', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Goblin Shaman is frail, a caster to be hunted down' },
+    { kind: 'shaman', field: 'toHit', reason: 'tuned to the user\'s early bands: the Goblin Shaman\'s weapon is a staff it seldom uses; its spells strike by their own skill' },
+    { kind: 'horror', field: 'meanDamage', reason: 'tuned to the user\'s early bands: the Blight Horror is a boss: two claws of 2d6+2 a turn and a death cloud, meant to be fought at the top threat only; it is the near-home Source\'s single lever' },
+    { kind: 'horror', field: 'toHit', reason: 'tuned to the user\'s early bands: a boss\'s level 1 block is a sketch for foeAtLevel to raise; it hits as other level 1 foes do' },
+    { kind: 'hobgoblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Hobgoblin Chief\'s mail (resistance 4) stands for hit points, so its pool is small' },
+    { kind: 'hobgoblin', field: 'meanDamage', reason: 'tuned to the user\'s early bands: a morning star that pierces armour; a level 1 foe\'s damage is high against a 35 hit point fighter' },
+    { kind: 'hobgoblin', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'troll', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Troll regenerates 3 a turn, which does the work of hit points' },
+    { kind: 'troll', field: 'meanDamage', reason: 'tuned to the user\'s early bands: two claws a turn, to make up for hit points a regenerating foe loses' },
+    { kind: 'troll', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'armored_troll', field: 'ac', reason: 'tuned to the user\'s early bands: its plates are resistance 5, not armour class: an armour class of 5 is easy to hit, hard to hurt (below the kitted fighter\'s 10 to 30)' },
+    { kind: 'armored_troll', field: 'maxHp', reason: 'tuned to the user\'s early bands: plates (resistance 5) and regeneration stand for hit points, so its pool is small' },
+    { kind: 'armored_troll', field: 'meanDamage', reason: 'tuned to the user\'s early bands: one heavy blow of 2d6+2 a turn, the damage of a foe that is a danger in melee' },
+    { kind: 'armored_troll', field: 'toHit', reason: 'tuned to the user\'s early bands: level 1 foes hit less often than the band; they catch up by 5 a level' },
+    { kind: 'giant_spider', field: 'ac', reason: 'tuned to the user\'s early bands: a fragile ambusher, easy to hit: armour class 25, one below the kitted fighter\'s 26 to 46 at level 4 (inside the bare fighter\'s)' },
+    { kind: 'giant_spider', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
+    { kind: 'giant_spider', field: 'meanDamage', reason: 'tuned to the user\'s early bands: its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
+    { kind: 'salamander', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
     { kind: 'elder_wyrm', field: 'toHit', reason: 'the top threat hits as a Young Dragon raised to 18 does (115): at 100 it was the weaker of the two in its own lair' },
     { kind: 'elder_wyrm', field: 'maxHp', reason: 'the top threat, a boss: 185 hit points, and two foes in its lair at every threat (a third, a young dragon raised to 20, made the lair a rout)' },
     { kind: 'source_horror', field: 'toHit', reason: 'the final boss hits as the Elder Wyrm and the Young Dragon raised to 20 do (125): at 100 it hit the expected kit\'s armour class 73 about one time in four, and a party of 20 won 495 of 500' },
@@ -1010,31 +1022,25 @@ describe('the foe yardstick', () => {
       ...(s.abilities ?? []).map((id) => routineTurn(s, id)),
     )
 
-  /** Holds `kind` at its native level to the yardstick of `kit`: the fields outside it are exactly those `exceptions` names for it. */
-  const holds = (kind: MonsterKind, kit: 'bare' | 'expected', exceptions: typeof EXCEPTIONS) => {
+  /** Holds `kind` at its native level to the yardstick of the expected kit: the fields outside it are exactly those `EXCEPTIONS` names for it. */
+  const holds = (kind: MonsterKind) => {
     const level = FOE_NATIVE_LEVEL[kind]
     const stats = foeStats(kind, level)
-    const yardstick = foeYardstick(level, kit)
+    const yardstick = foeYardstick(level, 'expected')
     const values: Record<Field, number> = { ac: stats.ac, toHit: stats.toHit, maxHp: stats.maxHp, meanDamage: meanDamage(stats) }
     const outside = (Object.keys(values) as Field[]).filter(
       (field) => values[field] < yardstick[field][0] || values[field] > yardstick[field][1],
     )
-    const named = exceptions.filter((e) => e.kind === kind).map((e) => e.field)
+    const named = EXCEPTIONS.filter((e) => e.kind === kind).map((e) => e.field)
     expect(outside.sort(), `${kind}: ${outside.map((f) => `${f} ${values[f]} outside [${yardstick[f]}]`).join('; ')}`).toEqual(named.sort())
   }
 
-  it.each((Object.keys(BLOCKS) as MonsterKind[]).filter((kind) => !STAGE_11_KINDS.includes(kind)))(
-    'holds the %s to the yardstick at its native level, but for named exceptions',
-    (kind) => holds(kind, 'bare', EXCEPTIONS),
-  )
+  it.each(Object.keys(BLOCKS) as MonsterKind[])('holds the %s to the expected kit\'s yardstick at its native level, but for named exceptions', (kind) => holds(kind))
 
-  it.each(STAGE_11_KINDS)('holds the %s to the kitted yardstick at its native level, but for named exceptions', (kind) => holds(kind, 'expected', STAGE_11_EXCEPTIONS))
-
-  it('holds each kind to one yardstick: stage 11\'s kinds are monster kinds, named once, their exceptions theirs', () => {
-    expect(new Set(STAGE_11_KINDS).size).toBe(STAGE_11_KINDS.length)
-    for (const kind of STAGE_11_KINDS) expect(Object.keys(BLOCKS)).toContain(kind)
-    for (const e of STAGE_11_EXCEPTIONS) expect(STAGE_11_KINDS).toContain(e.kind)
-    for (const e of EXCEPTIONS) expect(STAGE_11_KINDS).not.toContain(e.kind)
+  it('names each exception once, for a monster kind', () => {
+    const keys = EXCEPTIONS.map((e) => `${e.kind} ${e.field}`)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const e of EXCEPTIONS) expect(Object.keys(BLOCKS)).toContain(e.kind)
   })
 
   it('counts a routine’s turn: the Troll’s claws are its two weapon claws, a recharging routine once a turn', () => {
@@ -1045,6 +1051,6 @@ describe('the foe yardstick', () => {
   })
 
   it('names a reason for every exception', () => {
-    for (const e of [...EXCEPTIONS, ...STAGE_11_EXCEPTIONS]) expect(e.reason.length).toBeGreaterThan(10)
+    for (const e of EXCEPTIONS) expect(e.reason.length).toBeGreaterThan(10)
   })
 })

@@ -342,19 +342,24 @@ const TROLL_LAIR_SLOTS: readonly FoeSlot[] = [
 ]
 
 // The Spider first, the Sneak beside it, and two more Spiders: three at threat 4 and all four from threat 5 (the fourth,
-// the Nest Spider, added in skill trees step 24, when a party of level 5 won three foes 500 times in 500).
+// the Nest Spider, added in skill trees step 24, when a party of level 5 won three foes 500 times in 500); the Old
+// Spider behind them from threat 7 (long-campaign stage 12 step 06).
 const SPIDER_NEST_SLOTS: readonly FoeSlot[] = [
   { id: 'spider', kind: 'giant_spider', name: 'Giant Spider', at: [8, 4] },
   { id: 'sneak', kind: 'kobold', name: 'Kobold Sneak', at: [9, 2] },
   { id: 'spider2', kind: 'giant_spider', name: 'Brood Spider', at: [8, 6] },
   { id: 'spider3', kind: 'giant_spider', name: 'Nest Spider', at: [9, 6] },
+  { id: 'spider4', kind: 'giant_spider', name: 'Old Spider', at: [10, 4] },
 ]
 
-// The Salamander in the middle, a Kobold either side: its cone burns them too.
+// The Salamander in the middle, a Kobold either side: its cone burns them too. Further out, more Salamanders behind
+// them: a second from threat 7, a third at 9 (long-campaign stage 12 step 06).
 const SALAMANDER_POOL_SLOTS: readonly FoeSlot[] = [
   { id: 'salamander', kind: 'salamander', name: 'Salamander', at: [8, 4] },
   { id: 'kobold', kind: 'kobold', name: 'Kobold Stoker', at: [8, 2] },
   { id: 'kobold2', kind: 'kobold', name: 'Kobold Warden', at: [8, 6] },
+  { id: 'salamander2', kind: 'salamander', name: 'Pool Salamander', at: [10, 4] },
+  { id: 'salamander3', kind: 'salamander', name: 'Ember Salamander', at: [10, 2] },
 ]
 
 // The Horror first, so it takes the field at any threat; all four at threat 5, where the Source near home is fought.
@@ -395,13 +400,14 @@ const BANDIT_COMPANY_SLOTS: readonly FoeSlot[] = [
   { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Company Cutthroat', at: [8, 6] },
 ]
 // The Freebooter Host of the farthest rings (threats 14 to 20): a Freebooter Captain leading a Brute, a Crossbowman and a
-// Hedge-Mage, and from threat 17 an Archer behind them.
+// Hedge-Mage, from threat 17 an Archer behind them, and from 18 a second brute, the Bosun.
 const FREEBOOTER_HOST_SLOTS: readonly FoeSlot[] = [
   { id: 'captain', kind: 'bandit_captain', name: 'Freebooter Captain', at: [8, 4] },
   { id: 'brute', kind: 'bandit_brute', name: 'Freebooter Brute', at: [8, 2] },
   { id: 'crossbowman', kind: 'bandit_crossbowman', name: 'Freebooter Crossbowman', at: [9, 2] },
   { id: 'mage', kind: 'bandit_mage', name: 'Freebooter Hedge-Mage', at: [9, 4] },
   { id: 'archer', kind: 'bandit_archer', name: 'Freebooter Archer', at: [9, 6] },
+  { id: 'bosun', kind: 'bandit_brute', name: 'Freebooter Bosun', at: [8, 6] },
 ]
 // Ring 7 (long-campaign stage 11). The Pack Leader in the middle and the pack about it: wolves only, which run round
 // the front rank to whoever stands behind it.
@@ -443,8 +449,9 @@ const WYVERN_ROOST_SLOTS: readonly FoeSlot[] = [
 ]
 
 // Ring 12 (long-campaign stage 11): the barrow's dead, its king first, and at 11 a living kobold robbing their graves; a pair of basilisks and the ogre that keeps
-// them; a steading of two hill giants and their ogre. Three foes are each line-up's whole (a fourth was won 0 times
-// in 500 at the lair's top threat and 19 at the steading's), so the plan's second ogre of each has no slot.
+// them; a steading of two hill giants and their ogre. The lair's three foes are its whole line-up (a fourth was won 0
+// times in 500 at its top threat), so the plan's second ogre has no slot; the steading's fourth slot is a Young Giant,
+// fielded only at threats 12 and 13 (stage 12 step 03), not a second ogre.
 const BARROW_WIGHTS_SLOTS: readonly FoeSlot[] = [
   { id: 'king', kind: 'barrow_wight', name: 'Barrow King', at: [9, 4] },
   { id: 'wight', kind: 'barrow_wight', name: 'Barrow Wight', at: [7, 3] },
@@ -463,6 +470,7 @@ const HILL_GIANT_STEADING_SLOTS: readonly FoeSlot[] = [
   { id: 'giant', kind: 'hill_giant', name: 'Hill Giant', at: [8, 4] },
   { id: 'chief', kind: 'hill_giant', name: 'Giant Chief', at: [8, 2] },
   { id: 'ogre', kind: 'ogre', name: 'Ogre Thrall', at: [8, 6] },
+  { id: 'young', kind: 'hill_giant', name: 'Young Giant', at: [9, 4] },
 ]
 
 // Ring 15 (long-campaign stage 11): a ruin's golems and the wights that haunt it, the Stone Sentinel waking at the
@@ -481,6 +489,7 @@ const BLIGHT_CULT_SLOTS: readonly FoeSlot[] = [
   { id: 'acolyte', kind: 'blight_cultist', name: 'Cult Acolyte', at: [10, 2] },
   { id: 'grave', kind: 'barrow_wight', name: 'Grave Wight', at: [8, 5] },
   { id: 'elder', kind: 'blight_cultist', name: 'Cult Elder', at: [10, 6] },
+  { id: 'zealot', kind: 'blight_cultist', name: 'Cult Zealot', at: [10, 8] },
 ]
 
 const YOUNG_DRAGON_SLOTS: readonly FoeSlot[] = [
@@ -523,12 +532,12 @@ const SOURCE_AT_20: EncounterDef = { slots: SOURCE_AT_20_SLOTS, band: { min: 20,
 const SOURCE_NEAR_MAX = SOURCE_GUARDIANS.band.max
 /**
  * The Giant Spider's nest, fought at threats 4 to 9: three at 4 and all four from 5 (long-campaign stage 9; at stage
- * 2 the user kept it to threat 5, when at threat 4 its two foes were won 500 times in 500). The counts past 5 are
- * first values, for the simulator to judge.
+ * 2 the user kept it to threat 5, when at threat 4 its two foes were won 500 times in 500); five from 7 (stage 12
+ * step 06: four at 7 and 9 were won 500 times in 500 in the expected kit, five 490 and 485).
  */
-const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, max: 9 }, counts: [3, 4, 4, 4, 4, 4] }
-/** The Salamander's pool, fought at threats 5 to 9, three at each (the range from long-campaign stage 9). */
-const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 3, 3, 3] }
+const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, max: 9 }, counts: [3, 4, 4, 5, 5, 5] }
+/** The Salamander's pool, fought at threats 5 to 9 (the range from long-campaign stage 9): three at 5 and 6, four at 7 and 8, five at 9 (stage 12 step 06: three at 7 and 9 were won 500 times in 500 in the expected kit; these 463 and 397). */
+const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 4, 4, 5] }
 /**
  * Bandits are fought from threat 3. Two at threats 3 to 5, tuned by the simulator (a third made the camp a wall:
  * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); the counts past 5 are the first guess, for the
@@ -537,8 +546,8 @@ const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { mi
 const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 4] }
 /** The Bandit Company, four at each of threats 8 to 13 (long-campaign stage 9; first values, for the simulator to judge). */
 const BANDIT_COMPANY: EncounterDef = { slots: BANDIT_COMPANY_SLOTS, band: { min: 8, max: 13 }, counts: [4, 4, 4, 4, 4, 4] }
-/** The Freebooter Host, four at threats 14 to 16 and five from 17 to 20 (long-campaign stage 9; first values). */
-const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { min: 14, max: 20 }, counts: [4, 4, 4, 5, 5, 5, 5] }
+/** The Freebooter Host, four at threats 14 to 16, five at 17 and six from 18 to 20 (long-campaign stage 9; the sixth from stage 12 step 03, when five at 18 were won 500 times in 500 in the expected kit and six 477). */
+const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { min: 14, max: 20 }, counts: [4, 4, 4, 5, 6, 6, 6] }
 /**
  * Ring 7's encounters (long-campaign stage 11 step 08), their counts tuned against the ring's cells (a party of the
  * threat's level in the expected kit, 300 to 475 wins of 500 at both ends of the band; the plan's log has the trials).
@@ -550,12 +559,12 @@ const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9
  * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326.
  */
 const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 5] }
-/** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 9, the wolf too at 10 (an Ogre and a rider alone at 7 were won 500 times in 500). */
-const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 3, 4] }
+/** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 8, the wolf too from 9 (an Ogre and a rider alone at 7 were won 500 times in 500; three at 9, stage 12 step 06, 500, four 442). */
+const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 4, 4] }
 /**
  * Ring 9's encounter (stage 11 step 09). The Wyvern Roost, threats 9 to 12: four at 9 and 10, three at 11 and 12,
- * one of the four encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the
- * Blight Cult and the Lich's Court). The expected kit is the same
+ * one of the five encounters whose numbers fall as the threat rises (the user's decision; with the Barrow Wights, the
+ * Hill Giant Steading, the Blight Cult and the Lich's Court). The expected kit is the same
  * across the band while the wyverns grow, so three were won 498 times in 500 at 9 and 399 at 12; four at 9, 312.
  * A pair at 9 was won 500 times. The plan's log has the trials.
  */
@@ -565,13 +574,18 @@ const WYVERN_ROOST: EncounterDef = { slots: WYVERN_ROOST_SLOTS, band: { min: 9, 
  * threat of its band, but that the Barrow Wights field a fifth at 11: the expected kit steps up at 13, so the top of the band is far the harder end. The Barrow
  * Wights, threats 11 to 14: four (three at 11 were won 500 times in 500), and at 11 a kobold Grave Robber with them
  * (four were won 486 times in 500 there, 485 in the old placement; the stage 11 verification's tuning). So one of the
- * four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
 const BARROW_WIGHTS: EncounterDef = { slots: BARROW_WIGHTS_SLOTS, band: { min: 11, max: 14 }, counts: [5, 4, 4, 4] }
 /** The Basilisk Lair, threats 11 to 14: a Basilisk, its keeper and its mate (two foes are no battle for a party in the expected kit, and a second Ogre at 14 was never beaten). */
 const BASILISK_LAIR: EncounterDef = { slots: BASILISK_LAIR_SLOTS, band: { min: 11, max: 14 }, counts: [3, 3, 3, 3] }
-/** The Hill Giant Steading, threats 12 to 15: the Hill Giant, the Giant Chief and their Ogre (an Ogre raised to these levels is the tougher of the two kinds, so the steading fields one, not two). */
-const HILL_GIANT_STEADING: EncounterDef = { slots: HILL_GIANT_STEADING_SLOTS, band: { min: 12, max: 15 }, counts: [3, 3, 3, 3] }
+/**
+ * The Hill Giant Steading, threats 12 to 15: the Hill Giant, the Giant Chief and their Ogre (an Ogre raised to these
+ * levels is the tougher of the two kinds, so the steading fields one, not two), and at 12 and 13 a Young Giant with them
+ * (stage 12 step 03: three at 12 were won 495 times in 500, four 422; a rejected trial raising the Hill Giant's armour
+ * class to 56 gave 483 at 12 and took 45 off 15). So one of the encounters whose numbers fall as the threat rises.
+ */
+const HILL_GIANT_STEADING: EncounterDef = { slots: HILL_GIANT_STEADING_SLOTS, band: { min: 12, max: 15 }, counts: [4, 4, 3, 3] }
 /**
  * Ring 15's encounters (stage 11 step 11); the cells' tuning is in the plan's log. The expected kit steps up at 17
  * (tier 5), by more than the foes do, so here the top of a band is the easier end and the counts rise to it. The
@@ -582,10 +596,11 @@ const GOLEM_RUIN: EncounterDef = { slots: GOLEM_RUIN_SLOTS, band: { min: 14, max
 /**
  * The Blight Cult, threats 14 to 18: three cultists and the two wights they have raised, but at 15 and 16 without
  * the Cult Elder (the user's decision, stage 11 step 11). From 14 to 15 every foe gains 5 armour class, to hit and
- * spell skill while the expected kit does not move until 17: five were won 345 times in 500 at 14 and 99 at 15.
- * So one of the four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * spell skill while the expected kit does not move until 17: five were won 345 times in 500 at 14 and 99 at 15. At 18 a
+ * sixth, the Cult Zealot (stage 12 step 03: five were won 500 times in 500, a sixth wight 282, the Zealot 357).
+ * So one of the five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
-const BLIGHT_CULT: EncounterDef = { slots: BLIGHT_CULT_SLOTS, band: { min: 14, max: 18 }, counts: [5, 4, 4, 5, 5] }
+const BLIGHT_CULT: EncounterDef = { slots: BLIGHT_CULT_SLOTS, band: { min: 14, max: 18 }, counts: [5, 4, 4, 5, 6] }
 /**
  * The Dragon Lair, threats 15 to 18: the Young Dragon and a wyvern, the Wyvern Mate from 17 (a wyvern raised to 15
  * is the harder of the two kinds to hit: with two of them at 15 the lair was won 64 times in 500).
@@ -595,7 +610,7 @@ const YOUNG_DRAGON: EncounterDef = { slots: YOUNG_DRAGON_SLOTS, band: { min: 15,
  * Ring 18's encounters (stage 11 step 12); the cells' tuning is in the plan's log. The Blight Lich's Court, threats 17
  * to 20: the Blight Lich, two wights and two cultists; four at 20, the Lich's Herald sitting out (five at 20 were won
  * 287 times in 500, and five at 17 to 19 as few as 464; with the stage 11 verification's placement, 484 at 17, 439 at 18
- * and 309 at 20). So one of the four encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Blight Cult and the Lich's Court).
+ * and 309 at 20). So one of the five encounters whose numbers fall as the threat rises (the Wyvern Roost, the Barrow Wights, the Hill Giant Steading, the Blight Cult and the Lich's Court).
  */
 const BLIGHT_LICH_COURT: EncounterDef = { slots: BLIGHT_LICH_COURT_SLOTS, band: { min: 17, max: 20 }, counts: [5, 5, 5, 4] }
 /**

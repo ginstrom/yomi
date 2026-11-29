@@ -45,7 +45,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 
 ## The rules
 
-World map, blight and territory, scaling, encounters, bandits and saving each have a section in `docs/reference/game.md`; read it before changing one. Three easy to get wrong: the encampment's name is the player's (read through `encampmentName`, never assumed); a site lost razes its improvement; and the home country is stage 8's map moved by `EARLY_SHIFT`, so a test's fixed world hex is `earlyHex(col, row)` of stage 8's offset (threat comes from `THREAT_RINGS`). Scaling (stage 11, `--near-source`): `one` 287, `company` 288 (accepted until stage 12), `rl10` 371 (409 in stage 10; accepted): ring 7's and 9's kinds join the `SPAWN_KINDS` that `spawn` draws from at threats 7 and 9, so early campaigns that spawn there meet them. The 50-campaign check never spawns at 7 and cannot catch this; run `one` and `rl10`.
+World map, blight and territory, scaling, encounters, bandits and saving each have a section in `docs/reference/game.md`; read it before changing one. Three easy to get wrong: the encampment's name is the player's (read through `encampmentName`, never assumed); a site lost razes its improvement; and the home country is stage 8's map moved by `EARLY_SHIFT`, so a test's fixed world hex is `earlyHex(col, row)` of stage 8's offset (threat comes from `THREAT_RINGS`). Scaling (`docs/reference/game.md`, "Scaling"; `--near-source`: `one` 220, `company` 220, `rl10` 360, accepted): ring 7's and 9's kinds join the `SPAWN_KINDS` that `spawn` draws from at threats 7 and 9, so early campaigns that spawn there meet them. The 50-campaign check never spawns at 7 and cannot catch this; run `one` and `rl10`.
 
 ## Adding content
 

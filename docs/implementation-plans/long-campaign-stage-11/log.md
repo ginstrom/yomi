@@ -585,3 +585,8 @@ Cells as above (`logs/s11-bw-t<N>-<code>.txt`); before: bw11 485, bw12 483 (in p
 Trial 1 brought 12 inside but left 11 a win worse (486 against 485), so it was not kept alone; trial 2 overshot 11; trial 3 kept: all three cells inside (bw14 8 lower, inside). The Barrow Wights now fall as the threat rises (five at 11, four from 12; the encounter tests' `FALLS`). Readability test green. Policy snapshot re-recorded for the barrow_wights lines only (22,032 lines, `badab14b…aaab`; without the three moved encounters still `0a0879f5…8d75`). 50-campaign hash identical (`1e85d023…d216`); refactor guard green and unedited. The design's cells line: BW11 and BW12 inside after tuning.
 
 Review of `6cda296` (four doc and comment findings): the plan index's `barrow_wights` row; the falling encounters named as four wherever counted; four at 11 won 486 in the present placement (485 in the old); the ring 12 comments for the Grave Robber and the 11-only fifth.
+
+## Verification gates (moved from the feature record, 2026-11-28)
+
+- Fixes re-review (opus) at 458d311: code correct (#253, build #254); blocker BW12 483 'accepted' without a decision (→ user: three trials); 3 cleanups done b72acd7–36d3573 (#255). QA re-check pass (5/5). BW tuning 6cda296 (bw11 425, bw12 473, bw14 341), review clean (#261); its doc nits 67d9b41; npm test #263 at 67d9b41, build #258, e2e battle #260, debug #259.
+- Verification at 8248f10: overall review clean (#230, build #231); QA pass, 2 minor; simulated user (e2e driver) goals met. Fixes 1–9 a9f7eee–03321ae (opus engineer); retune kept lc18 439, lc20 309; cu18 500 after three trials, recorded for stage 12. Guard and 50-check unmoved.

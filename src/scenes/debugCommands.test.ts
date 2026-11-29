@@ -244,9 +244,10 @@ describe('debug commands', () => {
     const lines = runCommand('days 5', context).lines
     expect(lines.at(-1)).toMatch(/^Yields over 5 days: .*market 2 gold$/)
     expect(world.stock.gold).toBeGreaterThanOrEqual(2)
-    // None when nothing yielded: a day short of a yield day.
+    // None when nothing yielded: a day short of a yield day. (Since stage 12 step 06's faster spawning a nest spawns
+    // on that day: its line is the only other.)
     expect(runCommand('days 1', context).lines.some((line) => line.startsWith('Yield'))).toBe(false)
-    expect(runCommand('days 1', context).lines).toHaveLength(1)
+    expect(runCommand('days 1', context).lines.filter((line) => !line.includes('spawned'))).toHaveLength(1)
   })
 
   it('stops passing days, saying why, while the party faces monsters', () => {
