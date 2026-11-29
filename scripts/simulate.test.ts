@@ -30,6 +30,7 @@ import { worldHealing } from '../src/character/worldCasting.ts'
 import { lootRng, rollRunes } from '../src/game/loot.ts'
 import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, raiseTradingPost, runePrice, salePrice, tradingPostCost } from '../src/game/tradingPost.ts'
 import { pouchKeys, socketsOf } from '../src/inventory/runes.ts'
+import { embedCost } from '../src/game/runecraft.ts'
 import { boardIndex, monsterStrength, seedBlight, type WorldEvent } from '../src/game/blight.ts'
 import { LOSS_LEVEL, daysToFall, type Stock } from '../src/game/territory.ts'
 import { extractRefusal } from '../src/game/runecraft.ts'
@@ -59,6 +60,8 @@ import {
   purchasable,
   nextTarget,
   improveErrand,
+  exchangeForSockets,
+  UNUSED_RUNES,
   parseArgs,
   playerPlan,
   raisedParty,
@@ -575,12 +578,13 @@ describe('--trading-post', () => {
   // Stage 12 step 06: with the Old Quarry's stone at 6 the company's own post opens a route now and then. Stage 13 step 04:
   // on the --near-source world, with the post's materials bought, neither opened routes as before (a level 4 start 0 in
   // ten campaigns, its own post 11 in one of them), so this compares on the full map, where the partners lie within
-  // reach (a level 4 start 7 routes in these 4, its own post 3).
+  // reach (a level 4 start 7 routes in these 4, its own post 3). Stage 13 step 05 (runes matched to the company, the
+  // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3).
   it('lets the careful company open more routes than it opens from its own post', () => {
     const count = (flags: string[]) => {
       const args = parseArgs(['--campaign', '--ready-level', '10', ...flags])
       let opened = 0
-      for (let c = 0; c < 4; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
+      for (let c = 0; c < 8; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
       return opened
     }
     expect(count(['--trading-post', '4'])).toBeGreaterThan(count([]))
@@ -2018,7 +2022,7 @@ describe('runes in a campaign', () => {
 
   it('does nothing in the field: no workshop', () => {
     const game = atHome({ workshop: 0, post: 2, runes: { ember1: 3 }, gear: { mainHand: 'iron_sword@3' } })
-    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, gold: 0 })
+    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, exchanged: 0, gold: 0 })
     expect(game.runes).toEqual({ ember1: 3 })
     expect(game.world.stock).toEqual({ gold: 100 })
     expect(worn(game, 'mainHand')).toBe('iron_sword@3')
@@ -2035,7 +2039,7 @@ describe('runes in a campaign', () => {
 
   it('embeds a rune from the pouch in an empty socket, for its fee', () => {
     const game = atHome({ runes: { ember1: 1 }, gear: { mainHand: 'iron_sword@3' } })
-    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 1, fused: 0, bought: 0, gold: 5 })
+    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 1, fused: 0, bought: 0, exchanged: 0, gold: 5 })
     expect(worn(game, 'mainHand')).toBe('iron_sword@3#ember1')
     expect(game.runes).toEqual({})
     expect(game.world.stock.gold).toBe(95)
@@ -2043,10 +2047,10 @@ describe('runes in a campaign', () => {
 
   it('buys a Lesser rune for a socket the pouch cannot fill, where the post sells one', () => {
     const game = atHome({ post: 2, gear: { mainHand: 'iron_sword@3' } })
-    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 1, fused: 0, bought: 1, gold: runePrice('ember1') + 5 })
+    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 1, fused: 0, bought: 1, exchanged: 0, gold: runePrice('ember1') + 5 })
     expect(worn(game, 'mainHand')).toBe('iron_sword@3#ember1')
     const unsold = atHome({ post: 1, gear: { mainHand: 'iron_sword@3' } })
-    expect(runecraftGear(unsold, unsold.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, gold: 0 })
+    expect(runecraftGear(unsold, unsold.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, exchanged: 0, gold: 0 })
     expect(worn(unsold, 'mainHand')).toBe('iron_sword@3')
   })
 
@@ -2083,9 +2087,72 @@ describe('runes in a campaign', () => {
 
   it('embeds nothing it cannot pay for, and leaves the pouch as it was', () => {
     const game = atHome({ gold: 4, runes: { ember1: 1 }, gear: { mainHand: 'iron_sword@3' } })
-    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, gold: 0 })
+    expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, exchanged: 0, gold: 0 })
     expect(game.runes).toEqual({ ember1: 1 })
     expect(worn(game, 'mainHand')).toBe('iron_sword@3')
+  })
+
+  describe('exchanging unused runes for a socket\'s need (stage 13, S13-R8)', () => {
+    const exchange = (game: ReturnType<typeof atHome>) => exchangeForSockets(game, game.parties[0])
+
+    it('holds the kinds no RUNE_ORDER list holds: Rime, Venom, Acid, Wind, Mind and Dawn', () => {
+      expect(UNUSED_RUNES).toEqual(['rime', 'venom', 'acid', 'wind', 'mind', 'dawn'])
+    })
+
+    it('exchanges two Mind II for a Stone II when an armour socket is empty and the pouch holds no fitting rune, for 10 gold', () => {
+      const game = atHome({ runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3' } })
+      expect(exchange(game)).toEqual({ exchanged: 1, gold: 10 })
+      expect(game.runes).toEqual({ stone2: 1 })
+      expect(game.world.stock.gold).toBe(90)
+    })
+
+    it('gives the highest rank first, and two different unused kinds of a rank make a pair', () => {
+      const game = atHome({ runes: { mind1: 2, rime3: 1, dawn3: 1 }, gear: { mainHand: 'iron_sword@3' } })
+      expect(exchange(game)).toEqual({ exchanged: 1, gold: 15 })
+      expect(game.runes).toEqual({ mind1: 2, ember3: 1 })
+    })
+
+    it('does nothing with no empty socket, with only RUNE_ORDER kinds held, with one unused rune of a rank, or with too little gold', () => {
+      const cases = [
+        atHome({ runes: { mind2: 2 } }),
+        atHome({ runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3#life1' } }),
+        atHome({ runes: { ember2: 2, storm1: 2 }, gear: { armor: 'iron_breastplate@3' } }),
+        atHome({ runes: { mind2: 1, rime1: 1 }, gear: { armor: 'iron_breastplate@3' } }),
+        atHome({ gold: 9, runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3' } }),
+        atHome({ runes: { mind2: 2, life1: 1 }, gear: { armor: 'iron_breastplate@3' } }),
+      ]
+      for (const game of cases) {
+        const runes = { ...game.runes }, gold = game.world.stock.gold
+        expect(exchange(game)).toEqual({ exchanged: 0, gold: 0 })
+        expect(game.runes).toEqual(runes)
+        expect(game.world.stock.gold).toBe(gold)
+      }
+    })
+
+    it('needs exactly one exchange for two empty sockets and one held fitting rune', () => {
+      const game = atHome({ runes: { ember2: 1, mind2: 4 }, gear: { mainHand: 'steel_longsword@3' } })
+      expect(exchange(game)).toEqual({ exchanged: 1, gold: 10 })
+      expect(game.runes).toEqual({ ember2: 2, mind2: 2 })
+    })
+
+    it('runs in runecraftGear before the fusing, whose rune it then embeds; not in the field', () => {
+      const game = atHome({ runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3' } })
+      expect(runecraftGear(game, game.parties[0])).toEqual({ embedded: 1, fused: 0, bought: 0, exchanged: 1, gold: 10 + (embedCost('stone2').gold ?? 0) })
+      expect(worn(game, 'armor')).toBe('iron_breastplate@3#stone2')
+      expect(game.runes).toEqual({})
+      const field = atHome({ workshop: 0, runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3' } })
+      expect(runecraftGear(field, field.parties[0])).toEqual({ embedded: 0, fused: 0, bought: 0, exchanged: 0, gold: 0 })
+      expect(field.runes).toEqual({ mind2: 2 })
+    })
+
+    it('counts the exchanges in the home visit\'s trade, its gold among the runes\'', () => {
+      const game = atHome({ post: MAX_TRADING_POST_LEVEL, gold: 10, runes: { mind2: 2 }, gear: { armor: 'iron_breastplate@3' } })
+      game.world.lodge = lodgeCap(game.world)
+      const trade = visitFacilities(game, game.parties[0])
+      expect(trade.runesExchanged).toBe(1)
+      expect(trade.goldOnRunes).toBe(10)
+      expect(game.runes).toEqual({ stone2: 1 })
+    })
   })
 
   describe('replacing runed gear at the trading post', () => {
