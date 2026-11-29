@@ -12,6 +12,8 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | 04 (a) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0` | trial A at `09711f4`, moved (not a reference): 24 of 50, 290 days (#561, 16 s) |
 | 04 (b) | `de82ebf52d1aecf205e7a1d60389c82950f2f1e66d361cab0c32b8a81d8841d0`, identical to (a) | `TIER_TWO_LEVEL` 3 at `d0e333d` (#568, 23 s): no early 50-campaign post reaches 3 |
 | 04 B | `63b7967b95db5f729caa531e8a184fbeaba754f23a68e2516673114becdf26d3` | trial B on (b) (#571, 16 s): 25 of 50, moved (not a reference) |
+| 05 | identical to 04 B | #585, #591 (after the main merge) |
+| 06 | `d133d6de1a0542edaf05a774d508526c3e6c8e278cf67f126310797eb2e80f41` | rest share at `deec45c` (#601, 14 s): 20 of 50, 257 days, 197.3 hp healed in 11.4 camp days; moved (not a reference) |
 
 ## Step 01: the baseline and the record fields
 
@@ -142,3 +144,22 @@ Wall times (load averages 1.1 to 3.8; unloaded): `one` 178 s, `company` 186 s, `
 
 
 Step 05 outcome: engineer opus, reviewer opus, clean, 1 review round (no blocking finding, no fix). Gates: engineer #578, #580, #581, #582 to #585; review #586 `npm test` (3132 passed, the guard skipped), #587 50-campaign check (`63b7967b…df26d3`, identical), #588 build, #589 e2e victories and runes (11 passed). Judged: the exchange's pair (the first two held `UNUSED_RUNES` of the highest rank holding two, in `RUNE_IDS` order) and its stop when the gold refuses, no lower rank tried, follow the step's "stop for a socket when `exchangeRuneRefusal` refuses" (the design's "while the gold pays" allows either reading). Moving the roll to just after `rewardVictory` changes no stream: `takeRunes` draws only `lootRng(battleSeed)`, fresh per battle, and nothing moved past it draws (`autoAdvance`, `noteMarks`, trophies), so the hash holding is consistent with 0 exchanges and no early campaign rolling casterless before a workshop could use the kind. The `--trading-post` routes test going from 4 to 8 campaigns is a sample fix, not a masked regression: per campaign (scratch, this worktree) a level 4 start opens 1, 0, 0, 1, 1, 1, 3, 5 routes against its own post's 0, 0, 0, 2, 1, 0, 0, 0; with the exchange switched off for the comparison, 1, 0, 2, 1, 1, 1, 4, 1 against the same 3, so the first four's tie is one perturbed long campaign (campaign 2) and the 8 hold 12 against 3 (11 against 3 without the exchange). The e2e A9 estimate-timing failure (#582: the "playing" probe saw a finished 40-of-40 estimate) is the order-dependent race stage-12-fixes step 03 fixed (`64f3246`, merged to main in PR #15); this branch lacks it, so it shows here until main is merged in. Non-blocking, left: the exchange does not weigh the embedding's fee, so a high-rank rune exchanged when the gold then refuses its fee leaves the socket empty where a bought Lesser might have filled it (not measured: step 04 recorded no sockets-filled figure to compare `long`'s 1.1 with).
+
+## Step 06: rest scaled to maximum hit points
+
+Code commit `deec45c` (C5: `REST_SHARE` 10, `DRESSING_SHARE` 5, `naturalHealing`; the two constants and `camp.ts`'s re-export gone). Merge gate before the step: `npm test` #590 (3144 passed), 50-campaign hash `63b7967b…df26d3` (#591), both held. Gates after: `npm test` #600 (3148 passed, the guard skipped, the policy snapshot green), build #594, e2e `world.test.ts` + `exchange.test.ts` #599 (70 passed), 50-campaign hash above (#601). The refactor guard and its records are untouched.
+
+| Measure | Figure | Band | In band | Step 05 | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 214; 263 days, 19.4 battles, 1.1 dead | 215 to 250 (days 243 to 297, dead 2.0 or fewer) | **no, out by 1** (days, dead in band) | 238 | -24 |
+| `company` (500) | 216; 263 days, 1.1 dead | 220 to 260 | **no, out by 4** | 233 | -17 |
+| `rl10` (500) | 357; 471 days, 35.5 battles, 1.5 dead | 370 to 420 | **no, out by 13** | 370 | -13 |
+| `long` (100) | Source 0; 807 days; 0 out of days; 3.7 dead | report | n/a | 3; 877 days; 1 out of days; 3.3 dead | -3, -70 days |
+
+Camp days and hit points healed: `one` 11.3 days, 197.3 hp; `company` 11.3, 197.9; `rl10` 25.4, 614.7; `long` 16.9, 523.8 (step 05: 53.8 days, 602.6 hp). Rest heals more a day, so the party camps far fewer days and the campaign ends sooner; no `out of days` in any run. This is a step 07 case: days below 243 are not reached (one is 263), but the three early scores are below their floors, so the band movement is to be offset there (design: `REST_SHARE` up).
+
+C6 readings, `long` (100): post 3.2, workshop 1.6, infirmary 1.4; `Kit at 10` (37 campaigns) fighter 1.1, archer 1.4, mage 1.1 tiers, runes worn 0.2, 0.5, 0.2 (no forge-ready); `Kit at 15` (2): 2.0 tiers, 1.3, 1.5, 2.0 runes; gold on gear 598, forging 427, sales 1084; `goldOnMaterials` 66 (61); `runesExchanged` 1.3 (2.0); `goldAtEnd` 145 (141); `mindRunesUncast` 0.0; runes 18.8 found, 2.2 bought, 1.2 fused, 112 gold, 0.5 sockets filled; `Trade:` 0.95 contacted, 0.62 routes opened. `rl10` `Kit at 10` (363): 1.0, 1.1, 1.0 tiers, 0.0 runes.
+
+Wall times (load 1.3 to 3.3): `one` 148 s, `company` 150 s, `rl10` 353 s (overlapped `long` for 97 s by the measure agent's mistake, which cost it about nothing), `long` 84 s alone (97 s overlapped, byte-identical output); all rc 0, within 2x. Logs: `logs/s13-06-{one,company,rl10,long}.txt`, `logs/s13-06-long-overlap.txt`.
+
+Bands moved out; none tuned (step 07).

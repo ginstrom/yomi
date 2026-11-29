@@ -133,3 +133,14 @@ A band pushed out is **not** a stop here and is not tuned here. Report it: step 
 - [ ] Index row 06 is set to `done` with the commit hash. The table goes to the orchestrator (checkpoint).
 
 ## Execution record
+
+Built test-first (S13-A6 in `infirmary.test.ts`: a level 10 fighter, a 5-maximum hero made through a gear item's negative `maxHp`, field and encampment by level; the infirmary text; fallen not healed in `company.test.ts`). Runs: gate #590/#591; red-green by `vitest` on the three files; `npm test` #592 (3 failed: two `scripts/simulate.test.ts` idle/garrison healing cases that assumed 1 a day, and the `worldMap.test.ts` seeded-session characterization), #593 and #600 green; build #594; e2e #595 (idle healing), #596/#597 (the "shows Camping" test failed), #598, #599 (70 passed); 50-campaign #601; measure brief as in `log.md`.
+
+Deviations and facts for later steps:
+- `worldMap.test.ts`'s seeded-session characterization re-recorded (`SESSION_TURN` 146 to 126, new SHA, comment): healing changed the camps, a rule change, not a refactor.
+- Camp tests with exact day counts re-pointed (`camp.test.ts` `RESULT` days 4 to 2, events 3 to 0); idle/garrison simulate test now reads `naturalHealing`.
+- e2e: idle healing Aldric 4 hp: `Rest heals 4 hp.`, saved 8, then `30 days passed quietly. Rest heals 27 hp.` ("until something" does not stop on a whole party). "shows Camping" wound changed 4 to 7 hp: `autoHeal` skips a heal that would overheal, so a wound leaving 3 over after rest took a second day.
+- Docs: `docs/reference/game.md` lines 105 and 144, `characters.md` line 130; `levers.md` names healing generally, unchanged. The manual is step 10's.
+- The 50-campaign hash moved (20 of 50, 257 days). No `SAVE_VERSION`/`LOG_SCHEMA_VERSION` change; policy snapshot green; no stop rule fired.
+- Bands: `one` 214 (floor 215), `company` 216 (floor 220), `rl10` 357 (floor 370) all below; `long` Source 0 of 100.
+
