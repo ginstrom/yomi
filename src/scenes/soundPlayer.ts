@@ -246,6 +246,7 @@ export function stopVoice(fadeMs: number, on?: Phaser.Scene): void {
   // The fade is the scene's tween; the fade ending, the scene shutting down or the line running out
   // first destroys the sound at once, and the first of them ends the other two.
   let done = false
+  // Runs only from the tween's onComplete, the shutdown hook and line.end, all set after the tween exists.
   const finish = () => {
     if (done) return
     done = true
