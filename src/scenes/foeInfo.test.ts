@@ -63,6 +63,16 @@ describe('foeInfoLines', () => {
       expect(describe1({ abilities: ['giant_rock'] })).toEqual(['Rock: ready', '  burst 0, range 4: 2d8+2, cut by armour'])
     })
 
+    it('says how much resistance a foe\'s blows pierce, where its dice are shown, and only when it pierces any', () => {
+      expect(describe1({ abilities: ['troll_claws'], armorPierce: 3 })).toEqual(['Claws: ready', '  claw 1d4+2, claw 1d4+2, pierces 3'])
+      expect(describe1({ abilities: ['troll_claws'], armorPierce: 0 })).toEqual(['Claws: ready', '  claw 1d4+2, claw 1d4+2'])
+      expect(describe1({ abilities: ['ogre_sweep'], armorPierce: 4 })).toEqual(['Sweep: ready', '  burst 1, around itself, foes only: 2d8+2, cut by armour, pierces 4'])
+    })
+
+    it('leaves pierce off an area that resistance does not touch', () => {
+      expect(describe1({ abilities: ['fire_spit'], armorPierce: 6 })).toEqual(describe1({ abilities: ['fire_spit'] }))
+    })
+
     it('adds the foe\'s level to the dice (abilityDamageBonus), as the engine does', () => {
       expect(describe1({ abilities: ['troll_claws', 'fire_spit'], abilityDamageBonus: 2 })).toEqual([
         'Claws: ready',

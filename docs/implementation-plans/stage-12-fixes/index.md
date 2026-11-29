@@ -18,7 +18,7 @@ Six small, independent fixes carried from stage 12 ("Follow-ups outside the stag
 | 02 | [stopVoice race](02-stopvoice-race.md) | the fade race found, described, fixed, tested | none | opus / opus | done (1872678) |
 | 03 | [battle e2e A9 order](03-e2e-a9-order.md) | A9 passes in the full file, in any order | none | opus / opus | done (64f3246) |
 | 04 | [closed-lid hangs](04-closed-lid-hangs.md) | browser runs fail instead of hanging, or the workaround is documented | 03 (same e2e files) | sonnet / sonnet | done (2aa1593) |
-| 05 | [armour pierce in hovers](05-armour-pierce-hover.md) | an attack's pierce shown wherever its other numbers are | none | sonnet / opus | pending |
+| 05 | [armour pierce in hovers](05-armour-pierce-hover.md) | an attack's pierce shown wherever its other numbers are | none | sonnet / opus | done (see commit) |
 | 06 | [manual counts and stale comment](06-manual-counts.md) | Steading and Cult counts in the manual; `encounters.test.ts` comment 353 -> 370 | 05 (both edit the manual) | sonnet / sonnet | pending |
 
 ## Execution order
