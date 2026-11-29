@@ -3,7 +3,7 @@ import { koboldScouts } from '../src/game/encounters.ts'
 import { partyFighters, readyMadeParty } from '../src/game/party.ts'
 import { blightTiles } from '../src/scenes/blightTiles.ts'
 import { WORLD_LAYOUT } from '../src/scenes/boardGeometry.ts'
-import { battleHexOnScreen, useGames, type Game } from './driver.ts'
+import { RAIDERS, battleHexOnScreen, useGames, type Game } from './driver.ts'
 
 /** Types a line at the open console and presses Enter. */
 async function command(game: Game, line: string): Promise<void> {
@@ -119,6 +119,28 @@ describe('the debug console', () => {
     expect(auto.width!).toBeGreaterThanOrEqual(ready.autoLabel.length * 10)
     expect(auto.x - auto.width! / 2).toBeGreaterThanOrEqual(endTurn.x + endTurn.width! / 2)
     expect(auto.x + auto.width! / 2).toBeLessThanOrEqual(840)
+  })
+
+  it('keeps the world Auto-resolve button clear of its neighbours and inside the window at the least size, even with the longest label (R6)', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    await game.newGame()
+    await game.travelTo(RAIDERS.position)
+    await game.press('Shift+Backquote')
+    await command(game, 'hp 1 all')
+    await game.press('Escape')
+    const deadly = await game.waitFor('World', (w) => w.forecast !== null && w.autoLabel.includes('dies'))
+    expect(deadly.autoLabel).toMatch(/^Auto-resolve \(win .+, a hero dies (>95%|\d+%)\)$/)
+    // The row as laid out: in order, 12 px or more apart, and inside the window right of the party column (80 px).
+    const { scout, wait, attack, autoResolve } = deadly.buttons
+    const row = [scout, wait, attack, autoResolve].filter((b) => b.visible)
+    for (const [a, b] of row.slice(1).map((b, i) => [row[i], b] as const)) expect(b.x - b.width! / 2).toBeGreaterThanOrEqual(a.x + a.width! / 2 + 12)
+    expect(row[0].x - row[0].width! / 2).toBeGreaterThanOrEqual(80)
+    expect(autoResolve.x + autoResolve.width! / 2).toBeLessThanOrEqual(840)
+    // The longest label there can be ("Auto-resolve (win >95%, a hero dies >95%)", 10 px a letter and 24 over) still fits beside the rest.
+    const widest = 'Auto-resolve (win >95%, a hero dies >95%)'.length * 10 + 24
+    const others = [scout, wait, attack].filter((b) => b.visible).reduce((sum, b) => sum + b.width!, 0)
+    expect(others + widest + 12 * (row.length - 1)).toBeLessThanOrEqual(840 - 80)
   })
 
   it('shows a foe with abilities its ability list on hover, and nothing over a hero, through the foe\'s turn', async () => {

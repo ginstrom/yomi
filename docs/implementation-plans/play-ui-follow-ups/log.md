@@ -10,3 +10,4 @@ Reproduced in the browser and the domain before the fix. The played campaign's s
 - Step 02 (recruit pool, domain): engineer sonnet, reviewer opus, clean, 2 review rounds; commits 641fd56, 06bd838 and 30e6e1f; gates #393/#395/#398 and #402 (engineer) and #396/#397/#400 (review).
 - Step 03 (hall scene): engineer sonnet, reviewer sonnet, clean, 1 review round; commits 1e8a6ab, ab125a9; gates #407/#408/#409/#412/#415 (engineer) and #416/#418 (review).
 - Step 04 (points message): engineer sonnet, reviewer sonnet, clean, 1 review round; commits 50302db, dd4c1bb, 90d492c; gates #427/#429/#430/#433/#434/#444/#461 (engineer) and #465/#468 (review).
+- Step 05 (death chance on the button): engineer sonnet, reviewer sonnet, clean, 1 review round; commits 1ea3337, aa997a7 and the width-test commit; gates #476/#480/#481/#485/#488/#501 (engineer), #502/#510 (review), #521/#522 (world width check).
