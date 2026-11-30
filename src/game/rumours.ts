@@ -4,7 +4,7 @@ import { atEncampment, spend } from './buildings.ts'
 import type { Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
 import { withArticle } from './territory.ts'
-import { SOURCE_ID, encampment, encampmentName, type MonsterLocation, type WorldState } from './worldMap.ts'
+import { SOURCE_ID, encampment, encampmentName, midSentence, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /**
  * Rumours (long-campaign stage 13): for `RUMOUR_GOLD` the trading post's
@@ -60,6 +60,11 @@ export function directionWord(from: Hex, to: Hex): string {
   return DIRECTIONS[(((Math.floor(turns + 0.5 + 1e-9) % 6) + 6) % 6)]
 }
 
+/** A nest's name in the rumour: one that begins with "The" reads "the Grey Ruin", any other takes "a"/"an" ("a Goblin Brood"). */
+function nameWithArticle(name: string): string {
+  return /^the /i.test(name) ? midSentence(name) : withArticle(name)
+}
+
 /** Hears a rumour: returns why it cannot be had, or spends the gold, sights the nearest unsighted nest and says where it lies. */
 export function hearRumour(game: GameState, party: Expedition): Rumour | string {
   const refusal = rumourRefusal(game, party)
@@ -70,6 +75,6 @@ export function hearRumour(game: GameState, party: Expedition): Rumour | string 
   world.sighted.push(location.id)
   world.seen[boardIndex(world.board, location.position)] = world.blight[boardIndex(world.board, location.position)]
   const home = encampment(world).position
-  const words = `Travellers tell of ${withArticle(location.name)} (threat ${location.threat}), ${hexDistance(home, location.position)} hexes ${directionWord(home, location.position)} of ${encampmentName(world)}.`
+  const words = `Travellers tell of ${nameWithArticle(location.name)} (threat ${location.threat}), ${hexDistance(home, location.position)} hexes ${directionWord(home, location.position)} of ${encampmentName(world)}.`
   return { location, words }
 }

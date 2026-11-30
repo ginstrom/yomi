@@ -4,7 +4,7 @@ import { boardIndex } from './blight.ts'
 import { newGame } from './gameState.ts'
 import { RUMOUR_GOLD, directionWord, hearRumour, rumourRefusal, rumourTarget } from './rumours.ts'
 import { withArticle } from './territory.ts'
-import { SOURCE_ID, encampment, type MonsterLocation } from './worldMap.ts'
+import { SOURCE_ID, encampment, midSentence, type MonsterLocation } from './worldMap.ts'
 
 function fresh() {
   const game = newGame(undefined, null, 1, 'Hearthold')
@@ -33,7 +33,18 @@ describe('rumours', () => {
       expect(world.sighted).toContain(expected.id)
       expect(world.seen[boardIndex(world.board, expected.position)]).toBe(world.blight[boardIndex(world.board, expected.position)])
       expect(world.stock.gold).toBe(gold - RUMOUR_GOLD)
-      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${withArticle(expected.name)} \\(threat ${expected.threat}\\), ${hexDistance(home, expected.position)} hexes (east|north-east|north-west|west|south-west|south-east) of Hearthold\\.$`))
+      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${/^The /.test(expected.name) ? midSentence(expected.name) : withArticle(expected.name)} \\(threat ${expected.threat}\\), ${hexDistance(home, expected.position)} hexes (east|north-east|north-west|west|south-west|south-east) of Hearthold\\.$`))
+    }
+  })
+
+  it('gives a name that begins with The no extra article, and any other its own', () => {
+    for (const [name, told] of [['The Grey Ruin', 'the Grey Ruin'], ['Goblin Brood', 'a Goblin Brood']]) {
+      const game = fresh()
+      const target = rumourTarget(game.world)!
+      target.name = name
+      const rumour = hearRumour(game, game.parties[0])
+      if (typeof rumour === 'string') throw new Error(rumour)
+      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${told} \\(threat `))
     }
   })
 
