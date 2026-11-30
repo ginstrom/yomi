@@ -3,7 +3,7 @@
 ## State
 
 - Request (user's words): "Please use the orchestrator skill to process the follow-ups". This track holds stage 12 step 09's new-design candidates 1, 2, 3, 7 and 8 (`docs/implementation-plans/long-campaign-stage-12/log.md`, "New-design candidates"): a way past the stone wall in the home rings; gold sinks before the Market; rune drops matched to the party; healing without a healer; exploration aids.
-- Slug `long-campaign-stage-13` · Phase: verification · All 10 steps done and reviewed (step 10 head 77d3f50); play-run fixes 8c70b77 (rumour "the" names) and 968ed86 (exchange rune names). main (PR #16) merged in at e8864cb, clean. Accepted out of band: rl10 357, BC5 494, SG10 0; C6 misses recorded as follow-ups. 50-campaign reference 55585c22…598e7e. Next: overall review (opus) and QA (sonnet, port 5185) running; then pr-reviewer; push and PR need the user's OK.
+- Slug `long-campaign-stage-13` · Phase: verification · All 10 steps done and reviewed (step 10 head 77d3f50); play-run fixes 8c70b77 (rumour "the" names) and 968ed86 (exchange rune names). main (PR #16) merged in at e8864cb, clean. Accepted out of band: rl10 357, BC5 494, SG10 0; C6 misses recorded as follow-ups. 50-campaign reference 55585c22…598e7e. Next: overall review (opus) and QA (sonnet, port 5185) running; then pr-reviewer; push and open the PR (user-authorized).
 - Branch: `long-campaign-stage-13` off main ef35971, in worktree `/Users/ryan/personal/yomi-stage-13` (one branch per stage). Simulator runs only in this worktree, one at a time.
 - Links: design `docs/designs/long-campaign/stage-13-economy-healing-exploration.md`; status thread (shared) C0CMCLX2G8G, ts "1795940131.846629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1795940131846629
 - Open questions: none (U1–U3 answered 2026-11-29: plan defaults).
@@ -26,3 +26,4 @@
 | 2026-11-30 | Step 07: Blight Horror HP 66→64 (one trial), and accept rl10 near 357 (below the stage 12 floor of 360) | user | accept step 06 as is; REST_SHARE 25–30; trial 1 with rl10 339 | REST_SHARE 12 lowered every score (faster healing shortens campaigns; scores follow days); no approved offset lifts rl10 |
 | 2026-11-30 | Accept BC5 494 (above 420–490; unchanged since stage 12) | user | tune now; defer | Not moved by stage 13; outside its levers |
 | 2026-11-30 | C6 misses (Kit at 10 mean 1.20 vs ≥2.0; workshop 1.6 vs ≥2; long Source 0 of 100) recorded, stage 13 finished as built; gear-tier and long-campaign follow-ups for a later stage | user | stop and redesign | — |
+| 2026-11-30 | After pr-reviewer is ready, push the branch and open its PR against main | user | ask first | — |
