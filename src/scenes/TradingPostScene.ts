@@ -46,7 +46,7 @@ import type { Rect } from './mapScroll.ts'
 import { addPanelButton, fitText } from './panelButton.ts'
 import { runeEffectLines, runeSocketLine } from './runecraftView.ts'
 import { GOOD_AMOUNTS, buyLabel, goodRows, shortFor, type GoodRow, type Shortfall } from './goodsView.ts'
-import { exchangeLine, exchangePartners, exchangedLine } from './runeExchange.ts'
+import { PICK_COLUMNS, exchangeLine, exchangePartners, exchangedLine, pickLabel } from './runeExchange.ts'
 import { createPips } from './socketPips.ts'
 import { overlayScale } from './overlayScale.ts'
 import { ROUTE_ROWS, minimapBoard, minimapPoints, routeNotes, routeOffer, routeRows, routeState, type RouteRow } from './routesTab.ts'
@@ -127,8 +127,7 @@ const REFUSAL_Y = 380
 /** The Goods filter's buttons are stacked (Buy what is short, when shown, above Buy 1 and Buy 5); its refusal sits above them all, its bottom edge 20 above the top one's centre. */
 const SHORT_Y = CONFIRM_ALL_Y - 40
 const GOODS_REFUSAL_GAP = 20
-/** The exchange's pickers: three buttons a row. */
-const PICK_COLUMNS = 3
+/** The exchange's pickers: `PICK_COLUMNS` buttons a row. */
 const PICK_H = 22
 const PICK_ROW_H = 26
 const MESSAGE_Y = 462
@@ -611,9 +610,9 @@ export class TradingPostScene extends Phaser.Scene {
     const drawn: NonNullable<TradingPostScene['exchangeShown']> = { partners: [], kinds: [], line: null, refusal: null }
     this.frame.add(this.add.text(DETAILS_X, this.listTop, `Exchange ${runeName(give)}`, { ...style, fontSize: '14px', color: GOLD }))
     this.frame.add(this.add.text(DETAILS_X, this.listTop + 24, partners.length ? 'Give it with:' : `The pouch holds no other rune of its rank.`, style))
-    let y = picker(this.listTop + 42, partners, runeName, (key) => key === other, (key) => this.pickExchange({ other: key }), (key, at) => drawn.partners.push({ key, at }))
+    let y = picker(this.listTop + 42, partners, pickLabel, (key) => key === other, (key) => this.pickExchange({ other: key }), (key, at) => drawn.partners.push({ key, at }))
     this.frame.add(this.add.text(DETAILS_X, y + 6, 'Take one of:', style))
-    y = picker(y + 24, SHOP_RUNES, (kind) => runeName(runeKey(kind, rank)), (kind) => kind === take, (kind) => this.pickExchange({ take: kind }), (kind, at) => drawn.kinds.push({ kind, at }))
+    y = picker(y + 24, SHOP_RUNES, (kind) => pickLabel(runeKey(kind, rank)), (kind) => kind === take, (kind) => this.pickExchange({ take: kind }), (kind, at) => drawn.kinds.push({ kind, at }))
     const ready = other !== null && take !== null
     const refusal = ready ? exchangeRuneRefusal(this.gameState, this.expedition, [give, other], take) : null
     drawn.line = ready ? exchangeLine(give, other, take) : null

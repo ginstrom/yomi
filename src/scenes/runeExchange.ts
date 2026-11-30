@@ -7,6 +7,16 @@ import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeName, type Pouch, typ
  * `exchangeRuneRefusal`'s (tradingPost.ts).
  */
 
+/** The exchange's pickers lay out two buttons a row: "Greater Ember" at the normal size needs more than a third of the details column. */
+export const PICK_COLUMNS = 2
+/** The width of a letter of the 11 px monospace a picker button is drawn in, rounded up. */
+export const PICK_CHAR_W = 7
+
+/** A picker button's label: the rune's name without the word Rune ("Greater Ember", "Storm"), as the heading above it already says what is picked. */
+export function pickLabel(key: RuneKey): string {
+  return runeName(key).replace(/ Rune$/, '')
+}
+
 /** The held runes of `give`'s rank, in the pouch's order; `give` itself only while two of it are held. */
 export function exchangePartners(pouch: Pouch, give: RuneKey): RuneKey[] {
   const rank = parseRuneKey(give)?.rank
