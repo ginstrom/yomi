@@ -597,7 +597,7 @@ export class TradingPostScene extends Phaser.Scene {
     const { rank } = parseRuneKey(give)!
     const style = { fontFamily: FONT, fontSize: '12px', color: DIM, wordWrap: { width: DETAILS_W } }
     const pickW = DETAILS_W / PICK_COLUMNS
-    /** Lays out a picker's buttons three a row from `top`; returns where the next line may start. */
+    /** Lays out a picker's buttons `PICK_COLUMNS` a row from `top`; returns where the next line may start. */
     const picker = <T>(top: number, choices: readonly T[], label: (choice: T) => string, marked: (choice: T) => boolean, pick: (choice: T) => void, shown: (choice: T, at: Point) => void): number => {
       choices.forEach((choice, i) => {
         const at = { x: DETAILS_X + pickW * ((i % PICK_COLUMNS) + 0.5), y: top + PICK_H / 2 + Math.floor(i / PICK_COLUMNS) * PICK_ROW_H, width: pickW - 6, height: PICK_H }
@@ -618,13 +618,13 @@ export class TradingPostScene extends Phaser.Scene {
     drawn.line = ready ? exchangeLine(give, other, take) : null
     const line = this.add.text(DETAILS_X, y + 8, drawn.line ?? 'Pick a rune to give with it, and one to take.', { ...style, color: ready ? TEXT : DIM })
     this.frame.add(line)
+    drawn.refusal = refusal
     // Told once: after a refused click the message line says it.
     if (refusal && refusal !== this.message) {
-      drawn.refusal = refusal
       const text = this.add.text(DETAILS_X, line.y + line.height + 4, refusal, { ...style, color: REFUSED })
       this.frame.add(text)
       this.refusalBox = { top: text.y, bottom: text.y + text.height }
-    } else drawn.refusal = refusal
+    }
     this.exchangeShown = drawn
     const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
     this.button('exchangeBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.endExchange())
@@ -766,10 +766,9 @@ export class TradingPostScene extends Phaser.Scene {
   private button(key: keyof TradingPostProbe['buttons'], at: Rect, label: string, onClick: () => void, enabled = true, marked = false, refusable = CONFIRMS.includes(key)): void {
     this.controls[key] = { at, enabled }
     // The tabs sound a tab; a confirm sounds its own outcome (a refused one is faint but still clickable, and sounds the refusal); the rest a click or a back.
-    const confirms = refusable
-    const cue = confirms ? null : key === 'buyTab' || key === 'sellTab' || key === 'routesTab' ? 'ui.tab' : buttonCue(label)
+    const cue = refusable ? null : key === 'buyTab' || key === 'sellTab' || key === 'routesTab' ? 'ui.tab' : buttonCue(label)
     // Next tick: the redraw a click leads to destroys the button whose handler this runs in.
-    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: enabled || confirms, dimmed: confirms && !enabled, marked, fontSize: 13, cue })
+    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: enabled || refusable, dimmed: refusable && !enabled, marked, fontSize: 13, cue })
   }
 
   private layout(): void {
@@ -829,7 +828,8 @@ export class TradingPostScene extends Phaser.Scene {
 
   /** Exchanges the two runes picked for the kind picked; the rune given stays selected while the pouch holds more of it. */
   private onExchange(): void {
-    const { give, other, take } = this.exchange!
+    if (!this.exchange) return
+    const { give, other, take } = this.exchange
     if (!other || !take) return
     const refusal = exchangeRunes(this.gameState, this.expedition, [give, other], take)
     if (!refusal) {
@@ -842,7 +842,8 @@ export class TradingPostScene extends Phaser.Scene {
   /** Hears a rumour: the message line tells where the nest lies, and the map shows it. */
   private onHearRumour(): void {
     const heard = hearRumour(this.gameState, this.expedition)
-    this.act(typeof heard === 'string' ? heard : null, typeof heard === 'string' ? '' : heard.words, true)
+    if (typeof heard === 'string') this.act(heard, '', true)
+    else this.act(null, heard.words, true)
   }
 
   private turnPage(by: number): void {

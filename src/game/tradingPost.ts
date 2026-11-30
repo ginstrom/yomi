@@ -369,6 +369,7 @@ export function exchangeRuneRefusal(game: GameState, party: Expedition, give: re
     if (held < needed) return `The pouch holds only one ${runeName(key)}.`
   }
   if (!SHOP_RUNES.includes(take)) return 'The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.'
+  // The loop above refused any key that does not parse, so `a` is a rune here.
   const price = EXCHANGE_GOLD_PER_RANK * a!.rank
   if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
   return null

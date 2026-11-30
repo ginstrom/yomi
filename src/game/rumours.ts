@@ -49,6 +49,8 @@ export function rumourRefusal(game: GameState, party: Expedition): string | null
 }
 
 const DIRECTIONS = ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east'] as const
+/** Lifts an exact half-way angle, which floating point can land a hair below, onto the next direction anticlockwise. */
+const HALF_WAY_NUDGE = 1e-9
 
 /** The compass word nearest `to` seen from `from`, north up as the map draws it (pointy-top hexes, rows growing downward); an exact half-way tie goes to the next direction anticlockwise. */
 export function directionWord(from: Hex, to: Hex): string {
@@ -57,7 +59,7 @@ export function directionWord(from: Hex, to: Hex): string {
   const x = Math.sqrt(3) * (dq + dr / 2)
   const north = -1.5 * dr
   const turns = Math.atan2(north, x) / (Math.PI / 3)
-  return DIRECTIONS[(((Math.floor(turns + 0.5 + 1e-9) % 6) + 6) % 6)]
+  return DIRECTIONS[(((Math.floor(turns + 0.5 + HALF_WAY_NUDGE) % 6) + 6) % 6)]
 }
 
 /** A nest's name in the rumour: one that begins with "The" reads "the Grey Ruin", any other takes "a"/"an" ("a Goblin Brood"). */
@@ -70,10 +72,12 @@ export function hearRumour(game: GameState, party: Expedition): Rumour | string 
   const refusal = rumourRefusal(game, party)
   if (refusal) return refusal
   const { world } = game
+  // `rumourRefusal` refused above when there is no target.
   const location = rumourTarget(world)!
   spend(world.stock, { gold: RUMOUR_GOLD })
   world.sighted.push(location.id)
-  world.seen[boardIndex(world.board, location.position)] = world.blight[boardIndex(world.board, location.position)]
+  const index = boardIndex(world.board, location.position)
+  world.seen[index] = world.blight[index]
   const home = encampment(world).position
   const words = `Travellers tell of ${nameWithArticle(location.name)} (threat ${location.threat}), ${hexDistance(home, location.position)} hexes ${directionWord(home, location.position)} of ${encampmentName(world)}.`
   return { location, words }
