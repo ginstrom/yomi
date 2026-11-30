@@ -183,3 +183,4 @@ No other step re-records either guard. If a later fix in this step changes play 
 ## 7. Execution record
 
 - Trial C: not kept in step 04. Trial 1 (`s13-07-t1`, the hall's purchases left out of trial A): `one` 235, `company` 237, days 287, dead 1.2 in band; `rl10` 339 (−18, below 360); reverted. Stopped under 4.4 (`rl10` below 360 with no design offset); figures and options in `log.md`. Nothing re-recorded.
+- Trial 2 (`s13-07-t2`, `REST_SHARE` 12, the user's decision): `one` 209, `company` 208, `rl10` 355, days 260; every early score fell; reverted. 15 not run (coordinator). Analysis in `log.md`: rest moves the scores only through campaign days. Stopped; nothing re-recorded.

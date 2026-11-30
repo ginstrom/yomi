@@ -190,3 +190,40 @@ C6 readings, `long` (100): post 3.4, workshop 1.6, infirmary 1.4; `Kit at 10` (3
 Not kept: it brings `one` and `company` into band, but takes `rl10` 18 further below A7's 360 floor (the keep rule: toward the band without pushing another out). Reverted with `git checkout -- scripts/simulate.ts`. Wall times (load about 2): `one` 158 s, `company` 160 s, `rl10` 342 s, `long` 84 s; all rc 0, within 2x. Logs: `logs/s13-07-t1-{one,company,rl10,long,times}.txt`.
 
 **Stopped** (4.4: `rl10` below 360, no offset in the design; `one` below 215 has no design offset; `company`'s only remaining offset is trial 1). Brought to the orchestrator with the options; nothing re-recorded.
+
+### Trial 2 (`s13-07-t2`): `REST_SHARE` 12 (reverted)
+
+The user's decision (feature record, 2026-11-30): `REST_SHARE` up, 12 then 15, at most three trials. Change: `REST_SHARE` 10 → 12 (`infirmary.ts`), on `396bebd` (step 06's code; trial 1 not in).
+
+| Measure | Figure | Band | In band | Step 06 | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 209; 260 days, 19.4 battles, 1.1 dead | 215 to 250 | **no, out by 6** | 214 | −5 (−3 days) |
+| `company` (500) | 208; 259 days, 1.1 dead | 220 to 260 | **no, out by 12** | 216 | −8 |
+| `rl10` (500) | 355; 463 days, 35.6 battles, 1.5 dead | 370 to 420 | **no, out by 15; below 360** | 357 | −2 (−8 days) |
+| `long` (100) | Source 0; 777 days; 0 out of days; 3.5 dead | report | n/a | 0; 807 days | 0, −30 days |
+
+Other lines: `one` camp 11.5 days (197.0 hp; step 06 11.3), walking 242.2 (51.9 home), spawns 55.1, post, workshop, infirmary 1.2, 0.7, 0.3, `goldAtEnd` 68, `Trade:` 0.35 contacted, 0 routes; `company` the same to a decimal (camp 11.5, 197.4 hp). `rl10` camp 25.5 days (609.6 hp; 25.4), `Kit at 10` (365) 1.0 each, 0.0 runes; `goldAtEnd` 93.
+
+C6 readings, `long` (100): post 3.2, workshop 1.5, infirmary 1.4; `Kit at 10` (28) fighter 1.1 (0.3 runes), archer 1.4 (0.9), mage 1.1 (0.2), mean 1.20 (step 06 1.20); forge-ready 0 of 28; `Kit at 15` (2) 1.3, 1.5, 1.5; tier-2 bought 8.7 (6.8); gold on gear 716 (598), forging 227 (427); `goldOnMaterials` 66 (66); `runesExchanged` 1.2 (1.3); `goldAtEnd` 127 (145); `mindRunesUncast` 0.0; runes 17.8 found, 2.3 bought, 1.0 fused, 108 gold, 0.7 sockets filled; camp 16.7 days (485.4 hp; 16.9); `Trade:` 0.83 contacted, 0.61 routes; walking 751.5 (148.1 home).
+
+Not kept: every early score falls (none toward its band). Reverted with `git checkout -- src/game/infirmary.ts`. Wall times (load about 1.5): `one` 159 s, `company` 150 s, `rl10` 320 s, `long` 79 s; all rc 0, within 2x. Logs: `logs/s13-07-t2-{one,company,rl10,long,times}.txt` (the measuring agent was cut off by a usage limit after the runs finished; the figures above are read from the logs by the engineer). `REST_SHARE` 15 not run, on the coordinator's instruction.
+
+### How rest moves the early scores (from the logs, no new run)
+
+Read from `A campaign:`, `Hit points healed between battles:`, `Walking:`, `Trading post, workshop, infirmary:` and `Beat the Source:` in `logs/s13-05-*`, `s13-06-*`, `s13-07-t1-*`, `s13-07-t2-*`.
+
+| `one` | Source | days | battles | spawns | camp days (hp) | walking (home) | post, workshop, infirmary | `goldAtEnd` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| step 05 (1 hp a day) | 238 | 296 | 20.1 | 58.9 | 26.9 (202.0) | 263.0 (60.3) | 1.3, 0.8, 0.5 | 72 |
+| step 06 (a tenth) | 214 | 263 | 19.4 | 55.5 | 11.3 (197.3) | 245.7 (53.8) | 1.3, 0.6, 0.3 | 67 |
+| t1 (hall from stock) | 235 | 287 | 19.9 | 57.5 | 11.4 (197.0) | 270.3 (64.2) | 1.3, 0.8, 0.6 | 69 |
+| t2 (a twelfth) | 209 | 260 | 19.4 | 55.1 | 11.5 (197.0) | 242.2 (51.9) | 1.2, 0.7, 0.3 | 68 |
+
+`rl10`: step 05 370 in 509 days (camp 56.0), step 06 357 in 471 (25.4), t1 339 in 489 (25.2), t2 355 in 463 (25.5).
+
+- **Readiness is not what moved.** The party camps until healed (`campUntilHealed`), so it sets out whole under every rule: the hit points healed a campaign are the same, 197 to 202 in `one`, 605 to 630 in `rl10`. Only the days it takes changed: 26.9 → 11.3 camp days in `one`, 56.0 → 25.4 in `rl10`.
+- **The days are what moved the score.** Fewer camp days make the campaign shorter (`one` 296 → 263), and in a shorter campaign the blight spawns fewer nests (58.9 → 55.5), the party fights fewer battles before the Source (20.1 → 19.4), and the held sites yield for fewer days (workshop 0.8 → 0.6, infirmary 0.5 → 0.3, `goldAtEnd` 72 → 67). Across the four `one` runs the score follows the days: 296 days 238, 287 235, 263 214, 260 209. Trial 1 lifted `one` by adding days another way (walking home 53.8 → 64.2: the hall errand without buying), not through rest.
+- **Why a twelfth did nothing.** `naturalHealing` is `ceil(maxHp / REST_SHARE)`; at 30 to 70 maximum hit points a tenth is 3 to 7 and a twelfth 3 to 6, so the camp days barely move (11.3 → 11.5, `rl10` 25.4 → 25.5) and the days not at all (263 → 260). Trial 2's −5, −8 and −2 are within run-to-run noise (about 11 of 500 for a 43% score). A fifteenth (2 to 5) would add perhaps a camp day; getting back step 05's 27 camp days needs a share near 30, which undoes S13-R6 (a tenth) in all but name.
+- **So the direction:** slower rest raises the early scores only through more days, and only at shares far above 15. Faster rest (`REST_SHARE` 8) shortens campaigns further and should lower them. `rl10` breaks the days pattern in trial 1 (489 days but 339): it fights longer and replaces more heroes (5.7 recruits a campaign), and needs the hall raised by buying.
+
+**Stopped** again (coordinator's instruction; 4.4: `rl10` below 360 and `one`/`company` below their floors with no approved offset left). Nothing re-recorded.
