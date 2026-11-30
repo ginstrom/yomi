@@ -212,7 +212,7 @@ Steps 04 to 06 do not tune. They end with their table to the orchestrator, which
 | 06 | [Rest scaled to maximum hit points](06-rest.md) | C5 (S13-A6), e2e camp lines; one brief | 05 | sonnet / opus | done (`deec45c`; figures in `log.md`, three early scores below their floors) |
 | 07 | [The retune and the guards](07-retune.md) | the bands held by §6's offsets (or the user decides); trial C confirmed or dropped; guard and 50-check re-recorded once | 06 | opus / opus | done (trials 1 and 2 reverted; trial 3, the Horror 64, `6591e76`; re-record `9836b2b`; `rl10` 357 accepted by the user) |
 | 08 | [The final measures](08-final-measures.md) | `standard`, `long` 100, `long` 500 seeds 1 and 2, waiting check; C6 table; `bands.md` "Now" | 07 | sonnet / opus | done (figures in `log.md`; BC5 494 and the C6 misses accepted by the user; commit `Stage 13 step 08: the final measures`) |
-| 09 | [The play script](09-play.md) | design §7's five sections walked in the dev build; notes in `log.md` | 07 | opus / opus | pending |
+| 09 | [The play script](09-play.md) | design §7's five sections walked in the dev build; notes in `log.md` | 07 | opus / opus | done (commit `Stage 13 step 09: the play script`; defect D1 reported, not fixed) |
 | 10 | [Document](10-document.md) | manual and its trading post screenshots, `game.md`, `simulator.md`, balance skill, CLAUDE.md lines, design's implementation notes, stages index | 08, 09 | sonnet / opus | pending |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons.

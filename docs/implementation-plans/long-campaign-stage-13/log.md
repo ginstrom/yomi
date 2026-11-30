@@ -309,3 +309,79 @@ Stage 12 measured 6 and 5 of 500.
 Outcome: figures read from `running.md`'s lines; the engineer stopped on BC5 (stop rule) and the user accepted it and the C6 misses (decision log, `c3bd416`). `bands.md` "Now" updated (7,855 bytes).
 
 Step 08 outcome: engineer sonnet, reviewer opus, findings fixed, 1 review round (one non-blocking fix: the bands table's "Step 07" column read "same" for GR3, BC3/BC4, BC5 and SN5/SP5, which step 07 never ran; now "not run"). Checked: every figure in this section and in `bands.md` "Now" against `logs/s13-08-*.txt` by `running.md`'s lines (all match; `Kit at 10` mean (1.1 + 1.4 + 1.1) / 3 = 1.20; `long --waiting` equals `long` but for its `Waiting check:` line; the 500 runs' wall times from the files' times); step 01's baseline figures against "Step 01"; `bands.md`'s accepted notes are exactly the user's decisions (`rl10` 357 with the Horror at 64, BC5 494, SG10 0 from stage 12), and the C6 misses are recorded as follow-ups, not accepted as met; `bands.md` 7,855 bytes; the diff touches only `bands.md`, this log, the task file and the index. Review runs: #617 50-campaign check `55585c22…598e7e`, 20 of 50, 257 days (identical to #615 and step 07's #610); #618 `npm test` 3149 passed.
+
+## Step 09: the play script
+
+2026-11-30, head `080eb76`, clean tree. The dev build driven in headless Chromium by Playwright, from throwaway scripts in the session scratchpad (stage 12's driver, retargeted: clicks at the scenes' probes as `e2e/driver.ts` does, console lines typed into `#yomi-debug input` as `e2e/debug.test.ts` does). `?seed=42`, 10× life speed, ready-made party, tutorial unticked, Oakvale. Values in force, read from the code: `MATERIAL_PRICE` 3, `TIER_TWO_LEVEL` 3, `REST_SHARE` 10, `DRESSING_SHARE` 5, `RUMOUR_GOLD` 10, `EXCHANGE_GOLD_PER_RANK` 5, the Blight Horror 64 HP. Each section began from a new game (localStorage cleared), but for 3, which followed 2. Every statement is marked **(observed)**, what the game showed, or **(inferred)**, my reading of it.
+
+### 1. The wall (`stock gold 300` on day 1)
+
+- **Goods at post 1: confirmed (observed).** The Goods filter listed, in order, `Iron: 3 gold a unit` … `Crystal: 3 gold a unit` (the eight `POST_MATERIALS`) and `A rumour of a nest: 10 gold`, and no partner's good.
+- **The refusal: confirmed (observed).** The workshop is not built on a new game, so its first refusal was for level 1: `It costs 25 gold, 15 iron, more than the stock holds. The trading post sells iron at 3 gold a unit.` After buying 15 iron (Buy 5 three times: `Bought 5 iron for 15 gold.`) and building it, level 2 was refused with `It costs 40 gold, 15 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.` on the encampment's panel. Post 3's refusal named copper the same way; with the copper bought and only gold short, it read `It costs 80 gold, 15 copper, more than the stock holds.`, with no note (observed), as C2 says.
+- **Buying and raising: confirmed (observed).** 15 stone → workshop 2; 15 more → post 2; 15 copper → post 3. Each Buy 5 cost 15 gold, and the stock went 300 → 255 (iron) → 230 (workshop 1) → 185 → 145 (workshop 2) → 100 → 60 (post 2) → 15 (copper).
+- **The budget fell short (observed): a script note, not a game defect.** The design's 300 gold assumes the workshop at 1; building it first costs 70 more (25 gold and 15 iron bought at 45). Post 3's 80 gold was refused with 15 in the stock, so I added `stock gold 65` and raised it (inferred: the script should read `stock gold 370`, or start from `facility workshop 1`).
+- **Tier 2: confirmed (observed).** At post 2 the main-hand list was Iron, Yew, Wand of Sparks and Ash at plain and Fine, with no steel or ironwood. At post 3 it added Masterwork iron and **Steel** and **Ironwood** at plain, Fine and Masterwork: `Steel Longsword` 30, `Fine Steel Longsword` 90, `Masterwork Steel Longsword` 240 (details: `Damage: 1d8+5 | … | Costs 30 gold.`).
+
+### 2. Runes
+
+- **`hp 0 Delwyn` does not bury (observed).** The console said `Delwyn now has 0/17 hit points.`, she stayed in the party, and `hasCaster` read from the save stayed true. So the death was got from a real battle: the Goblin Raiders (threat 1, day 5), Auto-resolved and won, whose result read `Delwyn fell and will not rise again. What they carried is in the baggage.` After it `hasCaster` was false (observed; Aldric and Brenna know no spell).
+- **Three wins at threat 4 or more, through the battle screen (world map Auto-resolve, which runs `BattleScene`), after `level 10 all auto` and with `goto` and `heal` between them:** Troll Lair (t4, day 5): Hawkeye Bow and a Dawn Rune; Bandit Hideout (t4, day 5): Wand of Storms and a Dawn Rune; Salamander Pool (t5, day 5): Sage's Circlet and a Lesser Life Rune. The pouch: `dawn2` 2, `life1` 1 (observed). **No Mind rune: confirmed (observed).** Three wins is a small sample; with Mind one kind of ten, three runes without one is weak evidence on its own (about 0.73 by chance; inferred); the domain tests carry the rule.
+- **A first attempt was discarded (observed):** I fought the Bandit Hideout with Aldric at 33 of 89 HP at a 45% forecast, and he fell. The section was restarted from a new game; that attempt's two wins also gave `dawn2` ×2 and no Mind.
+- **The exchange: confirmed (observed).** With `give mind2 2` and 24 gold, the Sell tab's `2 × Mind Rune` row offered Exchange; the panel read `Exchange Mind II`, `Give it with:` Mind II, Dawn II, `Take one of:` Ember II … Life II (the six `SHOP_RUNES`), and the confirm line `Exchange Mind II and Mind II for Ember II: 10 gold`. Confirmed: `Exchanged Mind II and Mind II for Ember II for 10 gold.`, gold 24 → 14, the pouch then `1 × Ember Rune`, `1 × Lesser Life Rune`, `2 × Dawn Rune`. The fee is 5 a rank (observed).
+
+### 3. Healing (follows 2: no caster, no infirmary; Aldric level 10, 89 HP)
+
+- **Natural rest: confirmed (observed).** In the field (`goto 5 33`), `hp 10 Aldric`: one Camp read `You camp a day. Mana is restored and rest heals 9 hp.` (10 → 19); Camp until healed then read `Camped 8 days: 70 hp healed (70 by rest).` (to 89). 79 HP in 9 days, 9 a day and 7 the last, as `ceil(89 / 10)` = 9.
+- **Field dressings at infirmary 3: confirmed (observed).** `facility infirmary 3`, `hp 10 Aldric`: one Camp healed 18 (10 → 28), then `Camped 4 days: 61 hp healed (61 by rest).`: 79 HP in 5 days, `ceil(89 / 5)` = 18. The infirmary's panel reads `A day camped at Oakvale heals fully, and elsewhere field dressings heal a fifth of each member's hit points a day.`
+- **The Camp line's words (observed):** the game's messages give the hit points, not the share. The manual's Camp line (`docs/manual/README.md` "Camping and other actions") still says `heals every hero 1 hit point`; that is step 10's change (inferred: not a defect of this stage's code).
+
+### 4. Rumours (new game, `stock gold 500`)
+
+- **The first rumour: confirmed (observed).** `Travellers tell of Kobold Scouts (threat 1), 8 hexes east of Oakvale.`, 500 → 490 gold, and the nest drawn on the map in the fog (the Troll Lair, rumoured eighth, is in the screenshot).
+- **35 bought, then refused (observed):** in order of distance 8, 11, 11, 16, 19, 22, 26, 36, 41, 49, 52, 61 ×4, 62, 74 ×5, 87 ×5, 101 ×5, 115 ×4. Each was the nearest unsighted nest left: distances never fell, the 11-hex tie went by `world.locations` order (Goblin Reavers before Kobold Trappers), and every rumoured hex was then seen at its blight (2 near home, 3 beyond ring 3), read from the save. The 36th read `Travellers know of no nest you have not found.`, gold stayed 150. **The Source was never named or sighted** (observed: `blight_source` the only monster location unsighted at the end).
+- **Defect D1 (observed):** three names that begin with "The" get an article: `Travellers tell of a The Grey Ruin (threat 15), 101 hexes east of Oakvale.`, and the same for `a The Ashen Court` and `a The Last Wyrm`. `The Red Freebooters` and `The Iron Freebooters` read right (inferred: `withArticle` in `territory.ts` leaves plural names bare but not names that already begin with "The"; the sighting messages that share it may show the same).
+- **Directions (observed):** all but two read "east" (Goblin Reavers north-east, Kobold Trappers south-west). The far nests lie in rings around the east-west line, and an offset such as the Wildland Bandits' (46 columns east, 30 rows north) is about 30° above east, on the line between east and north-east (inferred: correct by the nearest-of-six rule, but a player hears "east" for nests far north and far south of the line alike).
+- **Side effect (observed):** after the 35 rumours the map header read `Blighted 21% of the land known` on day 1, from 1% (inferred: rumoured nest hexes count as known land at blight 3).
+
+### 5. A stretch of play (no debug commands)
+
+A new game played through the day loop to a battle in the threat-5 ring, with no console line typed (observed: the play log has no `CONSOLE` line after the section's start marker). Battles by the world map's Auto-resolve; every forecast read `>95%` and every battle was won. Points spent by the build plan, by clicks (as stage 12). A careful player: the spare starting weapons sold, lair finds worn, rumours bought for the next ring at each home visit, the post's materials bought with "Buy what is short".
+
+| Ring (threat) | First battle, day | Battles | Levels after | Main-hand tier (Aldric / Garrick / Brenna / Delwyn) | Post |
+| --- | --- | --- | --- | --- | --- |
+| 1 (t1) | 5 | 2 | 2 | 1 / — / 1 / 1 | 1 |
+| 2 (t2) | 29 | 4 | 4 (Garrick 4) | 1 / 1 / 1 / 1 | 1 |
+| 3 (t3) | 135 | 2 | 5 | Emberblade (0) from day 142 / 1 / 1 / 1 | 2 (day 113) |
+| 4 (t4) | 205 | 3 | 6 | 0 / 1 / Hawkeye Bow (0) / Wand of Storms (0), from day 226 | 2 |
+| 5 (t5) | **237** (Spider Nest) | 1 | 7 | 0 / 0 (a second Emberblade, day 246) / 0 / 0 | 2; **3 on day 295** |
+
+Stage 12 step 09, against it: ring 5 first fought on **day 547**, at levels 7–8, with the post at 1 all game (observed in its notes). Here ring 5 came 310 days sooner, and the post reached 2 on day 113 and 3 on day 295 (observed).
+
+- **Days a ring (observed):** ring 1 days 5–10; ring 2 days 29–94; ring 3 days 135–142; ring 4 days 205–225; ring 5 day 237. The gaps are walking and home visits, not searching: every nest fought in rings 2 to 4 was rumoured first, but for the Bandit Hideout (sighted on the way to a rumoured one) and the Spider Nest (sighted on a march east from ring 4).
+- **Rumours (observed): 8 bought, 80 gold,** two at each of the visits on days 18, 63, 113 and 169. **They shortened the search (inferred):** stage 12 spent about 100 days a ring sweeping the fog; here no day was spent exploring until the march east into ring 5 (days 226–237).
+- **Materials and buildings (observed):** hall 2 on day 18 (9 iron bought, 27 gold); post 2 on day 113 (15 stone, 45 gold); post 3 on day 295 (15 copper, 45 gold); 117 gold on materials in all. The workshop and infirmary were never built (0 on day 295), nor the Lodge or shrine.
+- **Gold at each home visit (observed):** day 18: 12 gold (118 after selling 18 starting weapons for 106); day 63: 67 (97 after selling 5 for 30); day 113: 117 (132 after a sale of 15); day 169: 71; day 295: 155 (188 after 33 of sales). Iron and silver piled up: 112 iron and 82 silver on day 295, never spent past the hall (observed). Gold did not pile up: the visits left 31, 77, 27, 51 and 13 gold (observed).
+- **Tier 2 (observed):** one Steel Breastplate (50 gold) for Aldric on day 295, the only purchase post 3 allowed with 63 gold left. No tier-2 weapon was bought: both fighters, the archer and the mage were holding enchanted lair weapons (tier 0 in the kit lines) by day 246 (inferred: the lairs' magic items still carry the main hand; tier 2 at post 3 matters for armour and for a party without such finds).
+- **Healing (observed):** three camps of one day each: 6 HP (Garrick 4 and Aldric 2 at level 5, all by rest), 7 HP (1 by rest, 6 by spells) and 28 HP (4 by rest, 24 by spells). With a living healer, camps are short either way (inferred); the rest change is felt only without one (section 3).
+- **Runes (observed):** 4 found, all Mind, with the mage alive (Troll Lair, Kobold Nest and Bandit Hideout each a Mind II, Spider Nest a Lesser Mind: the pouch on day 295 held `mind2` 3, `mind1` 1). None exchanged and none worn: with no workshop nothing can be set, and the mage's Wand of Storms was the only socketed main hand (inferred: the exchange only pays once the workshop is built).
+
+### Defects and other findings
+
+- **D1, rumour words (stage 13 code, observed):** repro: new game; `stock gold 500`; enter Oakvale; Trading Post, Buy, Goods, the rumour row; click Buy 28 times. The 28th message reads `Travellers tell of a The Grey Ruin (threat 15), 101 hexes east of Oakvale.` (also the 33rd, `a The Ashen Court`, and the 34th, `a The Last Wyrm`). Not fixed here.
+- **Section 1's budget (script, observed):** see section 1; the design's play script should give 370 gold, or name the workshop's first level.
+- **Outside the stage (observed, pre-existing by `git log`):** the shrine's unbuilt line reads `Once built: oakvale pushes back the blight with 3 more strength.` (lower-case name from `lowerFirst`, `encampment.ts` since `391ca73`). The map header and the encampment's stock list materials at 0 after they are spent (`Stock: gold 230, iron 0`). The Sell tab and the victory lines name runes without rank (`2 × Mind Rune`, `Found: … Dawn Rune`) where the exchange says `Mind II`.
+- **Layout (observed):** the encampment's two-line refusal with the post's note sits flush on the button row (`s1-workshop-refusal.png`); it does not overlap.
+
+### New-design candidates (nothing changed here)
+
+1. Rumour directions in eight or with "far to the north-east", so nests either side of the east line are told apart.
+2. A way to use Mind runes without a workshop, or the exchange's line saying a rune needs the workshop to be set.
+
+### Debug commands used (sections 1 to 4 only)
+
+Section 1: `stock gold 300`, `stock gold 65`. Section 2: `hp 0 Delwyn`, `party`, `level 10 all auto`, `locations all`, `goto troll_lair`, `goto bandit_hideout`, `goto salamander_pool`, `goto spider_nest` (forecast only), `heal`, `goto encampment`, `give mind2 2`, `stock gold 20`; the discarded attempt also `level 16 Brenna auto`. Section 3: `goto 5 33`, `facility`, `hp 10 Aldric` (twice), `facility infirmary 3`, `goto encampment`. Section 4: `stock gold 500`. Section 5: none.
+
+### Evidence and environment
+
+- Screenshots (not committed): `/Users/ryan/personal/yomi/.git/pr-review/long-campaign-stage-13/evidence/`: `s1-goods-level1.png`, `s1-workshop-refusal.png`, `s1-tier2-post3.png`, `s2-exchange-confirm.png`, `s2-exchange-done.png`, `S3a-camp-day.png`, `S3a-camp-until-healed.png`, `S3b-camp-day.png`, `S3b-camp-until-healed.png`, `s4-rumour-1.png`, `s4-rumour-refused.png`, `s4-rumoured-nest-map.png`; the play log `s13-09-play.log`. The scripts and copies stay in `/private/tmp/claude-501/-Users-ryan-personal-yomi/556e0e01-5c05-407a-979c-55f9b578140f/scratchpad/play/`.
+- Environment: commit `080eb76`, seed 42, Vite dev server on port 5183 and Chromium's CDP on 9183, both from the scratchpad's `server.ts` under `caffeinate -i`. No browser hang and no restart; about 40 minutes of wall time. Both stopped, both ports checked free.

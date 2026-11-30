@@ -178,3 +178,23 @@ There is no change to `src/`, `scripts/`, `e2e/`, the docs (beyond `log.md`, thi
 
 ## 7. Execution record
 
+
+2026-11-30, engineer (model unset).
+
+**What was done.** The design's §7 play script walked on the dev build at `080eb76` (`?seed=42`, 10× life speed), driven by Playwright in headless Chromium from throwaway scripts in the session scratchpad (stage 12's driver, retargeted to this worktree: probes, clicks, and `#yomi-debug input` for console lines). Sections 1 to 4 each from a new game (3 following 2); section 5 from a new game to the Spider Nest (threat 5) on day 237, with no debug command. Notes in `log.md`, "Step 09: the play script".
+
+**Outcome.** Every expected outcome of sections 1 to 4 confirmed, with two findings: defect D1 (rumour words `a The Grey Ruin`, `a The Ashen Court`, `a The Last Wyrm`), and the script's own budget (300 gold does not cover building the workshop first; `stock gold 65` added). `hp 0` does not bury, as the step foresaw; the death came from a real battle. Section 5: ring 5 first fought on day 237 against stage 12's 547; post 2 on day 113 and 3 on day 295 against stage 12's 1 all game.
+
+**Deviations.**
+- Section 2's first attempt was discarded: Aldric fell at the Bandit Hideout (fought at 33 HP and a 45% forecast). The section was restarted from a new game; the discarded wins also gave no Mind rune.
+- Section 1: `stock gold 65` beyond the design's `stock gold 300` (above).
+- Section 5 stopped after post 3 and one tier-2 purchase (day 295), past the threat-5 battle the step asks for.
+
+**Checks.**
+- `git status --short` before the commit: only `log.md`, this file and `index.md`.
+- Section 5: the play log has no `CONSOLE` line after its start marker (`grep -c` 0).
+- The dev server (port 5183) and Chromium (CDP 9183) were stopped with `caffeinate`; `lsof` showed no listener on either port, and no `server.ts` or headless Chromium process of this step's was left. Nothing was written into the repository by the scripts.
+- The refactor guard and the 50-campaign check were not run: no `src/` or `scripts/` code changed (C7).
+- `npm test`: exit 0, 112 files, 3149 tests passed (runlog #619, label `s13-09 engineer`).
+
+**For step 10.** The notes are in `log.md`, "Step 09". The manual's Camp line still says 1 hit point (step 10's change). Screenshots, not committed, in `/Users/ryan/personal/yomi/.git/pr-review/long-campaign-stage-13/evidence/` (listed in the notes); none is proposed for the manual, which step 10 retakes.
