@@ -14,6 +14,7 @@ Runs, trials, hashes and review summaries, by step. The plan is [`index.md`](ind
 | 04 B | `63b7967b95db5f729caa531e8a184fbeaba754f23a68e2516673114becdf26d3` | trial B on (b) (#571, 16 s): 25 of 50, moved (not a reference) |
 | 05 | identical to 04 B | #585, #591 (after the main merge) |
 | 06 | `d133d6de1a0542edaf05a774d508526c3e6c8e278cf67f126310797eb2e80f41` | rest share at `deec45c` (#601, 14 s): 20 of 50, 257 days, 197.3 hp healed in 11.4 camp days; moved (not a reference) |
+| **07 (reference)** | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | the Horror 64 at `6591e76`, re-recorded with the guard (#610, 27 s): 20 of 50, 257 days. Steps 08 to 10 must leave it **identical** |
 
 ## Step 01: the baseline and the record fields
 
@@ -244,3 +245,7 @@ The user's decision (feature record, `b486e51`): the Horror 66 → 64 as one tri
 Only the Source's fight moved: every other line of `one`, `company`, `rl10` and `long` equals step 06's (days, battles, spawns, camp 11.3 days and 197.3 hp, walking 245.7, levels, gold), as the Horror is met last. C6 readings, `long` (100): identical to step 06's (post 3.2, workshop 1.6, infirmary 1.4; `Kit at 10` (37) 1.1, 1.4, 1.1, mean 1.20, runes 0.2, 0.5, 0.2; `Kit at 15` (2) 2.0 each; tier-2 6.8; gold on gear 598, forging 427; `goldOnMaterials` 66; `runesExchanged` 1.3; `goldAtEnd` 145; `mindRunesUncast` 0.0; camp 16.9 days, 523.8 hp). `rl10` `Kit at 10` (363): 1.0, 1.1, 1.0, 0.0 runes.
 
 Kept: `one` and `company` in band, days and dead in band, `rl10` at 357 as the user accepted. The policy snapshot did not move (green in #608). `encounters.test.ts`'s near-Source digest (the setups at threats 0 to 5) moved with the hit points alone, as in stage 12 step 06, and is re-recorded with the reason in its comment (`8908b368…bb3d163` → `ab96c401…23fa886`). Wall times (load about 2 to 3): `one` 187 s, `company` 204 s, `rl10` 421 s, `long` 91 s, `sg7` 18 s, `sg10` 25 s; all rc 0, within 2x. Logs: `logs/s13-07-t3-*.txt`. Gates: `npm test` #608 (3148 passed, the guard skipped), build #609.
+
+### The re-record (the stage's one)
+
+On `6591e76` (trial 3 kept). The refactor guard's `it` restored (the step 04 comment removed); `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` re-recorded from the five campaigns, with the reason and the old and new figures in the doc comment above `GUARD_RECORDS`. Outcomes four Source and one fallen unchanged; days 404, 393, 360, 367, 29 → 297, 297, 324, 320, 29; battles 19, 28, 22, 25, 4 → 24, 23, 21, 20, 4; camp days 31, 33, 31, 53, 1 → 16, 15, 11, 13, 1. Events `cab25ca1…7579d2` → `f8660f959ed3915be41ff717a47e8f5bc0d49937949e547940e5be93aa6c9ca6`. The 50-campaign reference `55585c22…598e7e` (#610): 20 of 50, 257 days (stage 12's `ce0eb94e…4133b6`: 23 of 50, 285 days). The policy snapshot was not re-recorded (green). Final early figures: `one` 224, `company` 227, days 263, dead 1.1 in band; `rl10` 357 (accepted by the user, below A7's 360); `sg7` 0, `sg10` 0 (as stage 12 accepted).

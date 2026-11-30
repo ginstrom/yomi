@@ -184,3 +184,4 @@ No other step re-records either guard. If a later fix in this step changes play 
 
 - Trial C: not kept in step 04. Trial 1 (`s13-07-t1`, the hall's purchases left out of trial A): `one` 235, `company` 237, days 287, dead 1.2 in band; `rl10` 339 (−18, below 360); reverted. Stopped under 4.4 (`rl10` below 360 with no design offset); figures and options in `log.md`. Nothing re-recorded.
 - Trial 2 (`s13-07-t2`, `REST_SHARE` 12, the user's decision): `one` 209, `company` 208, `rl10` 355, days 260; every early score fell; reverted. 15 not run (coordinator). Analysis in `log.md`: rest moves the scores only through campaign days. Stopped; nothing re-recorded.
+- Trial 3 (`s13-07-t3`, the Horror 66 → 64, the user's decision): `one` 224, `company` 227, days 263, dead 1.1, `rl10` 357 (accepted), `sg7` 0, `sg10` 0; kept `6591e76`. Re-record: guard events `f8660f95…6c9ca6`, 50-campaign `55585c22…598e7e` (20 of 50, 257 days); the `it` restored; policy snapshot unchanged.

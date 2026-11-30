@@ -157,8 +157,8 @@ Read from `long` (100, seed 1) unless marked; report only, against design §6:
 | 04 | its first commit puts the `it` under `it.skip`, with the comment `Skipped in stage 13 steps 04 to 06 while the change sets move play; re-recorded and restored in step 07.` | moves; each kept change's hash goes in `log.md`, and is not a reference |
 | 05, 06 | stays skipped | moves; recorded the same way |
 | 07 | **re-recorded once**: `GUARD_RECORDS` and `GUARD_EVENTS_SHA256`, with old and new figures and the reason in the doc comment above `GUARD_RECORDS`; the `it` restored; green | **re-recorded**: the new reference is written here and in `log.md` |
-| 07's reference | — | *(step 07 writes the hash here)* |
-| 08, 09, 10 | unedited, green | **identical** to step 07's (none of them changes `src/` or `scripts/` code; one that does runs the check) |
+| 07's reference | — | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` (step 07, after the Horror 66 → 64: 20 of 50, 257 days; guard events `f8660f95…6c9ca6`) |
+| 08, 09, 10 | unedited, green | **identical** to step 07's `55585c22…598e7e` (none of them changes `src/` or `scripts/` code; one that does runs the check) |
 
 The policy snapshot (`src/engine/policies.test.ts`) stays green throughout. Only step 07 may re-record it, and only if a foe-block offset moves it, with the reason in the test's title.
 
@@ -210,7 +210,7 @@ Steps 04 to 06 do not tune. They end with their table to the orchestrator, which
 | 04 | [Materials and tier 2 in the simulator](04-materials-and-tier-two.md) | guard skipped (C7); trial A (C3), `TIER_TWO_LEVEL` 3 (S13-A3), trial B if called, trial C measured; four briefs at most | 03 | opus / opus | done (`09711f4` A, `d0e333d` (b), `6552ba2` B; C reverted; figures `e0139ab`, `03c31e8`, `ed79d14`) |
 | 05 | [Runes matched to the company](05-runes.md) | C4: matched drops (S13-A4), both callers after burial, the exchange policy; one brief | 04 | opus / opus | done (`b287227`; figures in the record commit) |
 | 06 | [Rest scaled to maximum hit points](06-rest.md) | C5 (S13-A6), e2e camp lines; one brief | 05 | sonnet / opus | done (`deec45c`; figures in `log.md`, three early scores below their floors) |
-| 07 | [The retune and the guards](07-retune.md) | the bands held by §6's offsets (or the user decides); trial C confirmed or dropped; guard and 50-check re-recorded once | 06 | opus / opus | in progress (stopped after trial 2, `REST_SHARE` 12 reverted: early scores below floors, a question for the user; `log.md`) |
+| 07 | [The retune and the guards](07-retune.md) | the bands held by §6's offsets (or the user decides); trial C confirmed or dropped; guard and 50-check re-recorded once | 06 | opus / opus | done pending review (trials 1 and 2 reverted; trial 3, the Horror 64, `6591e76`; re-record in the commit after it; `rl10` 357 accepted by the user) |
 | 08 | [The final measures](08-final-measures.md) | `standard`, `long` 100, `long` 500 seeds 1 and 2, waiting check; C6 table; `bands.md` "Now" | 07 | sonnet / opus | pending |
 | 09 | [The play script](09-play.md) | design §7's five sections walked in the dev build; notes in `log.md` | 07 | opus / opus | pending |
 | 10 | [Document](10-document.md) | manual and its trading post screenshots, `game.md`, `simulator.md`, balance skill, CLAUDE.md lines, design's implementation notes, stages index | 08, 09 | sonnet / opus | pending |
