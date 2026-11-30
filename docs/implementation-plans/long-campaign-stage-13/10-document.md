@@ -143,3 +143,5 @@ No rule, constant, band or fixture changes in this step, and no simulation runs.
 - [ ] Index: step 10's status and commits updated, and `log.md` has the step's summary.
 
 ## 7. Execution record
+
+Done: see `log.md`, "Step 10: document".
