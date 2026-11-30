@@ -1,5 +1,5 @@
 import { EXCHANGE_GOLD_PER_RANK } from '../game/tradingPost.ts'
-import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeLabel, type Pouch, type RuneId, type RuneKey } from '../inventory/runes.ts'
+import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeName, type Pouch, type RuneId, type RuneKey } from '../inventory/runes.ts'
 
 /**
  * The trading post's rune exchange in words, Phaser-free: which held runes
@@ -15,16 +15,16 @@ export function exchangePartners(pouch: Pouch, give: RuneKey): RuneKey[] {
 
 const words = (give: RuneKey, other: RuneKey, take: RuneId) => {
   const { rank } = parseRuneKey(give)!
-  return { pair: `${runeLabel(give)} and ${runeLabel(other)} for ${runeLabel(runeKey(take, rank))}`, gold: EXCHANGE_GOLD_PER_RANK * rank }
+  return { pair: `${runeName(give)} and ${runeName(other)} for ${runeName(runeKey(take, rank))}`, gold: EXCHANGE_GOLD_PER_RANK * rank }
 }
 
-/** The confirm line: "Exchange Mind II and Mind II for Ember II: 10 gold". */
+/** The confirm line: "Exchange Mind Rune and Mind Rune for Ember Rune: 10 gold". */
 export function exchangeLine(give: RuneKey, other: RuneKey, take: RuneId): string {
   const { pair, gold } = words(give, other, take)
   return `Exchange ${pair}: ${gold} gold`
 }
 
-/** Once done: "Exchanged Mind II and Mind II for Ember II for 10 gold." */
+/** Once done: "Exchanged Mind Rune and Mind Rune for Ember Rune for 10 gold." */
 export function exchangedLine(give: RuneKey, other: RuneKey, take: RuneId): string {
   const { pair, gold } = words(give, other, take)
   return `Exchanged ${pair} for ${gold} gold.`

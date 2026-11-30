@@ -35,7 +35,7 @@ import {
 } from '../game/tradingPost.ts'
 import { FAMILIES, type FamilyId } from '../inventory/catalog.ts'
 import type { EquipmentSlot, Item } from '../inventory/inventory.ts'
-import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeLabel, runeName, type RuneId, type RuneKey } from '../inventory/runes.ts'
+import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeName, type RuneId, type RuneKey } from '../inventory/runes.ts'
 import type { ButtonProbe, TradingPostProbe } from '../testHook.ts'
 import { playCue } from './soundPlayer.ts'
 import { buttonCue, refusalCue, type CueId } from './sounds.ts'
@@ -609,11 +609,11 @@ export class TradingPostScene extends Phaser.Scene {
     }
     const partners = exchangePartners(this.gameState.runes, give)
     const drawn: NonNullable<TradingPostScene['exchangeShown']> = { partners: [], kinds: [], line: null, refusal: null }
-    this.frame.add(this.add.text(DETAILS_X, this.listTop, `Exchange ${runeLabel(give)}`, { ...style, fontSize: '14px', color: GOLD }))
+    this.frame.add(this.add.text(DETAILS_X, this.listTop, `Exchange ${runeName(give)}`, { ...style, fontSize: '14px', color: GOLD }))
     this.frame.add(this.add.text(DETAILS_X, this.listTop + 24, partners.length ? 'Give it with:' : `The pouch holds no other rune of its rank.`, style))
-    let y = picker(this.listTop + 42, partners, runeLabel, (key) => key === other, (key) => this.pickExchange({ other: key }), (key, at) => drawn.partners.push({ key, at }))
+    let y = picker(this.listTop + 42, partners, runeName, (key) => key === other, (key) => this.pickExchange({ other: key }), (key, at) => drawn.partners.push({ key, at }))
     this.frame.add(this.add.text(DETAILS_X, y + 6, 'Take one of:', style))
-    y = picker(y + 24, SHOP_RUNES, (kind) => runeLabel(runeKey(kind, rank)), (kind) => kind === take, (kind) => this.pickExchange({ take: kind }), (kind, at) => drawn.kinds.push({ kind, at }))
+    y = picker(y + 24, SHOP_RUNES, (kind) => runeName(runeKey(kind, rank)), (kind) => kind === take, (kind) => this.pickExchange({ take: kind }), (kind, at) => drawn.kinds.push({ kind, at }))
     const ready = other !== null && take !== null
     const refusal = ready ? exchangeRuneRefusal(this.gameState, this.expedition, [give, other], take) : null
     drawn.line = ready ? exchangeLine(give, other, take) : null
