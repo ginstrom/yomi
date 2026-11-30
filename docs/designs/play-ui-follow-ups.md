@@ -14,7 +14,7 @@ Non-goals: new rules, gold or level changes for recruits, new art, a stored buil
 - **R2 No dead hero offered again.** A hero who died is not offered by name again while another is left in the pool.
 - **R3 Quieter "+" prompt.** The world map's "N heroes have points to spend" is said once per gain of points, not after every win; the portrait's "+" stays truthful.
 - **R4 Quick random recruit.** One button hires a random pre-roll from the pool, with no other click.
-- **R5 Say why a click away does nothing.** A refused walk shows its reason on the message line: "Scout or wait first: <party> stands before <lair>."
+- **R5 Say why a click away does nothing.** A refused walk shows its reason on the message line: "Scout or wait first, then you can walk away: <party> stands before <lair>."
 - **R6 Death chance on the Auto-resolve button.** The label carries the chance a hero dies, whenever the estimate saw one.
 - **R7 No outcome changes.** The simulator's results and every battle's dice are unchanged.
 
@@ -33,7 +33,7 @@ Non-goals: new rules, gold or level changes for recruits, new art, a stored buil
 - `src/game/party.ts`: add `HALL_RECRUITS: readonly Preroll[]`, four new drafts that each pass `draftProblems` and use the four unused portraits (dwarf, priestess, barbarian, rogue), roles distinct from one another and from `PREROLLS` (for example a tank, a support mage, a skirmisher, a trapper). `PREROLLS`, `READY_MADE`, `PartyScene` and character creation are untouched.
 - `src/game/guildHall.ts`: `RECRUIT_POOL = [...PREROLLS, ...HALL_RECRUITS]`. `availablePrerolls(game)` is the pool minus the company's names minus `game.fallen`; if that leaves nothing, the pool minus the company's names (a hall out of new faces takes an old name back, Q3). The scene shows the first 5.
 - **State (R2):** `GameState.fallen: string[]`, the names of heroes who died, in order, capped at the pool's size (oldest dropped). New helper `recordFallen(game, dead: Character[])` in `guildHall.ts`, called by `BattleScene` where it already handles `reward.dead` and `wipe.dead` (the scene stays a view of the result). The simulator does not call it, so its game is unaffected (R7). **SAVE_VERSION 36 to 37**: `newGame` starts it `[]`; `save.ts` writes and reads it, and a save without it reads as unreadable (no migration, as the repo's default). Update `docs/reference/game.md` (save section) and `src/game/CLAUDE.md` if its module line names the hall's contents.
-- **Random recruit (R4):** `randomRecruit(game): Preroll | null` picks uniformly from `availablePrerolls(game)` with its own `mulberry32(world.day * 977 + company(game).length)`. It uses neither the battle's stream, the world RNG, the loot RNG, nor `Math.random`, so no stream any outcome depends on moves; the scene calls `recruit` with the result. A "Random recruit" button joins "Create new" and "Back" (`buttonAt(0, 3)` and so on) and is disabled with the same refusal text as the faces.
+- **Random recruit (R4):** `randomRecruit(game): Preroll | null` picks uniformly from `availablePrerolls(game)` with its own `mulberry32(world.turn * 977 + company(game).length)`. It uses neither the battle's stream, the world RNG, the loot RNG, nor `Math.random`, so no stream any outcome depends on moves; the scene calls `recruit` with the result. A "Random recruit" button joins "Create new" and "Back" (`buttonAt(0, 3)` and so on) and is disabled with the same refusal text as the faces.
 - Messages and refusals: unchanged (`recruitRefusal`, `recruit`).
 
 ### The "+" (R3)
@@ -42,7 +42,7 @@ Recommended (Q2): keep `canAdvance` and the portrait "+" as they are. Change onl
 
 ### Leaving a lair (R5)
 
-Add a pure `travelRefusal(game, party, to): string | null` in `company.ts` (or reuse `setOrder`'s text) returning, for a party that faces monsters, `"<partyNoun> stands before <lair>: scout or wait first."`, else the existing `setOrder` reason. `onMapClick` shows any refusal on `messageText` with the error cue. Change the hint at a lair with `confronting === null` to not promise a click works unless it does. Keep the first line for the party's own wording ("Scout or wait first") so the same text serves the hint, the message and Next day.
+Add a pure `travelRefusal(game, party, to): string | null` in `company.ts` (or reuse `setOrder`'s text) returning, for a party that faces monsters, `"<partyNoun> stands before <lair>: scout or wait first."`, else the existing `setOrder` reason. `onMapClick` shows any refusal on `messageText` with the error cue. Change the hint at a lair with `confronting === null` to not promise a click works unless it does. Keep the first line for the party's own wording ("Scout or wait first", then you can walk away) so the same text serves the hint, the message and Next day.
 
 ### Death chance on the button (R6)
 

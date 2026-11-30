@@ -5,7 +5,7 @@ import { newExpedition } from '../game/expedition.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
 import { readyMadeParty } from '../game/party.ts'
 import type { MonsterLocation } from '../game/worldMap.ts'
-import { yieldSummary, advanceMessage, describeDays, describeOthers, describeStanding, describePartyEvent, describeWalk, describeWorldEvent, describeWorldEvents } from './worldEvents.ts'
+import { yieldSummary, advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describePartyEvent, describeWalk, describeWorldEvent, describeWorldEvents } from './worldEvents.ts'
 
 const spawned: WorldEvent = { type: 'spawned', location: 'spawn_1', name: 'Kobold Nest', at: { q: 0, r: 0 }, threat: 2 }
 const sighted: WorldEvent = { ...spawned, type: 'sighted' }
@@ -233,6 +233,42 @@ describe('advanceMessage', () => {
     expect(advanceMessage(party)).toBe('Aldric has points to spend: click the portrait marked "+".')
     party[2].perkPoints = 1
     expect(advanceMessage(party)).toBe('2 heroes have points to spend: click a portrait marked "+".')
+  })
+})
+
+describe('promptedAdvance', () => {
+  it('prompts on first sight, stays silent on a repeat, prompts again on a gain', () => {
+    const party = readyMadeParty()
+    const seen = new Map<string, number>()
+    expect(promptedAdvance(party, seen)).toBe('')
+    party[0].skillPoints = 2
+    expect(promptedAdvance(party, seen)).toBe('Aldric has points to spend: click the portrait marked "+".')
+    expect(promptedAdvance(party, seen)).toBe('')
+    party[0].skillPoints = 3
+    expect(promptedAdvance(party, seen)).toBe('Aldric has points to spend: click the portrait marked "+".')
+  })
+
+  it('is silent when nothing can advance, and prompts after points are spent and gained again', () => {
+    const party = readyMadeParty()
+    const seen = new Map<string, number>()
+    party[0].skillPoints = 2
+    promptedAdvance(party, seen)
+    party[0].skillPoints = 0
+    expect(promptedAdvance(party, seen)).toBe('')
+    party[0].skillPoints = 1
+    expect(promptedAdvance(party, seen)).toContain('Aldric')
+  })
+
+  it('counts several heroes that gained, naming none already prompted for', () => {
+    const party = readyMadeParty()
+    const seen = new Map<string, number>()
+    party[0].skillPoints = 2
+    promptedAdvance(party, seen)
+    party[1].skillPoints = 2
+    expect(promptedAdvance(party, seen)).toContain(party[1].name)
+    party[0].skillPoints = 3
+    party[1].skillPoints = 3
+    expect(promptedAdvance(party, seen)).toBe('2 heroes have points to spend: click a portrait marked "+".')
   })
 })
 

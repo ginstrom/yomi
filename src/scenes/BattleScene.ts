@@ -22,6 +22,7 @@ import { ENCOUNTERS, heroId, xpReward, type EncounterId, type UnitKind } from '.
 import { newGame, selectedParty, takeLoot, type GameState } from '../game/gameState.ts'
 import { takeRunes, takeTrophies } from '../game/loot.ts'
 import { Ground, pileChanges } from '../game/ground.ts'
+import { recordFallen } from '../game/guildHall.ts'
 import { describeRewards, partyFighters, rewardVictory } from '../game/party.ts'
 import { FORECAST_SLICE_MS, Forecaster, battleForecastBase, forecastHint, forecastLabel, workFor, type Forecast } from '../game/forecast.ts'
 import type { SavedBattle } from '../game/save.ts'
@@ -201,7 +202,11 @@ const SKILL_ROW_H = 26
 /** The width a character of the list's 13px monospace takes, to fit a row to its label. */
 const SKILL_CHAR_W = 8
 /** From one button's centre to the next; the row of four fits the least window (MIN_GAME_SIZE in main.ts) beside the party's column. */
-const BUTTON_SPACING = 160
+const BUTTON_GAP = 20
+/** A button's least width; the Auto button grows past it to hold its label (monospace 16px, ~9.6 px a letter). */
+const BUTTON_W = 140
+const AUTO_CHAR_W = 10
+const AUTO_PAD = 20
 const PROVOKE_OUTLINE = 0xffa726
 const SELECTED_OUTLINE = 0xffffff
 const HOVER_OUTLINE = 0xffffff
@@ -917,7 +922,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private createButton(label: string, onClick: () => void): Phaser.GameObjects.Container {
-    const width = 140
+    const width = BUTTON_W
     const height = 44
     const bg = this.add
       .rectangle(0, 0, width, height, 0x2b6cb0)
@@ -954,6 +959,17 @@ export class BattleScene extends Phaser.Scene {
     ;(button.getData('text') as Phaser.GameObjects.Text).setText(label)
   }
 
+  /** The Auto button reads the estimate; it widens to hold the label and the row is laid out again. */
+  private setAutoLabel(label: string): void {
+    const text = this.autoButton.getData('text') as Phaser.GameObjects.Text
+    if (text.text === label) return
+    text.setText(label)
+    const width = Math.max(BUTTON_W, label.length * AUTO_CHAR_W + AUTO_PAD)
+    ;(this.autoButton.getData('bg') as Phaser.GameObjects.Rectangle).setSize(width, 44)
+    this.autoButton.setSize(width, 44)
+    this.layout()
+  }
+
   private setButtonEnabled(button: Phaser.GameObjects.Container, enabled: boolean): void {
     const bg = button.getData('bg') as Phaser.GameObjects.Rectangle
     const text = button.getData('text') as Phaser.GameObjects.Text
@@ -981,7 +997,12 @@ export class BattleScene extends Phaser.Scene {
     const buttonY = height - 50
     // Attack, Skills, End Turn and Auto, in a row centred where the board is.
     const row = [this.attackButton, this.castButton, this.endTurnButton, this.autoButton]
-    row.forEach((button, i) => button.setPosition(centreX + (i - 1.5) * BUTTON_SPACING, buttonY))
+    // The Auto button is as wide as its label ("Auto (90%, dies 25%)"), so the row is laid out by widths.
+    let left = centreX - (row.reduce((sum, button) => sum + button.width, 0) + BUTTON_GAP * (row.length - 1)) / 2
+    for (const button of row) {
+      button.setPosition(left + button.width / 2, buttonY)
+      left += button.width + BUTTON_GAP
+    }
 
     this.hintText.setWordWrapWidth(width - 40)
     this.resultShade.setSize(width, height)
@@ -1363,7 +1384,7 @@ export class BattleScene extends Phaser.Scene {
     if (!done) return
     this.shownForecast = done
     this.forecaster = null
-    this.setButtonLabel(this.autoButton, forecastLabel(done, true))
+    this.setAutoLabel(forecastLabel(done, true))
     if (this.autoHovered) this.showForecastHint()
   }
 
@@ -1379,7 +1400,7 @@ export class BattleScene extends Phaser.Scene {
     this.forecaster = new Forecaster({ snapshot: this.engine.snapshot() }, base)
     this.forecastBase = base
     this.shownForecast = null
-    this.setButtonLabel(this.autoButton, forecastLabel(null, true))
+    this.setAutoLabel(forecastLabel(null, true))
   }
 
   /** Throws the estimate away: the battle it was for no longer stands, or control has gone. */
@@ -2156,7 +2177,7 @@ export class BattleScene extends Phaser.Scene {
     if (enabled) this.startForecast()
     else {
       this.dropForecast()
-      this.setButtonLabel(this.autoButton, forecastLabel(null, true))
+      this.setAutoLabel(forecastLabel(null, true))
     }
     this.refreshHighlights()
     this.updateRoundText()
@@ -2465,9 +2486,11 @@ export class BattleScene extends Phaser.Scene {
       playCue(this, 'stings.level_up', Math.max(0, levelUpDelayMs() - elapsed))
     }
     this.xpReward = 0
+    if (reward) recordFallen(this.gameState, reward.dead)
     // A lost battle wipes the party out: its heroes dead, what they had left lying here.
     const wipe = playerWon ? null : wipeParty(this.gameState, this.expedition.id, this.location)
     this.wipe = wipe
+    if (wipe) recordFallen(this.gameState, wipe.dead)
     if (!wipe?.lost) {
       // Kept as it happens: a page reloaded on the result screen opens the world map with the win, or without the fallen party.
       this.save()

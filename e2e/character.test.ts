@@ -530,6 +530,30 @@ describe('a hero’s panel', () => {
     expect(after.message).toBe(after.party[0].canAdvance ? 'Aldric has points to spend: click the portrait marked "+".' : '')
   })
 
+  it('says the prompt to spend points once per gain, not after every overlay (R3)', async () => {
+    const game = await games.open()
+    await game.newGame()
+    const xpTo = (level: number) => Array.from({ length: level - 1 }, (_, i) => xpToNextLevel(i + 1)).reduce((a, b) => a + b, 0)
+    await debugCommand(game, `xp ${xpTo(3)} Aldric`)
+    const prompt = 'Aldric has points to spend: click the portrait marked "+".'
+    expect((await game.waitFor('World', (w) => w.party[0].level === 3)).message).toBe(prompt)
+
+    // A walk clears the line; the points still wait and the "+" stays, but closing the panel does not say it again.
+    const walked = await game.travelTo(earlyHex(11, 19))
+    expect(walked.message).not.toBe(prompt)
+    await game.click(walked.party[0])
+    await game.waitForScenes(['Inventory'], ['World'])
+    await game.press('Escape')
+    await game.waitForScenes(['World'])
+    const closed = await game.waitFor('World')
+    expect(closed.party[0].canAdvance).toBe(true)
+    expect(closed.message).not.toBe(prompt)
+
+    // A further gain brings it up again.
+    await debugCommand(game, `xp ${xpToNextLevel(3)} Aldric`)
+    expect((await game.waitFor('World', (w) => w.party[0].level === 4)).message).toBe(prompt)
+  })
+
   it('takes a tier-2 node from the tree with the perk points that the second and third levels bring', async () => {
     // A seed with which the simple player of `fightBattle` wins all three battles, unlevelled as it goes.
     const game = await games.open({ seed: 2 })
