@@ -251,3 +251,59 @@ Kept: `one` and `company` in band, days and dead in band, `rl10` at 357 as the u
 On `6591e76` (trial 3 kept). The refactor guard's `it` restored (the step 04 comment removed); `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` re-recorded from the five campaigns, with the reason and the old and new figures in the doc comment above `GUARD_RECORDS`. Outcomes four Source and one fallen unchanged; days 404, 393, 360, 367, 29 → 297, 297, 324, 320, 29; battles 19, 28, 22, 25, 4 → 24, 23, 21, 20, 4; camp days 31, 33, 31, 53, 1 → 16, 15, 11, 13, 1. Events `cab25ca1…7579d2` → `f8660f959ed3915be41ff717a47e8f5bc0d49937949e547940e5be93aa6c9ca6`. The 50-campaign reference `55585c22…598e7e` (#610): 20 of 50, 257 days (stage 12's `ce0eb94e…4133b6`: 23 of 50, 285 days). The policy snapshot was not re-recorded (green). Final early figures: `one` 224, `company` 227, days 263, dead 1.1 in band; `rl10` 357 (accepted by the user, below A7's 360); `sg7` 0, `sg10` 0 (as stage 12 accepted).
 
 Step 07 outcome: engineer opus, reviewer opus, clean, 1 review round (no finding, no fix). Checked: every figure read from `running.md`'s lines in `logs/s13-07-t{1,2,3}-*.txt` with the measures' flags; trial 1 was `company`'s design offset in order, trials 2 and 3 the user's decisions (`396bebd`, `b486e51`), at most three on a band; the only code change in `8dc4aeb..9836b2b` is `BLIGHT_HORROR_STATS.maxHp` 66 → 64; with 66 put back, `encounters.test.ts`'s old digest `8908b368…bb3d163` holds; the policy snapshot unedited and green; 64 × 5.6 = 358.4 (`game.md` 358); `levers.md` 7,528 bytes. Review runs: #612 50-campaign check `55585c22…598e7e`, 20 of 50, 257 days (identical to #610); #613 `npm test` 3149 passed, the guard restored and green, so `GUARD_RECORDS` match a fresh run; #614 build.
+
+
+## Step 08: the final measures
+
+Head `224dc07` (`c3bd416` adds only the decision log), tree clean when measured; seed 1. Load averages 3 to 8, other processes sharing the machine. The five long runs took about 1.5x their expected times, under the 2x stop. 50-campaign check (#615, 15 s): `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e`, **identical** to step 07's reference (20 of 50, 257 days). Logs: `logs/s13-08-*.txt` (times in `s13-08-times.txt`).
+
+### Bands (`standard`, 500 each)
+
+| Measure | Figure | Band | In band | Step 07 | Stage 12 "Now" | Wall (expected) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `one` | 224; 263 days, 19.4 battles, 1.1 dead | 215 to 250; days 243 to 297; dead at most 2.0 | yes | 224 | 220 | 242 s (156) |
+| `company` | 227; 1.2 dead | 220 to 260 | yes | 227 | 220 | 215 s (159) |
+| `rl10` | 357; 471 days, 35.5 battles, 1.5 dead | 370 to 420 | no, out by 13 (accepted by the user, step 07, Horror 64) | 357 | 360 | 541 s (350) |
+| GR3 | 500 | at least 470 | yes | same | 500 | 8 s |
+| BC3 / BC4 | 455 / 454 | 400 to 470 / 430 to 490 | yes | same | 455 / 454 | 9 / 8 s |
+| BC5 | 494 | 420 to 490 | no, out by 4 (**accepted by the user**, step 08, unchanged since stage 12) | same | 494 | 10 s |
+| SN5 / SP5 | 451 / 475 | 410 to 480 | yes | same | 451 / 475 | 13 / 12 s |
+| SG7 | 0 | 0 within 40 | yes | 0 | 0 | 13 s |
+| SG10 | 0 | above 2 | no (0 accepted at stage 12 step 06) | 0 | 0 | 17 s |
+
+No cell moved from stage 12's "Now". No `out of days` in `one`, `company` or `rl10`. S13-A8: `goldOnMaterials` 20 (`one`), 29 (`rl10`), 66 (`long`) above 0; `runesExchanged` 0.0, 0.1, 1.3.
+
+### C6, `long` (100, seed 1; 104 s, expected 69)
+
+| Reading | Target | Step 01 | Step 08 | Result |
+| --- | --- | --- | --- | --- |
+| trading post level | at least 3 | 2.2 | 3.2 | met |
+| workshop level | at least 2 | 1.5 | 1.6 | **miss, recorded for a follow-up stage** |
+| `Kit at 10` main-hand tier (fighter, archer, mage; mean) | mean at least 2.0, within a tier of expected 3 | 1.1, 1.1, 1.0; 1.07 | 1.1, 1.4, 1.1; 1.20 | **miss, recorded for a follow-up stage** |
+| runes worn at 10 | up | 0.0 | 0.2, 0.5, 0.2 | met |
+| tier-2 items bought | up | 2.0 | 6.8 | met |
+| `goldAtEnd` | down | 220 | 145 | met |
+| camp days | down | 50.5 (531.6 hp) | 16.9 (523.8 hp) | met |
+| `mindRunesUncast` | 0 | 0.0 | 0.0 | met |
+| `goldOnMaterials` | above 0 | 0 | 66 | met |
+| `runesExchanged` | 0 or more | 0.0 | 1.3 | met |
+| the Source (100) | report | 2 of 100, 710 days | 0 of 100, 807 days | **recorded for a follow-up stage** (the user: finish as built) |
+
+Also: `Kit at 15` (2 campaigns) 2.0 each; forge-ready at 10 none (0 of 37); gold on gear 598, forging 427, sales 1084; materials 66 gold; walking 780.7 days (155.2 home). `rl10` `Kit at 10` (363): 1.0, 1.1, 1.0 tier, 0.0 runes.
+
+**Follow-ups for a later stage (the user, 2026-11-30):** the gear tier (`Kit at 10` mean 1.20 against at least 2.0, workshop 1.6 against at least 2: forging and the workshop do not reach the roster in time) and the long campaign (the Source 0 of 100 and 1 and 3 of 500). Stage 13 is finished as built.
+
+### The long Source (500, `--log none`, report only)
+
+| Seed | Source | Fell / out of days | Days, battles | Dead | Post, workshop | Tier 2 | `goldAtEnd` | `Kit at 10` | Reached the Source at 18+ | Wall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 of 500 | 497 / 2 | 831, 27.7 | 3.8 | 3.4, 1.7 | 7.4 | 138 | (179) 1.1, 1.3, 1.1 | 5 of 5 | about 11 min |
+| 2 | 3 of 500 | 494 / 3 | 760, 26.5 | 3.6 | 3.2, 1.6 | 6.6 | 131 | (170) 1.1, 1.3, 1.1 | 6 of 6 | about 16 min |
+
+Stage 12 measured 6 and 5 of 500.
+
+### The waiting check (`long --waiting`, 100; 140 s, expected 97)
+
+`Waiting check: income 1.9 a day campaigning, 0.9 waiting at home: waiting earns less` (stage 12: 1.8 against 0.9). Every other line equals the plain `long`.
+
+Outcome: figures read from `running.md`'s lines; the engineer stopped on BC5 (stop rule) and the user accepted it and the C6 misses (decision log, `c3bd416`). `bands.md` "Now" updated (7,855 bytes).

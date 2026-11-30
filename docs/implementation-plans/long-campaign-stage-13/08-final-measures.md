@@ -187,3 +187,8 @@ There is no tuning, and no edit to `src/`, `scripts/`, the guard fixture or the 
 - [ ] The index's task table is updated (status, commit), and this Execution record is filled in.
 
 ## 7. Execution record
+
+- Head `224dc07`; 50-campaign check #615 identical to `55585c22…598e7e`. Two `yomi-measure` briefs (A: `standard`, `long`, `long --waiting`; B: `long` 500 seeds 1 and 2), one run at a time; all rc 0, within 2x. Figures and tables in `log.md` "Step 08".
+- Bands: `one` 224, `company` 227, `rl10` 357 (accepted, step 07), days 263, dead 1.1, cells equal stage 12's; BC5 494 out of band, accepted by the user in step 08; SG10 0 accepted.
+- C6: post, runes, tier 2, `goldAtEnd`, camp days, `mindRunesUncast`, `goldOnMaterials`, `runesExchanged` met; workshop 1.6, `Kit at 10` mean 1.20 and the long Source missed, recorded for a follow-up stage by the user's decision. Waiting earns less (1.9 against 0.9). Long 500: 1 and 3.
+- `bands.md` "Now" updated, 7,855 bytes. No `src/` or `scripts/` change.
