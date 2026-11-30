@@ -516,8 +516,8 @@ describe('the rune exchange', () => {
     const party = game.parties[0]
     const cases: Array<[string, () => void, [RuneKey, RuneKey], Parameters<typeof exchangeRunes>[3], string | RegExp]> = [
       ['mixed ranks', () => {}, ['mind2', 'mind1'], 'ember', 'Exchange two runes of the same rank.'],
-      ['not held', () => {}, ['mind2', 'ember2'], 'ember', 'The pouch holds no Ember II.'],
-      ['held once, offered twice', () => { game.runes = { mind2: 1 } }, ['mind2', 'mind2'], 'ember', 'The pouch holds only one Mind II.'],
+      ['not held', () => {}, ['mind2', 'storm2'], 'ember', 'The pouch holds no Storm Rune.'],
+      ['held once, offered twice', () => { game.runes = { mind2: 1 } }, ['mind2', 'mind2'], 'ember', 'The pouch holds only one Mind Rune.'],
       ['outside the shop kinds', () => { game.runes = { mind2: 2 } }, ['mind2', 'mind2'], 'dawn', 'The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.'],
       ['too little gold', () => { game.world.stock.gold = 9 }, ['mind2', 'mind2'], 'ember', 'It costs 10 gold, more than the stock holds.'],
       ['away', () => { party.position = { q: 40, r: 40 } }, ['mind2', 'mind2'], 'ember', /^The trading post is at /],

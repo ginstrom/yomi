@@ -1,7 +1,7 @@
 import type { FamilyId, Tier } from '../inventory/catalog.ts'
 import { GRADES, type Grade } from '../inventory/grades.ts'
 import { BASE_ITEMS, baseItem, craftedItem, itemById, unruned, type EquipmentSlot, type Item } from '../inventory/inventory.ts'
-import { addToPouch, parseRuneKey, pouchCount, runeKey, runeLabel, runeName, takeFromPouch, type Rank, type RuneId, type RuneKey } from '../inventory/runes.ts'
+import { addToPouch, parseRuneKey, pouchCount, runeKey, runeName, takeFromPouch, type Rank, type RuneId, type RuneKey } from '../inventory/runes.ts'
 import { MATERIAL_PRICE, POST_MATERIALS, atEncampment, canAfford, describeCost, spend } from './buildings.ts'
 import { forgedValue } from './crafting.ts'
 import type { Expedition } from './expedition.ts'
@@ -365,8 +365,8 @@ export function exchangeRuneRefusal(game: GameState, party: Expedition, give: re
   for (const key of give) {
     const held = pouchCount(game.runes, key)
     const needed = give.filter((k) => k === key).length
-    if (!parseRuneKey(key) || held < 1) return `The pouch holds no ${parseRuneKey(key) ? runeLabel(key) : key}.`
-    if (held < needed) return `The pouch holds only one ${runeLabel(key)}.`
+    if (!parseRuneKey(key) || held < 1) return `The pouch holds no ${parseRuneKey(key) ? runeName(key) : key}.`
+    if (held < needed) return `The pouch holds only one ${runeName(key)}.`
   }
   if (!SHOP_RUNES.includes(take)) return 'The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.'
   const price = EXCHANGE_GOLD_PER_RANK * a!.rank
