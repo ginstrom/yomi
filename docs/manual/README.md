@@ -117,7 +117,7 @@ Two buttons in the footer let days pass without a walk or a camp of your own:
 - **Return home**, shown while the party is away from the encampment, sends it walking home.
 - **Garrison**, shown on a resource you hold, keeps the party there to guard it until you give it another order. No day passes. The blight never rises on a party's hex, and a party pushes it back around it (the more so the higher its heroes' levels), so a garrison holds a threatened site.
 
-A walk cut short, or a stretch of camping interrupted, keeps its order: the line still says where the party was going, or that it is camping, and a walk's remaining road stays drawn on the map in pale blue to where it was going (hovering another hex shows that hex's route in its place until the pointer moves off), and **Next day** carries it on, a hex further along the road or another day of rest. Clicking a hex or a button gives the party a new order. Neither time button shows while the party stands at a monsters' lair, even once it has scouted them: there you scout, wait or attack, or walk away. While any other party stands before monsters it has not answered, no day can pass: the time buttons, a click on the map and **Return home** say so, give no order, and select that party, so that you can scout, wait or attack with it.
+A walk cut short, or a stretch of camping interrupted, keeps its order: the line still says where the party was going, or that it is camping, and a walk's remaining road stays drawn on the map in pale blue to where it was going (hovering another hex shows that hex's route in its place until the pointer moves off), and **Next day** carries it on, a hex further along the road or another day of rest. Clicking a hex or a button gives the party a new order. Neither time button shows while the party stands at a monsters' lair, even once it has scouted them: there you scout, wait or attack, or walk away (a click on the map before you have scouted or waited says "Scout or wait first, then you can walk away: The party stands before the Goblin Raiders." and gives no order). While any other party stands before monsters it has not answered, no day can pass: the time buttons, a click on the map and **Return home** say so, give no order, and select that party, so that you can scout, wait or attack with it.
 
 ![A walk cut short, still travelling](images/world-travelling.png)
 
@@ -193,10 +193,10 @@ Once a trade route is open (see the trading post), the map draws its road from t
 When you walk onto a monster lair, the footer offers four actions:
 
 - **Attack** starts a battle.
-- **Auto-resolve** fights the battle for you at once, your heroes played by the same rules as the monsters. The result is final, and heroes who fall are dead, as in any battle. The button carries the AI's chance of winning, as in "Auto-resolve (win 90%)"; see [Auto-resolve](#auto-resolve) in the Battle chapter.
+- **Auto-resolve** fights the battle for you at once, your heroes played by the same rules as the monsters. The result is final, and heroes who fall are dead, as in any battle. The button carries the AI's chance of winning, and the chance a hero dies when its trial battles saw one, as in "Auto-resolve (win 90%, a hero dies 25%)"; see [Auto-resolve](#auto-resolve) in the Battle chapter.
 - **Scout** and **Wait** each pass a turn without fighting. Neither does more yet.
 
-You can also click a hex to walk away.
+You can also click a hex to walk away, once you have scouted or waited; before that the click says "Scout or wait first, then you can walk away" and nothing happens.
 
 **Bandits.** Not every lair holds monsters. Bandits hold the **Bandit Camp** (threat 3) and the **Bandit Hideout** (threat 4), and new **Bandit Gangs** appear where the blight breeds lairs of threat 3 or more. Bandits are people, built the way your heroes are, and always led by a Captain with sword, shield and breastplate. At threat 3 a Brute with a battle axe and breastplate fights beside him; at threat 4 a Hedge-Mage takes the Brute's place, casting Magic Arrow, Flame Arrow and Shield (it never heals); at threat 5 a Bandit Archer takes the Hedge-Mage's place, standing back with a bow and shooting. They have a hero's hit points, the Captain and the Brute a hero's armour, and they carry Fine gear at threats 3 and 5 and plain gear at threat 4. Further out still, beyond threat 5, four bandits take the field together, a **Crossbowman** among them whose bolts punch through armour, all in Fine steel and ironwood from threat 6 and Masterwork steel and ironwood at threat 8: steel for the blades, the axe and the breastplates, ironwood for the shield, the bow, the crossbow and the wand. Beyond that they wear the high tiers: Fine mithril and elderwood at threats 9 to 11, Fine adamant and wyrmwood at 12 to 17, and Masterwork starmetal and heartwood from 18. The far rings add the **Bandit Company** (threats 8 to 13) and the **Freebooter Host** (threats 14 to 20, led by a Freebooter Captain), four strong, five at threat 17 and six from 18. Expect a hard fight against a party of your level: bring a heavy weapon, or spells, for the armoured ones, and close in on the Archer and the Hedge-Mage, who wear none.
 
@@ -315,7 +315,7 @@ The fourth button on the battle screen, after Attack, Skills and End Turn, is **
 
 If the battle has not ended 50 rounds after you press, the log says "The battle drags on. It is yours to finish." and the battle is yours again.
 
-**The estimate.** The figure on the button, as in "Auto (90%)", is the chance the AI wins the battle for you, worked out from 40 trial battles played in the background with the AI on your side; "(…)" means it is still working. Figures are rounded to the nearest 5% and never claim certainty: on the button the ends read ">95%" and "<5%", and in the hover text "over 95%" and "under 5%". Hover the button to read more (on the world map in a small panel above it, in battle in the hint line under the turn): the chance a hero dies, and how many trials dragged on past 50 rounds, if any. It is the AI's odds, not a promise, and a careful player usually does better. In battle the estimate is worked out again after each of your actions; on the world map, whenever something changes (a heal, new gear, another party, a day passing).
+**The estimate.** The figure on the button, as in "Auto (90%)", is the chance the AI wins the battle for you (when a hero died in some trial the button adds it, "Auto (90%, dies 25%)", in the same rounded figures; with no death seen it adds nothing, and since only 40 trials are played it can miss a death that is rare), worked out from 40 trial battles played in the background with the AI on your side; "(…)" means it is still working. Figures are rounded to the nearest 5% and never claim certainty: on the button the ends read ">95%" and "<5%", and in the hover text "over 95%" and "under 5%". Hover the button to read more (on the world map in a small panel above it, in battle in the hint line under the turn): the chance a hero dies (the same figure the button carries), and how many trials dragged on past 50 rounds, if any. It is the AI's odds, not a promise, and a careful player usually does better. In battle the estimate is worked out again after each of your actions; on the world map, whenever something changes (a heal, new gear, another party, a day passing).
 
 ### Attacking
 
@@ -525,7 +525,7 @@ Each new level:
 - gives **skill points**: 2 plus a third of the hero's Intelligence
 - gives **1 perk point**, which buys nodes of the skill trees, spells included, at their cost; unspent points are kept
 
-A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."). Spend them from the character panel on the world map, since nothing can be spent in battle.
+A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; the **+** stays on the portrait until the points are spent. Spend them from the character panel on the world map, since nothing can be spent in battle.
 
 ![Skill points ready to spend](images/panel-level-up.png)
 
@@ -618,7 +618,7 @@ In the encampment, click the guild hall and then **Enter the Guild Hall**. It sh
 
 ![Recruiting](images/guild-hall-recruit.png)
 
-You can recruit one of the pre-rolled heroes not already in your company, or **Create new** to make one with character creation. A recruit joins at the hall's level, with that level's points left for you to spend.
+The hall offers up to 5 of its 8 pre-rolled heroes at a time, never one already in your company. A hero who has died is not offered again while another is left (once all the others are taken, a fallen name may return). **Random recruit** hires one at random from every hero still on offer, shown on the screen or not, with no other click; **Create new** makes one with character creation. A recruit joins at the hall's level, with that level's points left for you to spend.
 
 ### Gear families
 

@@ -1,10 +1,11 @@
 import { maxHp, maxMana, type Character } from '../character/character.ts'
+import { mulberry32 } from '../combat/rng.ts'
 import { draftCharacter, type CharacterDraft } from '../character/creation.ts'
 import { levelUp } from '../character/progression.ts'
 import { atEncampment, canAfford, describeCost, spend } from './buildings.ts'
 import { MAX_PARTIES, type Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
-import { MAX_PARTY_SIZE, PREROLLS, type Preroll } from './party.ts'
+import { HALL_RECRUITS, MAX_PARTY_SIZE, PREROLLS, type Preroll } from './party.ts'
 import type { Stock } from './territory.ts'
 import { encampmentName, type WorldState } from './worldMap.ts'
 
@@ -93,10 +94,45 @@ export function company(game: GameState): Character[] {
   return [...game.parties.flatMap((p) => p.members), ...game.reserves]
 }
 
-/** The pre-rolled characters not yet in the company, whom the hall can recruit. */
+/** Every pre-rolled hero the hall can offer: the party screen's `PREROLLS`, then `HALL_RECRUITS`. */
+export const RECRUIT_POOL: readonly Preroll[] = [...PREROLLS, ...HALL_RECRUITS]
+
+/** How many of `availablePrerolls` the recruit view shows at once. */
+export const RECRUITS_SHOWN = 5
+
+/**
+ * The pre-rolled characters the hall can recruit: the pool minus the company
+ * and minus the fallen, so a hero who died is not offered again by name. When
+ * that leaves nobody, the pool minus the company: a fallen name may return.
+ */
 export function availablePrerolls(game: GameState): Preroll[] {
   const names = company(game).map((member) => member.name)
-  return PREROLLS.filter((preroll) => !names.includes(preroll.draft.name))
+  const free = RECRUIT_POOL.filter((preroll) => !names.includes(preroll.draft.name))
+  const unspent = free.filter((preroll) => !game.fallen.includes(preroll.draft.name))
+  return unspent.length > 0 ? unspent : free
+}
+
+/** Notes the heroes who died, oldest first, no name twice, the oldest dropped past the pool's size. */
+export function recordFallen(game: GameState, dead: readonly Character[]): void {
+  for (const hero of dead) {
+    if (!game.fallen.includes(hero.name)) game.fallen.push(hero.name)
+  }
+  game.fallen.splice(0, Math.max(0, game.fallen.length - RECRUIT_POOL.length))
+}
+
+/** Spreads `randomRecruit`'s seeds by turn, wider than any company, so each turn and company size draws from a seed of its own. */
+const RECRUIT_SEED_TURN_STRIDE = 977
+
+/**
+ * One of `availablePrerolls`, chosen by the hall's own draw from the turn and
+ * the company's size (no battle, world or loot stream, so the same state
+ * gives the same hero); null when none is left.
+ */
+export function randomRecruit(game: GameState): Preroll | null {
+  const available = availablePrerolls(game)
+  if (available.length === 0) return null
+  const draw = mulberry32(game.world.turn * RECRUIT_SEED_TURN_STRIDE + company(game).length)
+  return available[Math.floor(draw() * available.length)]
 }
 
 /** The level a recruit joins at: the guild hall's level. */

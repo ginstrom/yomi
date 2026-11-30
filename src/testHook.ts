@@ -409,15 +409,16 @@ export interface GuildHallProbe {
   /** The acting party's column and the reserves', as `columns` has them. */
   party: Array<HallFaceProbe & { level: number }>
   reserves: Array<HallFaceProbe & { level: number }>
-  /** The pre-rolls not in the company, on the recruit view: a click hires one. */
+  /** The pre-rolls on offer (up to five, none fallen), on the recruit view: a click hires one. */
   prerolls: HallFaceProbe[]
-  /** `form`, `rename`, `disband` (each acting on the picked hero's party), `recruit` and `close` (back to the encampment) are the roster's; `create` and `back` the recruit view's. */
+  /** `form`, `rename`, `disband` (each acting on the picked hero's party), `recruit` and `close` (back to the encampment) are the roster's; `create`, `randomRecruit` and `back` the recruit view's. */
   buttons: {
     form: ButtonProbe
     rename: ButtonProbe
     disband: ButtonProbe
     recruit: ButtonProbe
     create: ButtonProbe
+    randomRecruit: ButtonProbe
     back: ButtonProbe
     close: ButtonProbe
   }

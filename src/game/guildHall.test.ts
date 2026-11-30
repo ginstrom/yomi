@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { maxHp, maxMana } from '../character/character.ts'
 import { canAdvance, levelUp } from '../character/progression.ts'
 import { newExpedition } from './expedition.ts'
 import { newGame, type GameState } from './gameState.ts'
 import {
   GUILD_HALL_LEVELS,
+  RECRUITS_SHOWN,
+  RECRUIT_POOL,
   MAX_GUILD_HALL_LEVEL,
   MAX_RESERVES,
   atGuildHall,
@@ -15,6 +17,8 @@ import {
   homeParty,
   maxParties,
   partyLimit,
+  randomRecruit,
+  recordFallen,
   recruit,
   recruitLevel,
   recruitRefusal,
@@ -24,7 +28,8 @@ import {
   upgradeCost,
   upgradeGuildHall,
 } from './guildHall.ts'
-import { PREROLLS } from './party.ts'
+import { HALL_RECRUITS, PREROLLS } from './party.ts'
+import { draftCharacter, draftProblems } from '../character/creation.ts'
 import { earlyHex } from './worldMap.ts'
 
 const GARRICK = PREROLLS[3].draft
@@ -71,11 +76,11 @@ describe('the guild hall', () => {
 describe('recruiting', () => {
   it('hires a pre-roll into the reserves for the stock, and offers only those not in the company', () => {
     const game = atHome()
-    expect(availablePrerolls(game).map((p) => p.draft.name)).toEqual(['Garrick'])
+    expect(availablePrerolls(game).map((p) => p.draft.name)).toEqual(['Garrick', 'Durgan', 'Maren', 'Sable', 'Kord'])
     expect(recruit(game, game.parties[0], GARRICK)).toBeNull()
     expect(game.reserves.map((hero) => hero.name)).toEqual(['Garrick'])
     expect(game.world.stock.gold).toBe(190)
-    expect(availablePrerolls(game)).toEqual([])
+    expect(availablePrerolls(game).map((p) => p.draft.name)).toEqual(['Durgan', 'Maren', 'Sable', 'Kord'])
     expect(recruit(game, game.parties[0], GARRICK)).toMatch(/already in the company/)
   })
 
@@ -183,5 +188,74 @@ describe('the parties at home', () => {
     game.parties[0].position = earlyHex(11, 19)
     expect(homeParty(game, 'party_1')).toBeNull()
     expect(homeParties(game)).toEqual([])
+  })
+})
+
+describe('the recruit pool', () => {
+  const names = (list: readonly { draft: { name: string } }[]) => list.map((p) => p.draft.name)
+  const withFallen = (fallen: string[]) => Object.assign(atHome(), { fallen })
+
+  it('is the 4 pre-rolls and 4 hall recruits, shown 5 at a time', () => {
+    expect(RECRUIT_POOL).toEqual([...PREROLLS, ...HALL_RECRUITS])
+    expect([RECRUIT_POOL.length, RECRUITS_SHOWN]).toEqual([8, 5])
+    expect(names(PREROLLS)).toEqual(['Aldric', 'Brenna', 'Delwyn', 'Garrick'])
+  })
+
+  it('has four new drafts with no problems, and names, faces and roles distinct across all 8', () => {
+    expect(HALL_RECRUITS).toHaveLength(4)
+    for (const { draft } of HALL_RECRUITS) {
+      expect(draftProblems(draft, names(RECRUIT_POOL).filter((n) => n !== draft.name))).toEqual([])
+      const member = draftCharacter(draft)
+      expect([member.skillPoints, member.perkPoints]).toEqual([0, 0])
+    }
+    expect(new Set(names(RECRUIT_POOL)).size).toBe(8)
+    expect(new Set(RECRUIT_POOL.map((p) => p.draft.portrait)).size).toBe(8)
+    expect(new Set(RECRUIT_POOL.map((p) => p.role)).size).toBe(8)
+  })
+
+  it('offers the pool less the company, and less the fallen', () => {
+    const game = withFallen(['Kord'])
+    expect(names(availablePrerolls(game))).toEqual(['Garrick', 'Durgan', 'Maren', 'Sable'])
+  })
+
+  it('offers a fallen name again once the rest of the pool is spent, still never the company', () => {
+    const game = withFallen(['Garrick', 'Durgan', 'Maren', 'Sable', 'Kord'])
+    expect(names(availablePrerolls(game))).toEqual(['Garrick', 'Durgan', 'Maren', 'Sable', 'Kord'])
+    game.reserves.push(draftCharacter(HALL_RECRUITS[0].draft))
+    expect(names(availablePrerolls(game))).not.toContain('Durgan')
+  })
+
+  it('records the dead oldest first without a name twice, and caps at the pool size', () => {
+    const game = atHome()
+    const hero = (name: string) => draftCharacter({ ...PREROLLS[0].draft, name })
+    recordFallen(game, [hero('A'), hero('B'), hero('A')])
+    expect(game.fallen).toEqual(['A', 'B'])
+    recordFallen(game, ['C', 'D', 'E', 'F', 'G', 'H', 'I'].map(hero))
+    expect(game.fallen).toEqual(['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
+  })
+
+  it('draws a random recruit from the state alone, null when nobody is left', () => {
+    const game = atHome()
+    const first = randomRecruit(game)
+    expect(first).not.toBeNull()
+    expect(names(availablePrerolls(game))).toContain(first!.draft.name)
+    expect(randomRecruit(game)).toBe(first)
+    for (let turn = 1; turn < 40; turn++) {
+      game.world.turn = turn
+      expect(names(availablePrerolls(game))).toContain(randomRecruit(game)!.draft.name)
+    }
+    const spent = atHome()
+    for (const preroll of RECRUIT_POOL) spent.reserves.push(draftCharacter(preroll.draft))
+    expect(randomRecruit(spent)).toBeNull()
+  })
+
+  it('moves no stream of the game: it never calls Math.random and leaves the state as it was', () => {
+    const game = atHome()
+    const before = JSON.stringify(game)
+    const random = vi.spyOn(Math, 'random')
+    randomRecruit(game)
+    expect(random).not.toHaveBeenCalled()
+    random.mockRestore()
+    expect(JSON.stringify(game)).toBe(before)
   })
 })

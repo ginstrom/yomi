@@ -10,17 +10,17 @@ import type { GameState } from '../game/gameState.ts'
 import {
   MAX_RESERVES,
   RECRUIT_COST,
-  availablePrerolls,
   company,
   companyLimit,
   homeParty,
   maxParties,
   partyLimit,
+  randomRecruit,
   recruit,
   recruitLevel,
   recruitRefusal,
 } from '../game/guildHall.ts'
-import { hallAct, hallColumns, refOf, typeInRename, type HallColumn, type HallPick, type RenameField } from './hallColumns.ts'
+import { hallAct, hallColumns, recruitOffer, refOf, typeInRename, type HallColumn, type HallPick, type RenameField } from './hallColumns.ts'
 import type { ButtonProbe, GuildHallProbe } from '../testHook.ts'
 import { playCue } from './soundPlayer.ts'
 import { buttonCue, refusalCue, type CueId } from './sounds.ts'
@@ -153,7 +153,7 @@ export class GuildHallScene extends Phaser.Scene {
     const faces = (heroes: Character[], at: (index: number) => Point) =>
       heroes.map((hero, index) => ({ ...onScreen(at(index)), visible: roster, enabled: roster, name: hero.name, level: hero.level }))
     const columnFaces = (column: HallColumn, c: number) => faces(column.heroes, (index) => rosterFaceAt(c, columns.length, index))
-    const prerolls = availablePrerolls(this.gameState)
+    const prerolls = recruitOffer(this.gameState)
     const acting = columns.findIndex((column) => column.party === this.expedition.id)
     const reserves = columns.length - 1
     return {
@@ -175,7 +175,7 @@ export class GuildHallScene extends Phaser.Scene {
       prerolls: prerolls.map(({ draft }, index) => ({
         ...onScreen(faceAt(index, prerolls.length, PREROLL_Y)),
         visible: !roster,
-        enabled: !roster,
+        enabled: !roster && recruitRefusal(this.gameState, this.expedition) === null,
         name: draft.name,
       })),
       buttons: {
@@ -184,6 +184,7 @@ export class GuildHallScene extends Phaser.Scene {
         disband: control('disband'),
         recruit: control('recruit'),
         create: control('create'),
+        randomRecruit: control('randomRecruit'),
         back: control('back'),
         close: control('close'),
       },
@@ -269,7 +270,7 @@ export class GuildHallScene extends Phaser.Scene {
     const refusal = recruitRefusal(this.gameState, this.expedition)
     this.frame.add(
       this.add
-        .text(CENTRE_X, 110, `A recruit costs ${describeCost(RECRUIT_COST)} and joins the reserves at level ${recruitLevel(this.gameState)}.\n${refusal ?? 'Choose a pre-rolled hero, or create one.'}`, {
+        .text(CENTRE_X, 110, refusal ?? `A recruit costs ${describeCost(RECRUIT_COST)} and joins the reserves at level ${recruitLevel(this.gameState)}.\nChoose a pre-rolled hero, or create one.`, {
           fontFamily: FONT,
           fontSize: '13px',
           color: refusal ? '#ffb74d' : TEXT,
@@ -277,20 +278,26 @@ export class GuildHallScene extends Phaser.Scene {
         })
         .setOrigin(0.5),
     )
-    const prerolls = availablePrerolls(this.gameState)
+    const prerolls = recruitOffer(this.gameState)
     prerolls.forEach(({ draft, role }, index) => {
       const at = faceAt(index, prerolls.length, PREROLL_Y)
-      this.addPortrait(draft.portrait, draft.name, role, at, refusal === null, () => {
-        // Back to the roster, where the message tells how the recruiting went.
-        this.view = 'roster'
-        this.act(recruit(this.gameState, this.expedition, draft), `${draft.name} joins the reserves at level ${this.gameState.reserves.at(-1)?.level}.`, 'ui.confirm')
-      })
+      this.addPortrait(draft.portrait, draft.name, role, at, refusal === null, () => (refusal === null ? this.hire(draft) : this.act(refusal, '')))
     })
     if (prerolls.length === 0) {
       this.frame.add(this.add.text(CENTRE_X, PREROLL_Y, 'Every pre-rolled hero is in the company.', { fontFamily: FONT, fontSize: '13px', color: DIM }).setOrigin(0.5))
     }
-    this.button('create', buttonAt(0, 2), 'Create new', () => this.openCreation(), refusal === null)
-    this.button('back', buttonAt(1, 2), 'Back', () => this.show('roster'))
+    const random = randomRecruit(this.gameState)
+    this.button('create', buttonAt(0, 3), 'Create new', () => this.openCreation(), refusal === null)
+    this.button('randomRecruit', buttonAt(1, 3), 'Random recruit', () => {
+      if (random) this.hire(random.draft)
+    }, refusal === null && random !== null)
+    this.button('back', buttonAt(2, 3), 'Back', () => this.show('roster'))
+  }
+
+  /** Hires a pre-rolled hero: back to the roster, where the message tells how the recruiting went. */
+  private hire(draft: CharacterDraft): void {
+    this.view = 'roster'
+    this.act(recruit(this.gameState, this.expedition, draft), `${draft.name} joins the reserves at level ${this.gameState.reserves.at(-1)?.level}.`, 'ui.confirm')
   }
 
   /** A hero of a column: a click picks it, and a click on a hero of another column with one picked swaps the two. */
@@ -331,15 +338,16 @@ export class GuildHallScene extends Phaser.Scene {
     const edge = this.add
       .rectangle(at.x, at.y, PORTRAIT_SIZE, PORTRAIT_SIZE)
       .setStrokeStyle(marked ? 3 : 2, rest)
-      .setInteractive({ useHandCursor: enabled })
+      .setInteractive({ useHandCursor: true })
     if (enabled) {
       edge.on('pointerover', () => edge.setStrokeStyle(marked ? 3 : 2, 0xe8c766))
       edge.on('pointerout', () => edge.setStrokeStyle(marked ? 3 : 2, rest))
-      edge.on('pointerdown', () => {
-        playCue(this, 'ui.click')
-        this.time.delayedCall(0, onClick)
-      })
     }
+    // A face that is refused still answers a click: `onClick` tells why.
+    edge.on('pointerdown', () => {
+      if (enabled) playCue(this, 'ui.click')
+      this.time.delayedCall(0, onClick)
+    })
     this.frame.add([
       this.add.image(at.x, at.y, portraitKey(portrait)).setScale(PORTRAIT_SCALE).setAlpha(enabled ? 1 : 0.4),
       edge,

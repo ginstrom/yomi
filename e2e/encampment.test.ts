@@ -101,7 +101,8 @@ describe('the encampment', () => {
 
     await game.click(hall.buttons.recruit)
     const offer = await game.settled('GuildHall', (h) => h.view === 'recruit')
-    expect(offer.prerolls.map((p) => p.name)).toEqual(['Garrick'])
+    expect(offer.prerolls.map((p) => p.name)).toEqual(['Garrick', 'Durgan', 'Maren', 'Sable', 'Kord'])
+    expect(offer.buttons.randomRecruit.enabled).toBe(true)
     await game.click(offer.prerolls[0])
     const hired = await game.settled('GuildHall', (h) => h.view === 'roster' && h.reserves.length === 1)
     expect(hired.reserves[0]).toMatchObject({ name: 'Garrick', level: 2 })
@@ -323,6 +324,53 @@ describe('the encampment', () => {
     const again = await game.settled('GuildHall', (h) => h.selected !== null)
     await game.click(again.buttons.disband)
     await game.settled('GuildHall', (h) => h.message === 'The last party cannot be disbanded.')
+  })
+
+  async function openHall(game: Game, stock: Record<string, number>, plant: Record<string, unknown>) {
+    await richAtHome(game, stock, undefined, plant)
+    const camp = await enter(game)
+    await game.click(facility(camp, 'guild_hall'))
+    await game.click((await game.settled('Encampment', (c) => c.selected === 'guild_hall')).buttons.open)
+    await game.waitForScenes(['GuildHall'], ['World'])
+    return game.settled('GuildHall')
+  }
+
+  it('offers no fallen hero in the recruit view, and Random recruit hires one of the rest', async () => {
+    const game = await games.open()
+    const hall = await openHall(game, { gold: 500, iron: 100 }, { 'world.guildHall': 2, fallen: ['Garrick'] })
+    await game.click(hall.buttons.recruit)
+    const offer = await game.settled('GuildHall', (h) => h.view === 'recruit')
+    expect(offer.prerolls.map((p) => p.name)).toEqual(['Durgan', 'Maren', 'Sable', 'Kord'])
+    // Three buttons side by side, a button's width (124) or more apart.
+    const { create, randomRecruit, back } = offer.buttons
+    expect(randomRecruit.x - create.x).toBeGreaterThanOrEqual(124)
+    expect(back.x - randomRecruit.x).toBeGreaterThanOrEqual(124)
+    expect(offer.buttons.randomRecruit.enabled).toBe(true)
+    await game.click(offer.buttons.randomRecruit)
+    const hired = await game.settled('GuildHall', (h) => h.view === 'roster' && h.reserves.length === 1)
+    expect(['Durgan', 'Maren', 'Sable', 'Kord']).toContain(hired.reserves[0].name)
+  })
+
+  it('refuses Random recruit as it refuses the faces, when the company cannot pay', async () => {
+    const game = await games.open()
+    const hall = await openHall(game, {}, { 'world.guildHall': 2 })
+    await game.click(hall.buttons.recruit)
+    const offer = await game.settled('GuildHall', (h) => h.view === 'recruit')
+    expect(offer.buttons.randomRecruit.enabled).toBe(false)
+    expect(offer.buttons.create.enabled).toBe(false)
+  })
+
+  it('says why a click on a face is refused when the company cannot pay, and the faces probe as refused', async () => {
+    const game = await games.open()
+    const hall = await openHall(game, { gold: 4 }, { 'world.guildHall': 2 })
+    await game.click(hall.buttons.recruit)
+    const offer = await game.settled('GuildHall', (h) => h.view === 'recruit')
+    expect(offer.prerolls.every((p) => !p.enabled)).toBe(true)
+    await game.click(offer.prerolls[0])
+    const told = await game.settled('GuildHall', (h) => h.message !== '')
+    expect(told.message).toBe('A recruit costs 10 gold, more than the stock holds.')
+    expect(told.view).toBe('recruit')
+    expect(told.reserves).toHaveLength(0)
   })
 
   it('leads through the guild hall to character creation for a recruit and back again', async () => {

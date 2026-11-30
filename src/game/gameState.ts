@@ -30,6 +30,8 @@ export interface GameState {
    * The party's limit is the hall's level's (`partyLimit`), not stored.
    */
   reserves: Character[]
+  /** The names of heroes who died, oldest first, no name twice (`recordFallen`, guildHall.ts): the hall does not offer them again while others are left. */
+  fallen: string[]
   /** The save slot the playthrough lives in. A game with none is never saved: the simulator's, a test's. */
   slot: SlotId | null
   /** The cutscenes played and the tutorial's progress (story.ts). */
@@ -50,7 +52,7 @@ export function newGame(
   tutorial = false,
 ): GameState {
   const world = newWorld(seed, encampmentName)
-  return { parties: [newExpedition(party, encampment(world).position)], world, runes: {}, reserves: [], slot, story: newStoryState(tutorial) }
+  return { parties: [newExpedition(party, encampment(world).position)], world, runes: {}, reserves: [], fallen: [], slot, story: newStoryState(tutorial) }
 }
 
 export function partyById(game: GameState, id: string): Expedition | undefined {

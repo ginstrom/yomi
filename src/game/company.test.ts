@@ -4,7 +4,7 @@ import { hexDistance, hexEquals, offsetToHex, type Hex } from '../grid/hex.ts'
 import { itemById } from '../inventory/inventory.ts'
 import { boardIndex } from './blight.ts'
 import { campUntilHealed, partyWounded } from './camp.ts'
-import { UNTIL_LIMIT, act, actionBlocked, defaultPartyName, disband, exchange, formParty, heroesLeft, wipeParty, type ExchangeMove, moveHero, renameParty, advance, advanceRefusal, blockingParty, orderAction, partyNoun, passDay, setOrder, startTravel, worldInterrupt, type DayReport } from './company.ts'
+import { UNTIL_LIMIT, act, actionBlocked, defaultPartyName, disband, exchange, formParty, heroesLeft, wipeParty, type ExchangeMove, moveHero, renameParty, advance, advanceRefusal, blockingParty, orderAction, partyNoun, passDay, setOrder, startTravel, travelRefusal, worldInterrupt, type DayReport } from './company.ts'
 import { PARTY_NAMES, newExpedition, type Expedition, partyId, presences, type DayAction } from './expedition.ts'
 import { MAX_RESERVES } from './guildHall.ts'
 import { newGame, type GameState } from './gameState.ts'
@@ -13,7 +13,7 @@ import { readyMadeParty } from './party.ts'
 import { ABANDON_AFTER, roadTo } from './trade.ts'
 import { YIELD_DAYS } from './territory.ts'
 import { parseSave, serializeSave } from './save.ts'
-import { earlyHex, NOTICE_RADIUS, encampment, locationAt, passTurn, routeTo, travel, type MonsterLocation, type WorldState } from './worldMap.ts'
+import { earlyHex, NOTICE_RADIUS, encampment, locationAt, monstersHere, passTurn, routeTo, travel, walkTo, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /** A new game on world 1 with the ready-made three: the game, its world and its one party. */
 function fresh() {
@@ -547,6 +547,56 @@ describe('startTravel', () => {
     expect(startTravel(game, party, NEAR())).toBe('started')
     expect(party.order).toEqual({ kind: 'travel', to: NEAR(), route })
     expect(world.turn).toBe(1)
+  })
+})
+
+describe('leaving monsters (R5)', () => {
+  const REFUSAL = 'Scout or wait first, then you can walk away: The party stands before the Nest.'
+
+  /** Expects a click's walk to `to` refused with `refusal`, leaving the game as it was. */
+  function refusedWalk(game: GameState, party: Expedition, to: Hex, refusal: string): void {
+    const before = JSON.stringify(game)
+    expect(travelRefusal(game, party, to)).toBe(refusal)
+    expect(setOrder(game, party.id, { kind: 'travel', to })).toBe(refusal)
+    expect(walkTo(game, party, to).reports).toEqual([])
+    expect(JSON.stringify(game)).toBe(before)
+  }
+
+  it('refuses a walk away from monsters not yet answered, naming them (path a: confronting, idle)', () => {
+    const { game, party } = confronting()
+    expect(party.order).toEqual({ kind: 'idle' })
+    refusedWalk(game, party, NEAR(), REFUSAL)
+  })
+
+  it('refuses it while the scout or wait is given but its day has not passed (path b)', () => {
+    for (const how of ['scout', 'wait'] as const) {
+      const { game, party } = confronting()
+      expect(orderAction(game, party.id, { kind: how })).toBeNull()
+      // No day is refused, so Next day says nothing of it: the walk's own refusal must.
+      expect(advanceRefusal(game)).toBeNull()
+      refusedWalk(game, party, NEAR(), REFUSAL)
+    }
+  })
+
+  it('lets the party walk away once a scout or wait has passed its day, still among the monsters (paths c, d)', () => {
+    for (const how of ['scout', 'wait'] as const) {
+      const { game, world, party } = confronting()
+      act(game, party.id, { kind: how })
+      expect(party.confronting).toBeNull()
+      expect(monstersHere(world, party)?.id).toBe('close_nest')
+      expect(travelRefusal(game, party, NEAR())).toBeNull()
+      expect(walkTo(game, party, NEAR()).journey.walked.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('names the party in a company, and gives setOrder’s other reasons where no monsters hold it', () => {
+    const { game, party, second } = withSecond(confronting())
+    expect(travelRefusal(game, party, NEAR())).toBe('Scout or wait first, then you can walk away: First Company stands before the Nest.')
+    expect(travelRefusal(game, second, party.position)).toBe('First Company already stands before the Nest: meet it there instead.')
+    expect(travelRefusal(game, second, offsetToHex(-1, 0))).toBe('There is no way there.')
+    game.world.status = 'lost'
+    expect(travelRefusal(game, second, NEAR())).toBe('The game is over.')
+    expect(second.order).toEqual({ kind: 'idle' })
   })
 })
 

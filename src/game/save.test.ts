@@ -119,8 +119,8 @@ describe('a save', () => {
     expect(parsed.game.parties[0].baggage.length).toBeGreaterThan(0)
   })
 
-  it('is version 36: ring 18\'s fixed nests became the Ashen Court, the Last Wyrm and the Blightmarch Drake (stage 11 step 12); 35 was ring 15\'s (step 11), 34 ring 12\'s (step 10), 33 ring 9\'s (step 09), 32 ring 7\'s (step 08), 31 the trophies in the stock (stage 10)', () => {
-    expect(SAVE_VERSION).toBe(36)
+  it('is version 37: the hall\'s fallen heroes (play UI follow-ups); 36 was ring 18\'s fixed nests became the Ashen Court, the Last Wyrm and the Blightmarch Drake (stage 11 step 12); 35 was ring 15\'s (step 11), 34 ring 12\'s (step 10), 33 ring 9\'s (step 09), 32 ring 7\'s (step 08), 31 the trophies in the stock (stage 10)', () => {
+    expect(SAVE_VERSION).toBe(37)
   })
 
   it('round-trips a stock of mithril and a trophy, a forged item in the baggage and a tempered, runed one worn', () => {
@@ -166,12 +166,24 @@ describe('a save', () => {
     expect(parseSave(broken((hero) => (hero.perkPicks = 2)))).toBeNull()
   })
 
-  it('reads a save of any version but 36 as unreadable: there is no migration (stage 8 decision 15, stages 9, 10 and 11)', () => {
+  it('reads a save of any version but 37 as unreadable: there is no migration (stage 8 decision 15, stages 9, 10 and 11)', () => {
     const saved = JSON.parse(serializeSave({ game: gameUnderWay(), battle: null, savedAt: 5 }))
     expect(parseSave(JSON.stringify(saved))).not.toBeNull()
-    for (const version of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37]) {
+    for (const version of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38]) {
       expect(parseSave(JSON.stringify({ ...saved, version })), `${version}`).toBeNull()
     }
+  })
+
+  it('round-trips the fallen names, and reads a save without them as unreadable', () => {
+    const game = gameUnderWay()
+    game.fallen = ['Aldric', 'Kord']
+    const raw = serializeSave({ game, battle: null, savedAt: 5 })
+    expect(parseSave(raw)!.game.fallen).toEqual(['Aldric', 'Kord'])
+    const saved = JSON.parse(raw)
+    delete saved.game.fallen
+    expect(parseSave(JSON.stringify(saved))).toBeNull()
+    saved.game.fallen = [3]
+    expect(parseSave(JSON.stringify(saved))).toBeNull()
   })
 
   it('reads a character holding a node at a rank other than 1 as unreadable', () => {
