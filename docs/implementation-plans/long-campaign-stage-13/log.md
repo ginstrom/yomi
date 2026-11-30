@@ -264,10 +264,10 @@ Head `224dc07` (`c3bd416` adds only the decision log), tree clean when measured;
 | `one` | 224; 263 days, 19.4 battles, 1.1 dead | 215 to 250; days 243 to 297; dead at most 2.0 | yes | 224 | 220 | 242 s (156) |
 | `company` | 227; 1.2 dead | 220 to 260 | yes | 227 | 220 | 215 s (159) |
 | `rl10` | 357; 471 days, 35.5 battles, 1.5 dead | 370 to 420 | no, out by 13 (accepted by the user, step 07, Horror 64) | 357 | 360 | 541 s (350) |
-| GR3 | 500 | at least 470 | yes | same | 500 | 8 s |
-| BC3 / BC4 | 455 / 454 | 400 to 470 / 430 to 490 | yes | same | 455 / 454 | 9 / 8 s |
-| BC5 | 494 | 420 to 490 | no, out by 4 (**accepted by the user**, step 08, unchanged since stage 12) | same | 494 | 10 s |
-| SN5 / SP5 | 451 / 475 | 410 to 480 | yes | same | 451 / 475 | 13 / 12 s |
+| GR3 | 500 | at least 470 | yes | not run | 500 | 8 s |
+| BC3 / BC4 | 455 / 454 | 400 to 470 / 430 to 490 | yes | not run | 455 / 454 | 9 / 8 s |
+| BC5 | 494 | 420 to 490 | no, out by 4 (**accepted by the user**, step 08, unchanged since stage 12) | not run | 494 | 10 s |
+| SN5 / SP5 | 451 / 475 | 410 to 480 | yes | not run | 451 / 475 | 13 / 12 s |
 | SG7 | 0 | 0 within 40 | yes | 0 | 0 | 13 s |
 | SG10 | 0 | above 2 | no (0 accepted at stage 12 step 06) | 0 | 0 | 17 s |
 
@@ -307,3 +307,5 @@ Stage 12 measured 6 and 5 of 500.
 `Waiting check: income 1.9 a day campaigning, 0.9 waiting at home: waiting earns less` (stage 12: 1.8 against 0.9). Every other line equals the plain `long`.
 
 Outcome: figures read from `running.md`'s lines; the engineer stopped on BC5 (stop rule) and the user accepted it and the C6 misses (decision log, `c3bd416`). `bands.md` "Now" updated (7,855 bytes).
+
+Step 08 outcome: engineer sonnet, reviewer opus, findings fixed, 1 review round (one non-blocking fix: the bands table's "Step 07" column read "same" for GR3, BC3/BC4, BC5 and SN5/SP5, which step 07 never ran; now "not run"). Checked: every figure in this section and in `bands.md` "Now" against `logs/s13-08-*.txt` by `running.md`'s lines (all match; `Kit at 10` mean (1.1 + 1.4 + 1.1) / 3 = 1.20; `long --waiting` equals `long` but for its `Waiting check:` line; the 500 runs' wall times from the files' times); step 01's baseline figures against "Step 01"; `bands.md`'s accepted notes are exactly the user's decisions (`rl10` 357 with the Horror at 64, BC5 494, SG10 0 from stage 12), and the C6 misses are recorded as follow-ups, not accepted as met; `bands.md` 7,855 bytes; the diff touches only `bands.md`, this log, the task file and the index. Review runs: #617 50-campaign check `55585c22…598e7e`, 20 of 50, 257 days (identical to #615 and step 07's #610); #618 `npm test` 3149 passed.
