@@ -227,10 +227,11 @@ describe('sourceGuardians', () => {
   it('fights the Source near home (threats 1 to 5) exactly as before long-campaign stage 11 step 13', () => {
     // A sha256 of the setups, kinds and threats for a party of three and of four, at threats 0, 1, 2, 3, 3.7, 4 and 5,
     // recorded at `2ca3559` (before the Source at 20 was split off); re-recorded in stage 12 step 06 for the Horror's
-    // hit points, 63 → 66, the one change (with 63 put back the old digest holds).
+    // hit points, 63 → 66, the one change (with 63 put back the old digest holds); re-recorded in stage 13 step 07 for
+    // the Horror's hit points, 66 → 64, the one change (with 66 put back, `8908b368...bb3d163` holds).
     const parties = [partyFighters(readyMadeParty()), party()]
     const json = JSON.stringify(parties.map((p) => [0, 1, 2, 3, 3.7, 4, 5].map((t) => sourceGuardians(p, t))))
-    expect(createHash('sha256').update(json).digest('hex')).toBe('8908b368f3cdfd29c64b84c896a262d692f0e6ee9238787b826f8ee56bb3d163')
+    expect(createHash('sha256').update(json).digest('hex')).toBe('ab96c401b3ae9d029eb67c170196317a012131be44bce817eca154f6623fa886')
   })
 
   it('fields the Blight Horror at every threat, a caster of its level', () => {

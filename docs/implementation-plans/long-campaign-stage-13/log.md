@@ -227,3 +227,20 @@ Read from `A campaign:`, `Hit points healed between battles:`, `Walking:`, `Trad
 - **So the direction:** slower rest raises the early scores only through more days, and only at shares far above 15. Faster rest (`REST_SHARE` 8) shortens campaigns further and should lower them. `rl10` breaks the days pattern in trial 1 (489 days but 339): it fights longer and replaces more heroes (5.7 recruits a campaign), and needs the hall raised by buying.
 
 **Stopped** again (coordinator's instruction; 4.4: `rl10` below 360 and `one`/`company` below their floors with no approved offset left). Nothing re-recorded.
+
+### Trial 3 (`s13-07-t3`): the Blight Horror's hit points 66 → 64 (kept)
+
+The user's decision (feature record, `b486e51`): the Horror 66 → 64 as one trial, `rl10` accepted at about 357 (below A7's 360). Change: `BLIGHT_HORROR_STATS.maxHp` 64 (`src/combat/combat.ts`), on step 06's code.
+
+| Measure | Figure | Band | In band | Step 06 | Change |
+| --- | --- | --- | --- | --- | --- |
+| `one` (500) | 224; 263 days, 19.4 battles, 1.1 dead | 215 to 250 | yes | 214 | +10 |
+| `company` (500) | 227; 263 days, 1.2 dead | 220 to 260 | yes | 216 | +11 |
+| `rl10` (500) | 357; 471 days, 35.5 battles, 1.5 dead | 370 to 420 | no, out by 13 (accepted by the user at about 357) | 357 | 0 |
+| `sg7` (500) | 0 | 0 within 40 | yes | 0 | 0 |
+| `sg10` (500) | 0 | above 2 | no (0 accepted at stage 12 step 06) | 0 | 0 |
+| `long` (100) | Source 0; 807 days; 0 out of days; 3.7 dead | report | n/a | 0; 807 | 0 |
+
+Only the Source's fight moved: every other line of `one`, `company`, `rl10` and `long` equals step 06's (days, battles, spawns, camp 11.3 days and 197.3 hp, walking 245.7, levels, gold), as the Horror is met last. C6 readings, `long` (100): identical to step 06's (post 3.2, workshop 1.6, infirmary 1.4; `Kit at 10` (37) 1.1, 1.4, 1.1, mean 1.20, runes 0.2, 0.5, 0.2; `Kit at 15` (2) 2.0 each; tier-2 6.8; gold on gear 598, forging 427; `goldOnMaterials` 66; `runesExchanged` 1.3; `goldAtEnd` 145; `mindRunesUncast` 0.0; camp 16.9 days, 523.8 hp). `rl10` `Kit at 10` (363): 1.0, 1.1, 1.0, 0.0 runes.
+
+Kept: `one` and `company` in band, days and dead in band, `rl10` at 357 as the user accepted. The policy snapshot did not move (green in #608). `encounters.test.ts`'s near-Source digest (the setups at threats 0 to 5) moved with the hit points alone, as in stage 12 step 06, and is re-recorded with the reason in its comment (`8908b368…bb3d163` → `ab96c401…23fa886`). Wall times (load about 2 to 3): `one` 187 s, `company` 204 s, `rl10` 421 s, `long` 91 s, `sg7` 18 s, `sg10` 25 s; all rc 0, within 2x. Logs: `logs/s13-07-t3-*.txt`. Gates: `npm test` #608 (3148 passed, the guard skipped), build #609.
