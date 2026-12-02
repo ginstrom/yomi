@@ -210,3 +210,64 @@ On the kept state after step 05 (G1 + W1 + W2, step 04's row; mean 1.53, below 2
 - **For the user:** keep T (accepting `rl10` 356, one campaign under the accepted 357, with the mean at 2.0 still unmet at 1.73), or leave it reverted (the mean stays 1.53). If T is kept, the code's texts and tests follow in this step (the post's level texts, `tradingPost.test.ts`, `encampment.test.ts`, two `simulate.test.ts` cases pinned at level 2, S14-A3b's test), then the browser tests; step 10 notes the manual's three places.
 
 - **The user's decision (2026-12-03):** leave T reverted; tier 2 stays at the post's level 3 (reason in the feature record's decision log: the +0.20 is on the rounding edge, and the workshop at 10, threat 9 and days worsened under T). Step 06 is done at `784b747`; step 07 is skipped (no band was pushed by a kept change).
+
+## Step 08
+
+The final measures on the kept state (G1, W1, W2; G2, G3 and T reverted), `yomi-measure` label `s14-08`, HEAD `d0f93d5` (docs only since `e9e267c`'s code). Logs `logs/s14-08-*.txt`; per-run seconds in `logs/s14-08-times.txt`. No run failed; no early run had campaigns out of days. The 50-campaign check: `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533`, **identical** to the last reference (47 s).
+
+### The bands (`standard`, 500, seed 1)
+
+| Measure | Band | Figure | In band | Previous | Wall (expected) |
+| --- | --- | --- | --- | --- | --- |
+| `one` | 215 to 250 | 224 | yes | 224 | 235 s (242) |
+| `company` | 220 to 260 | 227 | yes | 227 | 281 s (215; 1.3x) |
+| `rl10` | 370 to 420; floor 357 (accepted) | **358** | not in band; at or above the accepted 357 (S14-A10 met) | 357 | 465 s (541) |
+| Days (`one`) | 243 to 297 | 263 | yes | 263 | |
+| Heroes dead (`one`) | at most 2.0 | 1.1 | yes | 1.1 | |
+| GR3 / BC3 / BC4 | at least 470 / 400-470 / 430-490 | 500 / 455 / 454 | yes | same | 8 to 9 s each |
+| BC5 | 420 to 490 | 494 | accepted by the user (stage 13) | 494 | 10 s |
+| SN5 / SP5 | 410 to 480 | 451 / 475 | yes | same | 11 / 12 s |
+| SG7 / SG10 | 0 within 40 / above 2 | 0 / 0 | SG7 yes; SG10 accepted (stage 12) | same | 14 / 18 s |
+
+Cells unchanged, as designed. `rl10` moved +1 (357 to 358; 447 days against 449 at step 03's G1 run; `Kit at 10` 1.2 / 1.4 / 1.2, 361 campaigns, 0 forge-ready); the 50-check hash is identical, so the move comes from W1 and W2 (never run on `rl10` before this step). `company` 263 days, 1.2 dead; `rl10` 1.4 dead; none out of days.
+
+### C8 (`long`, 100, seed 1; `logs/s14-08-long.txt`, 97 s against 2 to 4 min)
+
+| Reading | Stage 13 | Step 01 | Final | Kind |
+| --- | --- | --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean) | 1.1 / 1.4 / 1.1 (1.20) | same | 1.5 / 1.6 / 1.5 (**1.53**), 40 campaigns | target at least 2.0: **missed** |
+| Workshop at the end; at level 10 | 1.6; — | 1.6; 1.4 | 1.5; 1.5 | target at least 2 at either: **missed** |
+| Post at the end | 3.2 | 3.2 | 2.6 | report only (below 3, per the user's decision 2026-12-02) |
+| Runes worn at 10 | 0.2 / 0.5 / 0.2 | same | 0.5 / 0.6 / 0.5 | report |
+| Threat 9 win rate | 0.33 | 0.327 | 0.566 (223 of 394) | report (up) |
+| Tier-2 bought; gold on gear; materials bought | 6.8; 598; 66 | same | 11.0; 464; 62 | report |
+| `Kit at 15`; forge-ready | 2 campaigns; 1 of 2 | same | 2.3 / 2.3 / 2.0 (8); 3 of 8 | report |
+| Days; walking (home) | 807; 781 (155) | same | 708; 677.9 (159.3) | report |
+| Source of 100; `At the Source at 20` ready | 0; 0 | 0; absent | 1; 3 fought, 3 ready | report-only |
+
+C1's lines, verbatim:
+
+```
+Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: 162 of 199 members (41 campaigns)
+Workshop: level 2 by day 812 (29 campaigns), level 4 by day 1034 (12 campaigns); at level 10: 1.5 (40 campaigns)
+```
+
+Two misses, reported as missed (not tuned): the `Kit at 10` mean 1.53 (target 2.0; G2 and G3 did not clear C11, and T, at 1.73, was left reverted by the user), and the workshop at 1.5 at the end and at level 10 (target 2).
+
+### The long Source (report-only)
+
+| Run | Beat the Source | `At the Source at 20` | Days | Wall (expected) |
+| --- | --- | --- | --- | --- |
+| `long` 100, seed 1 | 1 of 100 | 3 fought, 3 ready (18.0) | 708 | 97 s |
+| `long` 500, seed 1 | 6 of 500 | 18 fought, 18 ready (18.1) | 820 | 1706 s (390 to 600; about 2.8 to 4.4x, loaded machine) |
+| `long` 500, seed 2 | 2 of 500 (2 out of days) | 15 fought, 15 ready (18.0) | 734 | 1210 s (about 2.0 to 3.1x) |
+
+Stage 13: 1 (seed 1) and 3 (seed 2); ready 5 and 6.
+
+### The waiting check
+
+`Waiting check: income 1.8 a day campaigning, 0.9 waiting at home: waiting earns less` (`logs/s14-08-waiting.txt`, 601 s; stage 13: 1.9 against 0.9).
+
+### Notes
+
+- No stop rule fired. The `bands.md` "Now" is updated; the history line for `docs/reference/game.md` "Scaling" is step 10's: stage 14 final figures above (`Kit at 10` 1.20 to 1.53, threat 9 0.33 to 0.57, Source of 100 0 to 1, 500 from 1 and 3 to 6 and 2, ready 5 and 6 to 18 and 15, days 807 to 708).

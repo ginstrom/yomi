@@ -120,3 +120,5 @@ Misses of the stage's targets are not stops. Report them.
 - [ ] Commit `Stage 14 step 08: the final measures`. The index's row 08 shows `done` with the commit.
 
 ## Execution record
+
+Run 2026-12-03 through `yomi-measure` (label `s14-08`), logs `logs/s14-08-*.txt`. Everything is in `log.md` "Step 08". Hash identical to `5fc4a8f3…7533`; bands held (`rl10` 358, at or above the accepted 357); cells unchanged; targets `Kit at 10` mean (1.53) and workshop (1.5) missed and reported; long Source 1 of 100, 6 and 2 of 500; waiting check 1.8 against 0.9. Wall times: `long` 500 took 1706 s and 1210 s (2.0 to 4.4x C10, loaded machine), none past 5x. `bands.md` is 7,913 of 8,000 bytes. No deviations from the task file; `rl10` moved +1 (W1/W2, first measured here).
