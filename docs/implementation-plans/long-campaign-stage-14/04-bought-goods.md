@@ -99,3 +99,8 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The table is handed to the orchestrator.
 
 ## Execution record
+
+- Code `e9e267c`: `unitPrice` (post materials `MATERIAL_PRICE`, listed goods `GOOD_PRICE`, else null) read by `purchasable`; `buyAndRaise` buys through `buyMaterial` or `buyGood`, same throw on refusal, and counts the gold in `goldOnMaterials`. Tests (`scripts/simulate.test.ts`, "the Market Hall's goods"): 100 + 60 at post 5 with Stonehollow contacted; null uncontacted, at post 4, and for adamant; workshop 3 to 4 with 160 gold, `goldOnMaterials` 60, gold 0; nothing changed when uncontacted. `scripts/CLAUDE.md` names no purchase detail, so unedited; `docs/reference/simulator.md` stage 13 "Buying" paragraph widened.
+- `npm test`: first run (runlog #685) 7 timeouts under load average 7 to 9; the same files rerun passed but two more timed out under load; on a quiet machine `npm test` passed 112 files, 3192 tests. `npm run build` passes. 50-campaign hash `5fc4a8f3…7533`, identical.
+- `long`: see log.md "Step 04": identical to W1's run, 212 s. No stop rule fired (post 2.6 is report only). No version change.
+

@@ -11,6 +11,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 02 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical (runlog #663); refactor guard unedited and green in `npm test` |
 | 03 G1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **new reference** (G1 kept by the user, 2026-12-02): moved (20 of 50, 257 days, as before); refactor guard unedited and green (its 5 campaigns never reach post 3), so not re-recorded; early runs identical (`one` 224, `company` 227, `rl10` 357) |
 | 03 W1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical to G1's reference (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
+| 04 W2 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
 
 ## Trials
 
@@ -20,6 +21,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
 | 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **kept** by the user with the post below 3 (2026-12-02); first reverted by the then stop rule |
 | 03 G1 + W1 | `dc267f5` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy) |
+| 04 G1 + W1 + W2 | `e9e267c` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy); G2's comparison |
 
 ## Step 01
 
@@ -98,3 +100,24 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 - The `--trading-post` route comparison now runs 16 campaigns each way (480 s timeout): the file's slowest test.
 - "buys tier 2 before a dearer tier 1 grade" no longer checks the dearest tier-2 grade (the tier-up buys grade 1 first); the dearest grade is covered by "buys steel at grade 3 from a post that sells tier 2" and "never buys a lower tier, however dear".
 - Step 03 outcome: engineer opus, reviewer opus, clean, 1 review round (#680–#682 timeouts that pass alone; 50-check #683 `5fc4a8f3…7533`); the user's decision kept G1 with the post below 3 (post floor report only).
+
+## Step 04
+
+W2 (bought goods for buildings), on G1 + W1. Code `e9e267c`. `long` (100, seed 1) `logs/s14-04-long.txt`, 212 s (C10: 2 to 4 min); 50-campaign hash identical (`5fc4a8f3…7533`), so no early runs.
+
+| Reading | G1 + W1 | G1 + W1 + W2 |
+| --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean); campaigns | 1.5 / 1.6 / 1.5 (1.53); 40 | 1.5 / 1.6 / 1.5 (**1.53**); 40 |
+| Runes worn at 10 | 0.5 / 0.6 / 0.5 | 0.5 / 0.6 / 0.5 |
+| Post / workshop / infirmary at the end | 2.6 / 1.5 / 1.2 | 2.6 / 1.5 / 1.2 |
+| `Workshop:` | 812 (29), 1034 (12); at 10: 1.5 (40) | 812 (29), 1034 (12); at 10: 1.5 (40) |
+| `Tier up:` | 162 of 199 (41) | 162 of 199 (41) |
+| Threat 9 win rate | 0.566 (223 of 394) | 0.566 (223 of 394) |
+| Tier-2 bought; gold on gear; materials bought | 11.0; 464; 62 | 11.0; 464; 62 |
+| `Kit at 15`; forge-ready | 2.3 / 2.3 / 2.0 (8); 3 of 8 | 2.3 / 2.3 / 2.0 (8); 3 of 8 |
+| Days; walking (home) | 708; 677.9 (159.3) | 708; 677.9 (159.3) |
+| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 fought, 3 ready (18.0) | 1 (0); 3 fought, 3 ready (18.0) |
+
+- The summary is **byte-identical** to step 03's W1 run (`diff` empty): W2 changes nothing on `long` at seed 1. The post ends at 2.6, so almost no campaign reaches the Market Hall (post 5) with a contacted Stonehollow while the workshop is at 3; the mithril is never bought, and materials bought stay 62 gold.
+- Targets (C8): `Kit at 10` mean 1.53, short of 2.0; the workshop 1.5, short of 2 (Q7). Post below 3 is report only.
+- This row is G2's comparison.
