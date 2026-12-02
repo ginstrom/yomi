@@ -16,6 +16,7 @@ import {
   extractRefusal,
   fuse,
   fuseRefusal,
+  runeSettingNote,
   socketables,
 } from './runecraft.ts'
 import { monstersHere, passTurn, travel } from './worldMap.ts'
@@ -345,5 +346,19 @@ describe('embed in the field, as it is (characterization)', () => {
     const { game, place } = field(0)
     game.world.status = status
     refused(game, () => embed(game, place, 'stone1'), /^Nothing can be embedded here now\.$/)
+  })
+})
+
+describe('runeSettingNote', () => {
+  it('says where runes are set while the workshop is not built, and nothing once it is', () => {
+    expect(runeSettingNote(home(0).world)).toBe('Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.')
+    expect(runeSettingNote(home(1).world)).toBeNull()
+  })
+})
+
+describe('runeSettingNote', () => {
+  it('says where runes are set while the workshop is not built, and nothing once it is', () => {
+    expect(runeSettingNote(home(0).world)).toBe('Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.')
+    expect(runeSettingNote(home(1).world)).toBeNull()
   })
 })

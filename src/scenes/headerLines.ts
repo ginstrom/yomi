@@ -1,3 +1,5 @@
+import type { Material, Stock } from '../game/territory.ts'
+
 /**
  * The world map header's status lines (blight, stock, last yield), wrapped to
  * the room the header has: a line breaks only after a list's separator (", "
@@ -52,4 +54,12 @@ export function measureCharWidth(text: { setText(value: string): unknown; readon
   const twenty = text.width
   text.setText('0'.repeat(10))
   return (twenty - text.width) / 10 || FALLBACK_CHAR_WIDTH
+}
+
+/** The stock as "gold 5, iron 3", each material named by `name`; a material held at 0 is left out, so a stock of nothing is ''. */
+export function heldStock(stock: Stock, name: (material: Material) => string): string {
+  return (Object.entries(stock) as Array<[Material, number]>)
+    .filter(([, amount]) => amount > 0)
+    .map(([material, amount]) => `${name(material)} ${amount}`)
+    .join(', ')
 }

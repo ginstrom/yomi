@@ -12,7 +12,7 @@ import { SAVE_FAILED_MESSAGE, SAVE_WARNED_KEY, deleteSlot, saveGame } from '../g
 import { craftTier } from '../game/crafting.ts'
 import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForecastStart, workFor, type Forecast } from '../game/forecast.ts'
 import { isContacted, isSilent, partners } from '../game/trade.ts'
-import { daysToFall, improvementName, materialName, siteImprovement, type Material } from '../game/territory.ts'
+import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
 import { UNEXPLORED, knownBlightedShare, visibleHexes } from '../game/vision.ts'
 import {
   encampment,
@@ -51,7 +51,7 @@ import { heroLook, SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { FRAME_ACTIVE_COLOR, HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roadsView.ts'
 import { advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
-import { headerLines, measureCharWidth } from './headerLines.ts'
+import { headerLines, heldStock, measureCharWidth } from './headerLines.ts'
 import { improveLabel } from './improveButton.ts'
 import { hexInfo } from './hexInfo.ts'
 import { tellStory, type StoryAnchors } from './StoryScene.ts'
@@ -1208,9 +1208,7 @@ export class WorldScene extends Phaser.Scene {
   private refreshStatus(): void {
     const world = this.world
     const growth = Math.round((blightGrowth(world.turn) - 1) * 100)
-    const stock = Object.entries(world.stock)
-      .map(([material, amount]) => `${materialName(material as Material)} ${amount}`)
-      .join(', ')
+    const stock = heldStock(world.stock, materialName)
     this.statusLines = [
       `Blighted ${Math.round(knownBlightedShare(world) * 100)}% of the land known${growth > 0 ? `, blight +${growth}%` : ''}${world.status === 'endless' ? ' (endless)' : ''}`,
       `Stock: ${stock || 'nothing yet'}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { headerLines, wrapLine } from './headerLines.ts'
+import { headerLines, heldStock, wrapLine } from './headerLines.ts'
 
 const STOCK = 'Stock: gold 12, iron 6, timber 4, stone 3, silver 2'
 
@@ -39,5 +39,13 @@ describe('headerLines', () => {
     const out = headerLines(few, 20, 3)
     expect(out).toContain('Stock: nothing yet')
     expect(out.join(' ')).not.toContain('more')
+  })
+})
+
+describe('heldStock', () => {
+  it('names what is held and leaves out a material at 0', () => {
+    expect(heldStock({ gold: 5, iron: 0, stone: 3 }, (m) => m)).toBe('gold 5, stone 3')
+    expect(heldStock({ iron: 0 }, (m) => m)).toBe('')
+    expect(heldStock({}, (m) => m)).toBe('')
   })
 })

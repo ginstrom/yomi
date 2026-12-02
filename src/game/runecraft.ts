@@ -84,6 +84,11 @@ const workshopHere = (game: GameState, party: Expedition): number => {
   return tier === 'field' ? 0 : tier
 }
 
+/** Where runes are set, said while there is no workshop (shown by the trading post's Runes filter and exchange); null once it is built. */
+export function runeSettingNote(world: GameState['world']): string | null {
+  return world.workshop === 0 ? 'Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.' : null
+}
+
 export function embedRefusal(game: GameState, place: ItemPlace, key: RuneKey): string | null {
   const { world } = game
   const item = itemAt(game, place)

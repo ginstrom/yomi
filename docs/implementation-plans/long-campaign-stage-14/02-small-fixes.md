@@ -78,3 +78,8 @@ These are four plain fixes. None moves a figure, and the simulator reads none of
 - [ ] Commit `Stage 14 step 02: the small fixes`. The index's row 02 shows `done` with the commit.
 
 ## Execution record
+
+- `npm test` #658 (3179 passed, with `tsc` and the refactor guard unedited); `npm run build` #659; `npm run test:browser` #662: 204 of 204. Runs #660 and #661 failed only by 60 s timeouts under machine load.
+- 50-campaign hash identical, `55585c22…598e7e` (#663).
+- Done: `DIRECTIONS` is eight words in 45 degree sectors; `runeSettingNote` in `runecraft.ts`, shown through the trading post probe's `runeNote` (under the Runes filter, and at the foot of the list column in the exchange); `onceBuilt` in `encampment.ts` keeps the encampment's name capitalised; `heldStock` in `headerLines.ts` drops materials at 0 for the world header and the debug `stock` reply.
+- Deviations: (1) no hex lies on a 22.5 degree sector boundary, so no exact-tie test exists; the tie test now pins hexes at 30 and 60 degrees (and their opposites), which round to the nearer word, and the nudge is kept. (2) The exchange panel's note is tested in `TradingPostScene.test.ts` (smoke), not `runeExchange.test.ts`: the note lives in `runecraft.ts` and `runeExchange.ts` gained nothing. (3) The world header is tested through `heldStock` in `headerLines.test.ts`, as `WorldScene.test.ts` has no scene harness. (4) The existing debug test's `stock gold -80` now reads "Stock: nothing" (was "gold 0"), the deliberate change. (5) `src/game/CLAUDE.md` is at 7,999 bytes.

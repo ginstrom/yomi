@@ -147,7 +147,9 @@ describe('debug commands', () => {
   it('adds to the stock, and checks the material', () => {
     const context = onWorldMap()
     expect(runCommand('stock gold 50', context)).toEqual({ lines: ['Stock: gold 50'], changed: true })
-    expect(runCommand('stock gold -80', context).lines).toEqual(['Stock: gold 0'])
+    expect(runCommand('stock gold -80', context).lines).toEqual(['Stock: nothing'])
+    expect(runCommand('stock iron 10', context).lines).toEqual(['Stock: iron 10'])
+    expect(runCommand('stock iron -10', context).lines).toEqual(['Stock: nothing'])
     expect(runCommand('stock unobtainium 5', context).lines[0]).toMatch(/No material "unobtainium"/)
     expect(runCommand('stock wyvern_hide 5 drake_scale 2', context).changed).toBe(true)
     expect(context.source!.game.world.stock).toMatchObject({ wyvern_hide: 5, drake_scale: 2 })

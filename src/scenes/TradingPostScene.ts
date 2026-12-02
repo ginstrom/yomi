@@ -44,6 +44,7 @@ import { TYPICAL_AP, statLines, statSummary } from './gearCompare.ts'
 import { ITEM_ICON_KEYS, RUNE_ICON_KEYS, SOCKET_PIP_KEYS, iconTint } from './itemIcons.ts'
 import type { Rect } from './mapScroll.ts'
 import { addPanelButton, fitText } from './panelButton.ts'
+import { runeSettingNote } from '../game/runecraft.ts'
 import { runeEffectLines, runeSocketLine } from './runecraftView.ts'
 import { GOOD_AMOUNTS, buyLabel, goodRows, shortFor, type GoodRow, type Shortfall } from './goodsView.ts'
 import { PICK_COLUMNS, exchangeLine, exchangePartners, exchangedLine, pickLabel } from './runeExchange.ts'
@@ -204,6 +205,8 @@ export class TradingPostScene extends Phaser.Scene {
   /** The Sell tab's exchange of the rune selected: the second rune and the kind picked so far; null while its details show. */
   private exchange: { give: RuneKey; other: RuneKey | null; take: RuneId | null } | null = null
   /** The exchange as drawn, for the probe. */
+  /** The note on where runes are set, while drawn: the Runes filter's or the exchange's. */
+  private runeNoteShown: string | null = null
   private exchangeShown: { partners: Array<{ key: RuneKey; at: Point }>; kinds: Array<{ kind: RuneId; at: Point }>; line: string | null; refusal: string | null } | null = null
 
   constructor() {
@@ -295,6 +298,7 @@ export class TradingPostScene extends Phaser.Scene {
               refusal: this.exchangeShown.refusal,
             }
           : null,
+      runeNote: this.runeNoteShown,
       refusalBox: this.refusalBox ? { top: y + this.refusalBox.top * scale, bottom: y + this.refusalBox.bottom * scale } : null,
       routeRefusal: this.routeRefusal,
       routeNotes: [...this.routeNotes],
@@ -415,6 +419,7 @@ export class TradingPostScene extends Phaser.Scene {
     this.refusalBox = null
     this.routeStackBottom = null
     this.exchangeShown = null
+    this.runeNoteShown = null
     // An exchange whose rune has gone from the pouch is over.
     if (this.exchange && pouchCount(this.gameState.runes, this.exchange.give) === 0) this.exchange = null
     this.rowAt = new Map()
@@ -475,6 +480,7 @@ export class TradingPostScene extends Phaser.Scene {
     const goodsAt = { x: LIST_X + slotW * (SLOT_BUTTONS.length + 1.5), y: SLOT_Y, width: slotW - 6, height: 24 }
     this.goodsAt = goodsAt
     this.filterButton(goodsAt, 'Goods', () => this.setFilter({ slot: 'goods', family: null }), this.filter.slot === 'goods', 'ui.tab')
+    if (this.filter.slot === 'runes') this.drawRuneNote(LIST_X + 4, FAMILY_Y - 6, FILTER_W)
     if (this.filter.slot === 'runes' || this.filter.slot === 'goods') return
     const familyW = FILTER_W / FAMILIES_PER_ROW
     const families: Array<[FamilyId | null, string]> = [[null, 'All'], ...FAMILIES.filter((f) => f.slot === this.filter.slot).map((f): [FamilyId, string] => [f.id, f.name])]
@@ -483,6 +489,14 @@ export class TradingPostScene extends Phaser.Scene {
       this.familyAt.set(family, at)
       this.filterButton(at, label, () => this.setFilter({ slot: this.filter.slot, family }), this.filter.family === family)
     })
+  }
+
+  /** Says where runes are set while the workshop is not built, under the Runes filter, or in the exchange under the list's pager (above the message line). */
+  private drawRuneNote(x: number, y: number, width: number): void {
+    const note = runeSettingNote(this.gameState.world)
+    if (!note) return
+    this.runeNoteShown = note
+    this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize: '11px', color: DIM, wordWrap: { width } }))
   }
 
   private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click'): void {
@@ -626,6 +640,7 @@ export class TradingPostScene extends Phaser.Scene {
       this.refusalBox = { top: text.y, bottom: text.y + text.height }
     }
     this.exchangeShown = drawn
+    this.drawRuneNote(LIST_X + 4, CONFIRM_Y - 10, LIST_W)
     const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
     this.button('exchangeBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.endExchange())
     this.button('exchangeConfirm', half(DETAILS_X + (DETAILS_W * 3) / 4 + 2), 'Exchange', () => this.onExchange(), ready && refusal === null, false, ready)

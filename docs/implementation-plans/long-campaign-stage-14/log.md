@@ -8,6 +8,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- |
 | start | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | stage 13 step 07 (20 of 50, 257 days); guard events `f8660f95…6c9ca6` |
 | 01 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical before and after the change (20 of 50, 257 days); guard events hash unchanged |
+| 02 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical (runlog #663); refactor guard unedited and green in `npm test` |
 
 ## Trials
 
@@ -35,3 +36,9 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Early (`one`, `company`, `rl10`) | cited from stage 13 step 08: 224, 227, 357; 263 days, 1.1 dead |
 
 - Step 01 outcome: engineer sonnet, reviewer opus, clean, 1 review round (two non-blocking fixes applied).
+
+## Step 02
+
+- No e2e test or manual shot needed new words (the browser suite passes unedited). Step 10: the manual's rumour lines and shots may name the six old directions; the shrine's unbuilt line and the world header's stock text (no "x 0") are the new words.
+- `CraftingScene`'s `?? 0` material list is a cost readout ("what the stock holds of what this needs"), not a stock line: left as it is.
+- The step's engineer left the two failed full browser runs (#660, #661: 69 and 64 timeouts) to machine load (load average 40 to 60 from other work); the same suite passed 204 of 204 on a quiet machine (#662).

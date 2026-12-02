@@ -33,7 +33,7 @@ describe('rumours', () => {
       expect(world.sighted).toContain(expected.id)
       expect(world.seen[boardIndex(world.board, expected.position)]).toBe(world.blight[boardIndex(world.board, expected.position)])
       expect(world.stock.gold).toBe(gold - RUMOUR_GOLD)
-      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${/^The /.test(expected.name) ? midSentence(expected.name) : withArticle(expected.name)} \\(threat ${expected.threat}\\), ${hexDistance(home, expected.position)} hexes (east|north-east|north-west|west|south-west|south-east) of Hearthold\\.$`))
+      expect(rumour.words).toMatch(new RegExp(`^Travellers tell of ${/^The /.test(expected.name) ? midSentence(expected.name) : withArticle(expected.name)} \\(threat ${expected.threat}\\), ${hexDistance(home, expected.position)} hexes (east|north-east|north|north-west|west|south-west|south|south-east) of Hearthold\\.$`))
     }
   })
 
@@ -104,19 +104,31 @@ describe('rumours', () => {
 
 describe('directionWord', () => {
   const o = hex(10, 10)
-  it('names each of the six directions, north up', () => {
+  it('names each of the eight directions, north up', () => {
     expect(directionWord(o, hex(14, 10))).toBe('east')
-    expect(directionWord(o, hex(10 + 4, 10 - 4))).toBe('north-east')
-    expect(directionWord(o, hex(10, 10 - 4))).toBe('north-west')
+    expect(directionWord(o, hex(10 + 5, 10 - 4))).toBe('north-east')
+    expect(directionWord(o, hex(10 + 2, 10 - 4))).toBe('north')
+    expect(directionWord(o, hex(10 - 1, 10 - 4))).toBe('north-west')
     expect(directionWord(o, hex(6, 10))).toBe('west')
-    expect(directionWord(o, hex(6, 14))).toBe('south-west')
-    expect(directionWord(o, hex(10, 14))).toBe('south-east')
+    expect(directionWord(o, hex(10 - 5, 10 + 4))).toBe('south-west')
+    expect(directionWord(o, hex(10 - 2, 10 + 4))).toBe('south')
+    expect(directionWord(o, hex(10 + 1, 10 + 4))).toBe('south-east')
   })
 
-  it('rounds to the nearest and breaks an exact half-way tie anticlockwise', () => {
+  it('takes the nearest of the eight, and ties go anticlockwise', () => {
+    // 19 degrees: east. 30 degrees (and 210): nearer north-east and south-west than east and west.
     expect(directionWord(o, hex(13, 9))).toBe('east')
-    // 30 degrees exactly: between east and north-east, and 210: between west and south-west.
     expect(directionWord(o, hex(10 + 2, 10 - 1))).toBe('north-east')
     expect(directionWord(o, hex(10 - 2, 10 + 1))).toBe('south-west')
+    // 60 degrees (and 240): nearer north-east and south-west than north and south.
+    expect(directionWord(o, hex(10 + 1, 10 - 1))).toBe('north-east')
+    expect(directionWord(o, hex(10 - 1, 10 + 1))).toBe('south-west')
+    // No hex lies on a 22.5 degree boundary, so the nudge only guards floating point at the angles it could meet.
+  })
+
+  it('reads the Wildland Bandits north-east of the encampment', () => {
+    const game = fresh()
+    const bandits = game.world.locations.find((l) => l.id === 'wildland_bandits')!
+    expect(directionWord(encampment(game.world).position, bandits.position)).toBe('north-east')
   })
 })

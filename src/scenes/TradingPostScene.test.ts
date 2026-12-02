@@ -159,6 +159,31 @@ describe('the trading post’s Goods filter', () => {
   })
 })
 
+describe('the note on where runes are set', () => {
+  const NOTE = 'Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.'
+
+  it('shows under the Runes filter while the workshop is not built, and not once it is', async () => {
+    const without = await openPost({ gold: 50 }, 3)
+    expect((await press(without.scene, without.scene.probe().runesButton)).runeNote).toBe(NOTE)
+    const built = await openPost({ gold: 50 }, 3, (game) => (game.world.workshop = 1))
+    expect((await press(built.scene, built.scene.probe().runesButton)).runeNote).toBeNull()
+  })
+
+  it('shows in the exchange panel at workshop 0, and not at workshop 1', async () => {
+    for (const [workshop, note] of [[0, NOTE], [1, null]] as const) {
+      const { scene } = await openPost({ gold: 10 }, 1, (game) => {
+        game.runes = { mind1: 2 }
+        game.world.workshop = workshop
+      })
+      let picked = await press(scene, scene.probe().buttons.sellTab)
+      while (!row(picked, 'rune:mind1').visible) picked = await press(scene, picked.buttons.next)
+      expect(picked.runeNote).toBeNull()
+      picked = await press(scene, row(picked, 'rune:mind1'))
+      expect((await press(scene, picked.buttons.exchange)).runeNote).toBe(note)
+    }
+  })
+})
+
 describe('the trading post’s rune exchange', () => {
   /** The Sell tab with `key` selected and its Exchange pressed. */
   async function exchanging(gold: number, runes: GameState['runes'], key: string) {

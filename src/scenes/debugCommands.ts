@@ -15,6 +15,7 @@ import { HexBoard, hexToOffset, offsetToHex, type Hex } from '../grid/hex.ts'
 import { BASE_ITEMS, MAGIC_ITEMS, itemById } from '../inventory/inventory.ts'
 import { MODIFIER_IDS } from '../inventory/modifiers.ts'
 import { RANKS, RUNE_IDS, addToPouch, isRuneKey, pouchKeys, runeKey, runeName } from '../inventory/runes.ts'
+import { heldStock } from './headerLines.ts'
 import { describeWorldEvent, yieldSummary } from './worldEvents.ts'
 
 /**
@@ -291,8 +292,7 @@ const COMMANDS: Record<string, Command> = {
         pairs.push([material as Material, integer(args[i + 1], `the amount of ${material}`)])
       }
       for (const [key, amount] of pairs) world.stock[key] = Math.max(0, (world.stock[key] ?? 0) + amount)
-      const held = Object.entries(world.stock).map(([name, n]) => `${name} ${n}`)
-      return [`Stock: ${held.join(', ') || 'nothing'}`]
+      return [`Stock: ${heldStock(world.stock, (name) => name) || 'nothing'}`]
     },
   },
   items: {
