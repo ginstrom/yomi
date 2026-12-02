@@ -9,6 +9,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | start | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | stage 13 step 07 (20 of 50, 257 days); guard events `f8660f95…6c9ca6` |
 | 01 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical before and after the change (20 of 50, 257 days); guard events hash unchanged |
 | 02 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical (runlog #663); refactor guard unedited and green in `npm test` |
+| 03 G1 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | moved (20 of 50, 257 days, as before); refactor guard unedited and green (its 5 campaigns never reach post 3). Reverted by the stop rule; the reference after the revert is `55585c22…598e7e` again (checked) |
 
 ## Trials
 
@@ -16,6 +17,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stage 13 step 08 | `a2b7631` | 1.20 (1.1, 1.4, 1.1) | 1.6 / — | 3.2 | 0.33 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | — |
 | 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
+| 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **stopped**: post below 3 (stop rule); reverted pending the orchestrator |
 
 ## Step 01
 
@@ -43,3 +45,27 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 - `CraftingScene`'s `?? 0` material list is a cost readout ("what the stock holds of what this needs"), not a stock line: left as it is.
 - The step's engineer left the two failed full browser runs (#660, #661: 69 and 64 timeouts) to machine load (load average 40 to 60 from other work); the same suite passed 204 of 204 on a quiet machine (#662).
 - Step 02 outcome: engineer sonnet, reviewer opus, clean, 1 review round (non-blocking fixes applied).
+
+## Step 03
+
+### G1 (the tier-up pass), measured on the uncommitted change, then reverted by the stop rule
+
+`long` (100, seed 1) `logs/s14-03-g1-long.txt`, 232 s; early `logs/s14-03-g1-{one,company,rl10}.txt`, 467, 181 and 404 s (machine load 4 to 8). The 50-campaign hash moved (`5fc4a8f3…7533`), so the early brief ran.
+
+| Reading | Step 01 | G1 |
+| --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean); campaigns | 1.1 / 1.4 / 1.1 (1.20); 37 | 1.5 / 1.6 / 1.5 (**1.53**); 40 |
+| Runes worn at 10 | 0.2 / 0.5 / 0.2 | 0.5 / 0.6 / 0.6 |
+| Post / workshop / infirmary at the end | 3.2 / 1.6 / 1.4 | **2.8** / 1.4 / 1.1 |
+| `Workshop:` | level 2 by day 673 (36), 4 by 1045 (11); at 10: 1.4 (37) | level 2 by day 818 (27), 4 by 1114 (7); at 10: 1.4 (40) |
+| `Tier up:` | 35 of 208 members (43 campaigns) | 162 of 199 members (41 campaigns) |
+| Threat 9 win rate | 0.327 (142 of 434) | 0.572 (214 of 374) |
+| Tier-2 bought; gold on gear; materials bought | 6.8; 598; 66 | 12.1; 503; 62 |
+| `Kit at 15`; forge-ready | 2.0 / 2.0 / 2.0 (2); 1 of 2 | 2.0 / 2.0 / 1.8 (8); 1 of 8 |
+| Days; walking (home) | 807; 781 (155) | 788; 758.5 (161.6) |
+| Source of 100; `At the Source at 20` | 0; absent | 0 (98 fell, **2 out of days**); 5 fought it, 5 ready (lowest 18.0) |
+| Early: `one`, `company`, `rl10`; days, dead | cited 224, 227, 357; 263, 1.1 | 224, 227, 357; 263, 1.1 (identical; `rl10` Kit at 10 1.2 / 1.4 / 1.2) |
+
+- **Stop rule:** the post at the end on `long` is 2.8, below C8's "holds at least 3". The gold the tier-up takes before the from-the-stock raises and 7b leaves the post's levels 4 to 6 unbought in more campaigns. G1 is reverted (the tree is at `d06cc7f`'s code); W1 was not started. Not tuned, not accepted.
+- Also seen: 2 `long` campaigns out of days (none before; the stop rule names only early runs).
+- The patch (code, tests and doc lines) is saved at `logs/s14-03/g1.patch` (git-ignored) for re-application if the orchestrator keeps G1 (for example with W1, or with the floor waived). Its test edits: S14-A1's clauses as tests (`tierUpGear` direct, and through `visitFacilities`), and seven pinned tests whose gold the tier-up now took first, each kept by dressing the party in its tier up first (`tieredUp`) or by more gold, with the reason in a comment; the `--trading-post` route comparison counts 16 campaigns (8 tied at 2).

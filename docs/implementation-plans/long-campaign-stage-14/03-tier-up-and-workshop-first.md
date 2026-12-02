@@ -140,3 +140,12 @@ The step ends by handing both tables to the orchestrator. It does not tune.
 - [ ] The tables are handed to the orchestrator.
 
 ## Execution record
+
+### Round 1 (engineer, stopped at a stop rule)
+
+- Baseline: `scripts/simulate.test.ts` 252 of 252 (runlog #670) at `d06cc7f`.
+- G1 written test-first: 7 new tests (S14-A1's four clauses, slot order, armour after every main hand, enchanted and forged skipped) red for the expected reason, then green; the file 259 of 259 after re-pinning seven tests the order moved (runlog #671 red with 8, #672 green). Refactor guard unedited and green.
+- 50-campaign hash moved: `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` (20 of 50, 257 days).
+- `yomi-measure` (label `s14-03-g1`): `long` and the early brief; figures in `log.md` "Step 03".
+- **Stop rule fired:** `long`'s post at the end 2.8 (< 3). G1 reverted, W1 not started, nothing committed but this record and `log.md`; hash after the revert `55585c22…598e7e` (identical). Patch kept at `logs/s14-03/g1.patch`.
+- Decision needed (orchestrator/user): keep G1 despite the post (W1 or step 04's bought goods may restore it), or revert and re-plan. Status stays `in progress`.
