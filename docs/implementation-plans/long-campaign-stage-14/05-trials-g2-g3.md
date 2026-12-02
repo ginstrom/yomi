@@ -140,3 +140,11 @@ The step ends by handing its tables, and the kept state's `Kit at 10` mean, to t
 - [ ] The tables and the kept mean are handed to the orchestrator.
 
 ## Execution record
+
+- **G2 (C5)** implemented test-first (five tests), 50-campaign check identical (`5fc4a8f3…7533`, runlog #694), `long` 71 s: `Kit at 10` mean 1.50 against 1.53 (−0.03). **Reverted** by C11; figures committed `17db075` (`Stage 14 step 05: G2 reverted (figures)`). Patch at `logs/s14-05/g2.patch` (git-ignored).
+- **G3 (C6)** on the kept state (step 04's), implemented test-first (three tests covering S14-A3's four cases), 50-campaign check identical (runlog #695), `long` 88 s, `one` 178 s: mean 1.57 against 1.53 (+0.03); `one` 224, 263 days, 1.1 dead, 0 out of days (identical to the reference). **Reverted** by C11. Patch at `logs/s14-05/g3.patch` (git-ignored).
+- Hashes unmoved, so `company` and `rl10` were not run, and the refactor guard was never edited. No stop rule fired; wall times well inside C10.
+- Choices: in G3, a member whose family the post sells no tier 2 of is left out of the sum (else the errand could never end). In G2, `afterTierUp` acts only when the post sold tier 2 on arrival (C5); a post raised to tier 2 during the visit keeps today's order.
+- Both trials' tables and the keep rules' working: `log.md`, "Step 05". `git diff c79d802 -- scripts/ src/` is empty: no trial code remains.
+- For step 06: the kept mean is **1.53** (below 2.0), so T runs, measured on step 04's state (G1 + W1 + W2).
+

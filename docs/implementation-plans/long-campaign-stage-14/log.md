@@ -13,6 +13,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 03 W1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical to G1's reference (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
 | 04 W2 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
 | 05 G2 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (runlog #694; `--parties 1` makes `PARTY_HALL` the cap, so G2 is a no-op there); reverted, so the reference stands |
+| 05 G3 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (runlog #695; the early campaigns end before the post sells tier 2 with gold to spare); reverted, so the reference stands |
 
 ## Trials
 
@@ -24,6 +25,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 03 G1 + W1 | `dc267f5` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy) |
 | 04 G1 + W1 + W2 | `e9e267c` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy); G2's comparison |
 | 05 G2 | none (patch `logs/s14-05/g2.patch`, git-ignored) | 1.50 (1.5, 1.6, 1.4) | 1.2 / 1.1 | 2.4 (report only) | 0.71 | 1 | not run (hash identical) | **reverted** by C11: mean −0.03, short of +0.15 |
+| 05 G3 | none (patch `logs/s14-05/g3.patch`, git-ignored) | 1.57 (1.6, 1.6, 1.5) | 1.6 / 1.5 | 2.7 (report only) | 0.55 | 2 | `one` 224, 263 days, 1.1 dead (hash identical, so no `company` or `rl10`) | **reverted** by C11: mean +0.03, short of +0.15 |
 
 ## Step 01
 
@@ -148,4 +150,30 @@ C5 implemented on G1 + W1 + W2 with five tests (`PARTY_HALL`; `visitGuildHall`'s
 
 - **Keep rule (C11):** the mean 1.50 against 1.53, a difference of −0.03, short of +0.15. The Source of 100 holds (1 against 1) and threat 9 rises (0.566 to 0.709), but the mean's condition fails. **Reverted**: the code and tests are gone (`git diff` empty for `scripts/`); the patch is kept at `logs/s14-05/g2.patch` (git-ignored).
 - Seen (not analysed): the hall reaches 5 in more campaigns (19 against 14) while the workshop and post end lower (G2's hall raise comes before the from-the-stock workshop, post and infirmary). Campaigns end sooner (636 days against 708), with fewer wipes (1.7 against 2.6).
+
+### G3 (the tier-up errand): reverted
+
+On the kept state after G2 (G2 reverted, so G1 + W1 + W2, step 04's row). C6 implemented with three tests (S14-A3's four cases: true at the gold for every main hand, false at a gold less; false with every main hand at tier 2, counting only those below; false while a held site is threatened, and below `TIER_TWO_LEVEL`). 50-campaign check identical (`5fc4a8f3…7533`, runlog #695), so `company` and `rl10` were not run. `long` (100, seed 1) `logs/s14-05-g3-long.txt`, 88 s; `one` (500, seed 1) `logs/s14-05-g3-one.txt`, 178 s.
+
+| Reading | G1 + W1 + W2 (step 04) | G3 |
+| --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean); campaigns | 1.5 / 1.6 / 1.5 (1.53); 40 | 1.6 / 1.6 / 1.5 (**1.57**); 40 |
+| Runes worn at 10 | 0.5 / 0.6 / 0.5 | 0.6 / 0.8 / 0.6 |
+| `Kit at 10`, forge-ready | 1 of 40 | 1 of 40 (archer 2.0, mage 2.0) |
+| Post / workshop / infirmary at the end | 2.6 / 1.5 / 1.2 | 2.7 / 1.6 / 1.2 |
+| `Workshop:` | 812 (29), 1034 (12); at 10: 1.5 (40) | level 2 by day 813 (32), 4 by 1127 (14); at 10: 1.5 (40) |
+| `Tier up:` | 162 of 199 (41) | 167 of 204 members (42 campaigns) |
+| Threat 9 win rate | 0.566 (223 of 394) | 0.547 (244 of 446) |
+| Tier-2 bought; gold on gear; materials bought | 11.0; 464; 62 | 13.9; 609; 63 |
+| `Kit at 15`; forge-ready | 2.3 / 2.3 / 2.0 (8); 3 of 8 | 2.3 / 2.3 / 2.1 (9); 3 of 9 |
+| Days; walking (home) | 708; 677.9 (159.3) | 742; 711.9 (171.6) |
+| `Company`: parties wiped, promotions | 2.6, 0.0 | 2.8, 0.0 |
+| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 fought, 3 ready (18.0) | 2 (0); 4 fought, 4 ready (18.0) |
+| `one` (500): won; days; dead; out of days | 224; 263; 1.1; 0 | 224; 263; 1.1; 0 (identical) |
+
+- **Keep rule (C11):** the mean 1.57 against 1.53, a difference of +0.03, short of +0.15. `one`'s days hold (263, inside 243 to 297), but the mean's condition fails. **Reverted**: the code and tests are gone (`git diff` empty for `scripts/`); the patch is kept at `logs/s14-05/g3.patch` (git-ignored). As the prototype said (+0.04 on G1 + W1): the walk home adds about 12 home-walking days and buys more tier 2 (13.9 against 11.0), but not by level 10.
+
+### Step 05 result
+
+Neither trial kept; the kept state is step 04's (G1 + W1 + W2), `Kit at 10` mean **1.53** (below 2.0, so step 06 runs T). The 50-campaign reference stays `5fc4a8f3…7533`; the refactor guard was never edited.
 
