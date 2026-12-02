@@ -9,7 +9,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | start | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | stage 13 step 07 (20 of 50, 257 days); guard events `f8660f95…6c9ca6` |
 | 01 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical before and after the change (20 of 50, 257 days); guard events hash unchanged |
 | 02 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical (runlog #663); refactor guard unedited and green in `npm test` |
-| 03 G1 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | moved (20 of 50, 257 days, as before); refactor guard unedited and green (its 5 campaigns never reach post 3). Reverted by the stop rule; the reference after the revert is `55585c22…598e7e` again (checked) |
+| 03 G1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **new reference** (G1 kept by the user, 2026-12-02): moved (20 of 50, 257 days, as before); refactor guard unedited and green (its 5 campaigns never reach post 3), so not re-recorded; early runs identical (`one` 224, `company` 227, `rl10` 357) |
 
 ## Trials
 
@@ -17,7 +17,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stage 13 step 08 | `a2b7631` | 1.20 (1.1, 1.4, 1.1) | 1.6 / — | 3.2 | 0.33 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | — |
 | 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
-| 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **stopped**: post below 3 (stop rule); reverted pending the orchestrator |
+| 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **kept** by the user with the post below 3 (2026-12-02); first reverted by the then stop rule |
 
 ## Step 01
 
@@ -48,7 +48,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 
 ## Step 03
 
-### G1 (the tier-up pass), measured on the uncommitted change, then reverted by the stop rule
+### G1 (the tier-up pass): measured, reverted by the then stop rule, then kept by the user (post floor report only)
 
 `long` (100, seed 1) `logs/s14-03-g1-long.txt`, 232 s; early `logs/s14-03-g1-{one,company,rl10}.txt`, 467, 181 and 404 s (machine load 4 to 8). The 50-campaign hash moved (`5fc4a8f3…7533`), so the early brief ran.
 

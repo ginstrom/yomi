@@ -8,7 +8,7 @@ import { autoAdvance, planFor } from '../src/character/progression.ts'
 import type { PerkId } from '../src/character/perks.ts'
 import { capstoneOf } from '../src/character/trees.ts'
 import { banditStats } from '../src/game/bandits.ts'
-import { newGame } from '../src/game/gameState.ts'
+import { newGame, type GameState } from '../src/game/gameState.ts'
 import { heroId } from '../src/game/encounters.ts'
 import { naturalHealing } from '../src/game/infirmary.ts'
 import { readyMadeParty } from '../src/game/party.ts'
@@ -17,7 +17,7 @@ import { GUARD_RADIUS, ROUTE_TIMBER, isContacted, roadTo, routeLimit, type Trade
 import { HexBoard } from '../src/grid/hex.ts'
 import { advance, formParty, moveHero, type DayReport } from '../src/game/company.ts'
 import { MAX_PARTIES, presenceOf, type Expedition } from '../src/game/expedition.ts'
-import { craft, temperCost } from '../src/game/crafting.ts'
+import { WORKSHOP_COSTS, craft, temperCost } from '../src/game/crafting.ts'
 import { MAX_SHRINE_LEVEL } from '../src/game/buildings.ts'
 import { MAX_INFIRMARY_LEVEL } from '../src/game/infirmary.ts'
 import { baseItem, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
@@ -78,6 +78,9 @@ import {
   craftGear,
   materialNeeds,
   visitFacilities,
+  TIER_UP_SLOTS,
+  tierUpGear,
+  type Trade,
   PREFERRED_MODIFIERS,
   RUNE_ORDER,
   runecraftGear,
@@ -581,16 +584,17 @@ describe('--trading-post', () => {
   // on the --near-source world, with the post's materials bought, neither opened routes as before (a level 4 start 0 in
   // ten campaigns, its own post 11 in one of them), so this compares on the full map, where the partners lie within
   // reach (a level 4 start 7 routes in these 4, its own post 3). Stage 13 step 05 (runes matched to the company, the
-  // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3).
+  // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3). Stage 14 G1 (the
+  // tier-up's gold before the routes) tied the first 8 at 2 each, so it counts 16 (a level 4 start 6 routes, its own post 2).
   it('lets the careful company open more routes than it opens from its own post', () => {
     const count = (flags: string[]) => {
       const args = parseArgs(['--campaign', '--ready-level', '10', ...flags])
       let opened = 0
-      for (let c = 0; c < 8; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
+      for (let c = 0; c < 16; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
       return opened
     }
     expect(count(['--trading-post', '4'])).toBeGreaterThan(count([]))
-  }, 240_000)
+  }, 480_000)
 })
 
 describe('--plans', () => {
@@ -1202,13 +1206,32 @@ describe('the shrine and outposts in a campaign', () => {
   })
 })
 
+/** A home visit's empty trade. */
+function newTrade(): Trade {
+  return { goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, events: [] }
+}
+
+/**
+ * Stage 14 G1: dresses the party in the post's tier up (`tierUpGear`, on gold of its own; the stock is left as it was),
+ * for the tests of a visit whose gold is meant for something else: a post that sells tier 2 buys it first.
+ */
+function tieredUp(game: GameState, party: Expedition): void {
+  const stock = game.world.stock
+  game.world.stock = { gold: 10_000 }
+  tierUpGear(game, party, newTrade())
+  party.baggage = []
+  game.world.stock = stock
+}
+
 describe('the trading post and crafting in a campaign', () => {
   it('sells the baggage and surplus, builds, buys better grades and crafts at home', () => {
     const game = newGame(undefined, null, 1)
     game.parties[0].baggage.push(game.parties[0].members[0].backpack[0]!)
     // The Lodge already at its limit without a route (its gold is not under test here), its improvements kept for in the stock.
     game.world.lodge = lodgeCap(game.world)
-    game.world.stock = { gold: 500, iron: 60, timber: 40, stone: 60, copper: 40, salt: 9 }
+    // Stage 14 G1: 900 gold, as the tier up (every main hand, armour and shield at tier 2, 310 gold) comes first; at 500
+    // it left nothing for the infirmary, the grades or a craft.
+    game.world.stock = { gold: 900, iron: 60, timber: 40, stone: 60, copper: 40, salt: 9 }
     const trade = visitFacilities(game, game.parties[0])
     expect(game.parties[0].baggage).toEqual([])
     expect(trade.goldFromSales).toBeGreaterThan(0)
@@ -1236,6 +1259,9 @@ describe('the trading post and crafting in a campaign', () => {
       game.world.lodge = lodgeCap(game.world)
       game.parties[0].members = [game.parties[0].members[0]]
       game.parties[0].members[0].equipment.mainHand = itemById('iron_sword')!
+      // Stage 14 G1: no armour or shield, whose tier up would take the gold before the main hand's grade.
+      game.parties[0].members[0].equipment.armor = undefined
+      game.parties[0].members[0].equipment.offHand = undefined
       return game
     }
 
@@ -1292,18 +1318,19 @@ describe('the trading post and crafting in a campaign', () => {
       expect(trade.goldOnGear).toBe(0)
     })
 
-    // Stage 12 step 06: the higher tier first, then the dearest grade of it (tier 1 grade 3 had outpriced tier 2).
+    // Stage 12 step 06: the higher tier first, then the dearest grade of it (tier 1 grade 3 had outpriced tier 2). Stage
+    // 14 G1: the tier up first, at grade 1 (30); the 70 left is short of grade 2 (90), and iron at grade 3 (96) is passed.
     it('buys tier 2 before a dearer tier 1 grade', () => {
       const game = shopping(4, 100)
       visitFacilities(game, game.parties[0])
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword@2')
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
     })
 
     it('buys a higher tier even when it costs less than the worn grade', () => {
       const game = shopping(4, 100)
       game.parties[0].members[0].equipment.mainHand = itemById('iron_sword@3')!
       const trade = visitFacilities(game, game.parties[0])
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword@2')
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
       expect(trade.tierTwoBought).toBe(1)
     })
 
@@ -1319,6 +1346,87 @@ describe('the trading post and crafting in a campaign', () => {
       const trade = visitFacilities(game, game.parties[0])
       expect(game.parties[0].baggage).toEqual([])
       expect(trade.goldFromSales).toBeGreaterThan(0)
+    })
+  })
+
+  // Stage 14 G1 (S14-R1, S14-A1). The ready-made party's tier-2 main hands cost 30 (steel longsword), 30 (ironwood bow)
+  // and 75 (ironwood wand), 135 in all, and a steel breastplate 50 (index decision 8: the design's 100 and 50 assumed
+  // a 30-gold longsword for each; these amounts keep what each clause asserts).
+  describe('the tier-up pass: every main hand, then armour, then shields (stage 14 G1)', () => {
+    const MAIN_HANDS = 30 + 30 + 75
+    const home = (tradingPost: number, gold: number) => {
+      const game = newGame(undefined, null, 1)
+      game.world.tradingPost = tradingPost
+      game.world.stock = { gold }
+      return { game, party: game.parties[0] }
+    }
+    const worn = (party: Expedition, slot: EquipmentSlot) => party.members.map((m) => (m.equipment[slot] ? unruned(m.equipment[slot]!).id : '-'))
+
+    it('runs the slots main hand, armour, shield', () => {
+      expect(TIER_UP_SLOTS).toEqual(['mainHand', 'armor', 'offHand'])
+    })
+
+    it('buys three tier 2 main hands at grade 1 before any building is raised', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, MAIN_HANDS)
+      // The workshop's first level is in the stock but for its gold: the old visit raised it before the gear.
+      game.world.stock.iron = WORKSHOP_COSTS[0].iron
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect([game.world.tradingPost, game.world.workshop, game.world.infirmary]).toEqual([TIER_TWO_LEVEL, 0, 0])
+      expect(trade.tierTwoBought).toBe(3)
+    })
+
+    it('with gold for two, buys the first member\'s and then the second\'s, in party order, and no armour', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, 70)
+      const trade = newTrade()
+      tierUpGear(game, party, trade)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'spark_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect([trade.goldOnGear, trade.tierTwoBought, game.world.stock.gold]).toEqual([60, 2, 10])
+      // The old ones wait in the baggage for the visit to sell.
+      expect(party.baggage.map((item) => item.id)).toEqual(['iron_sword', 'yew_bow'])
+    })
+
+    it('buys armour only after every main hand', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, MAIN_HANDS + 50)
+      tierUpGear(game, party, newTrade())
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(worn(party, 'armor')).toEqual(['steel_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield', '-', '-'])
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('does not replace a tier 2 main hand already worn', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, 105)
+      const sword = itemById('steel_longsword')!
+      party.members[0].equipment.mainHand = sword
+      const trade = newTrade()
+      tierUpGear(game, party, trade)
+      expect(party.members[0].equipment.mainHand).toBe(sword)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(trade.tierTwoBought).toBe(2)
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('skips an enchanted or a forged main hand', () => {
+      const { game, party } = home(MAX_TRADING_POST_LEVEL, 1000)
+      party.members[0].equipment.mainHand = itemById('mithril_longsword')!
+      party.members[2].equipment.mainHand = itemById('emberblade')!
+      tierUpGear(game, party, newTrade())
+      expect(worn(party, 'mainHand')).toEqual(['mithril_longsword', 'ironwood_bow', 'emberblade'])
+    })
+
+    // Today's visit on this state (pinned at d06cc7f, before G1): 100 gold, short of the post's next level.
+    it('changes nothing below TIER_TWO_LEVEL', () => {
+      const { game, party } = home(TIER_TWO_LEVEL - 1, 100)
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(trade).toEqual({ ...newTrade(), goldOnGear: 66, goldFromSales: 11 })
+      expect(game.world.stock).toEqual({ gold: 25 })
+      expect([game.world.tradingPost, game.world.workshop, game.world.infirmary, game.world.lodge, game.world.shrine]).toEqual([TIER_TWO_LEVEL - 1, 0, 0, 0, 1])
+      expect(worn(party, 'mainHand')).toEqual(['iron_sword@2', 'yew_bow', 'spark_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield@2', '-', '-'])
     })
   })
 
@@ -1374,6 +1482,7 @@ describe('the trading post and crafting in a campaign', () => {
     poor.world.workshop = 3
     poor.world.shrine = 3
     poor.world.stock = { gold: 30, timber: 20 }
+    tieredUp(poor, poor.parties[0])
     visitFacilities(poor, poor.parties[0])
     expect([poor.world.infirmary, poor.world.lodge]).toEqual([1, 0])
   })
@@ -1924,6 +2033,7 @@ describe('the gear policy (stage 10: families by role from tier 3)', () => {
     it('still forges after the buildings when the workshop reaches level 4 in the same visit', () => {
       // The post at its top, so that buying its stone (stage 13) does not take the workshop's gold.
       const { game, party } = home({ workshop: 3, post: MAX_TRADING_POST_LEVEL, stock: { gold: 130, mithril: 28 }, members: [0] })
+      tieredUp(game, party)
       visitFacilities(game, party, 1, () => null)
       expect(game.world.workshop).toBe(4)
       expect(baseItem(party.members[0].equipment.mainHand!)!.id).toBe('mithril_longsword')
@@ -3571,7 +3681,10 @@ describe('the simulator’s trade', () => {
         game.world.workshop = 3
         game.world.infirmary = 3
         // Stage 13: 300 gold, so that after the hall's 90 the post's level 5 (250 with its silver bought) is out of reach.
-        game.world.stock = { gold: 300, timber: 100, stone: 100, iron: 100 }
+        // Stage 14 G1: the party already in its tier up, and 500 gold, as the hall's recruit is bought its tier up before
+        // the routes and the Lodge; the gear of step 7 then leaves the post's level 5 out of reach.
+        game.world.stock = { gold: 500, timber: 100, stone: 100, iron: 100 }
+        tieredUp(game, game.parties[0])
       })
       const run = startCampaign(0, 1, args, 0, game)
       expect(carryOut(run, party, { kind: 'hall' })).toBeNull()

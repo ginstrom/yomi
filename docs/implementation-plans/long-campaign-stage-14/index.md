@@ -127,7 +127,7 @@ These are read from `long` (100, seed 1) unless marked:
 | --- | --- | --- |
 | `Kit at 10` main-hand tier, fighter, archer, mage and their **mean** | 1.1, 1.4, 1.1; 1.20 | **target** at least 2.0 |
 | Workshop level at the end; at level 10 (C1's `Workshop:` line) | 1.6; — | **target**: at least 2 at either (Q7) |
-| Post level at the end | 3.2 | holds at least 3 |
+| Post level at the end | 3.2 | report only (was "holds at least 3"; the user kept G1 at 2.8, 2026-12-02) |
 | Runes worn at 10 | 0.2, 0.5, 0.2 | report (up) |
 | Threat 9 win rate (the `byThreat` table's `winRate` at threat 9) | 0.33 | report (up) |
 | C1's `Tier up:` and `Workshop:` lines | — | report |
@@ -192,7 +192,7 @@ Stop, leave the tree clean (revert what is not kept) and bring the figures to th
 - **a band is out**: `one` outside 215 to 250, `company` outside 220 to 260, days outside 243 to 297, heroes dead above 2.0, or `rl10` below 357. Report it. Do not tune it and do not accept it. Step 07 holds it if the orchestrator directs;
 - a change would need `SAVE_VERSION` or `LOG_SCHEMA_VERSION` raised;
 - the policy snapshot fails;
-- the post at the end falls below 3 on `long` (C8 "holds").
+- ~~the post at the end falls below 3 on `long`~~: report only from step 03 (the user kept G1 with the post at 2.8, 2026-12-02, feature record's decision log). Every other stop rule stands.
 
 Steps 03 to 06 end by handing their tables to the orchestrator, which may stop the plan at any of them.
 
@@ -202,7 +202,7 @@ Steps 03 to 06 end by handing their tables to the orchestrator, which may stop t
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [The baseline and the record lines](01-baseline-and-record.md) | C1 (S14-R6, A5); guard records only, hash identical; `long` baseline with the two lines | — | sonnet / opus | 1.5 to 2 h | done (6ac2046) |
 | 02 | [The small fixes](02-small-fixes.md) | eight directions, the rune line, the shrine's name, no zeros (S14-R7 to R10, A6 to A9); smoke and browser tests; hash identical | 01 | sonnet / opus | 2 to 3 h | done (5833664) |
-| 03 | [The tier-up pass and the workshop first](03-tier-up-and-workshop-first.md) | C2 (G1, S14-A1), then C3 (W1, S14-A2), each measured on `long` with the hash | 02 | opus / opus | 3 to 4 h | in progress (stopped: G1 post 2.8 < 3) |
+| 03 | [The tier-up pass and the workshop first](03-tier-up-and-workshop-first.md) | C2 (G1, S14-A1), then C3 (W1, S14-A2), each measured on `long` with the hash | 02 | opus / opus | 3 to 4 h | in progress (G1 kept by the user with the post below 3) |
 | 04 | [Bought goods for the workshop](04-bought-goods.md) | C4 (W2, S14-A4); `long` | 03 | sonnet / opus | 1 to 1.5 h | pending |
 | 05 | [Trials G2 and G3](05-trials-g2-g3.md) | C5 and C6 (S14-A3), each kept or reverted by C11 | 04 | opus / opus | 2.5 to 3.5 h | pending |
 | 06 | [Trial T](06-trial-t.md) | C7 (S14-A3b) if the mean is below 2.0; the T brief; kept or reverted by C11 | 05 | opus / opus | 1.5 to 2.5 h | pending |

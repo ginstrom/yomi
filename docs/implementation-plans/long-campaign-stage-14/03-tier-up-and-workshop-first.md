@@ -120,7 +120,7 @@ Compare G1 with step 01 and W1 with G1. The prototype's G1 and G1 + W1 columns (
 - a run fails or exceeds twice its time;
 - an early run shows `out of days`;
 - a band is out (`one` outside 215 to 250, `company` outside 220 to 260, days outside 243 to 297, heroes dead above 2.0, `rl10` below 357). Report it; do not tune or accept it. Step 07 holds bands when the orchestrator directs;
-- the post at the end on `long` falls below 3;
+- ~~the post at the end on `long` falls below 3~~ (report only from 2026-12-02: the user kept G1 at 2.8);
 - a version would need raising, or the policy snapshot fails.
 
 The step ends by handing both tables to the orchestrator. It does not tune.
@@ -149,3 +149,7 @@ The step ends by handing both tables to the orchestrator. It does not tune.
 - `yomi-measure` (label `s14-03-g1`): `long` and the early brief; figures in `log.md` "Step 03".
 - **Stop rule fired:** `long`'s post at the end 2.8 (< 3). G1 reverted, W1 not started, nothing committed but this record and `log.md`; hash after the revert `55585c22…598e7e` (identical). Patch kept at `logs/s14-03/g1.patch`.
 - Decision needed (orchestrator/user): keep G1 despite the post (W1 or step 04's bought goods may restore it), or revert and re-plan. Status stays `in progress`.
+
+### Round 2 (engineer, G1 kept by the user)
+
+- The user (2026-12-02, feature record's decision log, `621493d`) kept G1 with `long`'s post at 2.8; the post floor of C8 and the stop rules is report only for this stage (index updated). G1 re-applied from `logs/s14-03/g1.patch`.

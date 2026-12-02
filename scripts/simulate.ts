@@ -1064,6 +1064,39 @@ function wear(game: GameState, party: Expedition, member: number, slot: Equipmen
   return gold
 }
 
+/** Stage 14 G1: the slots the tier-up pass buys, in order, each for every member before the next. */
+export const TIER_UP_SLOTS: readonly EquipmentSlot[] = ['mainHand', 'armor', 'offHand']
+
+/**
+ * Stage 14 G1 (S14-R1), at a home visit once the post sells tier 2: slot by slot in `TIER_UP_SLOTS` order (each slot for
+ * every member in party order before the next), each member bought the cheapest item of a higher tier of the worn
+ * family that the post sells and the stock's gold affords (a tie to the first listed), and wears it, the old one to the
+ * baggage. Skips an empty slot and an enchanted or forged item (no `baseItem`, no family, or no price at the post).
+ */
+export function tierUpGear(game: GameState, party: Expedition, trade: Trade): void {
+  const { world } = game
+  for (const slot of TIER_UP_SLOTS) {
+    for (const [member, hero] of party.members.entries()) {
+      const worn = hero.equipment[slot]
+      const base = worn && baseItem(worn)
+      if (!worn || !base || !worn.family) continue
+      if (buyPrice(craftedItem(base, worn.grade ?? 1)) === null) continue
+      const wornTier = base.tier ?? 1
+      let bought: Item | undefined
+      for (const candidate of wares(world, { family: worn.family })) {
+        const price = buyPrice(candidate)!
+        if ((candidate.tier ?? 1) <= wornTier || price > (world.stock.gold ?? 0)) continue
+        if (!bought || price < buyPrice(bought)!) bought = candidate
+      }
+      if (!bought || buy(game, party, bought.id) !== null) continue
+      trade.goldOnGear += buyPrice(bought)!
+      if (bought.tier === 2) trade.tierTwoBought += 1
+      party.baggage.pop()
+      trade.goldOnRunes += wear(game, party, member, slot, bought)
+    }
+  }
+}
+
 /**
  * Forges for every member, slot by slot in `FORGE_SLOTS` order (each slot for
  * every member in party order before the next), what `forgeChoice` picks, and
@@ -1359,8 +1392,9 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; then the post, the workshop and the
- *    infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
+ * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; once the post sells tier 2, each
+ *    member's tier up (`tierUpGear`: every main hand, then armour, then shields, the cheapest higher tier of the worn
+ *    family); then the post, the workshop and the infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
  *    Lodge raised (to `lodgeCap`) from the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
@@ -1407,6 +1441,8 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   // Stage 13 trial B: the post raised to tier 2 (`TIER_TWO_LEVEL`), its materials bought where short; the rest from the
   // stock alone here, and with buying in 7b, after the gear.
   while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
+  // Stage 14 G1: once the post sells tier 2, every member's tier up before any other building (below it, as before).
+  if (world.tradingPost >= TIER_TWO_LEVEL) tierUpGear(game, party, trade)
   while (raiseTradingPost(game, party) === null);
   while (upgradeWorkshop(game, party) === null);
   while (raiseInfirmary(game, party) === null);
