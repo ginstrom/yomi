@@ -208,7 +208,7 @@ Steps 03 to 06 end by handing their tables to the orchestrator, which may stop t
 | 06 | [Trial T](06-trial-t.md) | C7 (S14-A3b) if the mean is below 2.0; the T brief; kept or reverted by C11 | 05 | opus / opus | 1.5 to 2.5 h | done (T reverted by the user, 2026-12-03; 784b747) |
 | 07 | [Hold the bands (only if pushed)](07-hold-the-bands.md) | design §6's offsets, one at a time, at most three a band; else `skipped` | 06 (or as the orchestrator directs) | opus / opus | 0, or 1 to 3 h | skipped (no band pushed by a kept change) |
 | 08 | [The final measures](08-final-measures.md) | the final brief; C8's table; `bands.md` "Now" (S14-A10) | 06, 07 | sonnet / opus | 1 to 1.5 h | done (9febb4c; figures in `log.md` "Step 08"; two targets missed: `Kit at 10` 1.53, workshop 1.5) |
-| 09 | [The play script](09-play.md) | design §7's four sections in the dev build; notes in `log.md` | 06, 07 | opus / opus | 2 to 3 h | pending |
+| 09 | [The play script](09-play.md) | design §7's four sections in the dev build; notes in `log.md` | 06, 07 | opus / opus | 2 to 3 h | done (see `log.md` "Step 09"; defects none) |
 | 10 | [Document](10-document.md) | the manual (and a retaken shot if needed), `simulator.md`, `game.md`, balance skill, CLAUDE.md lines, the design's implementation notes, the stages index (S14-R12) | 08, 09 | sonnet / opus | 2 to 3 h | pending |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons. The expected times cover the engineer and one review round, with the runs at C10's unloaded times.

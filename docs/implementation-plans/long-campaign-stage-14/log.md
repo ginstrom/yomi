@@ -272,3 +272,105 @@ Stage 13: 1 (seed 1) and 3 (seed 2); ready 5 and 6.
 ### Notes
 
 - No stop rule fired. The `bands.md` "Now" is updated; the history line for `docs/reference/game.md` "Scaling" is step 10's: stage 14 final figures above (`Kit at 10` 1.20 to 1.53, threat 9 0.33 to 0.57, Source of 100 0 to 1, 500 from 1 and 3 to 6 and 2, ready 5 and 6 to 18 and 15, days 807 to 708).
+
+## Step 09: the play script
+
+2026-12-03, head `3558439`, clean tree. The dev build (Vite's dev server, started from the scratchpad's `server.ts` with Vite's `createServer` as stage 13 did, the same server `npm run dev` runs; port 5184, Chromium's CDP 9184, under `caffeinate -i`) driven in headless Chromium by Playwright, from throwaway scripts in the session scratchpad (stage 13's driver, retargeted to this worktree: clicks at the scenes' probes, console lines typed into `#yomi-debug input`). `?seed=42` for all four sections, 10× life speed, the ready-made party, tutorial unticked, Oakvale. In force, read from the code: `TIER_TWO_LEVEL` 3 (T reverted, step 06), `MATERIAL_PRICE` 3, `RUMOUR_GOLD` 10. Each section began from a new game (localStorage cleared). Every statement is marked **(observed)**, what the game showed, or **(inferred)**, my reading of it.
+
+### 1. Rumours (new game, `stock gold 500`)
+
+- **35 bought, then refused (observed).** The 36th read `Travellers know of no nest you have not found.`, gold stayed 150. The Blight Source was the only nest left unsighted.
+- **The eight words in use: confirmed (observed).** Words heard: `east` (28), `north-east` (3), `south-east` (2), `north` (1), `south` (1). The second and third: `Travellers tell of Goblin Reavers (threat 2), 11 hexes north of Oakvale.` and `Travellers tell of Kobold Trappers (threat 2), 11 hexes south of Oakvale.` (stage 13: north-east and south-west).
+- **Nests either side of the east line told apart: confirmed (observed).** At 61 to 62 hexes: Wildland Bandits north-east, Greyfang Pack, Ashen Hill Ogres and Moorland Bandits east, Hollow Riders south-east. At 74: Ironhold Company north-east, three east, Mere Ogres south-east.
+- **Wildland Bandits as "north-east": confirmed (observed):** `Travellers tell of Wildland Bandits (threat 7), 61 hexes north-east of Oakvale.`
+- **Each word matches its angle (observed from the save, inferred as correct).** From the save's positions, each rumoured nest's angle from Oakvale (north up) fell in its word's 45° sector. Wildland Bandits 29° (north-east from 22.5°), Hollow Riders −30°, Goblin Reavers 75°, Kobold Trappers −99°. Every nest from 87 hexes out lies within ±21° of east, so all of them read "east" (inferred: correct by the rule; the far rings sit on the east line).
+- **Stage 13's D1 fixed (observed):** `Travellers tell of the Red Freebooters (threat 15), …`, `… of the Grey Ruin …`, `… of the Ashen Court …`, `… of the Last Wyrm …`. No "a The".
+- Screenshots: `s1-rumour-1.png`, `s1-rumour-refused.png`, `s1-rumoured-nests-map.png` (the Wildland Bandits drawn in the fog).
+
+### 2. Runes without a workshop (new game, `give mind2 2`)
+
+- **R8's line: confirmed verbatim (observed).** `give mind2 2` replied `2 × Mind Rune put in the pouch.`; `facility` showed `workshop level 0 of 6`. At the trading post, Buy, Runes filter, the line under the filter buttons read `Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.` (probe `runeNote` and on screen, `s2a-runes-filter.png`). The list read `A level 2 trading post sells runes.` (post 1).
+- **Gone with the workshop: confirmed (observed).** After `facility workshop 1` (`workshop level 1 of 6`), the same filter showed no line (`runeNote` null; `s2b-runes-filter.png`).
+
+### 3. The shrine and the header (new game)
+
+- **The shrine's unbuilt line: confirmed verbatim (observed).** The encampment's shrine panel read `Not built. Once built: Oakvale pushes back the blight with 3 more strength.` (capital O; stage 13 read `oakvale`), then `Next: Oakvale pushes back the blight with 3 more strength.  Cost: 20 gold.` (`s3-shrine.png`).
+- **The script's budget (observed; a script note, not a game defect).** A new game's stock is empty (0 gold), so "buy 15 iron, build the workshop" needs 70 gold (45 for the iron, 25 for the workshop). `stock gold 70` was run first.
+- **No "iron 0": confirmed (observed).** Buy 5 iron three times (`Bought 5 iron for 15 gold.`, the stock `15 iron`, gold 25). Workshop 0 → 1 (`The Workshop is built.`, the encampment `Stock: nothing`). Then:
+  - the map header read `Blighted 1% of the land known` / `Stock: nothing yet` (`s3-header.png`);
+  - `stock` replied `Stock: nothing`;
+  - the save still held `{"gold":0,"iron":0}` (observed), so the zeros are hidden, not removed.
+  - The header's "nothing yet" after the stock has been spent reads a little oddly (inferred: wording only, not R10's subject; not a defect).
+- **Also seen in section 4 (observed):** on day 275, with copper spent to 0, the header read `Stock: gold 61, iron 104, silver 74, peat 10, timber 2`, with no copper (`s4-post-mainhand.png`).
+
+### 4. A stretch of play (no debug commands)
+
+A new game played to a battle in the threat-5 ring with no console line (observed: `play.log` has 0 `CONSOLE` lines after `=== S4 START`). Battles by the world map's Auto-resolve; every forecast read `>95%` and every battle was won (observed). Points spent by the build plan, by clicks. A careful player sells spare starting weapons, wears lair finds and buys the post's materials with "Buy what is short". It raises the post to 3 first, then buys tier 2 main hands, then builds the workshop, which comes before the Market (post 4). Materials are not sold (the post pays 1 gold for 2).
+
+**Two attempts (observed).**
+- **Attempt A** spent the day-63 visit's gold on post 2 and one rumour, not two rumours. Post 2 came on day 63 and post 3 on day 199, with 6 gold left and no steel bought. With no rumours left, the party searched the fog for ring 4 from day 199 to day 301. It ended on day 373 with no ring-5 battle and the workshop never built (0 on day 300). Its saves are in `savesA/`.
+- **Attempt B**, the one reported, was loaded from attempt A's own day-51 save (`saves/day0051.json`, after the Kobold Trappers, before any choice that differed). It bought two rumours a visit as stage 13 did, and spent the rest on the post, the steel and the workshop.
+- Inferred: a rumour saves more days than an early post level costs. Going without them lost about 100 days of searching, more than the 50 days by which post 2 came sooner.
+
+**Attempt B, by ring (observed):**
+
+| Ring (threat) | First battle, day | Battles | Levels after | Main hand (Aldric / Garrick / Brenna / Delwyn) | Post |
+| --- | --- | --- | --- | --- | --- |
+| 1 (t1) | 5 | 2 | 2 | iron / — / yew / Sparks | 1 |
+| 2 (t2) | 29 | 4 | 4 | iron / iron / yew / Sparks | 1; 2 on day 113 |
+| 3 (t3) | 135 | 2 (and a Bandit Gang, t3, on day 246, after ring 4) | 5 | Emberblade from day 143 / iron / yew / Sparks | 2 |
+| 4 (t4) | 205 | 2 | 6 | Emberblade / iron / Hawkeye Bow / Wand of Storms, from day 224 | 2; **3 on day 275** |
+| 5 (t5) | **327** (Spider Nest) | 1 | 7 | Emberblade / **Steel Longsword from day 275** / Hawkeye / Storms | 3 |
+
+**Section 4's four figures (observed):**
+1. **The post reaches 3 on day 275.** Stage 13: 295. Attempt A: 199.
+2. **Every main hand steel: never in this stretch.**
+   - The one shop-bought hand left, Garrick's iron longsword, became a Steel Longsword (30 gold) on day 275, the day the post reached 3.
+   - From then on every main hand was steel or a lair find: Aldric's Emberblade (day 143), Brenna's Hawkeye Bow and Delwyn's Wand of Storms (day 224).
+   - The finds were kept. Emberblade is 1d8+4 at +10 to hit against the Steel Longsword's 1d8+5. Hawkeye is 1d6+2 at 4 AP, range 6, +10 to hit, against the Ironwood Bow's 1d6+2 at 4 AP, range 5. Storms is 1d10+1, range 5, against the Ironwood Wand's 1d6+2, range 4, at 75 gold (stats observed from the post's details and the item table; "better" inferred).
+   - The Spider Nest gave a second Emberblade (day 327). As stage 13 found, the lairs' magic items carry three of the four hands.
+3. **The workshop on day 300: level 1.** Built on day 275 from iron already held (25 gold), straight after post 3 and the steel. It was not raised further: 6 gold was left. Stage 13: 0 on day 295.
+4. **Ring 5's first battle: day 327** (Spider Nest, threat 5). Stage 13: day 237.
+   - The 90 days are the home visit for post 3 and the steel (inferred). From ring 4 (day 224, 41 hexes out) the party went home (day 275) and back east (day 322) before it sighted the Spider Nest. Stage 13 marched on from ring 4 and reached post 3 only on day 295, after ring 5.
+   - A careful player who puts the steel first pays for it in days to ring 5 (inferred).
+
+**Notes (observed unless marked):**
+- **Buildings:** hall 2 on day 18 (9 iron bought, 27 gold); 15 stone (45 gold) on day 63 and post 2 on day 113; 15 copper (45 gold) on day 169 and post 3 on day 275; workshop 1 on day 275. Infirmary, shrine and Lodge never built.
+- **Gold at each home visit (after sales):**
+
+  | Day | Gold | Spent on |
+  | --- | --- | --- |
+  | 18 | 118 | the hall, two rumours |
+  | 63 | 97 | two rumours, stone; 32 left |
+  | 113 | 87 | post 2, two rumours; 27 left |
+  | 169 | 77 | copper, two rumours; 12 left |
+  | 275 | 141 | post 3, the workshop, the Steel Longsword; 6 left |
+
+  Gold, not materials, was what held each purchase back: 109 iron and 94 silver were held on day 327.
+- **Rumours:** 8 bought (80 gold), two at each of the visits on days 18, 63, 113 and 169. None was bought on day 275 (no gold left), so ring 5 was found by a march east (days 275 to 322).
+- **Runes:** 3 found, all Mind (`mind2` ×2 from the Bandit Hideout and the Spider Nest, `mind1` ×1), with the mage alive; none set. The workshop (level 1) stood from day 275, but no visit followed it in this stretch.
+- **Healing:** one-day camps after the harder fights (6, 28 and 8 HP, mostly by spells); never more than a day.
+
+### Defects and other findings
+
+- **Defects: none.** Every expected outcome of sections 1 to 3 was confirmed verbatim.
+- **Script notes (not game defects):** section 3 needs 70 gold on a new game (`stock gold 70` was run). In section 4, "every main hand steel" never holds while lair finds carry three hands; the figure is read as "the last shop-bought hand made steel".
+- **Wording (inferred, minor):** the map header reads `Stock: nothing yet` after everything held has been spent.
+- **For step 10 (inferred):** the manual's rumour lines may name the six old directions (step 02's note). The play shows `north`, `south`, `north-east` and `south-east` in use.
+
+### Debug commands used (sections 1 to 3 only)
+
+Section 1: `stock gold 500`. Section 2: `give mind2 2`, `facility`, `facility workshop 1`. Section 3: `stock gold 70`, `stock`. Section 4: none. Attempt B was loaded from a save the game itself wrote in section 4 (attempt A's day 51), with no command.
+
+### Evidence and environment
+
+- Screenshots, the play log and the saves (git-ignored, not committed) are in `logs/s14-09/`:
+  - section 1: `s1-rumour-1.png`, `s1-rumour-refused.png`, `s1-rumoured-nests-map.png`;
+  - section 2: `s2a-runes-filter.png`, `s2b-runes-filter.png`;
+  - section 3: `s3-shrine.png`, `s3-encampment-after.png`, `s3-header.png`;
+  - section 4: `s4-post-mainhand.png` (tier 2 on sale at post 3, day 275), `s4b-post-mainhand.png`, `s4-day275-steel.png`, `s4-ring5-after.png`;
+  - `play.log`; `saves/` (attempt B, and `attemptA-day373.json`, `attemptB-day327.json`); `savesA/`.
+- The scripts stay in the session scratchpad (`/private/tmp/claude-501/-Users-ryan-personal-yomi/f862bcb0-0e9a-4deb-b696-85bc76529005/scratchpad/play/`).
+- No browser hang and no page error (`server.log` holds only `READY`). About 25 minutes of wall time.
+- The server and Chromium were stopped. `lsof` showed no listener on 5184 or 9184, and no process of this step's was left.
+- No simulation was run. The 50-campaign check was not run, as no code changed.

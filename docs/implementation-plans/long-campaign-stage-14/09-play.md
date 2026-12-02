@@ -44,3 +44,27 @@ Walk design §7's four play-script sections in the dev build and note what was s
 - [ ] Commit `Stage 14 step 09: the play script` (`log.md` only). The index's row 09 shows `done` with the commit.
 
 ## Execution record
+
+2026-12-03, engineer (model unset).
+
+**What was done.** Design §7's four sections walked on the dev build at `3558439` (`?seed=42` throughout, 10× life speed). The build was driven by Playwright in headless Chromium from throwaway scripts in the session scratchpad (stage 13's driver, retargeted to this worktree: Vite's dev server on 5184, CDP on 9184). Sections 1 to 3 each began from a new game; section 4 from a new game to the Spider Nest (threat 5) on day 327, with no debug command. Notes are in `log.md`, "Step 09: the play script". Evidence (git-ignored) is in `logs/s14-09/`.
+
+**Outcome.** Every expected outcome of sections 1 to 3 was confirmed verbatim. **Defects: none.** Section 4's figures:
+- the post reaches 3 on day 275;
+- every main hand steel: never, as three hands were lair finds; the last shop hand (Garrick's) became steel on day 275;
+- the workshop on day 300: level 1;
+- ring 5's first battle: day 327 (stage 13: 237).
+
+**Deviations.**
+- Section 3: `stock gold 70` before buying the iron, since a new game's stock holds no gold.
+- Section 4: attempt A, which skipped the rumours for an early post, was dropped from the figures on day 373. The search for ring 4 without rumours took about 100 days. Attempt B was loaded from attempt A's own day-51 save, before the choices differed. Both are in the notes.
+- "Every main hand steel" is read as the day the last shop-bought hand became steel.
+
+**Checks.**
+- `git status --short` before the commit: only `log.md`, this file and `index.md`.
+- `play.log` has 0 `CONSOLE` lines after `=== S4 START`.
+- Server and Chromium stopped; ports 5184 and 9184 free; no process of this step's left.
+- No simulation run; the 50-campaign check not run (no code changed).
+- `npm test`: exit 0, 112 files, 3193 tests (runlog #703, label `s14-09 engineer`).
+
+**For step 10.** The four figures are above, for the Implementation notes. The play shows `north`, `south`, `north-east` and `south-east` in rumours, and the manual's rumour lines may still name six directions. R8's line, the shrine's `Oakvale` and the header without zeros were all seen as specified.
