@@ -204,7 +204,7 @@ Steps 03 to 06 end by handing their tables to the orchestrator, which may stop t
 | 02 | [The small fixes](02-small-fixes.md) | eight directions, the rune line, the shrine's name, no zeros (S14-R7 to R10, A6 to A9); smoke and browser tests; hash identical | 01 | sonnet / opus | 2 to 3 h | done (5833664) |
 | 03 | [The tier-up pass and the workshop first](03-tier-up-and-workshop-first.md) | C2 (G1, S14-A1), then C3 (W1, S14-A2), each measured on `long` with the hash | 02 | opus / opus | 3 to 4 h | done (b2a4756, dc267f5; G1 kept by the user with the post below 3) |
 | 04 | [Bought goods for the workshop](04-bought-goods.md) | C4 (W2, S14-A4); `long` | 03 | sonnet / opus | 1 to 1.5 h | done (e9e267c) |
-| 05 | [Trials G2 and G3](05-trials-g2-g3.md) | C5 and C6 (S14-A3), each kept or reverted by C11 | 04 | opus / opus | 2.5 to 3.5 h | pending |
+| 05 | [Trials G2 and G3](05-trials-g2-g3.md) | C5 and C6 (S14-A3), each kept or reverted by C11 | 04 | opus / opus | 2.5 to 3.5 h | in progress |
 | 06 | [Trial T](06-trial-t.md) | C7 (S14-A3b) if the mean is below 2.0; the T brief; kept or reverted by C11 | 05 | opus / opus | 1.5 to 2.5 h | pending |
 | 07 | [Hold the bands (only if pushed)](07-hold-the-bands.md) | design §6's offsets, one at a time, at most three a band; else `skipped` | 06 (or as the orchestrator directs) | opus / opus | 0, or 1 to 3 h | pending |
 | 08 | [The final measures](08-final-measures.md) | the final brief; C8's table; `bands.md` "Now" (S14-A10) | 06, 07 | sonnet / opus | 1 to 1.5 h | pending |
