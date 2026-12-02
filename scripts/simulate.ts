@@ -819,9 +819,11 @@ export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | nu
   if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
   for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
     if (material === 'gold') continue
+    const price = unitPrice(world, material)
+    if (price === null) throw new Error(`Buying ${lack} ${material} was refused: it has no price`)
     const refused = POST_MATERIALS.includes(material) ? buyMaterial(game, party, material, lack) : buyGood(game, party, material, lack)
     if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
-    trade.goldOnMaterials += unitPrice(world, material)! * lack
+    trade.goldOnMaterials += price * lack
   }
   return raise()
 }
@@ -2410,7 +2412,7 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
         record.tierUpAtVisit = { tierTwo: party.members.filter((m) => kitNote(m).tier >= 2).length, members: party.members.length }
       }
       for (const level of [2, 4] as const) {
-        if (world.workshop >= level && (record.workshopDay ?? {})[level] === undefined) (record.workshopDay ??= {})[level] = world.turn
+        if (world.workshop >= level && record.workshopDay?.[level] === undefined) (record.workshopDay ??= {})[level] = world.turn
       }
       return null
     }
@@ -3190,6 +3192,8 @@ function kitSummary(records: readonly CampaignRecord[], level: LevelMark): KitSu
 export function tierUpLines(records: readonly CampaignRecord[]): string[] {
   const visits = records.flatMap((r) => (r.tierUpAtVisit ? [r.tierUpAtVisit] : []))
   const days = (level: 2 | 4) => records.flatMap((r) => (r.workshopDay?.[level] === undefined ? [] : [r.workshopDay[level]]))
+  const day2 = days(2)
+  const day4 = days(4)
   const at10 = records.flatMap((r) => (r.workshopAtLevel?.[10] === undefined ? [] : [r.workshopAtLevel[10]]))
   const part = (values: readonly number[], digits: number) => (values.length > 0 ? mean(values).toFixed(digits) : '—')
   const sum = (values: readonly number[]) => values.reduce((total, v) => total + v, 0)
@@ -3197,7 +3201,7 @@ export function tierUpLines(records: readonly CampaignRecord[]): string[] {
   const members = sum(visits.map((v) => v.members))
   return [
     `Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: ${visits.length > 0 ? `${tierTwo} of ${members} members` : '—'} (${visits.length} campaigns)`,
-    `Workshop: level 2 by day ${part(days(2), 0)} (${days(2).length} campaigns), level 4 by day ${part(days(4), 0)} (${days(4).length} campaigns); at level 10: ${part(at10, 1)} (${at10.length} campaigns)`,
+    `Workshop: level 2 by day ${part(day2, 0)} (${day2.length} campaigns), level 4 by day ${part(day4, 0)} (${day4.length} campaigns); at level 10: ${part(at10, 1)} (${at10.length} campaigns)`,
   ]
 }
 
