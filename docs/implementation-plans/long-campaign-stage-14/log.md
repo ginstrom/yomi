@@ -19,7 +19,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | stage 13 step 08 | `a2b7631` | 1.20 (1.1, 1.4, 1.1) | 1.6 / — | 3.2 | 0.33 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | — |
 | 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
 | 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **kept** by the user with the post below 3 (2026-12-02); first reverted by the then stop rule |
-| 03 G1 + W1 | (this step's W1 commit) | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy) |
+| 03 G1 + W1 | `dc267f5` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy) |
 
 ## Step 01
 
