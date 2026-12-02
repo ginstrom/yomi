@@ -1470,6 +1470,34 @@ describe('the trading post and crafting in a campaign', () => {
     expect(game.world.tradingPost).toBe(6)
   })
 
+  // Stage 14 W1 (S14-R2, S14-A2): the workshop before the post, from the stock (5) and with buying (7b). The post at
+  // tier 2 (its level 4: 120 gold, 20 silver) and the workshop at 2 (its level 3: 60 gold, 10 crystal); the party in no
+  // gear, so that only the buildings spend; the other buildings at their tops.
+  describe('the workshop before the post (stage 14 W1)', () => {
+    const home = (stock: Stock) => {
+      const game = newGame(undefined, null, 1)
+      Object.assign(game.world, { tradingPost: TIER_TWO_LEVEL, workshop: 2, infirmary: MAX_INFIRMARY_LEVEL, shrine: MAX_SHRINE_LEVEL })
+      game.world.lodge = lodgeCap(game.world)
+      game.world.stock = stock
+      for (const hero of game.parties[0].members) hero.equipment = {}
+      return { game, party: game.parties[0] }
+    }
+
+    it('from the stock: holding the materials for both and the gold for one, raises the workshop, not the post', () => {
+      const { game, party } = home({ gold: 120, silver: 20, crystal: 10 })
+      visitFacilities(game, party, 1, () => null)
+      expect([game.world.workshop, game.world.tradingPost]).toEqual([3, TIER_TWO_LEVEL])
+    })
+
+    it('with buying: gold for one, raises the workshop, its crystal bought, not the post', () => {
+      // The workshop's level 3 with its crystal bought costs 90; the post's level 4 with its silver bought, 180.
+      const { game, party } = home({ gold: 180 })
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect([game.world.workshop, game.world.tradingPost]).toEqual([3, TIER_TWO_LEVEL])
+      expect(trade.goldOnMaterials).toBe(30)
+    })
+  })
+
   it('raises the Builders\' Lodge after the infirmary, to 2 without a route and no further', () => {
     const game = newGame(undefined, null, 1)
     game.world.stock = { gold: 5000, silver: 500, stone: 500, crystal: 50, timber: 100, iron: 100, copper: 100 }

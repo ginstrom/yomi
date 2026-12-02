@@ -153,3 +153,8 @@ The step ends by handing both tables to the orchestrator. It does not tune.
 ### Round 2 (engineer, G1 kept by the user)
 
 - The user (2026-12-02, feature record's decision log, `621493d`) kept G1 with `long`'s post at 2.8; the post floor of C8 and the stop rules is report only for this stage (index updated). G1 re-applied from `logs/s14-03/g1.patch`.
+- G1 committed `b2a4756` (npm test #674 3185 passed, build #675; hash `5fc4a8f3…7533` set as the new reference; the refactor guard did not move, so not re-recorded; early runs identical, from round 1).
+- W1 test-first: S14-A2 as two tests (from the stock; with buying in 7b), red ([2, 4] against [3, 3]) then green; `scripts/simulate.test.ts` 261 of 261 (runlog #676); `npm test` #677 had 4 load timeouts in untouched files (save, loot, company, encounters), rerun #679 3187 passed; build #678. Doc comment, `scripts/CLAUDE.md` (1,756 bytes) and `simulator.md` (5) and (7b) follow the order; a comment marks G2's place after `tierUpGear`.
+- 50-campaign hash identical to G1's. `yomi-measure` `long` (`s14-03-w1`, 206 s): mean 1.53, workshop 1.5, post 2.6, threat 9 0.566, Source 1 of 100, 0 out of days (G1 had 2). Table in `log.md` "Step 03". No stop rule fired.
+- Deviations: none beyond the user's decision (post floor report only).
+- For later steps: step 04 starts from hash `5fc4a8f3…7533`; the post now ends at 2.6 on `long`.

@@ -10,6 +10,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 01 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical before and after the change (20 of 50, 257 days); guard events hash unchanged |
 | 02 | `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e` | identical (runlog #663); refactor guard unedited and green in `npm test` |
 | 03 G1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **new reference** (G1 kept by the user, 2026-12-02): moved (20 of 50, 257 days, as before); refactor guard unedited and green (its 5 campaigns never reach post 3), so not re-recorded; early runs identical (`one` 224, `company` 227, `rl10` 357) |
+| 03 W1 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical to G1's reference (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
 
 ## Trials
 
@@ -18,6 +19,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | stage 13 step 08 | `a2b7631` | 1.20 (1.1, 1.4, 1.1) | 1.6 / — | 3.2 | 0.33 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | — |
 | 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
 | 03 G1 | none (patch `logs/s14-03/g1.patch`, git-ignored) | 1.53 (1.5, 1.6, 1.5) | 1.4 / 1.4 | **2.8** | 0.57 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | **kept** by the user with the post below 3 (2026-12-02); first reverted by the then stop rule |
+| 03 G1 + W1 | (this step's W1 commit) | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy) |
 
 ## Step 01
 
@@ -69,3 +71,24 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 - **Stop rule:** the post at the end on `long` is 2.8, below C8's "holds at least 3". The gold the tier-up takes before the from-the-stock raises and 7b leaves the post's levels 4 to 6 unbought in more campaigns. G1 is reverted (the tree is at `d06cc7f`'s code); W1 was not started. Not tuned, not accepted.
 - Also seen: 2 `long` campaigns out of days (none before; the stop rule names only early runs).
 - The patch (code, tests and doc lines) is saved at `logs/s14-03/g1.patch` (git-ignored) for re-application if the orchestrator keeps G1 (for example with W1, or with the floor waived). Its test edits: S14-A1's clauses as tests (`tierUpGear` direct, and through `visitFacilities`), and seven pinned tests whose gold the tier-up now took first, each kept by dressing the party in its tier up first (`tieredUp`) or by more gold, with the reason in a comment; the `--trading-post` route comparison counts 16 campaigns (8 tied at 2).
+
+### W1 (the workshop before the post), on G1
+
+`long` (100, seed 1) `logs/s14-03-w1-long.txt`, 206 s. The 50-campaign hash is identical to G1's (`5fc4a8f3…7533`), so no early runs.
+
+| Reading | Step 01 | G1 | G1 + W1 |
+| --- | --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean) | 1.1 / 1.4 / 1.1 (1.20) | 1.5 / 1.6 / 1.5 (1.53) | 1.5 / 1.6 / 1.5 (**1.53**); 40 campaigns |
+| Runes worn at 10 | 0.2 / 0.5 / 0.2 | 0.5 / 0.6 / 0.6 | 0.5 / 0.6 / 0.5 |
+| `Kit at 10`, forge-ready | none | none (0 of 40) | 1 of 40 (archer 2.0, mage 2.0) |
+| Post / workshop / infirmary at the end | 3.2 / 1.6 / 1.4 | 2.8 / 1.4 / 1.1 | 2.6 / 1.5 / 1.2 |
+| `Workshop:` | 673 (36), 1045 (11); 1.4 (37) | 818 (27), 1114 (7); 1.4 (40) | level 2 by day 812 (29), 4 by 1034 (12); at 10: 1.5 (40) |
+| `Tier up:` | 35 of 208 (43) | 162 of 199 (41) | 162 of 199 members (41 campaigns) |
+| Threat 9 win rate | 0.327 | 0.572 | 0.566 (223 of 394) |
+| Tier-2 bought; gold on gear; materials bought | 6.8; 598; 66 | 12.1; 503; 62 | 11.0; 464; 62 |
+| `Kit at 15`; forge-ready | 2.0 / 2.0 / 2.0 (2); 1 of 2 | 2.0 / 2.0 / 1.8 (8); 1 of 8 | 2.3 / 2.3 / 2.0 (8); 3 of 8 |
+| Days; walking (home) | 807; 781 (155) | 788; 758.5 (161.6) | 708; 677.9 (159.3) |
+| Source of 100 (out of days); `At the Source at 20` | 0 (0); absent | 0 (2); 5 fought, 5 ready | **1** (0); 3 fought, 3 ready (lowest 18.0) |
+
+- W1 moves the workshop a little (end 1.4 → 1.5, level 4 in 12 campaigns from 7, at day 1034) and the kit not at all, as the prototype said; the post falls to 2.6 (report only, the user's decision). The two G1 campaigns out of days are gone with W1 (0).
+- Targets (C8): `Kit at 10` mean 1.53, short of 2.0; the workshop 1.5 at the end and 1.5 at level 10, short of 2 (Q7).

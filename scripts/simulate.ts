@@ -1394,14 +1394,14 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
  * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; once the post sells tier 2, each
  *    member's tier up (`tierUpGear`: every main hand, then armour, then shields, the cheapest higher tier of the worn
- *    family); then the post, the workshop and the infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
+ *    family); then the workshop, the post and the infirmary raised from the stock alone (stage 14 W1: the workshop first); routes opened to the contacted partners (`routeChoices`); the Builders'
  *    Lodge raised (to `lodgeCap`) from the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
  *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
  *    can, else sold with it);
- * 7b. the post, the workshop, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
+ * 7b. the workshop, the post, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
  *    where short (stage 13 trial B: the gear first);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes exchanged for empty sockets, then fused,
  *    bought and embedded (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
@@ -1443,8 +1443,9 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   // Stage 14 G1: once the post sells tier 2, every member's tier up before any other building (below it, as before).
   if (world.tradingPost >= TIER_TWO_LEVEL) tierUpGear(game, party, trade)
-  while (raiseTradingPost(game, party) === null);
+  // (Stage 14 step 05's G2 trial, if kept, raises the hall here.) Stage 14 W1: the workshop before the post.
   while (upgradeWorkshop(game, party) === null);
+  while (raiseTradingPost(game, party) === null);
   while (raiseInfirmary(game, party) === null);
   // Routes to the contacted partners, the shortest road first; each opened changes the stock and the slots left.
   for (const id of routeChoices(game, party)) {
@@ -1484,8 +1485,8 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     }
   }
   // 7b (stage 13 trial B): what the gold leaves after the gear raises the buildings, their materials bought where short.
-  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
+  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
   while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
   // What was replaced is sold before the tempering, the runes and the crafts, which the gold may pay for.
