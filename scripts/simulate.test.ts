@@ -87,6 +87,7 @@ import {
   kittedFighterRow,
   encounterLeadResistance,
   kitLines,
+  tierUpLines,
   kitNote,
   noteMarks,
   kitRole,
@@ -1674,6 +1675,34 @@ describe('the kit of forge-ready campaigns (report only)', () => {
     expect(ready.forgeReadyAt).toEqual([5, 10])
   }, 20_000)
 
+  it('notes the workshop\'s level at each mark reached, and leaves workshopAtLevel absent before any mark', () => {
+    const { record } = runCampaign(3, 1, EARLY_ONE, 0)
+    const fresh: CampaignRecord = { ...record, battlesToLevel: {}, kitAtLevel: {}, forgeReadyAt: undefined, workshopAtLevel: undefined }
+    noteMarks(fresh, party().map((m) => ({ ...m, level: 3 })), 2, 1)
+    expect(fresh.workshopAtLevel).toBeUndefined()
+    noteMarks(fresh, party().map((m) => ({ ...m, level: 5 })), 4, 2)
+    noteMarks(fresh, party(), 9, 4)
+    expect(fresh.workshopAtLevel).toEqual({ 5: 2, 10: 4 })
+  }, 20_000)
+
+  it('prints the Tier up and Workshop lines: the dash forms with no records, and the sums and means of the records that have them', () => {
+    const base = { ...runCampaign(3, 1, EARLY_ONE, 0).record }
+    const none = { ...base, tierUpAtVisit: undefined, workshopDay: undefined, workshopAtLevel: undefined }
+    expect(tierUpLines([none])).toEqual([
+      'Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: — (0 campaigns)',
+      'Workshop: level 2 by day — (0 campaigns), level 4 by day — (0 campaigns); at level 10: — (0 campaigns)',
+    ])
+    const records = [
+      { ...none, tierUpAtVisit: { tierTwo: 1, members: 3 }, workshopDay: { 2: 100, 4: 200 }, workshopAtLevel: { 10: 4 as number } },
+      { ...none, tierUpAtVisit: { tierTwo: 3, members: 4 }, workshopDay: { 2: 151 }, workshopAtLevel: { 10: 1 as number } },
+      none,
+    ]
+    expect(tierUpLines(records)).toEqual([
+      'Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: 4 of 7 members (2 campaigns)',
+      'Workshop: level 2 by day 126 (2 campaigns), level 4 by day 200 (1 campaigns); at level 10: 2.5 (2 campaigns)',
+    ])
+  }, 20_000)
+
   it('averages the kit over the forge-ready campaigns of each mark, and prints it under the Kit line with n of N', () => {
     const base = { ...runCampaign(3, 1, EARLY_ONE, 0).record }
     const records = [
@@ -2313,12 +2342,15 @@ describe('runes in a campaign', () => {
  * campaigns: `one` 220 became 224 and `company` 220 became 227 (days 295 → 263), `rl10` 360 became 357 (accepted by
  * the user); the 50-campaign check, 23 of 50 at 285 days (`ce0eb94e...4133b6`), became 20 of 50 at 257 days
  * (`55585c22...598e7e`).
+ *
+ * Stage 14 step 01 added the report-only record fields `tierUpAtVisit`, `workshopDay` and `workshopAtLevel` as records
+ * only: the four campaigns that reached level 5 gain `workshopAtLevel`; the events hash and the 50-campaign hash are unchanged.
  */
 const GUARD_RECORDS: CampaignRecord[] = [
-  { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 297, battles: 23, spawns: 69, captured: 6, lost: 0, blighted: 0.37202380952380953, healedHp: 206, campDays: 15, towersBuilt: 1, towersLost: 0, deaths: 1, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 8, tierTwoBought: 0, crafted: 7, fieldCraftDays: 4, runesFound: 18, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 69, mindRunesUncast: 0, finalLevels: [9, 9, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 23, wipes: 0, finalLevels: [[9, 9, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 276, vanguardWalkHomeDays: 54, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [8, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 8 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.5387205387205387, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 324, battles: 21, spawns: 67, captured: 3, lost: 0, blighted: 0.35119047619047616, healedHp: 204, campDays: 11, towersBuilt: 1, towersLost: 0, deaths: 3, recruits: 3, hallLevel: 3, shrineLevel: 1, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 60, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 13, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 56, mindRunesUncast: 0, finalLevels: [8, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 1 }, capstones: {  }, deathsAtLevel: [3, 8, 7], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 21, wipes: 0, finalLevels: [[8, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 306, vanguardWalkHomeDays: 74, guardBattles: 0, improvementsBuilt: [1, 0, 0], improvementLevels: [4, 1, 0, 0], lodgeLevel: 1, goldBySource: { sites: 256, market: 0, routes: 0, sales: 60 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.3873456790123457, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 320, battles: 20, spawns: 66, captured: 2, lost: 0, blighted: 0.385218253968254, healedHp: 128, campDays: 13, towersBuilt: 2, towersLost: 0, deaths: 3, recruits: 4, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 117, tierTwoBought: 0, crafted: 4, fieldCraftDays: 1, runesFound: 14, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 75, runesExchanged: 0, goldAtEnd: 93, mindRunesUncast: 0, finalLevels: [8, 8, 7, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [3, 3, 8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 20, wipes: 0, finalLevels: [[8, 8, 7, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 303, vanguardWalkHomeDays: 98, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [4, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 256, market: 0, routes: 0, sales: 117 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.20625, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 297, battles: 23, spawns: 69, captured: 6, lost: 0, blighted: 0.37202380952380953, healedHp: 206, campDays: 15, towersBuilt: 1, towersLost: 0, deaths: 1, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 8, tierTwoBought: 0, crafted: 7, fieldCraftDays: 4, runesFound: 18, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 69, mindRunesUncast: 0, finalLevels: [9, 9, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 23, wipes: 0, finalLevels: [[9, 9, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 276, vanguardWalkHomeDays: 54, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [8, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 8 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.5387205387205387, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 324, battles: 21, spawns: 67, captured: 3, lost: 0, blighted: 0.35119047619047616, healedHp: 204, campDays: 11, towersBuilt: 1, towersLost: 0, deaths: 3, recruits: 3, hallLevel: 3, shrineLevel: 1, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 60, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 13, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 56, mindRunesUncast: 0, finalLevels: [8, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 1 }, capstones: {  }, deathsAtLevel: [3, 8, 7], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 21, wipes: 0, finalLevels: [[8, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 306, vanguardWalkHomeDays: 74, guardBattles: 0, improvementsBuilt: [1, 0, 0], improvementLevels: [4, 1, 0, 0], lodgeLevel: 1, goldBySource: { sites: 256, market: 0, routes: 0, sales: 60 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.3873456790123457, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 320, battles: 20, spawns: 66, captured: 2, lost: 0, blighted: 0.385218253968254, healedHp: 128, campDays: 13, towersBuilt: 2, towersLost: 0, deaths: 3, recruits: 4, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 117, tierTwoBought: 0, crafted: 4, fieldCraftDays: 1, runesFound: 14, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 75, runesExchanged: 0, goldAtEnd: 93, mindRunesUncast: 0, finalLevels: [8, 8, 7, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [3, 3, 8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 1 }, roles: { vanguard: { battles: 20, wipes: 0, finalLevels: [[8, 8, 7, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 303, vanguardWalkHomeDays: 98, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [4, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 256, market: 0, routes: 0, sales: 117 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.20625, waitingIncomePerDay: 0 },
   { outcome: "fallen", days: 29, battles: 4, spawns: 3, captured: 0, lost: 0, blighted: 0.12589285714285714, healedHp: 1, campDays: 1, towersBuilt: 0, towersLost: 0, deaths: 0, recruits: 0, hallLevel: 1, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 0, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 0, tierTwoBought: 0, crafted: 1, fieldCraftDays: 1, runesFound: 2, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 15, mindRunesUncast: 0, finalLevels: [3, 3, 3], callings: { swordmaster: 1, heavy_knight: 1, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: {  }, kitAtLevel: {  }, roles: { vanguard: { battles: 4, wipes: 1, finalLevels: [] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 1, promotions: 0, vanguardWalkDays: 26, vanguardWalkHomeDays: 0, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [2, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 20, market: 0, routes: 0, sales: 0 }, partnersContacted: 0, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 0.8620689655172413, waitingIncomePerDay: 0 },
 ]
 const GUARD_EVENTS_SHA256 = 'f8660f959ed3915be41ff717a47e8f5bc0d49937949e547940e5be93aa6c9ca6'
@@ -2344,6 +2376,30 @@ describe('the campaign’s policy on the day loop', () => {
     const target = nextTarget(game.world, party, args.readyLevel)!
     expect(decide(run, party)).toEqual({ kind: 'order', order: { kind: 'travel', to: target.position } })
     expect(game.world.turn).toBe(1)
+  })
+
+  it('notes tierUpAtVisit once, at the first home visit that finds the post selling tier 2, and workshopDay as the workshop reaches 2 and 4 (stage 14 step 01)', () => {
+    const { run, game, party } = campaignOf((game) => {
+      game.world.tradingPost = 1
+      game.world.workshop = 1
+      game.world.stock = {}
+    })
+    game.world.turn = 40
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toBeUndefined()
+    expect(run.record.workshopDay).toBeUndefined()
+    game.world.tradingPost = TIER_TWO_LEVEL
+    game.world.workshop = 2
+    game.world.turn = 50
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toEqual({ tierTwo: expect.any(Number), members: party.members.length })
+    expect(run.record.workshopDay).toEqual({ 2: 50 })
+    const first = { ...run.record.tierUpAtVisit! }
+    game.world.workshop = 4
+    game.world.turn = 70
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toEqual(first)
+    expect(run.record.workshopDay).toEqual({ 2: 50, 4: 70 })
   })
 
   it('orders the walk home on the forge errand, from a level 4 workshop only (stage 12 step 04)', () => {

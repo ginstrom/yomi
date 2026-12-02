@@ -109,3 +109,11 @@ Add one sentence to the doc comment above `GUARD_RECORDS` saying the stage 14 fi
 - [ ] Commit `Stage 14 step 01: the record lines`. The index's row 01 shows `done` with the commit.
 
 ## Execution record
+
+- `npm test`: runlog #654, exit 0 (112 files, 3173 tests). `npm run build`: runlog #655, exit 0.
+- 50-campaign hash before (change stashed) and after: `55585c22bf419819d1c2ee2e537e5377851eb8484c6e7c358bcc0e625f598e7e`, identical. Guard events hash unchanged; `GUARD_RECORDS` gained only `workshopAtLevel: { 5: n }` in the four records that reached level 5 (0, 0, 0, 1). The other two fields stay absent in them.
+- `long` (100): see `log.md` "Step 01"; same as stage 13 apart from the two new lines. Early figures cited (hash identical).
+- The simulator raises the workshop only inside `visitFacilities` (home visits), so `workshopDay` is noted only in the `'hall'` case.
+- Deviation: code was written before its tests (not strictly red first); the tests were then added and pass. `tierUpLines(records)` is a separate exported function printed after `kitLines`, not part of `kitLines`.
+- Docs: `running.md` and `docs/reference/simulator.md` name the fields and lines.
+

@@ -552,6 +552,12 @@ export interface CampaignRecord {
   kitAtLevel: Partial<Record<LevelMark, KitNote[]>>
   /** The marks of `kitAtLevel` reached with the workshop able to forge (level `FORGE_LEVEL[3]`, 4, or more); absent while none (report only). */
   forgeReadyAt?: LevelMark[]
+  /** Stage 14, report only: at the first home visit where the post already sold tier 2 on arrival, how many of the visiting party's members had a main hand of tier 2 or more after it; absent until then. */
+  tierUpAtVisit?: { tierTwo: number; members: number }
+  /** Stage 14, report only: the day (`world.turn`) a home visit first found the workshop at level 2, and at level 4; each key absent until then. */
+  workshopDay?: { 2?: number; 4?: number }
+  /** Stage 14, report only: the workshop's level at each mark of `battlesToLevel`; absent before the first mark. */
+  workshopAtLevel?: Partial<Record<LevelMark, number>>
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */
@@ -638,6 +644,7 @@ export function noteMarks(record: CampaignRecord, members: Party, battles: numbe
     if (record.battlesToLevel[mark] !== undefined || lowestLevel(members) < mark) continue
     record.battlesToLevel[mark] = battles
     record.kitAtLevel[mark] = members.map(kitNote)
+    ;(record.workshopAtLevel ??= {})[mark] = workshop
     if (workshop >= FORGE_LEVEL[3]) (record.forgeReadyAt ??= []).push(mark)
   }
 }
@@ -2328,6 +2335,7 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
     case 'finish':
       return decision.outcome
     case 'hall': {
+      const postSoldTierTwo = world.tradingPost >= TIER_TWO_LEVEL
       const bought = { goldOnMaterials: 0 }
       record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans, bought)
       record.goldOnMaterials += bought.goldOnMaterials
@@ -2349,6 +2357,12 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
       record.goldOnMaterials += trade.goldOnMaterials
       record.runesExchanged += trade.runesExchanged
       tally(run, trade.events)
+      if (postSoldTierTwo && !record.tierUpAtVisit) {
+        record.tierUpAtVisit = { tierTwo: party.members.filter((m) => kitNote(m).tier >= 2).length, members: party.members.length }
+      }
+      for (const level of [2, 4] as const) {
+        if (world.workshop >= level && (record.workshopDay ?? {})[level] === undefined) (record.workshopDay ??= {})[level] = world.turn
+      }
       return null
     }
     case 'fight': {
@@ -3121,6 +3135,24 @@ function kitSummary(records: readonly CampaignRecord[], level: LevelMark): KitSu
 }
 
 /**
+ * The summary's two stage 14 lines (report only): the main hands at the first visit after the post sells tier 2, and
+ * the days the workshop reached 2 and 4 with its level when the lowest hero reached 10. A part with no campaigns reads `—`.
+ */
+export function tierUpLines(records: readonly CampaignRecord[]): string[] {
+  const visits = records.flatMap((r) => (r.tierUpAtVisit ? [r.tierUpAtVisit] : []))
+  const days = (level: 2 | 4) => records.flatMap((r) => (r.workshopDay?.[level] === undefined ? [] : [r.workshopDay[level]]))
+  const at10 = records.flatMap((r) => (r.workshopAtLevel?.[10] === undefined ? [] : [r.workshopAtLevel[10]]))
+  const part = (values: readonly number[], digits: number) => (values.length > 0 ? mean(values).toFixed(digits) : '—')
+  const sum = (values: readonly number[]) => values.reduce((total, v) => total + v, 0)
+  const tierTwo = sum(visits.map((v) => v.tierTwo))
+  const members = sum(visits.map((v) => v.members))
+  return [
+    `Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: ${visits.length > 0 ? `${tierTwo} of ${members} members` : '—'} (${visits.length} campaigns)`,
+    `Workshop: level 2 by day ${part(days(2), 0)} (${days(2).length} campaigns), level 4 by day ${part(days(4), 0)} (${days(4).length} campaigns); at level 10: ${part(at10, 1)} (${at10.length} campaigns)`,
+  ]
+}
+
+/**
  * The summary's kit lines, two a mark some campaign reached: each role's mean
  * main-hand tier and runes worn then, against `expectedKit`'s tier and runes;
  * then the same over the forge-ready campaigns only, n of the N reaching it.
@@ -3279,6 +3311,7 @@ function main(): void {
     `Battles to level ${summary.toLevel.map(({ level, campaigns, avgBattles }) => `${level}: ${campaigns > 0 ? avgBattles.toFixed(1) : '—'} (${campaigns} campaigns)`).join('; ')}`,
   )
   for (const line of kitLines(summary)) console.log(line)
+  for (const line of tierUpLines(records)) console.log(line)
   console.log(
     `Company (${args.parties} ${args.parties === 1 ? 'party' : 'parties'} allowed, the hall raised to ${hallCap(args.parties)} at most): ${summary.avgWipes.toFixed(1)} parties wiped, ${summary.avgPromotions.toFixed(1)} promotions, ${summary.avgVanguardWalkHomeDays.toFixed(1)} days the vanguard walked home and ${summary.avgGuardBattles.toFixed(1)} guard battles a campaign; the hall at level 4 or more at the end in ${summary.hallFour} campaigns, 5 in ${summary.hallFive}`,
   )

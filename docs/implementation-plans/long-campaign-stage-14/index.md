@@ -200,7 +200,7 @@ Steps 03 to 06 end by handing their tables to the orchestrator, which may stop t
 
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Expected | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [The baseline and the record lines](01-baseline-and-record.md) | C1 (S14-R6, A5); guard records only, hash identical; `long` baseline with the two lines | — | sonnet / opus | 1.5 to 2 h | pending |
+| 01 | [The baseline and the record lines](01-baseline-and-record.md) | C1 (S14-R6, A5); guard records only, hash identical; `long` baseline with the two lines | — | sonnet / opus | 1.5 to 2 h | done (commit below) |
 | 02 | [The small fixes](02-small-fixes.md) | eight directions, the rune line, the shrine's name, no zeros (S14-R7 to R10, A6 to A9); smoke and browser tests; hash identical | 01 | sonnet / opus | 2 to 3 h | pending |
 | 03 | [The tier-up pass and the workshop first](03-tier-up-and-workshop-first.md) | C2 (G1, S14-A1), then C3 (W1, S14-A2), each measured on `long` with the hash | 02 | opus / opus | 3 to 4 h | pending |
 | 04 | [Bought goods for the workshop](04-bought-goods.md) | C4 (W2, S14-A4); `long` | 03 | sonnet / opus | 1 to 1.5 h | pending |
