@@ -605,7 +605,7 @@ describe('the world map', () => {
       await game.newGame()
       await game.page.evaluate(() => {
         const save = JSON.parse(localStorage.getItem('yomi.save.1')!)
-        // Aldric's 35 hit points (Toughness's 8 and a point of endurance), 31 short: a day, then thirty.
+        // Aldric's 35 hit points (Toughness's 8 and a point of endurance), 31 short: a day heals a tenth, 4, then thirty days finish the other 27.
         save.game.parties[0].members[0].hp = 4
         save.game.parties[0].members[2].mana = 0
         save.game.world.sighted = save.game.world.locations.filter((l: { kind: string }) => l.kind === 'monsters').map((l: { id: string }) => l.id)
@@ -615,13 +615,13 @@ describe('the world map', () => {
       const hurt = await game.settled('World', (w) => w.buttons.campUntilHealed.enabled)
       await game.click(hurt.buttons.nextDay)
       const next = await game.waitFor('World', (w) => w.world.turn === hurt.world.turn + 1)
-      expect(next.message).toContain('Rest heals 1 hp.')
+      expect(next.message).toContain('Rest heals 4 hp.')
       const savedMember = () => game.page.evaluate(() => JSON.parse(localStorage.getItem('yomi.save.1')!).game.parties[0].members[0].hp)
-      expect(await savedMember()).toBe(5)
+      expect(await savedMember()).toBe(8)
 
       await game.click(next.buttons.untilSomething)
       const healed = await game.waitFor('World', (w) => w.world.turn === next.world.turn + 30)
-      expect(healed.message).toBe('30 days passed quietly. Rest heals 30 hp.')
+      expect(healed.message).toBe('30 days passed quietly. Rest heals 27 hp.')
       expect(order(healed)).toBe('Idle')
       expect(healed.buttons.campUntilHealed.enabled).toBe(false)
       expect(await savedMember()).toBe(35)
@@ -669,8 +669,9 @@ describe('the world map', () => {
       // A camp order planted in the save, with a wounded member, and loaded.
       await game.page.evaluate(() => {
         const save = JSON.parse(localStorage.getItem('yomi.save.1')!)
-        // Short of what a day's rest and the mage's heals restore together (Aldric has 35).
-        save.game.parties[0].members[0].hp = 4
+        // Exactly what a day's rest (4, a tenth of Aldric's 35) and four of the mage's 6-point heals restore together:
+        // the caster skips a heal that would overheal, so a wound that left 3 over would take a second day.
+        save.game.parties[0].members[0].hp = 7
         save.game.parties[0].order = { kind: 'camp' }
         localStorage.setItem('yomi.save.1', JSON.stringify(save))
       })

@@ -1,8 +1,8 @@
 import type { FamilyId, Tier } from '../inventory/catalog.ts'
 import { GRADES, type Grade } from '../inventory/grades.ts'
 import { BASE_ITEMS, baseItem, craftedItem, itemById, unruned, type EquipmentSlot, type Item } from '../inventory/inventory.ts'
-import { addToPouch, parseRuneKey, pouchCount, runeName, takeFromPouch, type Rank, type RuneId, type RuneKey } from '../inventory/runes.ts'
-import { atEncampment, canAfford, describeCost, spend } from './buildings.ts'
+import { addToPouch, parseRuneKey, pouchCount, runeKey, runeName, takeFromPouch, type Rank, type RuneId, type RuneKey } from '../inventory/runes.ts'
+import { MATERIAL_PRICE, POST_MATERIALS, atEncampment, canAfford, describeCost, spend } from './buildings.ts'
 import { forgedValue } from './crafting.ts'
 import type { Expedition } from './expedition.ts'
 import { partyById, type GameState } from './gameState.ts'
@@ -15,16 +15,17 @@ import { encampmentName, type WorldState } from './worldMap.ts'
  * The trading post at the encampment (docs/designs/expeditions-and-encampment.md
  * §4.2): it sells plain items, up to the grade its level allows, into the
  * baggage, and buys whatever the party carries but does not wear, and the
- * stock's materials at a poor rate. From level 4 it is a market, and brings
+ * stock's materials at a poor rate, and sells the home materials (`POST_MATERIALS`) back at `MATERIAL_PRICE` gold a unit from level 1. From level 4 it is a market, and brings
  * gold every yield day (`MARKET_INCOME`, territory.ts). It also sells runes into the pouch (rank 1
- * from level 2, rank 2 from level 4, six kinds) and buys any from it. From level 5 (the Market Hall) it
+ * from level 2, rank 2 from level 4, six kinds) and buys any from it. It
+ * exchanges two runes of a rank for one shop rune of it (`exchangeRunes`). From level 5 (the Market Hall) it
  * also sells each contacted, not silent partner's good at `GOOD_PRICE` gold a unit
  * into the stock. It never sells a runed item, nor anything of tier 3 and up, which the
  * workshop forges (long-campaign stage 10). Built from the
  * start; each action returns why it was refused, or null when done.
  */
 
-/** What raising the post to each level costs, from level 1 (built). Levels 1 to 3 sell tier 1 at grades up to the level; level 4 adds tier 2 at every grade, and levels 5 and 6 sell as 4 does. Runes: rank 1 from level 2, rank 2 from level 4. Level 5 and up also sell partners' goods (`goodsForSale`). Levels 4 to 6 also bring gold (`MARKET_INCOME`, territory.ts). */
+/** What raising the post to each level costs, from level 1 (built). Levels 1 to 3 sell tier 1 at grades up to the level; level 3 adds tier 2 at every grade (`TIER_TWO_LEVEL`; 4 before stage 13), and levels 4 to 6 sell the gear 3 does. Runes: rank 1 from level 2, rank 2 from level 4. Level 5 and up also sell partners' goods (`goodsForSale`). Levels 4 to 6 also bring gold (`MARKET_INCOME`, territory.ts). */
 export const TRADING_POST_COSTS: readonly Stock[] = [
   {},
   { gold: 40, stone: 15 },
@@ -41,7 +42,7 @@ export function tradingPostName(level: number): string {
 }
 
 /** The level from which the post sells tier 2. */
-export const TIER_TWO_LEVEL = 4
+export const TIER_TWO_LEVEL = 3
 
 /** What a plain item of each family costs at tier 1 and grade 1. */
 export const PRICES: Readonly<Record<FamilyId, number>> = {
@@ -328,5 +329,59 @@ export function buyGood(game: GameState, party: Expedition, material: Material, 
   const { stock } = game.world
   spend(stock, { gold: GOOD_PRICE * amount })
   stock[material] = (stock[material] ?? 0) + amount
+  return null
+}
+
+/** Why `amount` of a home material cannot be bought now, or null when it can. */
+export function buyMaterialRefusal(game: GameState, party: Expedition, material: Material, amount: number): string | null {
+  const { world } = game
+  if (!atEncampment(world, party)) return notHere(world)
+  if (!POST_MATERIALS.includes(material)) return `The trading post does not sell ${materialName(material)}.`
+  if (!Number.isInteger(amount) || amount < 1) return 'Buy a whole number of at least 1.'
+  const price = MATERIAL_PRICE * amount
+  if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
+  return null
+}
+
+/** Buys `amount` of a home material into the stock for `MATERIAL_PRICE` gold a unit. No time passes. */
+export function buyMaterial(game: GameState, party: Expedition, material: Material, amount: number): string | null {
+  const refusal = buyMaterialRefusal(game, party, material, amount)
+  if (refusal) return refusal
+  const { stock } = game.world
+  spend(stock, { gold: MATERIAL_PRICE * amount })
+  stock[material] = (stock[material] ?? 0) + amount
+  return null
+}
+
+/** Gold an exchange costs for each rank of the runes given. */
+export const EXCHANGE_GOLD_PER_RANK = 5
+
+/** Why two held runes of a rank cannot be exchanged for one rune `take` of it now, or null when they can. */
+export function exchangeRuneRefusal(game: GameState, party: Expedition, give: readonly [RuneKey, RuneKey], take: RuneId): string | null {
+  const { world } = game
+  if (!atEncampment(world, party)) return notHere(world)
+  const [a, b] = [parseRuneKey(give[0]), parseRuneKey(give[1])]
+  if (a && b && a.rank !== b.rank) return 'Exchange two runes of the same rank.'
+  for (const key of give) {
+    const held = pouchCount(game.runes, key)
+    const needed = give.filter((k) => k === key).length
+    if (!parseRuneKey(key) || held < 1) return `The pouch holds no ${parseRuneKey(key) ? runeName(key) : key}.`
+    if (held < needed) return `The pouch holds only one ${runeName(key)}.`
+  }
+  if (!SHOP_RUNES.includes(take)) return 'The trading post trades for Ember, Rime, Storm, Stone, Wind or Life.'
+  // The loop above refused any key that does not parse, so `a` is a rune here.
+  const price = EXCHANGE_GOLD_PER_RANK * a!.rank
+  if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
+  return null
+}
+
+/** Exchanges two held runes of a rank for one `take` of that rank, for `EXCHANGE_GOLD_PER_RANK` gold a rank. */
+export function exchangeRunes(game: GameState, party: Expedition, give: readonly [RuneKey, RuneKey], take: RuneId): string | null {
+  const refusal = exchangeRuneRefusal(game, party, give, take)
+  if (refusal) return refusal
+  const { rank } = parseRuneKey(give[0])!
+  for (const key of give) takeFromPouch(game.runes, key)
+  addToPouch(game.runes, runeKey(take, rank))
+  spend(game.world.stock, { gold: EXCHANGE_GOLD_PER_RANK * rank })
   return null
 }

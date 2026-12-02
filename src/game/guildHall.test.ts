@@ -189,6 +189,17 @@ describe('the parties at home', () => {
     expect(homeParty(game, 'party_1')).toBeNull()
     expect(homeParties(game)).toEqual([])
   })
+
+  it('names the materials the trading post sells when the stock is short of them', () => {
+    const game = atHome()
+    game.world.guildHall = 4
+    game.world.stock = { gold: 200, silver: 30 }
+    expect(upgradeGuildHall(game, game.parties[0])).toBe('The next level costs 200 gold, 30 silver, 20 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.')
+    game.world.stock = { gold: 200 }
+    expect(upgradeGuildHall(game, game.parties[0])).toBe('The next level costs 200 gold, 30 silver, 20 stone, more than the stock holds. The trading post sells silver and stone at 3 gold a unit.')
+    game.world.stock = { gold: 199, silver: 30, stone: 20 }
+    expect(upgradeGuildHall(game, game.parties[0])).toBe('The next level costs 200 gold, 30 silver, 20 stone, more than the stock holds.')
+  })
 })
 
 describe('the recruit pool', () => {

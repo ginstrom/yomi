@@ -401,11 +401,12 @@ export const GOBLIN_SHAMAN_STATS: CombatantStats = {
  * its claws, through some of any armour, and breathes the blight out as
  * Death Cloud and Bane. Fought only at the top threat, so its level 1 block
  * is a sketch for `foeAtLevel` to raise. Its hit points are the near-home
- * Source's lever: 63 (skill trees step 25), 66 from stage 12 step 06.
+ * Source's lever: 63 (skill trees step 25), 66 from stage 12 step 06, 64 from
+ * stage 13 step 07.
  */
 export const BLIGHT_HORROR_STATS: CombatantStats = {
   name: 'Blight Horror',
-  maxHp: 66,
+  maxHp: 64,
   ac: 15,
   toHit: 70,
   critChance: 5,

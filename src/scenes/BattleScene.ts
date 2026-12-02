@@ -2456,10 +2456,7 @@ export class BattleScene extends Phaser.Scene {
     this.autoButton.setVisible(false)
     // The win and what it won are the world's from here on, however the scene is left.
     const found = playerWon && this.location ? takeLoot(this.expedition, this.location) : []
-    // Runes roll from the battle's own seed, so a reloaded battle finds the same; a debug fight has no location and none.
-    const seed = battleSeed(this.engine.getLog())
-    const foundRunes = playerWon && this.location && seed !== null ? takeRunes(this.gameState, this.location.threat, this.location.encounter, seed) : []
-    // Trophies are the foes' kinds', granted with no draw, after the runes.
+    // Trophies are the foes' kinds', granted with no draw.
     const trophies = playerWon && this.location ? takeTrophies(this.gameState, this.kinds) : {}
     if (playerWon && this.location) clearLocation(this.gameState, this.location.id)
     const foes = this.location ? theNameCapital(this.location.name) : 'Your foes'
@@ -2476,6 +2473,10 @@ export class BattleScene extends Phaser.Scene {
     const cost = playerWon ? costLines(battleCost(this.engine.getLog(), state.units, this.names)) : []
     // The fallen are dead: out of the party, their gear in the baggage.
     const reward = playerWon ? rewardVictory(this.expedition.members, this.xpReward, this.expedition.baggage) : null
+    // Runes roll from the battle's own seed, so a reloaded battle finds the same; a debug fight has no location and none.
+    // They roll once the fallen are buried, so a caster who fell no longer counts for a Mind rune (stage 13).
+    const seed = battleSeed(this.engine.getLog())
+    const foundRunes = playerWon && this.location && seed !== null ? takeRunes(this.gameState, this.location.threat, this.location.encounter, seed) : []
     // The cost follows the first line, the experience won.
     const xpLines = reward ? describeRewards(reward) : []
     xpLines.splice(1, 0, ...cost)

@@ -4,20 +4,25 @@ import type { Expedition } from '../game/expedition.ts'
 import { selectedParty, type GameState } from '../game/gameState.ts'
 import { homeParty } from '../game/guildHall.ts'
 import { actingFor } from './encampmentView.ts'
+import { facilities } from '../game/encampment.ts'
+import { hearRumour, rumourRefusal } from '../game/rumours.ts'
 import { placeKey, type ItemPlace } from '../game/itemPlace.ts'
 import { materialName, type Material } from '../game/territory.ts'
 import {
-  GOODS_LEVEL,
-  GOOD_PRICE,
   MATERIALS_PER_GOLD,
   RUNE_RANK_LEVELS,
+  SHOP_RUNES,
   buy,
   buyGood,
   buyGoodRefusal,
+  buyMaterial,
+  buyMaterialRefusal,
   buyPrice,
   buyRefusal,
   buyRune,
   buyRuneRefusal,
+  exchangeRuneRefusal,
+  exchangeRunes,
   runePrice,
   runeSalePrice,
   runeWares,
@@ -30,7 +35,7 @@ import {
 } from '../game/tradingPost.ts'
 import { FAMILIES, type FamilyId } from '../inventory/catalog.ts'
 import type { EquipmentSlot, Item } from '../inventory/inventory.ts'
-import { parseRuneKey, pouchCount, pouchKeys, runeName, type RuneKey } from '../inventory/runes.ts'
+import { parseRuneKey, pouchCount, pouchKeys, runeKey, runeName, type RuneId, type RuneKey } from '../inventory/runes.ts'
 import type { ButtonProbe, TradingPostProbe } from '../testHook.ts'
 import { playCue } from './soundPlayer.ts'
 import { buttonCue, refusalCue, type CueId } from './sounds.ts'
@@ -40,7 +45,8 @@ import { ITEM_ICON_KEYS, RUNE_ICON_KEYS, SOCKET_PIP_KEYS, iconTint } from './ite
 import type { Rect } from './mapScroll.ts'
 import { addPanelButton, fitText } from './panelButton.ts'
 import { runeEffectLines, runeSocketLine } from './runecraftView.ts'
-import { GOOD_AMOUNTS, NO_GOODS, buyLabel, goodRows } from './goodsView.ts'
+import { GOOD_AMOUNTS, buyLabel, goodRows, shortFor, type GoodRow, type Shortfall } from './goodsView.ts'
+import { PICK_COLUMNS, exchangeLine, exchangePartners, exchangedLine, pickLabel } from './runeExchange.ts'
 import { createPips } from './socketPips.ts'
 import { overlayScale } from './overlayScale.ts'
 import { ROUTE_ROWS, minimapBoard, minimapPoints, routeNotes, routeOffer, routeRows, routeState, type RouteRow } from './routesTab.ts'
@@ -69,16 +75,16 @@ const SLOT_BUTTONS: ReadonlyArray<readonly [EquipmentSlot, string]> = [
 ]
 
 interface Filter {
-  /** A slot's gear, 'runes', the runes the post sells, or 'goods', the partners' goods of the Market Hall. */
+  /** A slot's gear, 'runes', the runes the post sells, or 'goods': the post's materials, the partners' goods of the Market Hall and the rumour. */
   slot: EquipmentSlot | 'runes' | 'goods'
   family: FamilyId | null
 }
 const OPENING_FILTER: Filter = { slot: 'mainHand', family: null }
 
-/** A line of the list: an item or a rune for sale or to sell, or a material to sell. */
+/** A line of the list: an item or a rune for sale or to sell, a material to sell, a good (the post's material or a partner's) to buy, or the rumour. */
 interface Row {
   id: string
-  kind: 'item' | 'material' | 'rune' | 'good'
+  kind: 'item' | 'material' | 'rune' | 'good' | 'rumour'
   label: string
   /** Under the name: the item's stats, and whose it is when selling. */
   detail: string
@@ -89,6 +95,8 @@ interface Row {
   material?: Material
   amount?: number
   rune?: RuneKey
+  /** A Goods line's row: whether the post or a partner sells it. */
+  good?: GoodRow
   /** The AP of the hero who holds it, which tells its attacks a turn. */
   ap: number
 }
@@ -106,6 +114,9 @@ const SELL_LIST_TOP = 122
 const BUY_LIST_TOP = 194
 const SELL_ROWS_PER_PAGE = 11
 const BUY_ROWS_PER_PAGE = 8
+/** The Goods filter has no families under the slots, so its list starts higher and holds the post's eight materials and the rumour on a page. */
+const GOODS_LIST_TOP = 160
+const GOODS_ROWS_PER_PAGE = 10
 const ROW_H = 24
 const DETAILS_X = 466
 const DETAILS_W = FRAME_W - DETAILS_X - 24
@@ -113,8 +124,12 @@ const DETAILS_W = FRAME_W - DETAILS_X - 24
 const CONFIRM_Y = 432
 const CONFIRM_ALL_Y = CONFIRM_Y - 40
 const REFUSAL_Y = 380
-/** The Goods filter's two buttons are stacked; its refusal sits above both, its bottom edge here. */
-const GOODS_REFUSAL_BOTTOM = CONFIRM_ALL_Y - 20
+/** The Goods filter's buttons are stacked (Buy what is short, when shown, above Buy 1 and Buy 5); its refusal sits above them all, its bottom edge 20 above the top one's centre. */
+const SHORT_Y = CONFIRM_ALL_Y - 40
+const GOODS_REFUSAL_GAP = 20
+/** The exchange's pickers: `PICK_COLUMNS` buttons a row. */
+const PICK_H = 22
+const PICK_ROW_H = 26
 const MESSAGE_Y = 462
 /** The minimap stack's lowest point: above a message line of up to two lines centred on `MESSAGE_Y`. */
 const STACK_BOTTOM = MESSAGE_Y - 20
@@ -126,6 +141,9 @@ const FAMILY_Y = 156
 const FAMILY_ROW_H = 22
 const FAMILIES_PER_ROW = 8
 const FILTER_W = FRAME_W - 2 * LIST_X
+
+/** The buttons that confirm a purchase, a sale or an exchange: each sounds its own outcome. */
+const CONFIRMS: ReadonlyArray<keyof TradingPostProbe['buttons']> = ['confirm', 'confirmAll', 'buyShort', 'exchangeConfirm']
 
 const FONT = 'monospace'
 const GOLD = '#e8c766'
@@ -183,6 +201,10 @@ export class TradingPostScene extends Phaser.Scene {
   private refusalBox: { top: number; bottom: number } | null = null
   /** The bottom of the stack under the minimap, in the frame's units, or null with none drawn. */
   private routeStackBottom: number | null = null
+  /** The Sell tab's exchange of the rune selected: the second rune and the kind picked so far; null while its details show. */
+  private exchange: { give: RuneKey; other: RuneKey | null; take: RuneId | null } | null = null
+  /** The exchange as drawn, for the probe. */
+  private exchangeShown: { partners: Array<{ key: RuneKey; at: Point }>; kinds: Array<{ kind: RuneId; at: Point }>; line: string | null; refusal: string | null } | null = null
 
   constructor() {
     super('TradingPost')
@@ -201,6 +223,7 @@ export class TradingPostScene extends Phaser.Scene {
     this.page = 0
     this.filter = { ...OPENING_FILTER }
     this.selected = null
+    this.exchange = null
     this.routeChosen = null
     this.message = ''
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
@@ -247,6 +270,10 @@ export class TradingPostScene extends Phaser.Scene {
         routesTab: control('routesTab'),
         confirm: control('confirm'),
         confirmAll: control('confirmAll'),
+        buyShort: control('buyShort'),
+        exchange: control('exchange'),
+        exchangeConfirm: control('exchangeConfirm'),
+        exchangeBack: control('exchangeBack'),
         prev: control('prev'),
         next: control('next'),
         close: control('close'),
@@ -258,6 +285,16 @@ export class TradingPostScene extends Phaser.Scene {
         open: open ? { ...onScreen(open), visible: true, enabled: openEnabled, width: OPEN_W * this.frame.scale } : null,
         selected,
       })),
+      exchange:
+        this.exchange && this.exchangeShown
+          ? {
+              give: this.exchange.give,
+              partners: this.exchangeShown.partners.map(({ key, at }) => ({ ...onScreen(at), visible: true, enabled: true, key, marked: key === this.exchange!.other })),
+              kinds: this.exchangeShown.kinds.map(({ kind, at }) => ({ ...onScreen(at), visible: true, enabled: true, kind, marked: kind === this.exchange!.take })),
+              line: this.exchangeShown.line,
+              refusal: this.exchangeShown.refusal,
+            }
+          : null,
       refusalBox: this.refusalBox ? { top: y + this.refusalBox.top * scale, bottom: y + this.refusalBox.bottom * scale } : null,
       routeRefusal: this.routeRefusal,
       routeNotes: [...this.routeNotes],
@@ -269,11 +306,13 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   private get listTop(): number {
+    if (this.tab === 'buy' && this.filter.slot === 'goods') return GOODS_LIST_TOP
     return this.tab === 'buy' ? BUY_LIST_TOP : SELL_LIST_TOP
   }
 
   private get rowsPerPage(): number {
     if (this.tab === 'routes') return ROUTE_ROWS
+    if (this.tab === 'buy' && this.filter.slot === 'goods') return GOODS_ROWS_PER_PAGE
     return this.tab === 'buy' ? BUY_ROWS_PER_PAGE : SELL_ROWS_PER_PAGE
   }
 
@@ -292,7 +331,7 @@ export class TradingPostScene extends Phaser.Scene {
     if (this.tab === 'routes') return []
     if (this.tab === 'buy') {
       if (slot === 'goods') {
-        return goodRows(game.world).map((good) => ({ id: good.id, kind: 'good', label: good.label, detail: '', price: GOOD_PRICE, material: good.material, ap: TYPICAL_AP }))
+        return goodRows(game.world).map((good) => ({ id: good.id, kind: good.kind === 'rumour' ? 'rumour' : 'good', label: good.label, detail: '', price: good.price, material: good.material, good, ap: TYPICAL_AP }))
       }
       if (slot === 'runes') {
         return runeWares(game.world).map((key) => ({ id: `rune:${key}`, kind: 'rune', label: runeName(key), detail: '', price: runePrice(key), rune: key, ap: TYPICAL_AP }))
@@ -340,7 +379,14 @@ export class TradingPostScene extends Phaser.Scene {
 
   /** The details of the line clicked: the item's stats and what it costs or fetches. */
   private details(row: Row): string[] {
-    if (row.kind === 'good') return [`The stock holds ${this.gameState.world.stock[row.material!] ?? 0} ${materialName(row.material!)}.`, 'Bought into the stock, to forge with.']
+    if (row.kind === 'rumour') return ['Travellers tell where the nearest nest you have not found lies.', 'It is marked on the map at once.']
+    if (row.kind === 'good') {
+      const held = `The stock holds ${this.gameState.world.stock[row.material!] ?? 0} ${materialName(row.material!)}.`
+      if (row.good!.kind === 'good') return [held, 'Bought into the stock, to forge with.']
+      const short = this.shortOf(row)
+      const raise = short && (short.facility.level === 0 ? `Building the ${short.facility.name}` : `Raising the ${short.facility.name} to level ${short.facility.level + 1}`)
+      return [held, 'Bought into the stock, to build and forge with.', ...(short ? [`${raise} is short ${short.amount} ${materialName(row.material!)}.`] : [])]
+    }
     if (row.kind === 'material') {
       const lots = Math.floor(row.amount! / MATERIALS_PER_GOLD)
       return [`The stock holds ${row.label}.`, `The post pays 1 gold for every ${MATERIALS_PER_GOLD}: ${lots} gold for all of it.`]
@@ -348,6 +394,12 @@ export class TradingPostScene extends Phaser.Scene {
     const price = this.tab === 'buy' ? `Costs ${row.price} gold.` : `Fetches ${row.price} gold${row.kind === 'rune' ? ' each' : ''}.`
     if (row.kind === 'rune') return [...runeEffectLines(row.rune!), runeSocketLine(), price]
     return [...statLines(row.item!, row.ap), price]
+  }
+
+  /** What "Buy what is short" would buy for a post's material: the first facility's shortfall of it; null for a partner's good, or when none is short. */
+  private shortOf(row: Row): Shortfall | null {
+    if (row.good?.kind !== 'material') return null
+    return shortFor(facilities(this.gameState, this.expedition), this.gameState.world.stock, row.material!)
   }
 
   // ---- build -----------------------------------------------------------------
@@ -362,6 +414,9 @@ export class TradingPostScene extends Phaser.Scene {
     this.routeNotes = []
     this.refusalBox = null
     this.routeStackBottom = null
+    this.exchangeShown = null
+    // An exchange whose rune has gone from the pouch is over.
+    if (this.exchange && pouchCount(this.gameState.runes, this.exchange.give) === 0) this.exchange = null
     this.rowAt = new Map()
     this.slotAt = new Map()
     this.runesAt = null
@@ -392,9 +447,7 @@ export class TradingPostScene extends Phaser.Scene {
           ? 'Nothing to sell: worn gear must be taken off first.'
           : this.filter.slot === 'runes'
             ? `A level ${RUNE_RANK_LEVELS[1]} trading post sells runes.`
-            : this.filter.slot === 'goods'
-              ? NO_GOODS
-              : 'The post sells nothing of this kind yet.'
+            : 'The post sells nothing of this kind yet.'
       this.frame.add(this.add.text(LIST_X + 8, this.listTop, none, { fontFamily: FONT, fontSize: '13px', color: DIM }))
     }
     if (pages > 1) {
@@ -408,10 +461,9 @@ export class TradingPostScene extends Phaser.Scene {
     this.button('close', { x: CENTRE_X, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
   }
 
-  /** The Buy tab's filter: a button for each slot, and under them "All" and the slot's families. */
+  /** The Buy tab's filter: a button for each slot, Runes and Goods, and under the slots "All" and the slot's families. */
   private drawFilter(): void {
-    const goods = this.gameState.world.tradingPost >= GOODS_LEVEL
-    const slotW = FILTER_W / (SLOT_BUTTONS.length + (goods ? 2 : 1))
+    const slotW = FILTER_W / (SLOT_BUTTONS.length + 2)
     SLOT_BUTTONS.forEach(([slot, label], i) => {
       const at = { x: LIST_X + slotW * (i + 0.5), y: SLOT_Y, width: slotW - 6, height: 24 }
       this.slotAt.set(slot, at)
@@ -420,11 +472,9 @@ export class TradingPostScene extends Phaser.Scene {
     const runesAt = { x: LIST_X + slotW * (SLOT_BUTTONS.length + 0.5), y: SLOT_Y, width: slotW - 6, height: 24 }
     this.runesAt = runesAt
     this.filterButton(runesAt, 'Runes', () => this.setFilter({ slot: 'runes', family: null }), this.filter.slot === 'runes', 'ui.tab')
-    if (goods) {
-      const goodsAt = { x: LIST_X + slotW * (SLOT_BUTTONS.length + 1.5), y: SLOT_Y, width: slotW - 6, height: 24 }
-      this.goodsAt = goodsAt
-      this.filterButton(goodsAt, 'Goods', () => this.setFilter({ slot: 'goods', family: null }), this.filter.slot === 'goods', 'ui.tab')
-    }
+    const goodsAt = { x: LIST_X + slotW * (SLOT_BUTTONS.length + 1.5), y: SLOT_Y, width: slotW - 6, height: 24 }
+    this.goodsAt = goodsAt
+    this.filterButton(goodsAt, 'Goods', () => this.setFilter({ slot: 'goods', family: null }), this.filter.slot === 'goods', 'ui.tab')
     if (this.filter.slot === 'runes' || this.filter.slot === 'goods') return
     const familyW = FILTER_W / FAMILIES_PER_ROW
     const families: Array<[FamilyId | null, string]> = [[null, 'All'], ...FAMILIES.filter((f) => f.slot === this.filter.slot).map((f): [FamilyId, string] => [f.id, f.name])]
@@ -463,8 +513,8 @@ export class TradingPostScene extends Phaser.Scene {
       this.frame.add([icon, ...createPips(this, row.item, LIST_X + 12, centre.y, 1)])
     }
     if (row.rune) this.frame.add(this.add.image(LIST_X + 12, centre.y, RUNE_ICON_KEYS[parseRuneKey(row.rune)!.id]))
-    // A good's label already says its price.
-    const price = row.kind === 'good' ? '' : this.tab === 'buy' ? `${row.price}g` : row.kind === 'material' ? `${row.price}g/${MATERIALS_PER_GOLD}` : row.kind === 'rune' ? `+${row.price}g each` : `+${row.price}g`
+    // A good's label, and the rumour's, already says its price.
+    const price = row.kind === 'good' || row.kind === 'rumour' ? '' : this.tab === 'buy' ? `${row.price}g` : row.kind === 'material' ? `${row.price}g/${MATERIALS_PER_GOLD}` : row.kind === 'rune' ? `+${row.price}g each` : `+${row.price}g`
     const priceText = this.add.text(LIST_X + LIST_W - 8, centre.y, price, { fontFamily: FONT, fontSize: '12px', color: GOLD }).setOrigin(1, 0.5)
     const label = this.add.text(LIST_X + 26, centre.y, row.label, { fontFamily: FONT, fontSize: '12px', color: marked ? GOLD : TEXT }).setOrigin(0, 0.5)
     fitText(label, LIST_W - 26 - priceText.width - 16)
@@ -476,10 +526,15 @@ export class TradingPostScene extends Phaser.Scene {
     const style = { fontFamily: FONT, fontSize: '12px', color: TEXT, wordWrap: { width: DETAILS_W } }
     if (!row) {
       const hint =
-        this.tab === 'buy' ? (this.filter.slot === 'goods' ? 'Click a good to see who sells it and its price.' : 'Click an item to see its stats and price.') : 'Click an item or a material to see what it fetches.'
+        this.tab === 'buy'
+          ? this.filter.slot === 'goods'
+            ? 'Click a material to see what the stock holds, or the rumour.'
+            : 'Click an item to see its stats and price.'
+          : 'Click an item, a material or a rune to see what it fetches.'
       this.frame.add(this.add.text(DETAILS_X, this.listTop, hint, { ...style, color: DIM }))
       return
     }
+    if (this.tab === 'sell' && row.rune && this.exchange?.give === row.rune) return this.drawExchange(this.exchange)
     // The summary may wrap to two lines, and the stats go under whatever height it has.
     const summary = this.add.text(DETAILS_X, this.listTop + 24, row.kind === 'item' ? row.detail.split(';')[0] : '', { ...style, color: DIM })
     this.frame.add([
@@ -488,19 +543,31 @@ export class TradingPostScene extends Phaser.Scene {
       this.add.text(DETAILS_X, summary.y + Math.max(summary.height, 14) + 8, this.details(row).join('\n'), { ...style, lineSpacing: 4 }),
     ])
     const at = (y: number): Rect => ({ x: DETAILS_X + DETAILS_W / 2, y, width: DETAILS_W, height: 32 })
-    if (row.kind === 'good') {
-      const [one, many] = GOOD_AMOUNTS
-      const refusals = GOOD_AMOUNTS.map((amount) => buyGoodRefusal(this.gameState, this.expedition, row.material!, amount))
+    /** The refusal above the details' top button, its bottom edge `GOODS_REFUSAL_GAP` above that button's centre; once, as the message line says it after a refused click. */
+    const refusalAbove = (refusals: Array<string | null>, topY: number) => {
       const shown = refusals.find((r) => r !== null)
-      // The message line says it too after a refused click: one copy.
-      if (shown && !refusals.includes(this.message)) {
-        const text = this.add.text(DETAILS_X, GOODS_REFUSAL_BOTTOM, shown, { ...style, color: REFUSED }).setOrigin(0, 1)
-        this.frame.add(text)
-        this.refusalBox = { top: text.y - text.height, bottom: text.y }
-      }
-      // Deliberately the reverse of the names' order: Buy 1 (`confirm`) sits on the upper row, at CONFIRM_ALL_Y, and Buy 5 (`confirmAll`) below it, at CONFIRM_Y.
-      this.button('confirmAll', at(CONFIRM_Y), buyLabel(many), () => this.onBuyGood(row, many), refusals[1] === null)
-      this.button('confirm', at(CONFIRM_ALL_Y), buyLabel(one), () => this.onBuyGood(row, one), refusals[0] === null)
+      if (!shown || refusals.includes(this.message)) return
+      const text = this.add.text(DETAILS_X, topY - GOODS_REFUSAL_GAP, shown, { ...style, color: REFUSED }).setOrigin(0, 1)
+      this.frame.add(text)
+      this.refusalBox = { top: text.y - text.height, bottom: text.y }
+    }
+    if (row.kind === 'rumour') {
+      const refusal = rumourRefusal(this.gameState, this.expedition)
+      refusalAbove([refusal], CONFIRM_Y)
+      this.button('confirm', at(CONFIRM_Y), `Buy for ${row.price} gold`, () => this.onHearRumour(), refusal === null)
+    } else if (row.kind === 'good') {
+      const [one, many] = GOOD_AMOUNTS
+      const post = row.good!.kind === 'material'
+      const refusalFor = (amount: number) =>
+        post ? buyMaterialRefusal(this.gameState, this.expedition, row.material!, amount) : buyGoodRefusal(this.gameState, this.expedition, row.material!, amount)
+      const refusals = GOOD_AMOUNTS.map(refusalFor)
+      const short = this.shortOf(row)
+      const shortRefusal = short ? refusalFor(short.amount) : null
+      refusalAbove(short ? [shortRefusal, ...refusals] : refusals, short ? SHORT_Y : CONFIRM_ALL_Y)
+      // Deliberately the reverse of the names' order: Buy 1 (`confirm`) sits on the upper row, at CONFIRM_ALL_Y, and Buy 5 (`confirmAll`) below it, at CONFIRM_Y; "Buy what is short" above both.
+      this.button('confirmAll', at(CONFIRM_Y), buyLabel(many, row.price), () => this.onBuyGood(row, many), refusals[1] === null)
+      this.button('confirm', at(CONFIRM_ALL_Y), buyLabel(one, row.price), () => this.onBuyGood(row, one), refusals[0] === null)
+      if (short) this.button('buyShort', at(SHORT_Y), `Buy ${short.amount} short for ${short.amount * row.price} gold`, () => this.onBuyGood(row, short.amount), shortRefusal === null)
     } else if (this.tab === 'buy') {
       const refusal = row.rune ? buyRuneRefusal(this.gameState, this.expedition, row.rune) : buyRefusal(this.gameState, this.expedition, row.id)
       if (refusal && refusal !== this.message) {
@@ -510,6 +577,7 @@ export class TradingPostScene extends Phaser.Scene {
       }
       this.button('confirm', at(CONFIRM_Y), `Buy for ${row.price} gold`, () => (row.rune ? this.onBuyRune(row) : this.onBuy(row)), refusal === null)
     } else if (row.kind === 'rune') {
+      this.button('exchange', at(CONFIRM_ALL_Y), 'Exchange two for one', () => this.startExchange(row.rune!))
       this.button('confirm', at(CONFIRM_Y), `Sell one for ${row.price} gold`, () => this.onSellRune(row))
     } else if (row.kind === 'item') {
       this.button('confirm', at(CONFIRM_Y), `Sell for ${row.price} gold`, () => this.onSell(row))
@@ -518,6 +586,49 @@ export class TradingPostScene extends Phaser.Scene {
       this.button('confirm', at(CONFIRM_ALL_Y), `Sell ${MATERIALS_PER_GOLD} for 1 gold`, () => this.onSellMaterial(row, MATERIALS_PER_GOLD))
       this.button('confirmAll', at(CONFIRM_Y), `Sell ${all} for ${all / MATERIALS_PER_GOLD} gold`, () => this.onSellMaterial(row, all))
     }
+  }
+
+  /**
+   * The Sell tab's exchange of a held rune, in the details' place: the held runes of its rank to give with it,
+   * the kinds the post trades for, the confirm line, its refusal, and Back and Exchange under them.
+   */
+  private drawExchange(exchange: NonNullable<TradingPostScene['exchange']>): void {
+    const { give, other, take } = exchange
+    const { rank } = parseRuneKey(give)!
+    const style = { fontFamily: FONT, fontSize: '12px', color: DIM, wordWrap: { width: DETAILS_W } }
+    const pickW = DETAILS_W / PICK_COLUMNS
+    /** Lays out a picker's buttons `PICK_COLUMNS` a row from `top`; returns where the next line may start. */
+    const picker = <T>(top: number, choices: readonly T[], label: (choice: T) => string, marked: (choice: T) => boolean, pick: (choice: T) => void, shown: (choice: T, at: Point) => void): number => {
+      choices.forEach((choice, i) => {
+        const at = { x: DETAILS_X + pickW * ((i % PICK_COLUMNS) + 0.5), y: top + PICK_H / 2 + Math.floor(i / PICK_COLUMNS) * PICK_ROW_H, width: pickW - 6, height: PICK_H }
+        shown(choice, at)
+        addPanelButton(this, this.frame, at, label(choice), () => this.time.delayedCall(0, () => pick(choice)), { marked: marked(choice), fontSize: 11 })
+      })
+      return top + Math.ceil(choices.length / PICK_COLUMNS) * PICK_ROW_H
+    }
+    const partners = exchangePartners(this.gameState.runes, give)
+    const drawn: NonNullable<TradingPostScene['exchangeShown']> = { partners: [], kinds: [], line: null, refusal: null }
+    this.frame.add(this.add.text(DETAILS_X, this.listTop, `Exchange ${runeName(give)}`, { ...style, fontSize: '14px', color: GOLD }))
+    this.frame.add(this.add.text(DETAILS_X, this.listTop + 24, partners.length ? 'Give it with:' : `The pouch holds no other rune of its rank.`, style))
+    let y = picker(this.listTop + 42, partners, pickLabel, (key) => key === other, (key) => this.pickExchange({ other: key }), (key, at) => drawn.partners.push({ key, at }))
+    this.frame.add(this.add.text(DETAILS_X, y + 6, 'Take one of:', style))
+    y = picker(y + 24, SHOP_RUNES, (kind) => pickLabel(runeKey(kind, rank)), (kind) => kind === take, (kind) => this.pickExchange({ take: kind }), (kind, at) => drawn.kinds.push({ kind, at }))
+    const ready = other !== null && take !== null
+    const refusal = ready ? exchangeRuneRefusal(this.gameState, this.expedition, [give, other], take) : null
+    drawn.line = ready ? exchangeLine(give, other, take) : null
+    const line = this.add.text(DETAILS_X, y + 8, drawn.line ?? 'Pick a rune to give with it, and one to take.', { ...style, color: ready ? TEXT : DIM })
+    this.frame.add(line)
+    drawn.refusal = refusal
+    // Told once: after a refused click the message line says it.
+    if (refusal && refusal !== this.message) {
+      const text = this.add.text(DETAILS_X, line.y + line.height + 4, refusal, { ...style, color: REFUSED })
+      this.frame.add(text)
+      this.refusalBox = { top: text.y, bottom: text.y + text.height }
+    }
+    this.exchangeShown = drawn
+    const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
+    this.button('exchangeBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.endExchange())
+    this.button('exchangeConfirm', half(DETAILS_X + (DETAILS_W * 3) / 4 + 2), 'Exchange', () => this.onExchange(), ready && refusal === null, false, ready)
   }
 
   // ---- the Routes tab ----------------------------------------------------------
@@ -651,13 +762,13 @@ export class TradingPostScene extends Phaser.Scene {
     this.render()
   }
 
-  private button(key: keyof TradingPostProbe['buttons'], at: Rect, label: string, onClick: () => void, enabled = true, marked = false): void {
+  /** `refusable` (the confirms') keeps a refused button faint but clickable, its click telling the refusal; others are greyed and take no click. */
+  private button(key: keyof TradingPostProbe['buttons'], at: Rect, label: string, onClick: () => void, enabled = true, marked = false, refusable = CONFIRMS.includes(key)): void {
     this.controls[key] = { at, enabled }
     // The tabs sound a tab; a confirm sounds its own outcome (a refused one is faint but still clickable, and sounds the refusal); the rest a click or a back.
-    const confirms = key === 'confirm' || key === 'confirmAll'
-    const cue = confirms ? null : key === 'buyTab' || key === 'sellTab' || key === 'routesTab' ? 'ui.tab' : buttonCue(label)
+    const cue = refusable ? null : key === 'buyTab' || key === 'sellTab' || key === 'routesTab' ? 'ui.tab' : buttonCue(label)
     // Next tick: the redraw a click leads to destroys the button whose handler this runs in.
-    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: enabled || confirms, dimmed: confirms && !enabled, marked, fontSize: 13, cue })
+    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: enabled || refusable, dimmed: refusable && !enabled, marked, fontSize: 13, cue })
   }
 
   private layout(): void {
@@ -674,6 +785,7 @@ export class TradingPostScene extends Phaser.Scene {
     this.page = 0
     this.filter = { ...OPENING_FILTER }
     this.selected = null
+    this.exchange = null
     this.routeChosen = null
     this.message = ''
     this.render()
@@ -688,8 +800,50 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   private select(id: string | null): void {
+    // Another Goods line: the last purchase's words were about the line before.
+    if (this.tab === 'buy' && this.filter.slot === 'goods' && id !== this.selected) this.message = ''
     this.selected = id
+    this.exchange = null
     this.render()
+  }
+
+  /** The selected rune's exchange, nothing picked yet. */
+  private startExchange(give: RuneKey): void {
+    this.exchange = { give, other: null, take: null }
+    this.message = ''
+    this.render()
+  }
+
+  private pickExchange(pick: { other: RuneKey } | { take: RuneId }): void {
+    if (!this.exchange) return
+    this.exchange = { ...this.exchange, ...pick }
+    this.render()
+  }
+
+  /** Back to the rune's details. */
+  private endExchange(): void {
+    this.exchange = null
+    this.render()
+  }
+
+  /** Exchanges the two runes picked for the kind picked; the rune given stays selected while the pouch holds more of it. */
+  private onExchange(): void {
+    if (!this.exchange) return
+    const { give, other, take } = this.exchange
+    if (!other || !take) return
+    const refusal = exchangeRunes(this.gameState, this.expedition, [give, other], take)
+    if (!refusal) {
+      this.exchange = null
+      if (pouchCount(this.gameState.runes, give) === 0) this.selected = null
+    }
+    this.act(refusal, exchangedLine(give, other, take), true)
+  }
+
+  /** Hears a rumour: the message line tells where the nest lies, and the map shows it. */
+  private onHearRumour(): void {
+    const heard = hearRumour(this.gameState, this.expedition)
+    if (typeof heard === 'string') this.act(heard, '', true)
+    else this.act(null, heard.words, true)
   }
 
   private turnPage(by: number): void {
@@ -711,9 +865,10 @@ export class TradingPostScene extends Phaser.Scene {
     this.act(buy(this.gameState, this.expedition, row.id), `Bought the ${row.label} for ${row.price} gold. It is in the baggage.`, true)
   }
 
-  /** Buys `amount` of the good into the stock; the line stays selected. */
+  /** Buys `amount` of the good into the stock, from the post or its partner; the line stays selected. */
   private onBuyGood(row: Row, amount: number): void {
-    this.act(buyGood(this.gameState, this.expedition, row.material!, amount), `Bought ${amount} ${materialName(row.material!)} for ${amount * GOOD_PRICE} gold.`, true)
+    const bought = row.good!.kind === 'material' ? buyMaterial(this.gameState, this.expedition, row.material!, amount) : buyGood(this.gameState, this.expedition, row.material!, amount)
+    this.act(bought, `Bought ${amount} ${materialName(row.material!)} for ${amount * row.price} gold.`, true)
   }
 
   private onBuyRune(row: Row): void {

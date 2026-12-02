@@ -1704,7 +1704,7 @@ export class WorldScene extends Phaser.Scene {
     )
   }
 
-  /** A day's rest where the party stands: a hit point each, and every caster's mana back. */
+  /** A day's rest where the party stands: what `rest` heals each member (a tenth of their maximum, more with the infirmary), and every caster's mana back. */
   private onCamp(): void {
     if (this.scene.isPaused() || this.walking || this.outcomeShade.visible) return
     const expedition = this.expedition()

@@ -112,7 +112,7 @@ Under each party's entry in the list is a line saying what it is doing: **Idle**
 
 Two buttons in the footer let days pass without a walk or a camp of your own:
 
-- **Next day** passes one day. Every party carries on with its order: a party that is travelling or camping carries on with it; an idle one stays where it is. Idle and garrisoned parties heal each member **1 HP per day**, up to their maximum, while away from monsters. This natural healing does not refill mana or gain infirmary bonuses; camp for those benefits.
+- **Next day** passes one day. Every party carries on with its order: a party that is travelling or camping carries on with it; an idle one stays where it is. Idle and garrisoned parties heal each member **a tenth of their maximum hit points a day** (at least 1), up to their maximum, while away from monsters. This natural healing does not refill mana or gain infirmary bonuses; camp for those benefits.
 - **Until something happens** passes days one after another until something important happens, a party arrives or finishes what it was doing, or thirty quiet days have gone by, in which case the map says so.
 - **Return home**, shown while the party is away from the encampment, sends it walking home.
 - **Garrison**, shown on a resource you hold, keeps the party there to guard it until you give it another order. No day passes. The blight never rises on a party's hex, and a party pushes it back around it (the more so the higher its heroes' levels), so a garrison holds a threatened site.
@@ -155,6 +155,8 @@ When another party stands on the selected party's hex, an **Exchange** button ap
 ### Fog of war
 
 Black hexes have never been seen. The party sees 5 hexes around it, the encampment 6, a resource you hold 2, and a watchtower 8. Land you have seen but cannot see now is drawn under a veil, showing the state it was in when you last saw it. Once you have spotted a monster lair it stays on your map. Whatever lies at the heart of the blight is as hidden as the rest, until you explore far enough to find it.
+
+At the encampment's trading post, a **rumour** (10 gold) tells of the lair nearest the encampment that you have not found: it names the lair, its threat and how many hexes away in which direction ("Travellers tell of the Grey Ruin (threat 15), 101 hexes east of Oakvale."), puts it on your map and shows the land under it as it now is. It never names the Source, and once every lair is known the travellers say so ("Travellers know of no nest you have not found.") and charge nothing. A rumour takes no time.
 
 ### Places
 
@@ -227,7 +229,7 @@ The Blight Cultist, the Blight Lich and the Source's Horror are blightborn, crea
 
 When there are no monsters on your hex, the footer offers:
 
-- **Camp**: rest for a day. Each day of camping heals every hero 1 hit point (more with an infirmary, see [The infirmary](#the-infirmary)) and refills every caster's mana.
+- **Camp**: rest for a day. Each day of camping heals every hero a tenth of their maximum hit points, rounded up and at least 1 (more with an infirmary, see [The infirmary](#the-infirmary)) and refills every caster's mana.
 - **Camp until healed**: your healers cast their heals with the mana they have, then the party camps a day and casts again, repeating until everyone is whole. Anything important that happens breaks camp.
 - **Craft**: rework a piece of gear in the field, a day's work (see [Crafting](#crafting)).
 - **Build Watchtower** or **Improve**, where the land allows (see [Building](#9-building)).
@@ -437,7 +439,7 @@ While aiming, the pointer is crossed swords over a valid target of an attacking 
 
 ![Victory](images/battle-victory.png)
 
-You win when every foe has fallen. Every surviving hero earns the full experience reward. The lair disappears from the map, the land around it is cleansed, and its loot goes into the baggage. A lair may also yield a **rune**, which goes into the party's rune pouch: the victory screen names it, as in "Found: Lesser Ember Rune". Lairs of threat 1 to 3 give a Lesser rune half the time; from threat 4 every win gives one, sometimes of the second rank. Further out the loot grows: from threat 9 a win gives one rune, and a second half the time, of the second or third rank; from threat 14 it gives two, of the second to fourth rank; and the Source gives three, of the third or fourth rank. The Salamander Pool favours Ember runes and the Spider Nest Venom; further out, the Wyvern Roost favours Venom, the Basilisk Lair Rime, the Blight Cult and the Lich Court Storm, and the dragons' lairs Ember.
+You win when every foe has fallen. Every surviving hero earns the full experience reward. The lair disappears from the map, the land around it is cleansed, and its loot goes into the baggage. A lair may also yield a **rune**, which goes into the party's rune pouch (a Mind rune only while some hero of the company, in a party or the reserves, knows a spell; a company without one finds the other nine kinds): the victory screen names it, as in "Found: Lesser Ember Rune". Lairs of threat 1 to 3 give a Lesser rune half the time; from threat 4 every win gives one, sometimes of the second rank. Further out the loot grows: from threat 9 a win gives one rune, and a second half the time, of the second or third rank; from threat 14 it gives two, of the second to fourth rank; and the Source gives three, of the third or fourth rank. The Salamander Pool favours Ember runes and the Spider Nest Venom; further out, the Wyvern Roost favours Venom, the Basilisk Lair Rime, the Blight Cult and the Lich Court Storm, and the dragons' lairs Ember.
 
 The victory screen also says what the battle cost the party in hit points, counted before any level-up healed anyone: "The battle cost 23 HP: Aiko 12, Ren 8, Mia 3.". Heroes are listed most lost first, and a hero who fell counts for the hit points they started with. A battle that cost nothing has no such line.
 
@@ -574,7 +576,7 @@ The header's percentage counts only the land you have explored.
 
 ## 9. Building
 
-The stock pays for everything you build. On a held resource the **Improve** button names the next level and its cost ("Build a Mine: 30 gold, 15 stone"), or, when the Builders' Lodge is too low, what it needs ("A Mine needs the Builders' Lodge"); in a narrow window it drops the cost, which the hovered hex's panel still tells. The stock panel's third line sums the last yield day by source (in a narrow window it is set smaller); it starts blank when you load a game.
+The stock pays for everything you build. On a held resource the **Improve** button names the next level and its cost ("Build a Mine: 30 gold, 15 stone"), or, when the Builders' Lodge is too low, what it needs ("A Mine needs the Builders' Lodge"); in a narrow window it drops the cost, which the hovered hex's panel still tells. When a facility's, the guild hall's or the Builders' Lodge's cost is more than the stock holds, and a material it is short of is one the trading post sells, the refusal adds that ("The trading post sells stone at 3 gold a unit."); see [The trading post](#the-trading-post). The stock panel's third line sums the last yield day by source (in a narrow window it is set smaller); it starts blank when you load a game.
 
 ![A Mine at Iron Vein: the hovered hex's panel gives its yield, strength and next level, and the Improve button offers the fort](images/world-improve.png)
 
@@ -586,7 +588,7 @@ The stock pays for everything you build. On a held resource the **Improve** butt
 | Fort | A held resource with a works | 50 gold, 20 iron, 10 stone; Builders' Lodge level 2 | A day | Much stronger against the blight, and lost only when its land is corrupted (level 3); yields as the works did. Razed with the site. A palisade marks it on the map. |
 | Shrine | The encampment's empty plot | 20 gold, then 40 gold + 15 silver, then 80 gold + 30 silver | Instant | Each level strengthens the encampment against the blight |
 | Guild hall | The encampment | 30 gold + 15 iron, then 60 gold + 30 iron | Instant | Party limit 3, then 4, then 5 |
-| Trading post | The encampment | 40 gold + 15 stone, then 80 gold + 15 copper, then 120 gold + 20 silver, then 160 gold + 30 silver + 20 stone, then 220 gold + 40 silver + 10 crystal | Instant | Sells plain gear, then Fine and Lesser runes, then Masterwork, then steel and second-rank runes; from level 5 (the Market Hall) partners' goods too. Levels 4 to 6 (the Market, the Market Hall, the Trading House) also bring gold every 5 days, with the land's yields: 2, 3 and 5 gold, halved while the encampment's land is tainted |
+| Trading post | The encampment | 40 gold + 15 stone, then 80 gold + 15 copper, then 120 gold + 20 silver, then 160 gold + 30 silver + 20 stone, then 220 gold + 40 silver + 10 crystal | Instant | Sells plain gear, then Fine gear and Lesser runes, then Masterwork gear and steel (the second tier), then second-rank runes; from level 5 (the Market Hall) partners' goods too. From level 1 it also sells the home materials at 3 gold a unit, tells rumours and swaps runes. Levels 4 to 6 (the Market, the Market Hall, the Trading House) also bring gold every 5 days, with the land's yields: 2, 3 and 5 gold, halved while the encampment's land is tainted |
 | Builders' Lodge | The encampment's empty plot | 30 gold + 20 timber, then 60 gold + 25 stone (then a third level, 100 gold + 20 iron + 20 stone) | Instant | Level 1 lets you raise works on held resources, level 2 forts, level 3 roads: every open trade route's road pushes back the blight |
 | Workshop | The encampment's empty plot | 25 gold + 15 iron, then 40 gold + 15 stone, then 60 gold + 10 crystal, then 100 gold + 20 mithril, then 150 gold + 20 adamant, then 200 gold + 10 starmetal | Instant | Crafts more modifiers, at higher grades; sets and fuses runes from level 1, takes them out from level 2. Levels 4 to 6 (100 gold + 20 mithril, 150 gold + 20 adamant, 200 gold + 10 starmetal) forge the finer tiers 3, 4 and 5; from level 3 it tempers forged gear |
 | Infirmary | The encampment's empty plot | 20 gold + 10 timber, then 40 gold + 15 peat, then 60 gold + 20 salt | Instant | Faster healing while you camp |
@@ -639,7 +641,7 @@ Gear comes in **families**, each a trade-off: the weapons in the table in chapte
 | Iron Gauntlets | — | 1 | 4 | spells −5% |
 | Iron Greaves | — | 1 | 4 | |
 
-**Tiers.** Each family comes in a first and a second material: iron and **steel** for metal, yew or oak and **ironwood** for wood, leather and **wolfhide** for hide, linen and **silk** for cloth. The second tier is better: a weapon does 2 more damage, a shield adds 2 to armour class, body armour 2 to armour class and 1 to resistance, and a head, hands or feet item 1 to armour class. In the trading post and the inventory a second-tier item's icon is tinted. Only a level 4 trading post sells them.
+**Tiers.** Each family comes in a first and a second material: iron and **steel** for metal, yew or oak and **ironwood** for wood, leather and **wolfhide** for hide, linen and **silk** for cloth. The second tier is better: a weapon does 2 more damage, a shield adds 2 to armour class, body armour 2 to armour class and 1 to resistance, and a head, hands or feet item 1 to armour class. In the trading post and the inventory a second-tier item's icon is tinted. Only a trading post of level 3 or more sells them.
 
 The far rings' materials make three finer tiers, which the post never sells: the workshop forges them (see below). Tier 3 is **mithril** (metal), **elderwood** (wood), **wyvern-hide** (hide) and **mithrilweave** (cloth); tier 4 is **adamant**, **wyrmwood**, **basilisk-scale** and **adamantweave**; tier 5 is **starmetal**, **heartwood**, **drake-scale** and **starweave**. Each adds more to a weapon's damage, a shield's or armour's armour class and resistance, and its icon is tinted by its material, a hue of its own for each. Mithril and starmetal also lighten the strength a family asks, and ease a caster's spell penalties. A tier 3 item has 1 socket, and tiers 4 and 5 have 2. The ores and woods come from the far sites and from partners' goods at the Market Hall; the hides come only as trophies from monsters (see [Monsters](#monsters)): wyverns leave 3 wyvern hide each, basilisks 3 basilisk scale, young dragons 6 drake scale and the elder wyrm 10.
 
@@ -665,16 +667,20 @@ With more partners than a page holds, **Prev** and **Next** turn the page:
 
 ![The Routes tab's second page, Emberwatch's long road on the small map](images/trading-post-routes-page2.png)
 
-The Market Hall's **Goods** filter lists what each contacted partner sells:
+From level 1 the **Goods** filter lists the post's materials and the rumour:
+
+![The Goods filter at a level 1 post: the eight home materials at 3 gold a unit and the rumour row, Stone selected with Buy 11 short, Buy 1 and Buy 5](images/trading-post-goods-level-1.png)
+
+The Market Hall adds each contacted partner's goods:
 
 ![The Goods filter at the Market Hall: Mithril, from Stonehollow, at 3 gold a unit, with Buy 1 and Buy 5](images/trading-post-goods.png)
 
 In the encampment, click the trading post and then **Enter the Trading Post**. Click a line to see the item's stats and price, then confirm with the button under them.
 
-- **Buy** lists every plain item at each grade the post sells: plain at level 1, Fine from level 2, Masterwork at level 3, and from level 4 the second tier (steel, ironwood, wolfhide, silk) at every grade. The buttons along the top filter the list by slot (**Weapons**, **Shields**, **Armor**, **Head**, **Hands**, **Feet**) and, under them, by family, or **All** of the slot; the tab opens on weapons. A second-tier item costs 2.5 times the first tier's price, a Fine item 3 times the plain price and a Masterwork one 8 times: a Masterwork Steel Longsword costs 12 × 2.5 × 8 = 240 gold. What you buy goes into the baggage; equip it from the character panel.
-- **Goods**, a button after Runes from the Market Hall (level 5), lists what each partner you have contacted sells, apart from a silent one: its good, at 3 gold a unit, each with **Buy 1** and **Buy 5**; the goods go into the stock, to forge with. With no partner contacted it says so.
+- **Buy** lists every plain item at each grade the post sells: plain at level 1, Fine from level 2, Masterwork at level 3 along with the second tier (steel, ironwood, wolfhide, silk) at every grade. The buttons along the top filter the list by slot (**Weapons**, **Shields**, **Armor**, **Head**, **Hands**, **Feet**) and, under them, by family, or **All** of the slot; the tab opens on weapons. A second-tier item costs 2.5 times the first tier's price, a Fine item 3 times the plain price and a Masterwork one 8 times: a Masterwork Steel Longsword costs 12 × 2.5 × 8 = 240 gold. What you buy goes into the baggage; equip it from the character panel.
+- **Goods**, a button after Runes, lists what the post sells into the stock, to build and forge with, each with **Buy 1** and **Buy 5**. From level 1 it leads with the home materials (iron, timber, peat, silver, stone, salt, copper and crystal) at 3 gold a unit, in whole amounts, and ends with the rumour row ("A rumour of a nest: 10 gold"; see [Fog of war](#fog-of-war)). From the Market Hall (level 5) the partners' goods follow the materials: what each partner you have contacted sells, apart from a silent one, at 3 gold a unit. A material that a facility's next level is short of also offers a button that buys just the shortfall of the first such facility, as in **Buy 11 short for 33 gold** (the details say which facility, as in "Raising the Trading Post to level 2 is short 11 stone."). A building, the guild hall or the Builders' Lodge refused for "more than the stock holds" says what the post sells.
 - **Runes**, the button after the slot buttons, lists the runes the post sells: Lesser Ember, Rime, Storm, Stone, Wind and Life runes from level 2, for 15 gold each, and the same six of the second rank from level 4, for 45. Clicking a rune tells what it does in a weapon, in armour and in a shield, and that it is set in a socketed item. A rune bought goes into the pouch. Venom, Acid, Mind and Dawn runes, and anything of a higher rank, come only from lairs and fusing.
-- **Sell** lists the baggage first, then what the heroes carry in their packs: each item fetches half its price, a modifier adding nothing, and an enchanted item half its worth. An item with runes in it fetches half its runes' prices on top. Worn gear is not offered, so take off anything you want to sell first. Then come the stock's materials, which sell at 1 gold for every 2, and the pouch's runes, which sell one at a time for a third of their price (5 gold for a Lesser rune). The post never sells materials, nor an item with runes in it.
+- **Sell** lists the baggage first, then what the heroes carry in their packs: each item fetches half its price, a modifier adding nothing, and an enchanted item half its worth. An item with runes in it fetches half its runes' prices on top. Worn gear is not offered, so take off anything you want to sell first. Then come the stock's materials, which sell at 1 gold for every 2, and the pouch's runes, which sell one at a time for a third of their price (5 gold for a Lesser rune). The post never sells an item with runes in it. A rune in the pouch can also be **exchanged** instead of sold (see Runes below).
 - **Routes** lists each trade partner your party has contacted (walk onto its hex), in the order you met them, four to a page (with more partners, **Prev** and **Next** turn the page and select its first line). From the Market (trading post level 4) the post keeps routes open: 1 at the Market, 2 at the Market Hall and 4 at the Trading House; below level 4 the tab says routes need the Market. A partner you can trade with shows an offer: the road's length in hexes, about how much gold it brings every 5 days and the partner's good every 10, and what opening it costs (20 gold plus 1 for every 2 hexes, and 10 timber). Under the small map, the chosen line's notes say why its security is below 100% ("Security 79%: 4 of 14 hexes tainted, 1 corrupted.", counting your watchtowers as guards but not your parties, who move) and that the good comes only while security is at least half. **Open** builds the route at once; if it cannot be opened (the party is away from the encampment, the partner is silent, the post's routes are all open, no safe road reaches the partner, or the stock is short) the button is faint and clicking it says why. A small map of the world shows the selected line's road and the nests you know of; click a line to draw its road. The road keeps clear of every nest where it can, but where it cannot, the offer ends "Raided at once." and the notes name the raiders you have sighted, or, where the blight has overrun the road, how far out (if you have explored that hex). An open route shows its security, what it brings every 5 days (counting watchtowers as guards, not parties) and, in red, that it pays nothing while raided and for how many yield days.
 
 The price of each family's plain first-tier item:
@@ -720,7 +726,7 @@ A craft costs 5 gold and 5 iron (5 timber for a bow, crossbow or wooden shield) 
 
 ### Runes
 
-Some gear has **sockets**, and a **rune** set in a socket adds to what the item does. Runes are found in lairs after a win, bought at the trading post and made by fusing. The party keeps them in its **rune pouch** until they are set; the pouch is shared, like the baggage.
+Some gear has **sockets**, and a **rune** set in a socket adds to what the item does. Runes are found in lairs after a win, bought or exchanged at the trading post and made by fusing. The party keeps them in its **rune pouch** until they are set; the pouch is shared, like the baggage.
 
 **Sockets.** A first-tier item (iron, yew, leather, linen) has none, a second-tier one (steel, ironwood, wolfhide, silk) has 1, a third-tier one (mithril, elderwood, wyvern-hide, mithrilweave) 1, and a fourth- or fifth-tier one 2. A Masterwork item has one more: a Masterwork Iron Longsword has 1, a Masterwork Steel Longsword 2. A head, hands or feet item has at most 1. Among the magic items, the Emberblade, the Wand of Storms and the Hawkeye Bow have 1 socket each, and the rest none. An item with runes is named for them, as "Masterwork Iron Longsword [Ember I]".
 
@@ -745,6 +751,10 @@ A **Life** rune in armour or a shield raises the hero's maximum hit points. When
 
 ![The workshop's Runes tab: a Masterwork Steel Longsword with a Storm rune in one of its two sockets, and a Lesser Ember Rune about to be set in the other](images/crafting-runes.png)
 
+**Exchange.** A rune you cannot use can be swapped at the trading post, from level 1. On the post's **Sell** tab, pick a rune in the pouch and press **Exchange**; choose a second rune of the same rank to give with it, then which of Ember, Rime, Storm, Stone, Wind or Life you take of that rank. The post takes two runes of one rank and gives one rune of that rank of the kind you choose, for 5 gold times the rank: 10 gold for two second-rank runes, as in "Exchange Mind Rune and Mind Rune for Ember Rune: 10 gold". The line shows what it does and costs, and **Exchange** confirms.
+
+![The Sell tab's Exchange: two Mind Runes for an Ember Rune, 10 gold](images/trading-post-exchange.png)
+
 **Runecraft** is done on the **Runes** tab of the crafting screen. It lists every item with a socket, worn, carried or in the baggage, above the pouch; when the party has none, it says which gear has sockets instead. Hover a rune in the pouch to see what it does in a weapon, in armour and in a shield. Click an item to see its sockets, then:
 
 - **Embed** beside a rune in the pouch sets it in the item's next empty socket, for 5 gold a rank. A full item must have a rune taken out first.
@@ -759,7 +769,7 @@ The infirmary heals faster while you camp:
 
 - **Level 1**: a day camped at the encampment heals each hero a third of their hit points.
 - **Level 2**: a day camped at the encampment heals everyone fully.
-- **Level 3**: as level 2, and elsewhere field dressings heal 3 hit points a day instead of 1.
+- **Level 3**: as level 2, and elsewhere field dressings heal a fifth of each hero's maximum hit points a day (at least 1) instead of a tenth.
 
 It cannot raise the dead.
 

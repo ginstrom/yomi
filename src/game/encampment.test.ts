@@ -75,7 +75,7 @@ describe('the encampment', () => {
     expect(effects('trading_post', [1, 2, 3, 4])).toEqual([
       'Sells plain gear. From level 4: 2 to 5 gold every 5 days.',
       'Sells plain and Fine gear, and Lesser runes. From level 4: 2 to 5 gold every 5 days.',
-      'Sells plain, Fine and Masterwork gear, and Lesser runes.',
+      'Sells plain, Fine and Masterwork gear, in iron and steel, and Lesser runes.',
       "Sells plain, Fine and Masterwork gear, in iron and steel, and runes of the first two ranks; brings 2 gold every 5 days, half while Hearthold's land is tainted.",
     ])
     expect(effects('workshop', [1, 2, 3, 4, 5, 6])).toEqual([
@@ -169,8 +169,8 @@ describe('the trading post as a market', () => {
     expect([0, 1, 2, 3, 4, 5].map(next)).toEqual([
       'Sells plain gear.',
       'Adds Fine gear and Lesser runes.',
-      'Adds Masterwork gear.',
-      'Adds iron and steel gear, runes of the second rank and 2 gold every 5 days.',
+      'Adds Masterwork gear and steel gear.',
+      'Adds runes of the second rank and 2 gold every 5 days.',
       "Adds partners' goods and 3 gold every 5 days.",
       'Brings 5 gold every 5 days, up from 3.',
     ])
@@ -209,3 +209,21 @@ describe('the Builders\' Lodge', () => {
     expect(game.world.lodge).toBe(2)
   })
 })
+
+describe('the encampment refusal names what the post sells', () => {
+  it('says so on a short workshop button', () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.workshop = 1
+    game.world.stock = { gold: 40 }
+    const before = JSON.stringify(game)
+    expect(view(game, 'workshop').refusal).toBe('It costs 40 gold, 15 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.')
+    expect(JSON.stringify(game)).toBe(before)
+  })
+
+  it('adds nothing when only gold is short', () => {
+    const game = newGame(undefined, null, 1, 'Hearthold')
+    game.world.stock = { gold: 19 }
+    expect(view(game, 'shrine').refusal).toBe('It costs 20 gold, more than the stock holds.')
+  })
+})
+

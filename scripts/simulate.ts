@@ -38,20 +38,26 @@ import {
   IMPROVEMENT_COSTS,
   IMPROVEMENT_LODGE,
   LODGE_COSTS,
+  MATERIAL_PRICE,
   MAX_LODGE_LEVEL,
+  POST_MATERIALS,
   ROAD_LODGE_LEVEL,
   SHRINE_COSTS,
   TOWER_COST,
+  atEncampment,
   canAfford,
   canBuildTower,
   improveRefusal,
+  lodgeCost,
   nextImprovement,
   raiseLodge,
   raiseShrine,
+  shortfall,
+  shrineCost,
   towerHexRefusal,
 } from '../src/game/buildings.ts'
 import { ABANDON_AFTER, GUARD_RADIUS, ROUTE_TIMBER, isContacted, openRoute, openRouteRefusal, partners, raiders, roadTo, routeLimit, routeOf } from '../src/game/trade.ts'
-import { FORGE_LEVEL, WORKSHOP_COSTS, craft, craftRefusal, craftTier, forge, forgeCost, forgeOptions, highestGrade, temper, temperCost, temperRefusal, upgradeWorkshop, type ForgeOption } from '../src/game/crafting.ts'
+import { FORGE_LEVEL, WORKSHOP_COSTS, craft, craftRefusal, craftTier, forge, forgeCost, forgeOptions, highestGrade, temper, temperCost, temperRefusal, upgradeWorkshop, workshopCost, type ForgeOption } from '../src/game/crafting.ts'
 import { MAX_PARTIES, presenceOf, type DayAction, type Expedition } from '../src/game/expedition.ts'
 import { newGame, partyById, type GameState } from '../src/game/gameState.ts'
 import {
@@ -86,8 +92,8 @@ import {
   type ExchangeMove,
   type OrderRequest,
 } from '../src/game/company.ts'
-import { INFIRMARY_COSTS, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TRADING_POST_COSTS, buy, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, wares } from '../src/game/tradingPost.ts'
+import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -111,12 +117,12 @@ import type { ItemStats } from '../src/inventory/inventory.ts'
 import { GRADES, GRADE_DEFS, type Grade } from '../src/inventory/grades.ts'
 import { BASE_ITEMS, baseItem, craftedItem, itemById, withRunes, strengthShortfall, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
 import { MODIFIERS, type ModifierId } from '../src/inventory/modifiers.ts'
-import { RANKS, pouchCount, pouchKeys, runeFits, runeKey, slotClass, socketsOf, type Rank, type RuneId, type RuneKey, type SlotClass } from '../src/inventory/runes.ts'
+import { RANKS, RUNE_IDS, parseRuneKey, pouchCount, pouchKeys, runeFits, runeKey, slotClass, socketsOf, type Rank, type RuneId, type RuneKey, type SlotClass } from '../src/inventory/runes.ts'
 import { clampHp, deriveCombatStats, maxHp } from '../src/character/character.ts'
 import { removeAt, replaceAt, type ItemPlace } from '../src/game/itemPlace.ts'
-import { takeRunes, takeTrophies } from '../src/game/loot.ts'
+import { hasCaster, takeRunes, takeTrophies } from '../src/game/loot.ts'
 import { embed, extract, extractCost, extractRefusal, fuse, fuseCost, fuseRefusal, embedCost } from '../src/game/runecraft.ts'
-import { buyRune, buyRuneRefusal, runePrice, runeWares } from '../src/game/tradingPost.ts'
+import { EXCHANGE_GOLD_PER_RANK, buyRune, buyRuneRefusal, exchangeRuneRefusal, exchangeRunes, runePrice, runeWares } from '../src/game/tradingPost.ts'
 
 /** What a single battle's party wears: its `own` starting gear, or gear §5.8's `expected` kit for its level (`expectedGear`). */
 export type PlayerKit = 'own' | 'expected'
@@ -525,6 +531,14 @@ export interface CampaignRecord {
   goldOnRunes: number
   /** Gold spent forging and tempering at the workshop (tiers 3 to 5). */
   goldOnForging: number
+  /** Stage 13: gold spent buying `POST_MATERIALS` at the post (0 until step 04). */
+  goldOnMaterials: number
+  /** Stage 13: rune exchanges made at the post (0 until step 05). */
+  runesExchanged: number
+  /** Stage 13, report only: the stock's gold when the campaign ended. */
+  goldAtEnd: number
+  /** Stage 13: Mind runes taken as loot while no hero of the company knew a spell. */
+  mindRunesUncast: number
   /** Each member's level when the campaign ended. */
   finalLevels: number[]
   /** The vanguard's heroes at the end: how many have each path as a calling (the deepest, a tie counting every tied path), and how many hold each capstone. */
@@ -674,7 +688,8 @@ function guardWanted(game: GameState, parties: number): boolean {
 
 /**
  * Whether the careful party should go home to the guild hall: to raise it,
- * once the stock affords the next level up to `hallCap(parties)` and no held
+ * once the stock affords the next level up to `hallCap(parties)`, the post's
+ * materials bought with its gold where short (`purchasable`), and no held
  * site is under threat; or to fill an empty place in the party when the stock
  * affords a recruit, unless `guarded` (the vanguard of a company with a guard,
  * whose places the guard fills by promotion). It never walks home only to
@@ -685,7 +700,8 @@ function guardWanted(game: GameState, parties: number): boolean {
 export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded = false): boolean {
   const { world } = game
   const cost = world.guildHall < hallCap(parties) ? upgradeCost(world) : null
-  if (cost && canAfford(world.stock, cost) && world.threatened.length === 0) return true
+  const needs = cost && purchasable(world, cost)
+  if (needs !== null && needs <= (world.stock.gold ?? 0) && world.threatened.length === 0) return true
   return !guarded && party.members.length < partyLimit(world) && canAfford(world.stock, RECRUIT_COST)
 }
 
@@ -699,13 +715,20 @@ function hire(game: GameState, party: Expedition, at: number): boolean {
 }
 
 /**
- * At the guild hall: raises it as far as the stock allows, up to
- * `hallCap(parties)`, then fills the party's empty places with recruits, the
+ * At the guild hall: raises it as far as the gold allows, up to
+ * `hallCap(parties)`, buying the post's materials it lacks (`buyAndRaise`, the
+ * gold added to `trade`), then fills the party's empty places with recruits, the
  * pre-rolls in turn (renamed when the name is taken), their points spent by
  * `autoAdvance`. Returns how many it hired.
  */
-export function visitGuildHall(game: GameState, party: Expedition, parties = 1, plans: CliArgs['plans'] = {}): number {
-  while (game.world.guildHall < hallCap(parties) && upgradeGuildHall(game, party) === null);
+export function visitGuildHall(
+  game: GameState,
+  party: Expedition,
+  parties = 1,
+  plans: CliArgs['plans'] = {},
+  trade: Pick<Trade, 'goldOnMaterials'> = { goldOnMaterials: 0 },
+): number {
+  while (game.world.guildHall < hallCap(parties) && buyAndRaise(game, party, upgradeCost(game.world), () => upgradeGuildHall(game, party), trade) === null);
   let hired = 0
   while (party.members.length < partyLimit(game.world) && recruitRefusal(game, party) === null) {
     if (!hire(game, party, party.members.length + game.reserves.length)) break
@@ -746,6 +769,45 @@ export function formGuard(game: GameState, parties: number, plans: CliArgs['plan
   return { party: formed, hired }
 }
 
+/**
+ * The gold `cost` needs with the post's materials bought where the stock is
+ * short (stage 13): its gold and `MATERIAL_PRICE` a unit of each
+ * `POST_MATERIALS` material short; null when a material the post does not sell
+ * is short. Affordable when it is at most the stock's gold.
+ */
+export function purchasable(world: WorldState, cost: Stock): number | null {
+  let gold = cost.gold ?? 0
+  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
+    if (material === 'gold') continue
+    if (!POST_MATERIALS.includes(material)) return null
+    gold += MATERIAL_PRICE * lack
+  }
+  return gold
+}
+
+/**
+ * Raises a building whose next level costs `cost` (null at the top), buying
+ * at the post exactly the materials the stock lacks (`buyMaterial`) and adding
+ * their gold to `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and
+ * nothing changed, away from home, at the top level, or when `purchasable`
+ * gold is more than the stock holds.
+ */
+export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | null, raise: () => string | null, trade: Pick<Trade, 'goldOnMaterials'>): string | null {
+  const { world } = game
+  if (!atEncampment(world, party)) return 'The trading post is not here.'
+  if (!cost) return 'There is no next level.'
+  const gold = purchasable(world, cost)
+  if (gold === null) return 'The trading post does not sell what is short.'
+  if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
+  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
+    if (material === 'gold') continue
+    const refused = buyMaterial(game, party, material, lack)
+    if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
+    trade.goldOnMaterials += MATERIAL_PRICE * lack
+  }
+  return raise()
+}
+
 /** What a home visit or a field craft traded and made, for the campaign's record. */
 export interface Trade {
   goldOnGear: number
@@ -760,6 +822,9 @@ export interface Trade {
   goldOnRunes: number
   /** Gold spent forging and tempering. */
   goldOnForging: number
+  /** Stage 13: gold spent buying materials, and exchanges of runes made (0 until steps 04 and 05). */
+  goldOnMaterials: number
+  runesExchanged: number
   /** The `route_opened` events of the routes opened, for the run to tally. */
   events: WorldEvent[]
 }
@@ -1147,17 +1212,65 @@ function nextRune(item: Item, kinds: readonly RuneId[], held: (key: RuneKey) => 
   return null
 }
 
+/** The rune kinds no `RUNE_ORDER` list holds, which the careful party never embeds: its runes to exchange (stage 13). */
+export const UNUSED_RUNES: readonly RuneId[] = RUNE_IDS.filter((id) => !Object.values(RUNE_ORDER).some((kinds) => kinds.includes(id)))
+
+/** Two held runes of `UNUSED_RUNES` of the highest rank that has two, in `RUNE_IDS` order, or null. */
+function unusedPair(game: GameState): [RuneKey, RuneKey] | null {
+  for (const rank of [...RANKS].reverse()) {
+    const held = UNUSED_RUNES.flatMap((id) => Array<RuneKey>(pouchCount(game.runes, runeKey(id, rank))).fill(runeKey(id, rank)))
+    if (held.length >= 2) return [held[0], held[1]]
+  }
+  return null
+}
+
 /**
- * At a workshop: fuses every Lesser triple it may; buys, for each empty
- * socket of each member's weapon, shield and armour that the pouch cannot
- * fill, a Lesser rune of the first kind of `RUNE_ORDER` the post sells; then
- * embeds by `RUNE_ORDER`, a kind's highest rank first, until a socket is
- * refused. Nothing in the field: embedding there would cost days.
+ * At a workshop, before the fusing (stage 13, S13-R8): for each empty socket of each member's weapon, shield and
+ * armour, in `WORN_SLOTS` order, that the pouch (less what earlier sockets claimed) cannot fill, exchanges at the
+ * post two runes of `UNUSED_RUNES` of the highest rank held in pairs for one of that rank of the first kind of
+ * `RUNE_ORDER` that fits, while `exchangeRuneRefusal` allows. Runes are exchanged only for a socket's need.
  */
-export function runecraftGear(game: GameState, party: Expedition): { embedded: number; fused: number; bought: number; gold: number } {
-  const done = { embedded: 0, fused: 0, bought: 0, gold: 0 }
+export function exchangeForSockets(game: GameState, party: Expedition): { exchanged: number; gold: number } {
+  const done = { exchanged: 0, gold: 0 }
+  const claimed: Partial<Record<RuneKey, number>> = {}
+  const unclaimed = (key: RuneKey) => pouchCount(game.runes, key) - (claimed[key] ?? 0)
+  for (const hero of party.members) {
+    for (const slot of WORN_SLOTS) {
+      const item = hero.equipment[slot]
+      if (!item) continue
+      const kinds = RUNE_ORDER[slotClass(slot)]
+      for (let empty = socketsOf(item) - (item.runes?.length ?? 0); empty > 0; empty--) {
+        let key = nextRune(item, kinds, unclaimed)
+        if (!key) {
+          const kind = kinds.find((id) => runeFits(id, item))
+          const give = unusedPair(game)
+          if (!kind || !give || exchangeRuneRefusal(game, party, give, kind) !== null) continue
+          const { rank } = parseRuneKey(give[0])!
+          exchangeRunes(game, party, give, kind)
+          done.exchanged++
+          done.gold += EXCHANGE_GOLD_PER_RANK * rank
+          key = runeKey(kind, rank)
+        }
+        claimed[key] = (claimed[key] ?? 0) + 1
+      }
+    }
+  }
+  return done
+}
+
+/**
+ * At a workshop: exchanges unused runes for the sockets' needs (`exchangeForSockets`); fuses every Lesser triple
+ * it may; buys, for each empty socket of each member's weapon, shield and armour that the pouch cannot fill, a
+ * Lesser rune of the first kind of `RUNE_ORDER` the post sells; then embeds by `RUNE_ORDER`, a kind's highest rank
+ * first, until a socket is refused. Nothing in the field: embedding there would cost days, so no socket needs a rune.
+ */
+export function runecraftGear(game: GameState, party: Expedition): { embedded: number; fused: number; bought: number; exchanged: number; gold: number } {
+  const done = { embedded: 0, fused: 0, bought: 0, exchanged: 0, gold: 0 }
   const { world } = game
   if (craftTier(world, party) === 'field') return done
+  const exchanged = exchangeForSockets(game, party)
+  done.exchanged = exchanged.exchanged
+  done.gold += exchanged.gold
   // Each rank in turn, from the Lesser up, so that a rune fused to rank 2 may be fused again where the workshop allows.
   for (const rank of RANKS) {
     for (const key of pouchKeys(game.runes)) {
@@ -1231,29 +1344,34 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
 /**
  * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
  * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
- * vanguard, the forge errand (`forgeErrand`):
+ * vanguard, the forge errand (`forgeErrand`). From stage 13 the buildings buy at the post the home materials the stock lacks (`buyAndRaise`,
+ * `purchasable`): those of 1 and 8 (trial A), the post up to `TIER_TWO_LEVEL` in 5, and the rest in 7b (trial B):
  * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
  * 2. guards formed where the hall allows them (`formGuard`);
  * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post, the workshop and the infirmary raised as the stock allows; routes opened to the contacted
- *    partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`);
+ * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; then the post, the workshop and the
+ *    infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
+ *    Lodge raised (to `lodgeCap`) from the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
  *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
  *    can, else sold with it);
- * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes fused, bought and embedded
- *    (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left.
+ * 7b. the post, the workshop, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
+ *    where short (stage 13 trial B: the gear first);
+ * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes exchanged for empty sockets, then fused,
+ *    bought and embedded (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
+ *    bought where short.
  * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
  * the order is the one stages 4 to 11 measured. `target` is the party's next target, read for the fighter's war hammer.
  */
 export function visitFacilities(game: GameState, party: Expedition, parties = 1, target: () => MonsterLocation | null = () => nextTarget(game.world, party)): Trade {
   const { world } = game
   const trade: Trade = {
-    goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, events: [],
+    goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, events: [],
   }
   const gold = () => world.stock.gold ?? 0
   const sellAll = () => {
@@ -1279,6 +1397,9 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     while (upgradeWorkshop(game, party) === null);
     forge()
   }
+  // Stage 13 trial B: the post raised to tier 2 (`TIER_TWO_LEVEL`), its materials bought where short; the rest from the
+  // stock alone here, and with buying in 7b, after the gear.
+  while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   while (raiseTradingPost(game, party) === null);
   while (upgradeWorkshop(game, party) === null);
   while (raiseInfirmary(game, party) === null);
@@ -1319,6 +1440,11 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
       trade.goldOnRunes += wear(game, party, member, slot, bought)
     }
   }
+  // 7b (stage 13 trial B): what the gold leaves after the gear raises the buildings, their materials bought where short.
+  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
+  while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
+  while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
+  while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
   // What was replaced is sold before the tempering, the runes and the crafts, which the gold may pay for.
   sellAll()
   trade.goldOnForging += temperGear(game, party)
@@ -1326,10 +1452,11 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   trade.runesBought += runes.bought
   trade.runesFused += runes.fused
   trade.runesEmbedded += runes.embedded
+  trade.runesExchanged += runes.exchanged
   trade.goldOnRunes += runes.gold
   // Without a workshop, crafting here would be the field's, a day each: that waits for the road.
   if (craftTier(world, party) !== 'field') trade.crafted += craftGear(game, party).crafted
-  while (raiseShrine(world, party) === null);
+  while (buyAndRaise(game, party, shrineCost(world), () => raiseShrine(world, party), trade) === null);
   return trade
 }
 
@@ -1605,7 +1732,7 @@ export function startCampaign(campaign: number, seed: number, args: CliArgs, fir
     outcome: 'timeout', days: 0, battles: 0, spawns: 0, captured: 0, lost: 0, blighted: 0, healedHp: 0, campDays: 0,
     towersBuilt: 0, towersLost: 0, deaths: 0, recruits: 0, hallLevel: 1, shrineLevel: 0,
     tradingPostLevel: 1, workshopLevel: 0, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 0, tierTwoBought: 0, crafted: 0, fieldCraftDays: 0,
-    runesFound: 0, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0,
+    runesFound: 0, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 0, mindRunesUncast: 0,
     finalLevels: [], callings: {}, capstones: {}, deathsAtLevel: [], battlesToLevel: {}, kitAtLevel: {},
     roles: { vanguard: { battles: 0, wipes: 0, finalLevels: [] }, guard: { battles: 0, wipes: 0, finalLevels: [] } },
     wipes: 0, promotions: 0, vanguardWalkDays: 0, vanguardWalkHomeDays: 0, guardBattles: 0,
@@ -2123,9 +2250,12 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   record.deaths += dead.length
   // The fallen are buried before the experience is given, so each keeps the level it died at.
   record.deathsAtLevel.push(...dead.map((member) => member.level))
+  // The runes are rolled once the fallen are buried and before a level gained is spent, as BattleScene rolls them (stage 13).
+  const runes = takeRunes(game, target.threat, target.encounter, battleSeed)
+  record.runesFound += runes.length
+  if (!hasCaster(game)) record.mindRunesUncast += runes.filter((key) => parseRuneKey(key)?.id === 'mind').length
   for (const member of members) autoAdvance(member, playerPlan(run.args.plans, member))
   noteMarks(record, members, battles.length, game.world.workshop)
-  record.runesFound += takeRunes(game, target.threat, target.encounter, battleSeed).length
   // The hides and scales of the kinds `TROPHIES` names (wolves and worg riders from stage 11's ring 7, wyverns from ring 9, basilisks from ring 12, young dragons from ring 15, elder wyrms from ring 18), to the stock.
   takeTrophies(game, encounter.kinds)
   clearLocation(game, target.id)
@@ -2198,7 +2328,9 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
     case 'finish':
       return decision.outcome
     case 'hall': {
-      record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans)
+      const bought = { goldOnMaterials: 0 }
+      record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans, bought)
+      record.goldOnMaterials += bought.goldOnMaterials
       // Then a guard, or two, where the hall allows them and the company can man them.
       for (let formed; (formed = formGuard(game, run.args.parties, run.args.plans)); ) {
         record.recruits += formed.hired
@@ -2214,6 +2346,8 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
       record.runesFused += trade.runesFused
       record.goldOnRunes += trade.goldOnRunes
       record.goldOnForging += trade.goldOnForging
+      record.goldOnMaterials += trade.goldOnMaterials
+      record.runesExchanged += trade.runesExchanged
       tally(run, trade.events)
       return null
     }
@@ -2386,6 +2520,7 @@ export function finishCampaign(run: CampaignRun, outcome: CampaignOutcome): Camp
   record.workshopLevel = world.workshop
   record.infirmaryLevel = world.infirmary
   record.lodgeLevel = world.lodge
+  record.goldAtEnd = world.stock.gold ?? 0
   record.improvementLevels = [0, 0, 0, 0]
   for (const site of sites(world)) {
     if (site.id !== ENCAMPMENT_ID && world.held.includes(site.id)) record.improvementLevels[siteImprovement(world, site.id)]++
@@ -2770,6 +2905,14 @@ export interface CampaignSummary {
   avgGoldOnRunes: number
   /** Gold spent forging and tempering, a campaign. */
   avgGoldOnForging: number
+  /** Gold spent buying materials at the post, a campaign (0 until step 04). */
+  avgGoldOnMaterials: number
+  /** Rune exchanges made at the post, a campaign (0 until step 05). */
+  avgRunesExchanged: number
+  /** The stock's gold when the campaign ended, a campaign (report only). */
+  avgGoldAtEnd: number
+  /** Mind runes taken as loot while no hero of the company knew a spell, a campaign. */
+  avgMindRunesUncast: number
   /**
    * For each mark, the campaigns whose party reached it (`kitAtLevel`) and, by
    * kit role, the mean main-hand tier and runes worn of the members of that
@@ -2906,6 +3049,10 @@ export function summarizeCampaigns(events: readonly LoggedEvent[], records: read
     avgSocketsFilled: avg((r) => r.socketsFilled),
     avgGoldOnRunes: avg((r) => r.goldOnRunes),
     avgGoldOnForging: avg((r) => r.goldOnForging),
+    avgGoldOnMaterials: avg((r) => r.goldOnMaterials),
+    avgRunesExchanged: avg((r) => r.runesExchanged),
+    avgGoldAtEnd: avg((r) => r.goldAtEnd),
+    avgMindRunesUncast: avg((r) => r.mindRunesUncast),
     kit: LEVEL_MARKS.map((level) => kitSummary(records, level)),
     kitForgeReady: LEVEL_MARKS.map((level) => kitSummary(records.filter((r) => r.forgeReadyAt?.includes(level)), level)),
     avgLowestFinalLevel: mean(ended.map((r) => Math.min(...r.finalLevels))),
@@ -3001,6 +3148,14 @@ export function sourceLevelLine(records: readonly CampaignRecord[], readyLevel: 
   if (levels.length === 0) return null
   const ready = levels.filter((level) => level >= readyLevel).length
   return `At the Source at ${SOURCE_THREAT}: ${levels.length} of ${records.length} campaigns fought it, ${ready} with the lowest level at ${readyLevel} or more (lowest ${mean(levels).toFixed(1)} on average)`
+}
+
+/** The summary's two stage 13 lines: materials bought and runes exchanged, then the gold at the end and the Mind runes found with no caster. */
+export function materialsLines(summary: Pick<CampaignSummary, 'avgGoldOnMaterials' | 'avgRunesExchanged' | 'avgGoldAtEnd' | 'avgMindRunesUncast'>): string[] {
+  return [
+    `Materials bought: ${summary.avgGoldOnMaterials.toFixed(0)} gold a campaign; runes exchanged: ${summary.avgRunesExchanged.toFixed(1)} a campaign`,
+    `Gold at the end: ${summary.avgGoldAtEnd.toFixed(0)} a campaign; Mind runes found with no caster: ${summary.avgMindRunesUncast.toFixed(1)} a campaign`,
+  ]
 }
 
 /** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
@@ -3104,6 +3259,7 @@ function main(): void {
     `Trading post, workshop, infirmary: levels ${summary.avgTradingPostLevel.toFixed(1)}, ${summary.avgWorkshopLevel.toFixed(1)}, ${summary.avgInfirmaryLevel.toFixed(1)} at the end; ${summary.avgGoldOnGear.toFixed(0)} gold on gear, ${summary.avgGoldOnForging.toFixed(0)} on forging and tempering and ${summary.avgGoldFromSales.toFixed(0)} from sales, ${summary.avgCrafted.toFixed(1)} items crafted (${summary.avgFieldCraftDays.toFixed(1)} days in the field) a campaign`,
   )
   console.log(`Tier-2 items bought: ${summary.avgTierTwoBought.toFixed(1)} a campaign`)
+  for (const line of materialsLines(summary)) console.log(line)
   console.log(
     `Runes: ${summary.avgRunesFound.toFixed(1)} found, ${summary.avgRunesBought.toFixed(1)} bought and ${summary.avgRunesFused.toFixed(1)} fused a campaign, ${summary.avgGoldOnRunes.toFixed(0)} gold on runes; ${summary.avgSocketsFilled.toFixed(1)} sockets filled at the end`,
   )

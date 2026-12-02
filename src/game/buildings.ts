@@ -42,6 +42,31 @@ export function spend(stock: Stock, cost: Stock): void {
   }
 }
 
+/** The home materials the trading post sells into the stock (stage 13); the outer rings' materials and the trophies it never sells. */
+export const POST_MATERIALS: readonly Material[] = ['iron', 'timber', 'peat', 'silver', 'stone', 'salt', 'copper', 'crystal']
+/** Gold a unit of a home material at the post. */
+export const MATERIAL_PRICE = 3
+
+/** Each material of `cost` that `stock` lacks, by how much, gold included; empty when the stock affords the cost. */
+export function shortfall(stock: Stock, cost: Stock): Stock {
+  const short: Stock = {}
+  for (const [material, amount] of Object.entries(cost)) {
+    const lack = (amount ?? 0) - (stock[material as Material] ?? 0)
+    if (lack > 0) short[material as Material] = lack
+  }
+  return short
+}
+
+/** What a "more than the stock holds" refusal adds: the materials short that the post sells, and their price; '' when none is. */
+export function postSellsNote(stock: Stock, cost: Stock): string {
+  const names = Object.keys(shortfall(stock, cost))
+    .filter((material) => POST_MATERIALS.includes(material as Material))
+    .map((material) => materialName(material as Material))
+  if (names.length === 0) return ''
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return ` The trading post sells ${list} at ${MATERIAL_PRICE} gold a unit.`
+}
+
 /** "10 timber, 5 stone". */
 export function describeCost(cost: Stock): string {
   return Object.entries(cost)
@@ -224,7 +249,7 @@ export function raiseLodge(game: GameState, party: Expedition): string | null {
   if (!atEncampment(world, party)) return `The Builders' Lodge is at ${encampmentName(world)}.`
   const cost = lodgeCost(world)
   if (!cost) return "The Builders' Lodge is as great as it gets."
-  if (!canAfford(world.stock, cost)) return `The next level costs ${describeCost(cost)}, more than the stock holds.`
+  if (!canAfford(world.stock, cost)) return `The next level costs ${describeCost(cost)}, more than the stock holds.${postSellsNote(world.stock, cost)}`
   spend(world.stock, cost)
   world.lodge += 1
   return null

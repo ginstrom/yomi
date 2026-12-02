@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { maxHp, maxMana } from '../character/character.ts'
-import { NATURAL_HEALING_PER_DAY, campDay, campUntilHealed, canCamp, describeCamp, partyWounded } from './camp.ts'
+import { campDay, campUntilHealed, canCamp, describeCamp, partyWounded } from './camp.ts'
 import { presences } from './expedition.ts'
 import { newGame } from './gameState.ts'
-import { restHealing } from './infirmary.ts'
+import { naturalHealing, restHealing } from './infirmary.ts'
 import { readyMadeParty } from './party.ts'
 import { monstersHere, passTurn, travel, type MonsterLocation, type WorldState } from './worldMap.ts'
 
@@ -15,14 +15,14 @@ function solo() {
 }
 
 describe('campDay', () => {
-  it('passes a turn, heals each member a hit point and fills every caster’s mana', () => {
+  it('passes a turn, heals each member a tenth of their hit points and fills every caster’s mana', () => {
     const { game, world, party, members } = solo()
     const [aldric, brenna, delwyn] = members
     aldric.hp = 5
     delwyn.mana = 0
-    expect(campDay(game, party)?.healed).toBe(NATURAL_HEALING_PER_DAY)
+    expect(campDay(game, party)?.healed).toBe(naturalHealing(aldric))
     expect(world.turn).toBe(2)
-    expect(aldric.hp).toBe(5 + NATURAL_HEALING_PER_DAY)
+    expect(aldric.hp).toBe(5 + naturalHealing(aldric))
     expect(brenna.hp).toBe(maxHp(brenna))
     expect(delwyn.mana).toBe(maxMana(delwyn))
     // Every hero has mana, and camping fills it.
@@ -70,14 +70,15 @@ describe('campUntilHealed', () => {
   it('heals by rest alone without a caster', () => {
     const { game, party, members } = solo()
     members.pop()
-    members[0].hp = maxHp(members[0]) - 4
-    expect(campUntilHealed(game, party)).toMatchObject({ days: 4, rested: 4, cast: 0, interruptedBy: null })
+    // Aldric (35) rests 4 a day: 12 hit points take three days, where a hit point a day took twelve.
+    members[0].hp = maxHp(members[0]) - 12
+    expect(campUntilHealed(game, party)).toMatchObject({ days: 3, rested: 12, cast: 0, interruptedBy: null })
   })
 
   it('keeps the day reports, for the map to tell what the other parties did', () => {
     const { game, party, members } = solo()
     members.pop()
-    members[0].hp = maxHp(members[0]) - 2
+    members[0].hp = maxHp(members[0]) - 5
     const result = campUntilHealed(game, party)!
     expect(result.reports).toHaveLength(2)
     expect(result.reports.at(-1)!.interrupt?.event).toEqual({ type: 'order_done', party: party.id })
@@ -159,14 +160,15 @@ describe('campUntilHealed, as it is (characterization)', () => {
         if (next === 3) world.status = 'won'
       },
     })
-    expect(campUntilHealed(game, party)).toMatchObject({ days: 2, rested: 2, cast: 0, interruptedBy: null })
-    expect(members[0].hp).toBe(3)
+    expect(campUntilHealed(game, party)).toMatchObject({ days: 2, rested: 8, cast: 0, interruptedBy: null })
+    expect(members[0].hp).toBe(9)
   })
 })
 
 // Re-recorded in skill trees step 03: Aldric's Toughness (+8 HP and +1 Endurance) changed the ready-made party's numbers.
 // Re-recorded in skill trees step 04: every hero has mana, and the mage 2 more for each Mage and Cleric node.
-const RESULT = { days: 4, rested: 10, cast: 54, events: 3, interruptedBy: null }
+// Re-recorded in stage 13 step 06: rest heals a tenth of the maximum, so it takes 2 days, not 4, and meets no event.
+const RESULT = { days: 2, rested: 10, cast: 54, events: 0, interruptedBy: null }
 const MEMBERS = [[35, 6], [18, 8], [17, 28]]
 
 /** Two games built alike by `setup`, each moved on to the first day that brings an event. */
@@ -202,7 +204,8 @@ describe('campDay, as it is (characterization)', () => {
     }
     const healed = then.members.reduce((sum, m) => sum + m.hp, 0) - before
     expect(events.length).toBeGreaterThan(0)
-    expect(healed).toBe(2 * NATURAL_HEALING_PER_DAY)
+    // Only the two wounded heal: Aldric (35) 4, Delwyn (17) 2.
+    expect(healed).toBe(naturalHealing(then.members[0]) + naturalHealing(then.members[2]))
     expect(campDay(now.game, now.party)).toEqual({ healed, events })
     expect(now.world.turn).toBe(turn + 1)
     expect(now.party.confronting).toBeNull()

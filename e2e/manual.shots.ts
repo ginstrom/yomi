@@ -545,6 +545,51 @@ describe('the manual’s screenshots', () => {
     await shot(game, 'trading-post-goods')
   })
 
+  it('a level 1 trading post: the Goods list and the rune exchange', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await game.page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+      // A new game's post is level 1. Four stone is short of the post's next level (15), so Buy what is short shows; two Mind runes to exchange.
+      saved.game.world.stock = { gold: 200, stone: 4 }
+      saved.game.runes = { mind2: 2, dawn2: 1 }
+      localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+    })
+    await game.click((await game.reload()).buttons.continue)
+    await game.waitForScenes(['World'])
+    await game.click((await game.settled('World')).buttons.enterEncampment)
+    await game.waitForScenes(['Encampment'], ['World'])
+    const camp = await game.settled('Encampment')
+    await game.click(camp.facilities.find((f) => f.id === 'trading_post')!)
+    await game.click((await game.settled('Encampment', (c) => c.selected === 'trading_post')).buttons.open)
+    await game.waitForScenes(['TradingPost'], ['World'])
+    await game.click((await game.settled('TradingPost')).goodsButton)
+    const goods = await game.settled('TradingPost', (p) => p.filter.slot === 'goods' && p.rows.length > 0)
+    await game.click(goods.rows.find((row) => row.id === 'post:stone')!)
+    await game.settled('TradingPost', (p) => p.selected === 'post:stone')
+    await game.hover({ x: 0, y: 0 })
+    await shot(game, 'trading-post-goods-level-1')
+
+    // The Sell tab: the two Mind runes' Exchange, the pair and the kind picked, the confirm line showing.
+    await game.click((await game.settled('TradingPost')).buttons.sellTab)
+    let selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
+    const shownRows = (p: typeof selling) => p.rows.filter((r) => r.visible).map((r) => r.id).join()
+    while (!selling.rows.find((r) => r.id === 'rune:mind2')!.visible) {
+      const before = shownRows(selling)
+      await game.click(selling.buttons.next)
+      selling = await game.settled('TradingPost', (p) => shownRows(p) !== before)
+    }
+    await game.click(selling.rows.find((r) => r.id === 'rune:mind2')!)
+    await game.click((await game.settled('TradingPost', (p) => p.selected === 'rune:mind2')).buttons.exchange)
+    const exchanging = await game.settled('TradingPost', (p) => p.exchange !== null)
+    await game.click(exchanging.exchange!.partners.find((p) => p.key === 'mind2')!)
+    const paired = await game.settled('TradingPost', (p) => p.exchange!.partners.some((q) => q.marked))
+    await game.click(paired.exchange!.kinds.find((k) => k.kind === 'ember')!)
+    await game.settled('TradingPost', (p) => p.exchange!.line !== null)
+    await game.hover({ x: 0, y: 0 })
+    await shot(game, 'trading-post-exchange')
+  })
+
   it('a company of two parties: the guild hall’s columns, the exchange and the party bar', async () => {
     const game = await games.open()
     await game.newGame()

@@ -4,8 +4,10 @@ import { mulberry32 } from '../combat/rng.ts'
 import { RUNE_IDS } from '../inventory/runes.ts'
 import type { UnitId } from '../engine/battleEngine.ts'
 import { ENCOUNTER_COUNTS, TROPHIES, banditCamp, basiliskLair, ogreCamp, wolfPack, wyvernRoost, youngDragon, elderWyrm, type FoeKind, type Trophy, type UnitKind } from './encounters.ts'
-import { FAVOURED_CHANCE, FAVOURED_RUNES, lootRng, rollRunes, takeRunes, takeTrophies, trophiesFor } from './loot.ts'
+import { FAVOURED_CHANCE, FAVOURED_RUNES, hasCaster, lootRng, rollRunes, takeRunes, takeTrophies, trophiesFor, usableRunes } from './loot.ts'
+import { rewardVictory } from './party.ts'
 import { newGame } from './gameState.ts'
+import { knownSpells } from '../character/perks.ts'
 import { SOURCE_THREAT } from './worldMap.ts'
 
 const scripted = (values: number[]) => () => values.shift() ?? 0
@@ -271,5 +273,94 @@ describe('trophies', () => {
     expect(takeTrophies(game, banditCamp([], 7).kinds)).toEqual({})
     expect(takeTrophies(game, { foe_0: 'troll', foe_1: 'bandit_brute', foe_2: 'ogre' })).toEqual({})
     expect(JSON.stringify(game)).toBe(before)
+  })
+})
+
+describe('hasCaster', () => {
+  it('is true with the ready-made party, whose mage knows a spell', () => {
+    const game = newGame()
+    expect(game.parties[0].members.some((hero) => knownSpells(hero).length > 0)).toBe(true)
+    expect(hasCaster(game)).toBe(true)
+  })
+
+  it('is true with only a reserve caster, and false with no spell-knower in the parties or reserves', () => {
+    const game = newGame()
+    const caster = game.parties[0].members.find((hero) => knownSpells(hero).length > 0)!
+    const others = game.parties[0].members.filter((hero) => hero !== caster)
+    const casterless = others.filter((hero) => knownSpells(hero).length === 0)
+    expect(casterless).toEqual(others)
+    game.parties[0].members = casterless
+    expect(hasCaster(game)).toBe(false)
+    game.reserves = [caster]
+    expect(hasCaster(game)).toBe(true)
+    game.reserves = []
+    expect(hasCaster(game)).toBe(false)
+  })
+})
+
+describe('runes matched to the company (stage 13, S13-R4, S13-A4)', () => {
+  const casterless = () => {
+    const game = newGame()
+    game.parties[0].members = game.parties[0].members.filter((hero) => knownSpells(hero).length === 0)
+    return game
+  }
+  const encounters = ['goblin_raid', 'salamander_pool', 'spider_nest', 'blight_cult', 'elder_wyrm'] as const
+
+  it('rolls with every kind exactly as with no kinds given, at every row, favoured or not', () => {
+    for (const threat of [2, 4, 10, 15, SOURCE_THREAT]) {
+      for (const encounter of encounters) {
+        for (let s = 1; s <= 200; s++) {
+          expect(rollRunes(threat, encounter, lootRng(s), RUNE_IDS), `${threat} ${encounter} ${s}`).toEqual(rollRunes(threat, encounter, lootRng(s)))
+        }
+      }
+    }
+  })
+
+  it('draws the loot stream the same number of times without Mind as with it', () => {
+    const noMind = RUNE_IDS.filter((id) => id !== 'mind')
+    for (const threat of [2, 4, 10, 15, SOURCE_THREAT]) {
+      for (const encounter of encounters) {
+        for (let s = 1; s <= 200; s++) {
+          const all = lootRng(s), some = lootRng(s)
+          rollRunes(threat, encounter, all, RUNE_IDS)
+          rollRunes(threat, encounter, some, noMind)
+          expect(some(), `${threat} ${encounter} ${s}`).toBe(all())
+        }
+      }
+    }
+  })
+
+  it('leaves Mind out of the usable kinds only while no hero of the company knows a spell; a reserve mage counts', () => {
+    expect(usableRunes(newGame())).toEqual(RUNE_IDS)
+    const game = newGame()
+    const caster = game.parties[0].members.find((hero) => knownSpells(hero).length > 0)!
+    game.parties[0].members = game.parties[0].members.filter((hero) => hero !== caster)
+    expect(usableRunes(game)).toEqual(RUNE_IDS.filter((id) => id !== 'mind'))
+    game.reserves = [caster]
+    expect(usableRunes(game)).toEqual(RUNE_IDS)
+  })
+
+  it('never gives a company with no spell-knower a Mind rune over 10,000 rolls, and gives every other kind', () => {
+    const game = casterless()
+    expect(hasCaster(game)).toBe(false)
+    const kinds = new Set<string>()
+    for (let s = 1; s <= 10_000; s++) {
+      for (const key of takeRunes(game, [2, 4, 10, 15, SOURCE_THREAT][s % 5], encounters[s % encounters.length], s)) kinds.add(key.replace(/\d$/, ''))
+    }
+    expect(kinds.has('mind')).toBe(false)
+    expect([...kinds].sort()).toEqual(RUNE_IDS.filter((id) => id !== 'mind').sort())
+    expect(Object.keys(game.runes).some((key) => key.startsWith('mind'))).toBe(false)
+  })
+
+  it('rolls without Mind once the only caster has fallen and been buried (decision 4: the roll is after rewardVictory)', () => {
+    const game = newGame()
+    const party = game.parties[0]
+    const caster = party.members.find((hero) => knownSpells(hero).length > 0)!
+    caster.hp = 0
+    expect(hasCaster(game)).toBe(true)
+    rewardVictory(party.members, 10, party.baggage)
+    expect(party.members).not.toContain(caster)
+    expect(usableRunes(game)).not.toContain('mind')
+    for (let s = 1; s <= 2000; s++) expect(takeRunes(game, 4, 'goblin_raid', s).some((key) => key.startsWith('mind'))).toBe(false)
   })
 })

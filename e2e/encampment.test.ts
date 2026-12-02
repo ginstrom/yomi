@@ -3,6 +3,8 @@ import type { EncampmentProbe, GuildHallProbe } from '../src/testHook.ts'
 import { PARTNERS } from '../src/game/worldMap.ts'
 import { hexNeighbors, hexToOffset } from '../src/grid/hex.ts'
 import { roadTo } from '../src/game/trade.ts'
+import { boardIndex } from '../src/game/blight.ts'
+import { UNEXPLORED } from '../src/game/vision.ts'
 import { useGames, type Game } from './driver.ts'
 
 /** A new game with gold and iron (or `stock`) planted in its stock, reloaded and continued at the encampment. */
@@ -899,15 +901,90 @@ describe('the encampment', () => {
     expect(refused.refusalBox).toBeNull()
   })
 
-  it('shows no Goods filter below the Market Hall', async () => {
+  it('shows the Goods filter below the Market Hall with the post’s materials and the rumour, and no partner’s goods', async () => {
     const game = await games.open()
-    await richAtHome(game, { gold: 100 }, 4)
+    await richAtHome(game, { gold: 100 }, 4, { 'world.contacted': ['stonehollow'] })
     const camp = await enter(game)
     await game.click(facility(camp, 'trading_post'))
     const shown = await game.settled('Encampment', (c) => c.selected === 'trading_post')
     await game.click(shown.buttons.open)
     await game.waitForScenes(['TradingPost'], ['World'])
-    expect((await game.settled('TradingPost')).goodsButton.visible).toBe(false)
+    const post = await game.settled('TradingPost')
+    expect(post.goodsButton.visible).toBe(true)
+    await game.click(post.goodsButton)
+    const goods = await game.settled('TradingPost', (p) => p.filter.slot === 'goods')
+    expect(goods.rows.map((r) => r.id)).toEqual([...['iron', 'timber', 'peat', 'silver', 'stone', 'salt', 'copper', 'crystal'].map((m) => `post:${m}`), 'rumour'])
+    expect(goods.rows.every((r) => r.visible)).toBe(true)
+  })
+
+  it('buys 15 stone at a level 1 post and raises the post to 2 with it', async () => {
+    const game = await games.open()
+    await richAtHome(game, { gold: 85 })
+    const camp = await enter(game)
+    await game.click(facility(camp, 'trading_post'))
+    const shown = await game.settled('Encampment', (c) => c.selected === 'trading_post')
+    // The refusal names what the post sells (stage 13).
+    expect(shown.refusal).toBe('It costs 40 gold, 15 stone, more than the stock holds. The trading post sells stone at 3 gold a unit.')
+    await game.click(shown.buttons.open)
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const post = await game.settled('TradingPost')
+    await game.click(post.goodsButton)
+    const goods = await game.settled('TradingPost', (p) => p.filter.slot === 'goods')
+    const row = goods.rows.find((r) => r.id === 'post:stone')!
+    expect(row.label).toBe('Stone: 3 gold a unit')
+    await game.click(row)
+    const stone = await game.settled('TradingPost', (p) => p.selected === row.id)
+    expect(stone.details[0]).toBe('The stock holds 0 stone.')
+    for (const gold of [70, 55, 40]) {
+      await game.click(stone.buttons.confirmAll)
+      await game.settled('TradingPost', (p) => p.gold === gold)
+    }
+    const bought = await game.settled('TradingPost', (p) => p.details[0] === 'The stock holds 15 stone.')
+    expect(bought.message).toBe('Bought 5 stone for 15 gold.')
+    await game.click(bought.buttons.close)
+    await game.waitForScenes(['Encampment'], ['World'])
+    const back = await game.settled('Encampment', (c) => c.selected === 'trading_post')
+    expect(back.refusal).toBeNull()
+    await game.click(back.buttons.improve)
+    const raised = await game.settled('Encampment', (c) => facility(c, 'trading_post').level === 2)
+    await game.click(raised.buttons.leave)
+    await game.waitForScenes(['World'])
+    const { stock } = (await game.settled('World')).world
+    expect([stock.gold ?? 0, stock.stone ?? 0]).toEqual([0, 0])
+  })
+
+  it('sells a rumour at the post, and the map knows the nest it names', async () => {
+    const game = await games.open()
+    const home = await richAtHome(game, { gold: 100 })
+    const before = home.world.sighted
+    const camp = await enter(game)
+    await game.click(facility(camp, 'trading_post'))
+    const shown = await game.settled('Encampment', (c) => c.selected === 'trading_post')
+    await game.click(shown.buttons.open)
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const post = await game.settled('TradingPost')
+    await game.click(post.goodsButton)
+    const goods = await game.settled('TradingPost', (p) => p.filter.slot === 'goods')
+    await game.click(goods.rows.find((r) => r.id === 'rumour')!)
+    const rumour = await game.settled('TradingPost', (p) => p.selected === 'rumour')
+    expect(rumour.buttons.confirmAll.visible).toBe(false)
+    await game.click(rumour.buttons.confirm)
+    const heard = await game.settled('TradingPost', (p) => p.gold === 90)
+    expect(heard.message).toMatch(/^Travellers tell of .+ \(threat \d\), \d+ hexes [a-z-]+ of Oakvale\.$/)
+    await game.click(heard.buttons.close)
+    await game.waitForScenes(['Encampment'], ['World'])
+    await game.click((await game.settled('Encampment')).buttons.leave)
+    await game.waitForScenes(['World'])
+    const { world } = await game.settled('World')
+    const fresh = world.sighted.filter((id) => !before.includes(id))
+    expect(fresh).toHaveLength(1)
+    const nest = world.locations.find((l) => l.id === fresh[0])!
+    expect(nest.kind).toBe('monsters')
+    expect(heard.message).toContain(nest.name)
+    // The map remembers the nest's hex as sight would: its blight, no longer unexplored.
+    const index = boardIndex(world.board, nest.position)
+    expect(world.seen[index]).toBe(world.blight[index])
+    expect(world.seen[index]).not.toBe(UNEXPLORED)
   })
 
   it('crafts in the field from the map’s Craft button, a day passing', async () => {
