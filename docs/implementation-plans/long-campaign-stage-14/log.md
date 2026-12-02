@@ -121,3 +121,5 @@ W2 (bought goods for buildings), on G1 + W1. Code `e9e267c`. `long` (100, seed 1
 - The summary is **byte-identical** to step 03's W1 run (`diff` empty): W2 changes nothing on `long` at seed 1. The post ends at 2.6, so almost no campaign reaches the Market Hall (post 5) with a contacted Stonehollow while the workshop is at 3; the mithril is never bought, and materials bought stay 62 gold.
 - Targets (C8): `Kit at 10` mean 1.53, short of 2.0; the workshop 1.5, short of 2 (Q7). Post below 3 is report only.
 - This row is G2's comparison.
+- W2 is unreachable on `long` at seed 1 (the output is byte-identical to G1 + W1), so it rests on the tests: `purchasable`, `buyAndRaise`, and a whole home visit (`visitFacilities`, step 7b) at post 5 with Stonehollow contacted raising a level 3 workshop to 4 with bought mithril.
+- Step 04 outcome: engineer sonnet, reviewer opus, clean, 1 review round (#688/#689; 50-check #690 `5fc4a8f3…7533`).

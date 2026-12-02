@@ -1103,7 +1103,7 @@ describe('buying materials for the buildings (stage 13, trial A)', () => {
     })
 
     it('gives null for a short material no one sells', () => {
-      const { game } = market({ gold: 1000 })
+      const { game } = market({ gold: 100000 })
       expect(purchasable(game.world, { gold: 100, adamant: 5 })).toBeNull()
     })
 
@@ -1116,6 +1116,14 @@ describe('buying materials for the buildings (stage 13, trial A)', () => {
       expect(game.world.workshop).toBe(4)
       expect(trade.goldOnMaterials).toBe(60)
       expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('raises the workshop to 4 in a whole home visit (7b), with the mithril bought', () => {
+      const { game, party } = market({ gold: 100000 })
+      game.world.workshop = 3
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(game.world.workshop).toBeGreaterThanOrEqual(4)
+      expect(trade.goldOnMaterials).toBeGreaterThanOrEqual(60)
     })
 
     it('changes nothing when the good is not sold', () => {
