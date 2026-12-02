@@ -1394,8 +1394,9 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
  * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; once the post sells tier 2, each
  *    member's tier up (`tierUpGear`: every main hand, then armour, then shields, the cheapest higher tier of the worn
- *    family); then the workshop, the post and the infirmary raised from the stock alone (stage 14 W1: the workshop first); routes opened to the contacted partners (`routeChoices`); the Builders'
- *    Lodge raised (to `lodgeCap`) from the stock alone;
+ *    family); then the workshop, the post and the infirmary raised from the stock alone (stage 14 W1: the workshop
+ *    first); routes opened to the contacted partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`) from
+ *    the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post

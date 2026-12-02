@@ -92,3 +92,9 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 
 - W1 moves the workshop a little (end 1.4 → 1.5, level 4 in 12 campaigns from 7, at day 1034) and the kit not at all, as the prototype said; the post falls to 2.6 (report only, the user's decision). The two G1 campaigns out of days are gone with W1 (0).
 - Targets (C8): `Kit at 10` mean 1.53, short of 2.0; the workshop 1.5 at the end and 1.5 at level 10, short of 2 (Q7).
+
+### Step 03 review (information only, no change)
+
+- The `--trading-post` route comparison now runs 16 campaigns each way (480 s timeout): the file's slowest test.
+- "buys tier 2 before a dearer tier 1 grade" no longer checks the dearest tier-2 grade (the tier-up buys grade 1 first); the dearest grade is covered by "buys steel at grade 3 from a post that sells tier 2" and "never buys a lower tier, however dear".
+- Step 03 outcome: engineer opus, reviewer opus, clean, 1 review round (#680–#682 timeouts that pass alone; 50-check #683 `5fc4a8f3…7533`); the user's decision kept G1 with the post below 3 (post floor report only).
