@@ -42,3 +42,4 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 - No e2e test or manual shot needed new words (the browser suite passes unedited). Step 10: the manual's rumour lines and shots may name the six old directions; the shrine's unbuilt line and the world header's stock text (no "x 0") are the new words.
 - `CraftingScene`'s `?? 0` material list is a cost readout ("what the stock holds of what this needs"), not a stock line: left as it is.
 - The step's engineer left the two failed full browser runs (#660, #661: 69 and 64 timeouts) to machine load (load average 40 to 60 from other work); the same suite passed 204 of 204 on a quiet machine (#662).
+- Step 02 outcome: engineer sonnet, reviewer opus, clean, 1 review round (non-blocking fixes applied).

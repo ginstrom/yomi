@@ -44,7 +44,6 @@ import { TYPICAL_AP, statLines, statSummary } from './gearCompare.ts'
 import { ITEM_ICON_KEYS, RUNE_ICON_KEYS, SOCKET_PIP_KEYS, iconTint } from './itemIcons.ts'
 import type { Rect } from './mapScroll.ts'
 import { addPanelButton, fitText } from './panelButton.ts'
-import { runeSettingNote } from '../game/runecraft.ts'
 import { runeEffectLines, runeSocketLine } from './runecraftView.ts'
 import { GOOD_AMOUNTS, buyLabel, goodRows, shortFor, type GoodRow, type Shortfall } from './goodsView.ts'
 import { PICK_COLUMNS, exchangeLine, exchangePartners, exchangedLine, pickLabel } from './runeExchange.ts'
@@ -54,6 +53,7 @@ import { ROUTE_ROWS, minimapBoard, minimapPoints, routeNotes, routeOffer, routeR
 import { describeWorldEvent } from './worldEvents.ts'
 import { ROAD_COLORS } from './roadsView.ts'
 import { encampment, encampmentName } from '../game/worldMap.ts'
+import { runeSettingNote } from '../game/runecraft.ts'
 import { openRoute, openRouteRefusal, routeLimit } from '../game/trade.ts'
 import { notifyStock } from './stockNotice.ts'
 
@@ -204,9 +204,9 @@ export class TradingPostScene extends Phaser.Scene {
   private routeStackBottom: number | null = null
   /** The Sell tab's exchange of the rune selected: the second rune and the kind picked so far; null while its details show. */
   private exchange: { give: RuneKey; other: RuneKey | null; take: RuneId | null } | null = null
-  /** The exchange as drawn, for the probe. */
   /** The note on where runes are set, while drawn: the Runes filter's or the exchange's. */
   private runeNoteShown: string | null = null
+  /** The exchange as drawn, for the probe. */
   private exchangeShown: { partners: Array<{ key: RuneKey; at: Point }>; kinds: Array<{ kind: RuneId; at: Point }>; line: string | null; refusal: string | null } | null = null
 
   constructor() {
@@ -492,11 +492,11 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   /** Says where runes are set while the workshop is not built, under the Runes filter, or in the exchange under the list's pager (above the message line). */
-  private drawRuneNote(x: number, y: number, width: number): void {
+  private drawRuneNote(x: number, y: number, width: number, fontSize = '11px', bottom = false): void {
     const note = runeSettingNote(this.gameState.world)
     if (!note) return
     this.runeNoteShown = note
-    this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize: '11px', color: DIM, wordWrap: { width } }))
+    this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize, color: DIM, wordWrap: { width } }).setOrigin(0, bottom ? 1 : 0))
   }
 
   private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click'): void {
@@ -640,7 +640,8 @@ export class TradingPostScene extends Phaser.Scene {
       this.refusalBox = { top: text.y, bottom: text.y + text.height }
     }
     this.exchangeShown = drawn
-    this.drawRuneNote(LIST_X + 4, CONFIRM_Y - 10, LIST_W)
+    // Two lines at 10 px, their bottom edge above the message line, which two lines of 13 px centre on MESSAGE_Y (top near 446).
+    this.drawRuneNote(LIST_X + 4, MESSAGE_Y - 18, LIST_W, '10px', true)
     const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
     this.button('exchangeBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.endExchange())
     this.button('exchangeConfirm', half(DETAILS_X + (DETAILS_W * 3) / 4 + 2), 'Exchange', () => this.onExchange(), ready && refusal === null, false, ready)

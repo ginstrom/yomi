@@ -355,10 +355,3 @@ describe('runeSettingNote', () => {
     expect(runeSettingNote(home(1).world)).toBeNull()
   })
 })
-
-describe('runeSettingNote', () => {
-  it('says where runes are set while the workshop is not built, and nothing once it is', () => {
-    expect(runeSettingNote(home(0).world)).toBe('Runes are set at the workshop, which is not built. A Lesser rune can be set in the field, in a day.')
-    expect(runeSettingNote(home(1).world)).toBeNull()
-  })
-})

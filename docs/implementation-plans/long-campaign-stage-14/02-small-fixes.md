@@ -72,10 +72,10 @@ These are four plain fixes. None moves a figure, and the simulator reads none of
 
 ## Completion criteria
 
-- [ ] R7 to R10 are in, with the tests above.
-- [ ] `npm test`, `npm run build` and `npm run test:browser` pass. The hash is identical and recorded in `log.md` "Guard references".
-- [ ] `log.md` "Step 02" notes any e2e or shot whose words changed, and the decision on `CraftingScene`'s cost line, for step 10.
-- [ ] Commit `Stage 14 step 02: the small fixes`. The index's row 02 shows `done` with the commit.
+- [x] R7 to R10 are in, with the tests above.
+- [x] `npm test`, `npm run build` and `npm run test:browser` pass. The hash is identical and recorded in `log.md` "Guard references".
+- [x] `log.md` "Step 02" notes any e2e or shot whose words changed, and the decision on `CraftingScene`'s cost line, for step 10.
+- [x] Commit `Stage 14 step 02: the small fixes`. The index's row 02 shows `done` with the commit.
 
 ## Execution record
 
