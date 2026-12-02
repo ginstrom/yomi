@@ -27,7 +27,7 @@ No rule of play changes but the small items' words and, if kept, trial T. Every 
 
 **What this stage can move, said plainly.** The gear and the workshop are targets. The design's prototype (§4.4) reached a `Kit at 10` mean of about 1.55 by policy alone, against the 2.0 target. Trial T (tier 2 sold from post 2), a rule change Q2 puts to the user, is the measured way to the rest. The Source is **report-only**: the prototype lifted ring 9's win rate from 0.33 to about 0.57 a battle, and beat the Source 0 to 2 times in 100. Two in three needs hero-side work beyond gear (recruits that join near the vanguard's level, campaign §6.4), which is Q6's subject. `rl10` is reported against its band with 357 as its floor.
 
-**Status:** ready for planning. The open questions (§8) each have a recommended default, which this design is written to; none blocks the plan.
+**Status:** done (see [Implementation notes](#implementation-notes)); it was ready for planning when written. The open questions (§8) each have a recommended default, which this design is written to; none blocks the plan.
 
 ## 2. Scope
 
@@ -397,3 +397,33 @@ No e2e test is needed: nothing here is seen only in the running game. `npm test`
 - The trace script and its 30-campaign output: `/private/tmp/claude-501/-Users-ryan-personal-yomi/f862bcb0-0e9a-4deb-b696-85bc76529005/scratchpad/trace/` (`trace.ts`, `t30.json`, `an.py`).
 - The prototype and its runs: `…/scratchpad/proto/` (`sim.ts`, with the variants behind the `G1`, `W1`, `W1B` and `G3` environment flags; `base.txt`, `g1.txt`, `g1w1.txt`, `g1w1b.txt`, `g1w1g3.txt`; 100 long campaigns each from seed 1).
 - Stage 13's logs: `/Users/ryan/personal/yomi-stage-13/logs/s13-08-*.txt`.
+
+## Implementation notes
+
+Built as ten steps (`docs/implementation-plans/long-campaign-stage-14/`; every figure is in its `log.md`, seed 1, 500 campaigns unless marked, one simulation at a time; the decisions and the user's answers are in `docs/features/long-campaign-stage-14.md`). The rules are in `docs/reference/simulator.md` ("Campaigns") and `docs/reference/game.md` ("Scaling", "Fog of war", "Trading post"). `SAVE_VERSION` (37) and `LOG_SCHEMA_VERSION` (27) did not move.
+
+**What was built and kept.**
+- **G1:** `tierUpGear` over `TIER_UP_SLOTS` (main hand, body armour, shield): once the post sells tier 2, each hero is bought the cheapest higher tier of the worn family before any other building. The user kept it with the post ending below 3 (report only, 2026-12-02).
+- **W1:** the workshop before the post, in the stock pass and in (7b).
+- **W2:** `purchasable` and `buyAndRaise` buy a Market Hall good at `GOOD_PRICE` for a building (Stonehollow's mithril for the workshop's level 4); forging does not.
+- **The record:** `tierUpAtVisit`, `workshopDay` and `workshopAtLevel`, and the `Tier up:` and `Workshop:` report lines.
+- **The four small fixes:** rumours in eight directions, `runeSettingNote` (the Runes filter and the exchange say where runes are set while no workshop stands), the shrine's unbuilt line with its capital, and no materials at 0 in the map header.
+
+**Trials, kept only by C11's rule, none kept.**
+
+| Trial | `Kit at 10` mean | Other readings | Outcome |
+| --- | --- | --- | --- |
+| G1 + W1 + W2 (kept state) | 1.20 to 1.53 | threat 9 0.33 to 0.57; post 3.2 to 2.6; workshop 1.6 to 1.5; days 807 to 708 | kept (approved policy) |
+| G2, the hall past the party limit after the tier-up | 1.50 | threat 9 0.709; days 636; Source 1 | reverted: −0.03 against +0.15 |
+| G3, a walk home to buy the tier-up | 1.57 | days 742; `one` unchanged (224, 263 days) | reverted: +0.03 against +0.15 |
+| T, `TIER_TWO_LEVEL` 2 | 1.73 | `one` 228, `company` 227, **`rl10` 356**; workshop at 10 1.0; post 2.1; days 810 | met C11's mean on the printed figures (+0.20) but `rl10` fell below 357 (decision 7); the user left it reverted (2026-12-03), so tier 2 stays at the post's level 3 |
+
+Step 07 (hold the bands) was skipped: no kept change pushed a band.
+
+**The early guard** (step 08, `standard`): `one` 224 (215 to 250), `company` 227 (220 to 260), days 263, 1.1 heroes dead, GR3 500, BC3 455, BC4 454, SN5 451, SP5 475, SG7 0, all in band. Out of band and accepted by the user: `rl10` 358 (370 to 420; floor 357, moved from 357 by W1 and W2), BC5 494, SG10 0. The 50-campaign reference moved once, at G1 (`5fc4a8f3…7533`).
+
+**The targets, missed.** Stated plainly: **`Kit at 10` main-hand tier mean 1.53 against the target of at least 2.0 (1.5, 1.6, 1.5), and the workshop 1.5 at the end and at level 10 against at least 2, are both missed.** They were not tuned further: no trial cleared its keep rule, and T, the one that raised the mean past 1.7, was left reverted by the user. Reported with them (`long`, 100): `Tier up:` 162 of 199 members at tier 2 at the first visit after the post sells it (41 campaigns); runes worn at 10 0.5, 0.6, 0.5; tier-2 items bought 11.0; `Kit at 15` 2.3, 2.3, 2.0; the Source 1 of 100 (stage 13: 0), 6 of 500 from seed 1 and 2 from seed 2 (1 and 3), with 18 and 15 reaching it ready (5 and 6); the waiting check 1.8 against 0.9. The long Source stays report-only (Q6).
+
+**The play script** (step 09; every note marked observed or inferred in the log; no defects): the eight words were heard (east 28, north-east 3, south-east 2, north 1, south 1 in 35 rumours, each in its 45 degree sector), the rune line and the shrine's line read as designed, and no zero material showed in the header. A careful player (no debug commands) raised the post to 3 on day 275 (stage 13: 295), bought the steel, built the workshop at level 1 and reached ring 5 on day 327 (237): the home visit for the post and the steel cost the days. One wording note, not a defect: the header reads "Stock: nothing yet" after everything held is spent. The manual's rumour example ("101 hexes east of Oakvale") was checked against `directionWord` and stands.
+
+**Follow-ups for a stage 15 design:** the gear and workshop gap (`Kit at 10` and the workshop, short with every policy lever tried); the long Source, on the hero side (Q6); and G2's threat 9 lead (0.566 to 0.709), which came with a lower mean and a lower post and workshop.

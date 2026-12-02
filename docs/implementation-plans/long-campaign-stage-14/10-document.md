@@ -87,3 +87,14 @@ No rule, constant, band or fixture changes, and no simulation runs.
 - [ ] Commit `Stage 14 step 10: document`. The index's row 10 shows `done` with the commit.
 
 ## Execution record
+
+2026-12-03, engineer (sonnet), from `be1a4c2`. No code, constant, band, fixture or feature-record change; no simulation.
+
+- `docs/manual/README.md`: §3 rumour line names eight directions; the example ("101 hexes east of Oakvale", the Grey Ruin) checked with `directionWord` from the encampment: still "east". §9 Runes filter: the no-workshop line (R8). T was not kept, so none of the manual's tier-2-at-level-2 edits apply (the post's rows stay at level 3).
+- Screenshot decision: `trading-post-runes` not retaken. The shot builds the workshop at levels 1 and 2 (`manual.shots.ts`, the `['workshop', 1], ['workshop', 2]` loop) before it opens the Runes filter, so `runeSettingNote` is null and the line does not show. Step 09 found no rumour-direction image either.
+- `docs/reference/simulator.md`: a "Stage 14 additions" paragraph (C2 to C4, the record's three fields and two lines, G2/G3/T tried and not kept, with figures); the levers sentence in "What a tuner needs to know". `docs/reference/game.md`: a Stage 14 block in "Scaling" (early figures, C8 readings, trials, targets missed, follow-ups, play) and a History line; "Trading post": W2's goods and `runeSettingNote` (the old "simulator buys no partner's goods" was stale); "Fog of war" already read eight words (step 02).
+- `.claude/skills/yomi-balance/levers.md`: a Stage 14 line, offset by trimming two stage 8 trade sentences (7,952 to 7,968). `bands.md`: "Now" already current (step 08); History pointer to stage 14 (7,913). `running.md` and `scripts/CLAUDE.md` checked, current (1,756). `src/game/CLAUDE.md`: `rl10` 358, floor 357 accepted, two phrases shortened (7,999 to 7,985). Module lines (`rumours.ts`, `runecraft.ts`) were current.
+- The design: Status line and a new "Implementation notes" (built, trials table, guard, both targets missed stated plainly, play notes, stage 15 follow-ups). Stages index row 14: done with the headline figures.
+- Step 09's note that the manual's rumour lines may name six directions: the manual never listed directions; now says eight.
+- `npm test` through runlog #704: 112 files, 3193 tests, passed (tsc clean; `scripts/claudeMd.test.ts` holds every cap).
+
