@@ -3,10 +3,10 @@
 ## State
 
 - Request (user's words): "please merge 17 and then do the next tasks". The next tasks are the follow-ups the user recorded at the end of stage 13 (`docs/implementation-plans/long-campaign-stage-13/log.md`, step 08 "Follow-ups for a later stage"; the design's implementation notes): the gear tier (`Kit at 10` main-hand mean 1.20 against at least 2.0), the workshop level (1.6 against at least 2), the long campaign's Source (0 of 100; 1 and 3 of 500), and `rl10` below its band (357 against 370 to 420). Also the small items stage 13 left: step 09's new-design candidates (rumour directions in eight; Mind runes without a workshop) and two pre-existing oddities (lower-case "oakvale" in the shrine's unbuilt line; the map header listing spent materials at 0).
-- Slug `long-campaign-stage-14` · Phase: design (moves balance; bands are the user's) · Next: designer returns; settle its questions; design approval.
+- Slug `long-campaign-stage-14` · Phase: design approval (gate) · Design committed a1d8af0 (designer opus; prototype: `Kit at 10` 1.20 → about 1.55 by simulator spending order alone, Source 0 → 1–2 of 100). Next: the user approves the design and answers Q1–Q7, then the planner.
 - Branch `long-campaign-stage-14` off main d844e0c, worktree `/Users/ryan/personal/yomi-stage-14` (one branch per stage). Simulator runs only in this worktree, one at a time.
-- Links: design `docs/designs/long-campaign/stage-14-*.md` (to be written); status message C0CMCLX2G8G, ts "1796198948.555839", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796198948555839
-- Open questions: none yet.
+- Links: design `docs/designs/long-campaign/stage-14-gear-tier-and-workshop.md`; designer's trace and prototype in this session's scratchpad (`/private/tmp/claude-501/-Users-ryan-personal-yomi/f862bcb0-0e9a-4deb-b696-85bc76529005/scratchpad/trace/`, `.../proto/`; not durable); status message C0CMCLX2G8G, ts "1796198948.555839", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796198948555839
+- Open questions (design §8, defaults written in): Q2 keep trial T (tier 2 from post 2, a rule change) only if it lifts the kit mean 0.2 with the early bands holding (blocks keeping T); Q7 judge the workshop at level 10 too; Q1 Mind runes get a line only; Q3 no forge-material buying; Q4 `rl10` reported with 357 as floor; Q5 eight direction words; Q6 the Source report-only, hero side to a stage 15.
 - Tiers: designer opus.
 
 ## Decision log
