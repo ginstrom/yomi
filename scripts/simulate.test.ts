@@ -17,7 +17,7 @@ import { GUARD_RADIUS, ROUTE_TIMBER, isContacted, roadTo, routeLimit, type Trade
 import { HexBoard } from '../src/grid/hex.ts'
 import { advance, formParty, moveHero, type DayReport } from '../src/game/company.ts'
 import { MAX_PARTIES, presenceOf, type Expedition } from '../src/game/expedition.ts'
-import { WORKSHOP_COSTS, craft, temperCost } from '../src/game/crafting.ts'
+import { WORKSHOP_COSTS, craft, temperCost, upgradeWorkshop, workshopCost } from '../src/game/crafting.ts'
 import { MAX_SHRINE_LEVEL } from '../src/game/buildings.ts'
 import { MAX_INFIRMARY_LEVEL } from '../src/game/infirmary.ts'
 import { baseItem, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
@@ -1082,6 +1082,51 @@ describe('buying materials for the buildings (stage 13, trial A)', () => {
     expect(game.world.tradingPost).toBe(2)
     expect(trade.goldOnMaterials).toBe(30)
     expect(game.world.stock).toEqual({ gold: 30, stone: 0 })
+  })
+
+  describe('the Market Hall’s goods (stage 14, W2)', () => {
+    const market = (stock: Stock, post = 5, contacted = ['stonehollow']) => {
+      const home = atHome(stock)
+      home.game.world.tradingPost = post
+      home.game.world.contacted = contacted
+      return home
+    }
+
+    it('prices a short good at 3 a unit with the post at 5 and its partner contacted', () => {
+      const { game } = market({ gold: 1000, mithril: 0 })
+      expect(purchasable(game.world, { gold: 100, mithril: 20 })).toBe(100 + 3 * 20)
+    })
+
+    it('gives null when the partner is not contacted, or the post is below 5', () => {
+      expect(purchasable(market({ gold: 1000 }, 5, []).game.world, { gold: 100, mithril: 20 })).toBeNull()
+      expect(purchasable(market({ gold: 1000 }, 4).game.world, { gold: 100, mithril: 20 })).toBeNull()
+    })
+
+    it('gives null for a short material no one sells', () => {
+      const { game } = market({ gold: 1000 })
+      expect(purchasable(game.world, { gold: 100, adamant: 5 })).toBeNull()
+    })
+
+    it('raises the workshop to 4 with mithril bought, and counts the 60 gold', () => {
+      const { game, party, trade } = market({ gold: 160 })
+      game.world.workshop = 3
+      const cost = workshopCost(game.world)!
+      expect(cost.mithril).toBe(20)
+      expect(buyAndRaise(game, party, cost, () => upgradeWorkshop(game, party), trade)).toBeNull()
+      expect(game.world.workshop).toBe(4)
+      expect(trade.goldOnMaterials).toBe(60)
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('changes nothing when the good is not sold', () => {
+      const { game, party, trade } = market({ gold: 500 }, 5, [])
+      game.world.workshop = 3
+      const before = { ...game.world.stock }
+      expect(buyAndRaise(game, party, workshopCost(game.world), () => upgradeWorkshop(game, party), trade)).not.toBeNull()
+      expect(game.world.workshop).toBe(3)
+      expect(game.world.stock).toEqual(before)
+      expect(trade.goldOnMaterials).toBe(0)
+    })
   })
 
   it('changes nothing when the gold cannot pay for the shortfall, or there is no next level', () => {

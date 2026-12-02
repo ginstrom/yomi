@@ -93,7 +93,7 @@ import {
   type OrderRequest,
 } from '../src/game/company.ts'
 import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
+import { GOOD_PRICE, MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyGood, buyMaterial, buyPrice, raiseTradingPost, goodsForSale, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -776,28 +776,39 @@ export function formGuard(game: GameState, parties: number, plans: CliArgs['plan
   return { party: formed, hired }
 }
 
+/** Gold a unit of `material` costs to buy now: the post's price for a `POST_MATERIALS` one, `GOOD_PRICE` for a good the Market Hall lists, else null. */
+function unitPrice(world: WorldState, material: Material): number | null {
+  if (POST_MATERIALS.includes(material)) return MATERIAL_PRICE
+  if (goodsForSale(world).some((o) => o.material === material)) return GOOD_PRICE
+  return null
+}
+
 /**
- * The gold `cost` needs with the post's materials bought where the stock is
- * short (stage 13): its gold and `MATERIAL_PRICE` a unit of each
- * `POST_MATERIALS` material short; null when a material the post does not sell
- * is short. Affordable when it is at most the stock's gold.
+ * The gold `cost` needs with what the post sells bought where the stock is
+ * short (stage 13, widened in stage 14): its gold, `MATERIAL_PRICE` a unit of
+ * each `POST_MATERIALS` material short, and `GOOD_PRICE` a unit of each short
+ * material that `goodsForSale` lists (the Market Hall's partner goods); null
+ * when a material neither sells is short. Affordable when it is at most the
+ * stock's gold.
  */
 export function purchasable(world: WorldState, cost: Stock): number | null {
   let gold = cost.gold ?? 0
   for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
     if (material === 'gold') continue
-    if (!POST_MATERIALS.includes(material)) return null
-    gold += MATERIAL_PRICE * lack
+    const price = unitPrice(world, material)
+    if (price === null) return null
+    gold += price * lack
   }
   return gold
 }
 
 /**
  * Raises a building whose next level costs `cost` (null at the top), buying
- * at the post exactly the materials the stock lacks (`buyMaterial`) and adding
- * their gold to `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and
- * nothing changed, away from home, at the top level, or when `purchasable`
- * gold is more than the stock holds.
+ * exactly the materials the stock lacks, at the post (`buyMaterial`) or, for a
+ * partner's good at the Market Hall, `buyGood`, and adding their gold to
+ * `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and nothing
+ * changed, away from home, at the top level, or when `purchasable` gold is
+ * more than the stock holds.
  */
 export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | null, raise: () => string | null, trade: Pick<Trade, 'goldOnMaterials'>): string | null {
   const { world } = game
@@ -808,9 +819,9 @@ export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | nu
   if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
   for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
     if (material === 'gold') continue
-    const refused = buyMaterial(game, party, material, lack)
+    const refused = POST_MATERIALS.includes(material) ? buyMaterial(game, party, material, lack) : buyGood(game, party, material, lack)
     if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
-    trade.goldOnMaterials += MATERIAL_PRICE * lack
+    trade.goldOnMaterials += unitPrice(world, material)! * lack
   }
   return raise()
 }
