@@ -176,4 +176,4 @@ On the kept state after G2 (G2 reverted, so G1 + W1 + W2, step 04's row). C6 imp
 ### Step 05 result
 
 Neither trial kept; the kept state is step 04's (G1 + W1 + W2), `Kit at 10` mean **1.53** (below 2.0, so step 06 runs T). The 50-campaign reference stays `5fc4a8f3…7533`; the refactor guard was never edited.
-
+- Step 05 outcome: engineer opus, reviewer opus, clean, 1 review round; G2 and G3 both reverted by C11 (records 17db075, 5bd57d7). Lead for a later stage: G2 lifted threat 9 from 0.566 to 0.709 while the kit mean fell (1.53 to 1.50).
