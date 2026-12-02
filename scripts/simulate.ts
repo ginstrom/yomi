@@ -1455,7 +1455,7 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   // Stage 14 G1: once the post sells tier 2, every member's tier up before any other building (below it, as before).
   if (world.tradingPost >= TIER_TWO_LEVEL) tierUpGear(game, party, trade)
-  // (Stage 14 step 05's G2 trial, if kept, raises the hall here.) Stage 14 W1: the workshop before the post.
+  // Stage 14 W1: the workshop before the post.
   while (upgradeWorkshop(game, party) === null);
   while (raiseTradingPost(game, party) === null);
   while (raiseInfirmary(game, party) === null);

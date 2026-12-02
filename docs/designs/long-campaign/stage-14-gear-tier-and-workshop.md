@@ -409,7 +409,7 @@ Built as ten steps (`docs/implementation-plans/long-campaign-stage-14/`; every f
 - **The record:** `tierUpAtVisit`, `workshopDay` and `workshopAtLevel`, and the `Tier up:` and `Workshop:` report lines.
 - **The four small fixes:** rumours in eight directions, `runeSettingNote` (the Runes filter and the exchange say where runes are set while no workshop stands), the shrine's unbuilt line with its capital, and no materials at 0 in the map header.
 
-**Trials, kept only by C11's rule, none kept.**
+**The kept state and the trials (kept only by C11's rule; none of G2, G3, T kept).**
 
 | Trial | `Kit at 10` mean | Other readings | Outcome |
 | --- | --- | --- | --- |
