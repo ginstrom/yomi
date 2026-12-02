@@ -210,6 +210,7 @@ On the kept state after step 05 (G1 + W1 + W2, step 04's row; mean 1.53, below 2
 - **For the user:** keep T (accepting `rl10` 356, one campaign under the accepted 357, with the mean at 2.0 still unmet at 1.73), or leave it reverted (the mean stays 1.53). If T is kept, the code's texts and tests follow in this step (the post's level texts, `tradingPost.test.ts`, `encampment.test.ts`, two `simulate.test.ts` cases pinned at level 2, S14-A3b's test), then the browser tests; step 10 notes the manual's three places.
 
 - **The user's decision (2026-12-03):** leave T reverted; tier 2 stays at the post's level 3 (reason in the feature record's decision log: the +0.20 is on the rounding edge, and the workshop at 10, threat 9 and days worsened under T). Step 06 is done at `784b747`; step 07 is skipped (no band was pushed by a kept change).
+- Step 06 outcome: engineer opus, reviewer opus, clean, 1 review round; T reverted (record 8a505c3, revert 784b747). Earlier fix commits: 2103e9e (step 01, #657), 9a888f2 (step 02, #665–#668), 0a83d59 (step 03), f3998b3 (step 04); step 01's npm test #656.
 
 ## Step 08
 
@@ -266,7 +267,7 @@ Stage 13: 1 (seed 1) and 3 (seed 2); ready 5 and 6.
 
 ### The waiting check
 
-`Waiting check: income 1.8 a day campaigning, 0.9 waiting at home: waiting earns less` (`logs/s14-08-waiting.txt`, 601 s; stage 13: 1.9 against 0.9).
+`Waiting check: income 1.8 a day campaigning, 0.9 waiting at home: waiting earns less` (`logs/s14-08-waiting.txt`, 601 s, no C10 time for `--waiting` (it also plays the waiting twin), about 2.5 to 5x `long`'s 2 to 4 min on the loaded machine; stage 13: 1.9 against 0.9).
 
 ### Notes
 
