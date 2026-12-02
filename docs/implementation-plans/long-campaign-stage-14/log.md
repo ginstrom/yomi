@@ -340,7 +340,7 @@ A new game played to a battle in the threat-5 ring with no console line (observe
 
   | Day | Gold | Spent on |
   | --- | --- | --- |
-  | 18 | 118 | the hall, two rumours |
+  | 18 | 118 | 9 iron, the hall, Garrick's hire, two rumours; 31 left |
   | 63 | 97 | two rumours, stone; 32 left |
   | 113 | 87 | post 2, two rumours; 27 left |
   | 169 | 77 | copper, two rumours; 12 left |
@@ -348,7 +348,7 @@ A new game played to a battle in the threat-5 ring with no console line (observe
 
   Gold, not materials, was what held each purchase back: 109 iron and 94 silver were held on day 327.
 - **Rumours:** 8 bought (80 gold), two at each of the visits on days 18, 63, 113 and 169. None was bought on day 275 (no gold left), so ring 5 was found by a march east (days 275 to 322).
-- **Runes:** 3 found, all Mind (`mind2` ×2 from the Bandit Hideout and the Spider Nest, `mind1` ×1), with the mage alive; none set. The workshop (level 1) stood from day 275, but no visit followed it in this stretch.
+- **Runes:** 3 found, all Mind (`mind2` ×2 from the Troll Lair and the Bandit Hideout, `mind1` ×1 from the Spider Nest), with the mage alive; none set. The workshop (level 1) stood from day 275, but no visit followed it in this stretch.
 - **Healing:** one-day camps after the harder fights (6, 28 and 8 HP, mostly by spells); never more than a day.
 
 ### Defects and other findings
