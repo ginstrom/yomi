@@ -14,7 +14,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Trial | Commit | `Kit at 10` mean (fighter, archer, mage) | Workshop end / at 10 | Post end | Threat 9 | Source of 100 | Early (if run) | Kept |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stage 13 step 08 | `a2b7631` | 1.20 (1.1, 1.4, 1.1) | 1.6 / — | 3.2 | 0.33 | 0 | `one` 224, `company` 227, `rl10` 357; 263 days, 1.1 dead | — |
-| 01 baseline | step 01 commit | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
+| 01 baseline | `6ac2046` | 1.20 (1.1, 1.4, 1.1) | 1.6 / 1.4 | 3.2 | 0.33 | 0 | cited from stage 13 step 08 (hash identical) | — |
 
 ## Step 01
 
@@ -33,3 +33,5 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Tier up | `Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: 35 of 208 members (43 campaigns)` |
 | Workshop | `Workshop: level 2 by day 673 (36 campaigns), level 4 by day 1045 (11 campaigns); at level 10: 1.4 (37 campaigns)` |
 | Early (`one`, `company`, `rl10`) | cited from stage 13 step 08: 224, 227, 357; 263 days, 1.1 dead |
+
+- Step 01 outcome: engineer sonnet, reviewer opus, clean, 1 review round (two non-blocking fixes applied).

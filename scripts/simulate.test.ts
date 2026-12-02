@@ -2383,6 +2383,7 @@ describe('the campaign’s policy on the day loop', () => {
       game.world.tradingPost = 1
       game.world.workshop = 1
       game.world.stock = {}
+      game.parties[0].members.forEach((member, i) => (member.equipment.mainHand = itemById(i === 0 ? 'steel_longsword' : 'iron_sword')!))
     })
     game.world.turn = 40
     expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
@@ -2392,7 +2393,7 @@ describe('the campaign’s policy on the day loop', () => {
     game.world.workshop = 2
     game.world.turn = 50
     expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
-    expect(run.record.tierUpAtVisit).toEqual({ tierTwo: expect.any(Number), members: party.members.length })
+    expect(run.record.tierUpAtVisit).toEqual({ tierTwo: 1, members: party.members.length })
     expect(run.record.workshopDay).toEqual({ 2: 50 })
     const first = { ...run.record.tierUpAtVisit! }
     game.world.workshop = 4
