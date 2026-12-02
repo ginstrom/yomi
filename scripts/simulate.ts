@@ -554,7 +554,7 @@ export interface CampaignRecord {
   forgeReadyAt?: LevelMark[]
   /** Stage 14, report only: at the first home visit where the post already sold tier 2 on arrival, how many of the visiting party's members had a main hand of tier 2 or more after it; absent until then. */
   tierUpAtVisit?: { tierTwo: number; members: number }
-  /** Stage 14, report only: the day (`world.turn`) a home visit first found the workshop at level 2, and at level 4; each key absent until then. */
+  /** Stage 14, report only: the day (`world.turn`) a home visit first found the workshop at level 2 or more, and at level 4 or more; each key absent until then. */
   workshopDay?: { 2?: number; 4?: number }
   /** Stage 14, report only: the workshop's level at each mark of `battlesToLevel`; absent before the first mark. */
   workshopAtLevel?: Partial<Record<LevelMark, number>>

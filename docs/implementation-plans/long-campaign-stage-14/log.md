@@ -374,3 +374,11 @@ Section 1: `stock gold 500`. Section 2: `give mind2 2`, `facility`, `facility wo
 - No browser hang and no page error (`server.log` holds only `READY`). About 25 minutes of wall time.
 - The server and Chromium were stopped. `lsof` showed no listener on 5184 or 9184, and no process of this step's was left.
 - No simulation was run. The 50-campaign check was not run, as no code changed.
+
+## Outcomes, steps 08 to 10 and verification
+
+- Step 08 outcome: engineer sonnet, reviewer opus, clean, 1 review round (npm test #701, review #702; non-blocking record fixes 3558439).
+- Step 09 outcome: engineer opus, reviewer opus, clean, 1 review round, no defects (npm test #703; record fixes 105ffe2).
+- Step 10 outcome: engineer sonnet, reviewer opus, clean, 1 review round (npm test #704, review #705; nits fixed 07629a7, #706).
+- Overall review (opus): clean (npm test #707, build #708, browser #710 with two load timeouts that pass alone #711/#712; #709 broken by QA killing its Chromium). Non-blocking fixes: these outcome lines, the stage 8 route sentence restored to `simulator.md`, the `workshopDay` comment ("or more").
+- QA (sonnet): no defects; R7–R10 seen on screen at 840, 1280 and 1900 wide; evidence `.git/pr-review/long-campaign-stage-14/evidence/qa-*.png`. Gaps: west-side direction words not seen (every nest lies east; domain tests cover them), a two-line message under the exchange note not produced, 600-wide map header cropped (below the tested 840, likely pre-existing).
