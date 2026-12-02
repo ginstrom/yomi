@@ -207,7 +207,7 @@ Steps 03 to 06 end by handing their tables to the orchestrator, which may stop t
 | 05 | [Trials G2 and G3](05-trials-g2-g3.md) | C5 and C6 (S14-A3), each kept or reverted by C11 | 04 | opus / opus | 2.5 to 3.5 h | done (17db075, 5bd57d7; G2 and G3 both reverted by C11, mean 1.50 and 1.57 against 1.53) |
 | 06 | [Trial T](06-trial-t.md) | C7 (S14-A3b) if the mean is below 2.0; the T brief; kept or reverted by C11 | 05 | opus / opus | 1.5 to 2.5 h | done (T reverted by the user, 2026-12-03; 784b747) |
 | 07 | [Hold the bands (only if pushed)](07-hold-the-bands.md) | design §6's offsets, one at a time, at most three a band; else `skipped` | 06 (or as the orchestrator directs) | opus / opus | 0, or 1 to 3 h | skipped (no band pushed by a kept change) |
-| 08 | [The final measures](08-final-measures.md) | the final brief; C8's table; `bands.md` "Now" (S14-A10) | 06, 07 | sonnet / opus | 1 to 1.5 h | done (figures in `log.md` "Step 08"; two targets missed: `Kit at 10` 1.53, workshop 1.5) |
+| 08 | [The final measures](08-final-measures.md) | the final brief; C8's table; `bands.md` "Now" (S14-A10) | 06, 07 | sonnet / opus | 1 to 1.5 h | done (9febb4c; figures in `log.md` "Step 08"; two targets missed: `Kit at 10` 1.53, workshop 1.5) |
 | 09 | [The play script](09-play.md) | design §7's four sections in the dev build; notes in `log.md` | 06, 07 | opus / opus | 2 to 3 h | pending |
 | 10 | [Document](10-document.md) | the manual (and a retaken shot if needed), `simulator.md`, `game.md`, balance skill, CLAUDE.md lines, the design's implementation notes, the stages index (S14-R12) | 08, 09 | sonnet / opus | 2 to 3 h | pending |
 
