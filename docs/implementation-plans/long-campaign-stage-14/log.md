@@ -14,6 +14,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 04 W2 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (20 of 50, 257 days); refactor guard unedited and green; no early runs needed |
 | 05 G2 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (runlog #694; `--parties 1` makes `PARTY_HALL` the cap, so G2 is a no-op there); reverted, so the reference stands |
 | 05 G3 (reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | identical (runlog #695; the early campaigns end before the post sells tier 2 with gold to spare); reverted, so the reference stands |
+| 06 T (reverted) | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` under T | **moved** (19 of 50 against 20, 257 days); T reverted by decision 7, and the check after the revert gives `5fc4a8f3…7533` again, so the reference stands; the refactor guard was never edited |
 
 ## Trials
 
@@ -26,6 +27,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 04 G1 + W1 + W2 | `e9e267c` | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 2.6 (report only) | 0.57 | 1 | not run (hash identical) | kept (approved policy); G2's comparison |
 | 05 G2 | none (patch `logs/s14-05/g2.patch`, git-ignored) | 1.50 (1.5, 1.6, 1.4) | 1.2 / 1.1 | 2.4 (report only) | 0.71 | 1 | not run (hash identical) | **reverted** by C11: mean −0.03, short of +0.15 |
 | 05 G3 | none (patch `logs/s14-05/g3.patch`, git-ignored) | 1.57 (1.6, 1.6, 1.5) | 1.6 / 1.5 | 2.7 (report only) | 0.55 | 2 | `one` 224, 263 days, 1.1 dead (hash identical, so no `company` or `rl10`) | **reverted** by C11: mean +0.03, short of +0.15 |
+| 06 T | none (patch `logs/s14-06/t.patch`, git-ignored) | 1.73 (1.7, 1.8, 1.7) | 1.4 / 1.0 | 2.1 (report only) | 0.53 | 1 | `one` 228, `company` 227, **`rl10` 356**; 262 days, 1.1 dead | **reverted** by decision 7 (`rl10` below 357), though C11's mean (+0.20) and the four early bands were met; the user decides |
 
 ## Step 01
 
@@ -177,3 +179,33 @@ On the kept state after G2 (G2 reverted, so G1 + W1 + W2, step 04's row). C6 imp
 
 Neither trial kept; the kept state is step 04's (G1 + W1 + W2), `Kit at 10` mean **1.53** (below 2.0, so step 06 runs T). The 50-campaign reference stays `5fc4a8f3…7533`; the refactor guard was never edited.
 - Step 05 outcome: engineer opus, reviewer opus, clean, 1 review round; G2 and G3 both reverted by C11 (records 17db075, 5bd57d7). Lead for a later stage: G2 lifted threat 9 from 0.566 to 0.709 while the kit mean fell (1.53 to 1.50).
+
+## Step 06
+
+### T (tier 2 from the post's level 2): met C11, reverted by decision 7, stopped for the user
+
+On the kept state after step 05 (G1 + W1 + W2, step 04's row; mean 1.53, below 2.0, so T ran). `TIER_TWO_LEVEL` 3 → 2, nothing else (no text or test edits were made, as T was not kept). 50-campaign check under T: **moved** to `122e7d56…a0e1` (19 of 50 against 20, 257 days), so the full T brief ran (`yomi-measure`, label `s14-06-t`, HEAD `8a505c3` + the uncommitted constant). Logs `logs/s14-06-t-{long,one,company,rl10}.txt`. Wall times: `long` 204 s (C10 2 to 4 min), `one` 633 s (about 2.6x 242 s), `company` 527 s (about 2.5x 215 s), `rl10` 378 s (under 541 s); the machine was loaded (the red test run beside it took 380 s), none past 5x.
+
+| Reading | G1 + W1 + W2 (step 04, the kept state) | T |
+| --- | --- | --- |
+| `Kit at 10` fighter / archer / mage (mean); campaigns | 1.5 / 1.6 / 1.5 (1.53); 40 | 1.7 / 1.8 / 1.7 (**1.73**); 43 |
+| Runes worn at 10; forge-ready at 10 | 0.5 / 0.6 / 0.5; 1 of 40 | 0.4 / 0.7 / 0.4; 0 of 43 |
+| Post / workshop / infirmary at the end | 2.6 / 1.5 / 1.2 | 2.1 / 1.4 / 1.1 |
+| `Workshop:` | 812 (29), 1034 (12); at 10: 1.5 (40) | level 2 by day 808 (28), 4 by 869 (9); at 10: 1.0 (43) |
+| `Tier up:` | 162 of 199 (41) | 238 of 260 members (54 campaigns) |
+| Threat 9 win rate | 0.566 (223 of 394) | 0.53 (238 of 449) |
+| Tier-2 bought; gold on gear; materials bought | 11.0; 464; 62 | 17.7; 730; 45 |
+| `Kit at 15`; forge-ready | 2.3 / 2.3 / 2.0 (8); 3 of 8 | 2.3 / 2.5 / 2.3 (10); 5 of 10 |
+| Days; walking (home) | 708; 677.9 (159.3) | 810; 779.9 (172.7) |
+| `Company`: parties wiped; hall 4+ / 5 at the end | 2.6; 43 / 14 | 3.5; 49 / 7 |
+| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 fought, 3 ready (18.0) | 1 (1); 6 fought, 6 ready (18.0) |
+| `one` (500): won; days; dead; out of days | 224; 263; 1.1; 0 | 228; 262; 1.1; 0 |
+| `company` (500): won; out of days | 227 | 227; 0 |
+| `rl10` (500): won; `Kit at 10` | 357 | **356**; 1.4 / 1.5 / 1.4 (360 campaigns), 0 forge-ready |
+| `Trade:` contacts, `one` / `company` | 0.38 / — | 0.38 / 0.38 |
+| Post / workshop / infirmary at the end, `one` / `company` | 1.3 / — | 1.3, 0.5, 0.3 / 1.2, 0.5, 0.3 |
+
+- **Keep rule (C11):** the mean 1.73 against 1.53, **+0.20** on the printed one-decimal tiers (the rule's "at least 0.2" is met at the printed precision; each tier is rounded, so the unrounded rise lies somewhere about 0.15 to 0.25). `one` 228 (215 to 250), `company` 227 (220 to 260), days 262 (243 to 297) and heroes dead 1.1 (at most 2.0) are in band. **But `rl10` is 356, below its 357 floor** (one campaign under; band 370 to 420, accepted at 357 by the user in stage 13). **Decision 7: T reverted, and the step stops for the user's decision.** `git diff` empty after the revert; the 50-campaign check is back to `5fc4a8f3…7533`. Patch at `logs/s14-06/t.patch` (git-ignored).
+- Seen (not analysed): T buys tier 2 earlier and more (17.7 items against 11.0), with the post ending lower (2.1) and the workshop at level 10 lower (1.0 against 1.5); campaigns run longer (810 days) with more wipes (3.5 against 2.6), and threat 9 falls slightly (0.53). Twice as many campaigns reach the Source at 20 ready (6 against 3).
+- **For the user:** keep T (accepting `rl10` 356, one campaign under the accepted 357, with the mean at 2.0 still unmet at 1.73), or leave it reverted (the mean stays 1.53). If T is kept, the code's texts and tests follow in this step (the post's level texts, `tradingPost.test.ts`, `encampment.test.ts`, two `simulate.test.ts` cases pinned at level 2, S14-A3b's test), then the browser tests; step 10 notes the manual's three places.
+

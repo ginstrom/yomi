@@ -111,3 +111,9 @@ T failing its rule because an early band is out is **not** a stop: revert, recor
 - [ ] The table is handed to the orchestrator.
 
 ## Execution record
+
+- Step 05 bookkeeping first: index row 05 cites `5bd57d7`; step 05's outcome line in `log.md` (commit `8a505c3`, which also set this step in progress).
+- T measured: `TIER_TWO_LEVEL` 3 → 2 only, uncommitted. Red run (`npx vitest run src/game scripts/simulate.test.ts src/scenes`, runlog #698): 11 failures, 8 of them the level pins this step would move (`tradingPost.test.ts` 3, `encampment.test.ts` 3, `simulate.test.ts` 2) and 3 load timeouts (`bandits`, `blight`, `loot`, 5000 ms, 380 s run).
+- 50-campaign check under T: moved, `122e7d56…a0e1` (19 of 50). The T brief (`yomi-measure`, label `s14-06-t`): `long` mean 1.73 (1.7, 1.8, 1.7) against 1.53, +0.20; `one` 228, `company` 227, 262 days, 1.1 dead, all in band; **`rl10` 356, below 357**. Wall times 204 / 633 / 527 / 378 s (loaded; `one` and `company` about 2.5x C10, under the brief's 5x).
+- **Stopped by decision 7:** T reverted (`git checkout src/game/tradingPost.ts`; `git diff` empty; the 50-campaign check back to `5fc4a8f3…7533`). Patch kept at `logs/s14-06/t.patch` (git-ignored). Full table and working in `log.md`, "Step 06". The refactor guard was never edited.
+- No test, text or doc was changed for T, as it was not kept. If the user keeps T, this step resumes from the patch: the post's texts (`encampment.ts`'s Next line at level 2 should read "Adds Fine gear, Lesser runes and steel gear."), the moved tests, S14-A3b's test, a guard re-record if the 5-campaign guard moves, the browser tests, and the manual's three places noted for step 10.
