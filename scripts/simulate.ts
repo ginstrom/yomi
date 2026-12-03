@@ -558,6 +558,10 @@ export interface CampaignRecord {
   workshopDay?: { 2?: number; 4?: number }
   /** Stage 14, report only: the workshop's level at each mark of `battlesToLevel`; absent before the first mark. */
   workshopAtLevel?: Partial<Record<LevelMark, number>>
+  /** Stage 15, report only: by threat of 7 or more, each group's battles as `[fought, won]`: the first vanguard (none wiped yet), later vanguards, guards; absent until a battle at 7 or more. */
+  byGeneration?: Record<number, { first: [number, number]; later: [number, number]; guard: [number, number] }>
+  /** Stage 15, report only: the first vanguard's battles at threat 7 or more fought below the party limit, as `[fought, won]`; absent until a battle at 7 or more. */
+  shortHanded?: [number, number]
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */
@@ -2264,6 +2268,25 @@ function tallyRoute(run: CampaignRun, event: Extract<WorldEvent, { route: string
   record.routesRaidedLong = [...run.routes.values()].filter((r) => r.raidedDays >= ABANDON_AFTER && !r.abandoned).length
 }
 
+/** The lowest threat whose battles the stage 15 split counts. */
+const GENERATION_THREAT = 7
+
+/** The stage 15 split: counts one battle at `threat` for its group, `first` when the vanguard has not been wiped yet; a no-op below threat 7. */
+export function countGeneration(record: CampaignRecord, role: Role, threat: number, short: boolean, won: boolean): void {
+  if (threat < GENERATION_THREAT) return
+  const rows = (record.byGeneration ??= {})
+  const row = (rows[threat] ??= { first: [0, 0], later: [0, 0], guard: [0, 0] })
+  const first = role === 'vanguard' && record.roles.vanguard.wipes === 0
+  const pair = role === 'guard' ? row.guard : first ? row.first : row.later
+  pair[0]++
+  if (won) pair[1]++
+  if (first && short) {
+    const tally = (record.shortHanded ??= [0, 0])
+    tally[0]++
+    if (won) tally[1]++
+  }
+}
+
 /**
  * Fights `target`, which the party confronts: the battle logged, and on a win
  * the party's wounds, rewards and runes taken and the location cleared
@@ -2275,6 +2298,7 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   const { game, record, battles } = run
   const members = party.members
   const role = roleOf(run, party)
+  const short = members.length < partyLimit(game.world)
   const encounter = ENCOUNTERS[target.encounter](partyFighters(members), target.threat)
   const meta = {
     campaign: run.campaign,
@@ -2297,6 +2321,7 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   if (role === 'guard') record.guardBattles++
 
   const state = engine.getState()
+  countGeneration(record, role, target.threat, short, state.winner === 'player')
   if (state.winner !== 'player') return wipe(run, party, target)
   // The party's wounds and mana left are its own from here on, as BattleScene makes them.
   members.forEach((member, i) => {
@@ -3205,6 +3230,44 @@ export function tierUpLines(records: readonly CampaignRecord[]): string[] {
   ]
 }
 
+/** The summary's `Kit at 10` main-hand mean to two decimals: each role's, and the mean of those present. */
+export function kitMeanLine(kit: readonly KitSummary[]): string {
+  const at10 = kit.find((k) => k.level === 10)
+  if (!at10 || at10.campaigns === 0) return 'Kit at 10, main-hand mean: — (0 campaigns)'
+  const tiers = KIT_ROLES.flatMap((role) => (at10.roles[role] ? [at10.roles[role].tier] : []))
+  const of = (role: KitRole) => (at10.roles[role] ? at10.roles[role].tier.toFixed(2) : '—')
+  return `Kit at 10, main-hand mean: ${mean(tiers).toFixed(2)} (fighter ${of('fighter')}, archer ${of('archer')}, mage ${of('mage')}; ${at10.campaigns} campaigns)`
+}
+
+/** The summary's two stage 15 lines: win rates by group and threat over every record, and the first vanguard's short-handed battles. */
+export function generationLines(records: readonly CampaignRecord[]): string[] {
+  const groups = ['first', 'later', 'guard'] as const
+  const totals = new Map<number, Record<(typeof groups)[number], [number, number]>>()
+  for (const r of records) {
+    for (const [key, row] of Object.entries(r.byGeneration ?? {})) {
+      const total = totals.get(Number(key)) ?? { first: [0, 0], later: [0, 0], guard: [0, 0] }
+      for (const group of groups) {
+        total[group][0] += row[group][0]
+        total[group][1] += row[group][1]
+      }
+      totals.set(Number(key), total)
+    }
+  }
+  const threats = [...totals.keys()].sort((a, b) => a - b)
+  const part = (group: (typeof groups)[number]) => {
+    const cells = threats.flatMap((t) => {
+      const [fought, won] = totals.get(t)![group]
+      return fought > 0 ? [{ t, text: `${(won / fought).toFixed(2)} (${fought})` }] : []
+    })
+    return cells.map(({ t, text }, i) => `${i === 0 ? 'threat ' : ''}${t} ${text}`).join(', ') || '—'
+  }
+  const short = records.reduce((sum, r) => [sum[0] + (r.shortHanded?.[0] ?? 0), sum[1] + (r.shortHanded?.[1] ?? 0)], [0, 0])
+  return [
+    `First vanguard: ${part('first')}; later vanguards: ${part('later')}; guards: ${part('guard')}`,
+    `First vanguard short-handed at threat 7+: ${short[0]} battles, ${short[1]} won`,
+  ]
+}
+
 /**
  * The summary's kit lines, two a mark some campaign reached: each role's mean
  * main-hand tier and runes worn then, against `expectedKit`'s tier and runes;
@@ -3365,6 +3428,7 @@ function main(): void {
   )
   for (const line of kitLines(summary)) console.log(line)
   for (const line of tierUpLines(records)) console.log(line)
+  console.log(kitMeanLine(summary.kit))
   console.log(
     `Company (${args.parties} ${args.parties === 1 ? 'party' : 'parties'} allowed, the hall raised to ${hallCap(args.parties)} at most): ${summary.avgWipes.toFixed(1)} parties wiped, ${summary.avgPromotions.toFixed(1)} promotions, ${summary.avgVanguardWalkHomeDays.toFixed(1)} days the vanguard walked home and ${summary.avgGuardBattles.toFixed(1)} guard battles a campaign; the hall at level 4 or more at the end in ${summary.hallFour} campaigns, 5 in ${summary.hallFive}`,
   )
@@ -3378,6 +3442,7 @@ function main(): void {
   console.log(`Capstones: ${summary.withCapstone} of ${summary.campaigns} campaigns (${pct(summary.withCapstone)}) end with a capstone in the vanguard; ${listCounts(summary.capstones)}`)
   console.log(`Callings (the vanguard's heroes at the end, a tie counting every tied path): ${listCounts(summary.callings)}`)
   console.table(summary.byThreat.map((row) => ({ ...row, winRate: Number(row.winRate.toFixed(3)) })))
+  for (const line of generationLines(records)) console.log(line)
   const { playerTechniques, enemyTechniques, ...scalars } = tally.summary(battles)
   console.table(scalars)
   printTechniques(playerTechniques, enemyTechniques)

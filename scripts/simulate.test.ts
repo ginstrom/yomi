@@ -91,6 +91,9 @@ import {
   encounterLeadResistance,
   kitLines,
   tierUpLines,
+  countGeneration,
+  generationLines,
+  kitMeanLine,
   kitNote,
   noteMarks,
   kitRole,
@@ -1917,6 +1920,68 @@ describe('the kit of forge-ready campaigns (report only)', () => {
       'Kit at 10, forge-ready campaigns: fighter tier 3.0, 2.0 runes; mage tier 3.0, 1.0 runes (1 of 2)',
     ])
   }, 20_000)
+})
+
+describe('the stage 15 split of the record (first vanguard, later vanguards, guards)', () => {
+  const fresh = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1'])).record
+
+  it('counts a first vanguard that wins at 9 and is then wiped at 9, and the next vanguard under later; threat 5 adds no key', () => {
+    const record = fresh()
+    countGeneration(record, 'vanguard', 5, false, true)
+    expect('byGeneration' in record).toBe(false)
+    countGeneration(record, 'vanguard', 9, false, true)
+    countGeneration(record, 'vanguard', 9, false, false)
+    record.roles.vanguard.wipes++ // what `wipe` does after the loss
+    countGeneration(record, 'vanguard', 9, false, true)
+    countGeneration(record, 'guard', 9, false, false)
+    expect(record.byGeneration).toEqual({ 9: { first: [2, 1], later: [1, 1], guard: [1, 0] } })
+    expect(record.shortHanded).toBeUndefined()
+  })
+
+  it('counts a first vanguard below the party limit as short-handed, and never a later one', () => {
+    const record = fresh()
+    countGeneration(record, 'vanguard', 7, true, true)
+    countGeneration(record, 'vanguard', 7, true, false)
+    record.roles.vanguard.wipes++
+    countGeneration(record, 'vanguard', 7, true, true)
+    expect(record.shortHanded).toEqual([2, 1])
+  })
+
+  it('leaves both fields absent in a record that fought nothing at 7 or more', () => {
+    const record = fresh()
+    expect('byGeneration' in record).toBe(false)
+    expect('shortHanded' in record).toBe(false)
+  })
+
+  it('prints the two split lines: rates and counts, the dash forms and the sums', () => {
+    expect(generationLines([fresh()])).toEqual([
+      'First vanguard: —; later vanguards: —; guards: —',
+      'First vanguard short-handed at threat 7+: 0 battles, 0 won',
+    ])
+    const a = fresh()
+    const b = fresh()
+    for (let i = 0; i < 4; i++) countGeneration(a, 'vanguard', 7, i < 2, i < 3)
+    countGeneration(a, 'vanguard', 9, false, false)
+    countGeneration(b, 'vanguard', 7, true, true)
+    b.roles.vanguard.wipes++
+    countGeneration(b, 'vanguard', 9, false, true)
+    countGeneration(b, 'guard', 12, false, true)
+    expect(generationLines([a, b])).toEqual([
+      'First vanguard: threat 7 0.80 (5), 9 0.00 (1); later vanguards: threat 9 1.00 (1); guards: threat 12 1.00 (1)',
+      'First vanguard short-handed at threat 7+: 3 battles, 3 won',
+    ])
+  })
+
+  it('prints the Kit at 10 main-hand mean to two decimals, and the dash form with no campaign at 10', () => {
+    const base = fresh()
+    const note = (role: 'fighter' | 'archer' | 'mage', tier: number) => ({ role, tier, sockets: 0 })
+    const records = [
+      { ...base, kitAtLevel: { 10: [note('fighter', 3), note('archer', 2), note('mage', 1)] } },
+      { ...base, kitAtLevel: { 10: [note('fighter', 2), note('archer', 2), note('mage', 1)] } },
+    ]
+    expect(kitMeanLine(summarizeCampaigns([], records).kit)).toBe('Kit at 10, main-hand mean: 1.83 (fighter 2.50, archer 2.00, mage 1.00; 2 campaigns)')
+    expect(kitMeanLine(summarizeCampaigns([], [base]).kit)).toBe('Kit at 10, main-hand mean: — (0 campaigns)')
+  })
 })
 
 describe('the gear policy (stage 10: families by role from tier 3)', () => {
