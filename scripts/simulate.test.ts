@@ -3326,7 +3326,9 @@ describe('the company policy', () => {
 
     it('keeps the vanguard out when its guard can reinforce it, and the guard meets it as before', () => {
       const { run, game, vanguard, guards: [guard] } = shortOf([[4, 9]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat >= FILL_BEFORE_THREAT)
       expect(canReinforce(game.world, guard, vanguard)).toBe(true)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeGreaterThanOrEqual(FILL_BEFORE_THREAT)
       expect(decide(run, vanguard)).not.toEqual(homeOrder(game))
       expect(planOf(run, vanguard).phase).not.toBe('home')
       expect(guardChoice(run, guard)).toEqual({ kind: 'reinforce' })

@@ -88,3 +88,4 @@ For each offset in the change's row, in order:
 - **For later steps:** `rl10` sits at the floor (357). C3 and C4 have no margin there.
 - `npm test`: runlog #735 (code), #736 at the commit (3202 passed).
 
+- **Review round 1** (opus): B1 fixed. The "can reinforce" test ran beside a threat 1 nest, so the gate let it pass without the `canReinforce` check; it now keeps only nests at `FILL_BEFORE_THREAT` or more and asserts the next nest is at 7 or more. With the check stubbed to `false` it fails; restored, all four pass. No code or figure change.
