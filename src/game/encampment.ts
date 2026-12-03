@@ -191,7 +191,7 @@ export function facilities(game: GameState, party: Expedition): FacilityView[] {
       level,
       maxLevel: facility.maxLevel,
       about: facility.about(game),
-      effect: level > 0 ? facility.effect(game, level) : `Not built. Once built: ${lowerFirst(facility.effect(game, 1))}`,
+      effect: level > 0 ? facility.effect(game, level) : `Not built. Once built: ${onceBuilt(facility.effect(game, 1), encampmentName(game.world))}`,
       next: top ? null : (facility.next ?? facility.effect)(game, level + 1),
       cost: top ? null : cost,
       action: top ? null : level === 0 ? 'Build' : `Raise to level ${level + 1}`,
@@ -221,6 +221,11 @@ function facilityRefusal(game: GameState, party: Expedition, cost: Stock | null)
   if (!homeParty(game, party.id)) return noPartyHome(game)
   if (cost && !canAfford(game.world.stock, cost)) return `It costs ${describeCost(cost)}, more than the stock holds.${postSellsNote(game.world.stock, cost)}`
   return null
+}
+
+/** An unbuilt facility's effect after "Once built:": its first letter lowered unless it begins with the encampment's name. */
+function onceBuilt(effect: string, name: string): string {
+  return effect.startsWith(name) ? effect : lowerFirst(effect)
 }
 
 function lowerFirst(words: string): string {

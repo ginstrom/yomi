@@ -339,6 +339,8 @@ export interface TradingPostProbe {
    * the partner id whose road the minimap draws, or null.
    */
   routes: Array<{ partner: string; status: 'open' | 'raided' | 'closed'; line: string; open: ButtonProbe | null; selected: boolean }>
+  /** The note on where runes are set while the workshop is not built, shown under the Runes filter and in the exchange; null otherwise. */
+  runeNote: string | null
   /**
    * The Sell tab's exchange of the rune selected, or null: the held runes of its rank it may go with (`partners`), the kinds the post
    * trades for (`kinds`, `SHOP_RUNES` order), each `marked` once picked; the confirm line once both are picked, and `exchangeRuneRefusal`'s

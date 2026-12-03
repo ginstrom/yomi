@@ -48,18 +48,18 @@ export function rumourRefusal(game: GameState, party: Expedition): string | null
   return null
 }
 
-const DIRECTIONS = ['east', 'north-east', 'north-west', 'west', 'south-west', 'south-east'] as const
+const DIRECTIONS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'] as const
 /** Lifts an exact half-way angle, which floating point can land a hair below, onto the next direction anticlockwise. */
 const HALF_WAY_NUDGE = 1e-9
 
-/** The compass word nearest `to` seen from `from`, north up as the map draws it (pointy-top hexes, rows growing downward); an exact half-way tie goes to the next direction anticlockwise. */
+/** One of eight compass words, each covering a 45 degree sector: the word nearest `to` seen from `from`, north up as the map draws it (pointy-top hexes, rows growing downward); an exact half-way tie goes to the next direction anticlockwise. */
 export function directionWord(from: Hex, to: Hex): string {
   const dq = to.q - from.q
   const dr = to.r - from.r
   const x = Math.sqrt(3) * (dq + dr / 2)
   const north = -1.5 * dr
-  const turns = Math.atan2(north, x) / (Math.PI / 3)
-  return DIRECTIONS[(((Math.floor(turns + 0.5 + HALF_WAY_NUDGE) % 6) + 6) % 6)]
+  const turns = Math.atan2(north, x) / (Math.PI / 4)
+  return DIRECTIONS[(((Math.floor(turns + 0.5 + HALF_WAY_NUDGE) % 8) + 8) % 8)]
 }
 
 /** A nest's name in the rumour: one that begins with "The" reads "the Grey Ruin", any other takes "a"/"an" ("a Goblin Brood"). */

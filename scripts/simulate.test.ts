@@ -8,7 +8,7 @@ import { autoAdvance, planFor } from '../src/character/progression.ts'
 import type { PerkId } from '../src/character/perks.ts'
 import { capstoneOf } from '../src/character/trees.ts'
 import { banditStats } from '../src/game/bandits.ts'
-import { newGame } from '../src/game/gameState.ts'
+import { newGame, type GameState } from '../src/game/gameState.ts'
 import { heroId } from '../src/game/encounters.ts'
 import { naturalHealing } from '../src/game/infirmary.ts'
 import { readyMadeParty } from '../src/game/party.ts'
@@ -17,7 +17,7 @@ import { GUARD_RADIUS, ROUTE_TIMBER, isContacted, roadTo, routeLimit, type Trade
 import { HexBoard } from '../src/grid/hex.ts'
 import { advance, formParty, moveHero, type DayReport } from '../src/game/company.ts'
 import { MAX_PARTIES, presenceOf, type Expedition } from '../src/game/expedition.ts'
-import { craft, temperCost } from '../src/game/crafting.ts'
+import { WORKSHOP_COSTS, craft, temperCost, upgradeWorkshop, workshopCost } from '../src/game/crafting.ts'
 import { MAX_SHRINE_LEVEL } from '../src/game/buildings.ts'
 import { MAX_INFIRMARY_LEVEL } from '../src/game/infirmary.ts'
 import { baseItem, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
@@ -78,6 +78,9 @@ import {
   craftGear,
   materialNeeds,
   visitFacilities,
+  TIER_UP_SLOTS,
+  tierUpGear,
+  type Trade,
   PREFERRED_MODIFIERS,
   RUNE_ORDER,
   runecraftGear,
@@ -87,6 +90,7 @@ import {
   kittedFighterRow,
   encounterLeadResistance,
   kitLines,
+  tierUpLines,
   kitNote,
   noteMarks,
   kitRole,
@@ -580,16 +584,17 @@ describe('--trading-post', () => {
   // on the --near-source world, with the post's materials bought, neither opened routes as before (a level 4 start 0 in
   // ten campaigns, its own post 11 in one of them), so this compares on the full map, where the partners lie within
   // reach (a level 4 start 7 routes in these 4, its own post 3). Stage 13 step 05 (runes matched to the company, the
-  // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3).
+  // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3). Stage 14 G1 (the
+  // tier-up's gold before the routes) tied the first 8 at 2 each, so it counts 16 (a level 4 start 6 routes, its own post 2).
   it('lets the careful company open more routes than it opens from its own post', () => {
     const count = (flags: string[]) => {
       const args = parseArgs(['--campaign', '--ready-level', '10', ...flags])
       let opened = 0
-      for (let c = 0; c < 8; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
+      for (let c = 0; c < 16; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
       return opened
     }
     expect(count(['--trading-post', '4'])).toBeGreaterThan(count([]))
-  }, 240_000)
+  }, 480_000)
 })
 
 describe('--plans', () => {
@@ -1079,6 +1084,59 @@ describe('buying materials for the buildings (stage 13, trial A)', () => {
     expect(game.world.stock).toEqual({ gold: 30, stone: 0 })
   })
 
+  describe('the Market Hall’s goods (stage 14, W2)', () => {
+    const market = (stock: Stock, post = 5, contacted = ['stonehollow']) => {
+      const home = atHome(stock)
+      home.game.world.tradingPost = post
+      home.game.world.contacted = contacted
+      return home
+    }
+
+    it('prices a short good at 3 a unit with the post at 5 and its partner contacted', () => {
+      const { game } = market({ gold: 1000, mithril: 0 })
+      expect(purchasable(game.world, { gold: 100, mithril: 20 })).toBe(100 + 3 * 20)
+    })
+
+    it('gives null when the partner is not contacted, or the post is below 5', () => {
+      expect(purchasable(market({ gold: 1000 }, 5, []).game.world, { gold: 100, mithril: 20 })).toBeNull()
+      expect(purchasable(market({ gold: 1000 }, 4).game.world, { gold: 100, mithril: 20 })).toBeNull()
+    })
+
+    it('gives null for a short material no one sells', () => {
+      const { game } = market({ gold: 100000 })
+      expect(purchasable(game.world, { gold: 100, adamant: 5 })).toBeNull()
+    })
+
+    it('raises the workshop to 4 with mithril bought, and counts the 60 gold', () => {
+      const { game, party, trade } = market({ gold: 160 })
+      game.world.workshop = 3
+      const cost = workshopCost(game.world)!
+      expect(cost.mithril).toBe(20)
+      expect(buyAndRaise(game, party, cost, () => upgradeWorkshop(game, party), trade)).toBeNull()
+      expect(game.world.workshop).toBe(4)
+      expect(trade.goldOnMaterials).toBe(60)
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('raises the workshop to 4 in a whole home visit (7b), with the mithril bought', () => {
+      const { game, party } = market({ gold: 100000 })
+      game.world.workshop = 3
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(game.world.workshop).toBeGreaterThanOrEqual(4)
+      expect(trade.goldOnMaterials).toBeGreaterThanOrEqual(60)
+    })
+
+    it('changes nothing when the good is not sold', () => {
+      const { game, party, trade } = market({ gold: 500 }, 5, [])
+      game.world.workshop = 3
+      const before = { ...game.world.stock }
+      expect(buyAndRaise(game, party, workshopCost(game.world), () => upgradeWorkshop(game, party), trade)).not.toBeNull()
+      expect(game.world.workshop).toBe(3)
+      expect(game.world.stock).toEqual(before)
+      expect(trade.goldOnMaterials).toBe(0)
+    })
+  })
+
   it('changes nothing when the gold cannot pay for the shortfall, or there is no next level', () => {
     const { game, party, trade } = atHome({ gold: 69, stone: 5 })
     expect(buyAndRaise(game, party, tradingPostCost(game.world), () => raiseTradingPost(game, party), trade)).not.toBeNull()
@@ -1201,13 +1259,32 @@ describe('the shrine and outposts in a campaign', () => {
   })
 })
 
+/** A home visit's empty trade. */
+function newTrade(): Trade {
+  return { goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, events: [] }
+}
+
+/**
+ * Stage 14 G1: dresses the party in the post's tier up (`tierUpGear`, on gold of its own; the stock is left as it was),
+ * for the tests of a visit whose gold is meant for something else: a post that sells tier 2 buys it first.
+ */
+function tieredUp(game: GameState, party: Expedition): void {
+  const stock = game.world.stock
+  game.world.stock = { gold: 10_000 }
+  tierUpGear(game, party, newTrade())
+  party.baggage = []
+  game.world.stock = stock
+}
+
 describe('the trading post and crafting in a campaign', () => {
   it('sells the baggage and surplus, builds, buys better grades and crafts at home', () => {
     const game = newGame(undefined, null, 1)
     game.parties[0].baggage.push(game.parties[0].members[0].backpack[0]!)
     // The Lodge already at its limit without a route (its gold is not under test here), its improvements kept for in the stock.
     game.world.lodge = lodgeCap(game.world)
-    game.world.stock = { gold: 500, iron: 60, timber: 40, stone: 60, copper: 40, salt: 9 }
+    // Stage 14 G1: 900 gold, as the tier up (every main hand, armour and shield at tier 2, 310 gold) comes first; at 500
+    // it left nothing for the infirmary, the grades or a craft.
+    game.world.stock = { gold: 900, iron: 60, timber: 40, stone: 60, copper: 40, salt: 9 }
     const trade = visitFacilities(game, game.parties[0])
     expect(game.parties[0].baggage).toEqual([])
     expect(trade.goldFromSales).toBeGreaterThan(0)
@@ -1235,6 +1312,9 @@ describe('the trading post and crafting in a campaign', () => {
       game.world.lodge = lodgeCap(game.world)
       game.parties[0].members = [game.parties[0].members[0]]
       game.parties[0].members[0].equipment.mainHand = itemById('iron_sword')!
+      // Stage 14 G1: no armour or shield, whose tier up would take the gold before the main hand's grade.
+      game.parties[0].members[0].equipment.armor = undefined
+      game.parties[0].members[0].equipment.offHand = undefined
       return game
     }
 
@@ -1291,18 +1371,19 @@ describe('the trading post and crafting in a campaign', () => {
       expect(trade.goldOnGear).toBe(0)
     })
 
-    // Stage 12 step 06: the higher tier first, then the dearest grade of it (tier 1 grade 3 had outpriced tier 2).
+    // Stage 12 step 06: the higher tier first, then the dearest grade of it (tier 1 grade 3 had outpriced tier 2). Stage
+    // 14 G1: the tier up first, at grade 1 (30); the 70 left is short of grade 2 (90), and iron at grade 3 (96) is passed.
     it('buys tier 2 before a dearer tier 1 grade', () => {
       const game = shopping(4, 100)
       visitFacilities(game, game.parties[0])
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword@2')
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
     })
 
     it('buys a higher tier even when it costs less than the worn grade', () => {
       const game = shopping(4, 100)
       game.parties[0].members[0].equipment.mainHand = itemById('iron_sword@3')!
       const trade = visitFacilities(game, game.parties[0])
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword@2')
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
       expect(trade.tierTwoBought).toBe(1)
     })
 
@@ -1318,6 +1399,87 @@ describe('the trading post and crafting in a campaign', () => {
       const trade = visitFacilities(game, game.parties[0])
       expect(game.parties[0].baggage).toEqual([])
       expect(trade.goldFromSales).toBeGreaterThan(0)
+    })
+  })
+
+  // Stage 14 G1 (S14-R1, S14-A1). The ready-made party's tier-2 main hands cost 30 (steel longsword), 30 (ironwood bow)
+  // and 75 (ironwood wand), 135 in all, and a steel breastplate 50 (index decision 8: the design's 100 and 50 assumed
+  // a 30-gold longsword for each; these amounts keep what each clause asserts).
+  describe('the tier-up pass: every main hand, then armour, then shields (stage 14 G1)', () => {
+    const MAIN_HANDS = 30 + 30 + 75
+    const home = (tradingPost: number, gold: number) => {
+      const game = newGame(undefined, null, 1)
+      game.world.tradingPost = tradingPost
+      game.world.stock = { gold }
+      return { game, party: game.parties[0] }
+    }
+    const worn = (party: Expedition, slot: EquipmentSlot) => party.members.map((m) => (m.equipment[slot] ? unruned(m.equipment[slot]!).id : '-'))
+
+    it('runs the slots main hand, armour, shield', () => {
+      expect(TIER_UP_SLOTS).toEqual(['mainHand', 'armor', 'offHand'])
+    })
+
+    it('buys three tier 2 main hands at grade 1 before any building is raised', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, MAIN_HANDS)
+      // The workshop's first level is in the stock but for its gold: the old visit raised it before the gear.
+      game.world.stock.iron = WORKSHOP_COSTS[0].iron
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect([game.world.tradingPost, game.world.workshop, game.world.infirmary]).toEqual([TIER_TWO_LEVEL, 0, 0])
+      expect(trade.tierTwoBought).toBe(3)
+    })
+
+    it('with gold for two, buys the first member\'s and then the second\'s, in party order, and no armour', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, 70)
+      const trade = newTrade()
+      tierUpGear(game, party, trade)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'spark_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect([trade.goldOnGear, trade.tierTwoBought, game.world.stock.gold]).toEqual([60, 2, 10])
+      // The old ones wait in the baggage for the visit to sell.
+      expect(party.baggage.map((item) => item.id)).toEqual(['iron_sword', 'yew_bow'])
+    })
+
+    it('buys armour only after every main hand', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, MAIN_HANDS + 50)
+      tierUpGear(game, party, newTrade())
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(worn(party, 'armor')).toEqual(['steel_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield', '-', '-'])
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('does not replace a tier 2 main hand already worn', () => {
+      const { game, party } = home(TIER_TWO_LEVEL, 105)
+      const sword = itemById('steel_longsword')!
+      party.members[0].equipment.mainHand = sword
+      const trade = newTrade()
+      tierUpGear(game, party, trade)
+      expect(party.members[0].equipment.mainHand).toBe(sword)
+      expect(worn(party, 'mainHand')).toEqual(['steel_longsword', 'ironwood_bow', 'ironwood_wand'])
+      expect(trade.tierTwoBought).toBe(2)
+      expect(game.world.stock.gold).toBe(0)
+    })
+
+    it('skips an enchanted or a forged main hand', () => {
+      const { game, party } = home(MAX_TRADING_POST_LEVEL, 1000)
+      party.members[0].equipment.mainHand = itemById('mithril_longsword')!
+      party.members[2].equipment.mainHand = itemById('emberblade')!
+      tierUpGear(game, party, newTrade())
+      expect(worn(party, 'mainHand')).toEqual(['mithril_longsword', 'ironwood_bow', 'emberblade'])
+    })
+
+    // Today's visit on this state (pinned at d06cc7f, before G1): 100 gold, short of the post's next level.
+    it('changes nothing below TIER_TWO_LEVEL', () => {
+      const { game, party } = home(TIER_TWO_LEVEL - 1, 100)
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect(trade).toEqual({ ...newTrade(), goldOnGear: 66, goldFromSales: 11 })
+      expect(game.world.stock).toEqual({ gold: 25 })
+      expect([game.world.tradingPost, game.world.workshop, game.world.infirmary, game.world.lodge, game.world.shrine]).toEqual([TIER_TWO_LEVEL - 1, 0, 0, 0, 1])
+      expect(worn(party, 'mainHand')).toEqual(['iron_sword@2', 'yew_bow', 'spark_wand'])
+      expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield@2', '-', '-'])
     })
   })
 
@@ -1361,6 +1523,34 @@ describe('the trading post and crafting in a campaign', () => {
     expect(game.world.tradingPost).toBe(6)
   })
 
+  // Stage 14 W1 (S14-R2, S14-A2): the workshop before the post, from the stock (5) and with buying (7b). The post at
+  // tier 2 (its level 4: 120 gold, 20 silver) and the workshop at 2 (its level 3: 60 gold, 10 crystal); the party in no
+  // gear, so that only the buildings spend; the other buildings at their tops.
+  describe('the workshop before the post (stage 14 W1)', () => {
+    const home = (stock: Stock) => {
+      const game = newGame(undefined, null, 1)
+      Object.assign(game.world, { tradingPost: TIER_TWO_LEVEL, workshop: 2, infirmary: MAX_INFIRMARY_LEVEL, shrine: MAX_SHRINE_LEVEL })
+      game.world.lodge = lodgeCap(game.world)
+      game.world.stock = stock
+      for (const hero of game.parties[0].members) hero.equipment = {}
+      return { game, party: game.parties[0] }
+    }
+
+    it('from the stock: holding the materials for both and the gold for one, raises the workshop, not the post', () => {
+      const { game, party } = home({ gold: 120, silver: 20, crystal: 10 })
+      visitFacilities(game, party, 1, () => null)
+      expect([game.world.workshop, game.world.tradingPost]).toEqual([3, TIER_TWO_LEVEL])
+    })
+
+    it('with buying: gold for one, raises the workshop, its crystal bought, not the post', () => {
+      // The workshop's level 3 with its crystal bought costs 90; the post's level 4 with its silver bought, 180.
+      const { game, party } = home({ gold: 180 })
+      const trade = visitFacilities(game, party, 1, () => null)
+      expect([game.world.workshop, game.world.tradingPost]).toEqual([3, TIER_TWO_LEVEL])
+      expect(trade.goldOnMaterials).toBe(30)
+    })
+  })
+
   it('raises the Builders\' Lodge after the infirmary, to 2 without a route and no further', () => {
     const game = newGame(undefined, null, 1)
     game.world.stock = { gold: 5000, silver: 500, stone: 500, crystal: 50, timber: 100, iron: 100, copper: 100 }
@@ -1373,6 +1563,7 @@ describe('the trading post and crafting in a campaign', () => {
     poor.world.workshop = 3
     poor.world.shrine = 3
     poor.world.stock = { gold: 30, timber: 20 }
+    tieredUp(poor, poor.parties[0])
     visitFacilities(poor, poor.parties[0])
     expect([poor.world.infirmary, poor.world.lodge]).toEqual([1, 0])
   })
@@ -1674,6 +1865,34 @@ describe('the kit of forge-ready campaigns (report only)', () => {
     expect(ready.forgeReadyAt).toEqual([5, 10])
   }, 20_000)
 
+  it('notes the workshop\'s level at each mark reached, and leaves workshopAtLevel absent before any mark', () => {
+    const { record } = runCampaign(3, 1, EARLY_ONE, 0)
+    const fresh: CampaignRecord = { ...record, battlesToLevel: {}, kitAtLevel: {}, forgeReadyAt: undefined, workshopAtLevel: undefined }
+    noteMarks(fresh, party().map((m) => ({ ...m, level: 3 })), 2, 1)
+    expect(fresh.workshopAtLevel).toBeUndefined()
+    noteMarks(fresh, party().map((m) => ({ ...m, level: 5 })), 4, 2)
+    noteMarks(fresh, party(), 9, 4)
+    expect(fresh.workshopAtLevel).toEqual({ 5: 2, 10: 4 })
+  }, 20_000)
+
+  it('prints the Tier up and Workshop lines: the dash forms with no records, and the sums and means of the records that have them', () => {
+    const base = { ...runCampaign(3, 1, EARLY_ONE, 0).record }
+    const none = { ...base, tierUpAtVisit: undefined, workshopDay: undefined, workshopAtLevel: undefined }
+    expect(tierUpLines([none])).toEqual([
+      'Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: — (0 campaigns)',
+      'Workshop: level 2 by day — (0 campaigns), level 4 by day — (0 campaigns); at level 10: — (0 campaigns)',
+    ])
+    const records = [
+      { ...none, tierUpAtVisit: { tierTwo: 1, members: 3 }, workshopDay: { 2: 100, 4: 200 }, workshopAtLevel: { 10: 4 as number } },
+      { ...none, tierUpAtVisit: { tierTwo: 3, members: 4 }, workshopDay: { 2: 151 }, workshopAtLevel: { 10: 1 as number } },
+      none,
+    ]
+    expect(tierUpLines(records)).toEqual([
+      'Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: 4 of 7 members (2 campaigns)',
+      'Workshop: level 2 by day 126 (2 campaigns), level 4 by day 200 (1 campaigns); at level 10: 2.5 (2 campaigns)',
+    ])
+  }, 20_000)
+
   it('averages the kit over the forge-ready campaigns of each mark, and prints it under the Kit line with n of N', () => {
     const base = { ...runCampaign(3, 1, EARLY_ONE, 0).record }
     const records = [
@@ -1895,6 +2114,7 @@ describe('the gear policy (stage 10: families by role from tier 3)', () => {
     it('still forges after the buildings when the workshop reaches level 4 in the same visit', () => {
       // The post at its top, so that buying its stone (stage 13) does not take the workshop's gold.
       const { game, party } = home({ workshop: 3, post: MAX_TRADING_POST_LEVEL, stock: { gold: 130, mithril: 28 }, members: [0] })
+      tieredUp(game, party)
       visitFacilities(game, party, 1, () => null)
       expect(game.world.workshop).toBe(4)
       expect(baseItem(party.members[0].equipment.mainHand!)!.id).toBe('mithril_longsword')
@@ -2313,12 +2533,15 @@ describe('runes in a campaign', () => {
  * campaigns: `one` 220 became 224 and `company` 220 became 227 (days 295 → 263), `rl10` 360 became 357 (accepted by
  * the user); the 50-campaign check, 23 of 50 at 285 days (`ce0eb94e...4133b6`), became 20 of 50 at 257 days
  * (`55585c22...598e7e`).
+ *
+ * Stage 14 step 01 added the report-only record fields `tierUpAtVisit`, `workshopDay` and `workshopAtLevel` as records
+ * only: the four campaigns that reached level 5 gain `workshopAtLevel`; the events hash and the 50-campaign hash are unchanged.
  */
 const GUARD_RECORDS: CampaignRecord[] = [
-  { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 297, battles: 23, spawns: 69, captured: 6, lost: 0, blighted: 0.37202380952380953, healedHp: 206, campDays: 15, towersBuilt: 1, towersLost: 0, deaths: 1, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 8, tierTwoBought: 0, crafted: 7, fieldCraftDays: 4, runesFound: 18, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 69, mindRunesUncast: 0, finalLevels: [9, 9, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 23, wipes: 0, finalLevels: [[9, 9, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 276, vanguardWalkHomeDays: 54, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [8, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 8 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.5387205387205387, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 324, battles: 21, spawns: 67, captured: 3, lost: 0, blighted: 0.35119047619047616, healedHp: 204, campDays: 11, towersBuilt: 1, towersLost: 0, deaths: 3, recruits: 3, hallLevel: 3, shrineLevel: 1, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 60, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 13, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 56, mindRunesUncast: 0, finalLevels: [8, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 1 }, capstones: {  }, deathsAtLevel: [3, 8, 7], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 21, wipes: 0, finalLevels: [[8, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 306, vanguardWalkHomeDays: 74, guardBattles: 0, improvementsBuilt: [1, 0, 0], improvementLevels: [4, 1, 0, 0], lodgeLevel: 1, goldBySource: { sites: 256, market: 0, routes: 0, sales: 60 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.3873456790123457, waitingIncomePerDay: 0 },
-  { outcome: "source", days: 320, battles: 20, spawns: 66, captured: 2, lost: 0, blighted: 0.385218253968254, healedHp: 128, campDays: 13, towersBuilt: 2, towersLost: 0, deaths: 3, recruits: 4, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 117, tierTwoBought: 0, crafted: 4, fieldCraftDays: 1, runesFound: 14, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 75, runesExchanged: 0, goldAtEnd: 93, mindRunesUncast: 0, finalLevels: [8, 8, 7, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [3, 3, 8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }] }, roles: { vanguard: { battles: 20, wipes: 0, finalLevels: [[8, 8, 7, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 303, vanguardWalkHomeDays: 98, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [4, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 256, market: 0, routes: 0, sales: 117 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.20625, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 297, battles: 23, spawns: 69, captured: 6, lost: 0, blighted: 0.37202380952380953, healedHp: 206, campDays: 15, towersBuilt: 1, towersLost: 0, deaths: 1, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 8, tierTwoBought: 0, crafted: 7, fieldCraftDays: 4, runesFound: 18, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 69, mindRunesUncast: 0, finalLevels: [9, 9, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 23, wipes: 0, finalLevels: [[9, 9, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 276, vanguardWalkHomeDays: 54, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [8, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 8 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.5387205387205387, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 324, battles: 21, spawns: 67, captured: 3, lost: 0, blighted: 0.35119047619047616, healedHp: 204, campDays: 11, towersBuilt: 1, towersLost: 0, deaths: 3, recruits: 3, hallLevel: 3, shrineLevel: 1, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 60, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 13, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 56, mindRunesUncast: 0, finalLevels: [8, 8, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 1 }, capstones: {  }, deathsAtLevel: [3, 8, 7], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 21, wipes: 0, finalLevels: [[8, 8, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 306, vanguardWalkHomeDays: 74, guardBattles: 0, improvementsBuilt: [1, 0, 0], improvementLevels: [4, 1, 0, 0], lodgeLevel: 1, goldBySource: { sites: 256, market: 0, routes: 0, sales: 60 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.3873456790123457, waitingIncomePerDay: 0 },
+  { outcome: "source", days: 320, battles: 20, spawns: 66, captured: 2, lost: 0, blighted: 0.385218253968254, healedHp: 128, campDays: 13, towersBuilt: 2, towersLost: 0, deaths: 3, recruits: 4, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 117, tierTwoBought: 0, crafted: 4, fieldCraftDays: 1, runesFound: 14, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 75, runesExchanged: 0, goldAtEnd: 93, mindRunesUncast: 0, finalLevels: [8, 8, 7, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [3, 3, 8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 1 }, roles: { vanguard: { battles: 20, wipes: 0, finalLevels: [[8, 8, 7, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 303, vanguardWalkHomeDays: 98, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [4, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 256, market: 0, routes: 0, sales: 117 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.20625, waitingIncomePerDay: 0 },
   { outcome: "fallen", days: 29, battles: 4, spawns: 3, captured: 0, lost: 0, blighted: 0.12589285714285714, healedHp: 1, campDays: 1, towersBuilt: 0, towersLost: 0, deaths: 0, recruits: 0, hallLevel: 1, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 0, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 0, tierTwoBought: 0, crafted: 1, fieldCraftDays: 1, runesFound: 2, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 15, mindRunesUncast: 0, finalLevels: [3, 3, 3], callings: { swordmaster: 1, heavy_knight: 1, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: {  }, kitAtLevel: {  }, roles: { vanguard: { battles: 4, wipes: 1, finalLevels: [] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 1, promotions: 0, vanguardWalkDays: 26, vanguardWalkHomeDays: 0, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [2, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 20, market: 0, routes: 0, sales: 0 }, partnersContacted: 0, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 0.8620689655172413, waitingIncomePerDay: 0 },
 ]
 const GUARD_EVENTS_SHA256 = 'f8660f959ed3915be41ff717a47e8f5bc0d49937949e547940e5be93aa6c9ca6'
@@ -2344,6 +2567,31 @@ describe('the campaign’s policy on the day loop', () => {
     const target = nextTarget(game.world, party, args.readyLevel)!
     expect(decide(run, party)).toEqual({ kind: 'order', order: { kind: 'travel', to: target.position } })
     expect(game.world.turn).toBe(1)
+  })
+
+  it('notes tierUpAtVisit once, at the first home visit that finds the post selling tier 2, and workshopDay as the workshop reaches 2 and 4 (stage 14 step 01)', () => {
+    const { run, game, party } = campaignOf((game) => {
+      game.world.tradingPost = 1
+      game.world.workshop = 1
+      game.world.stock = {}
+      game.parties[0].members.forEach((member, i) => (member.equipment.mainHand = itemById(i === 0 ? 'steel_longsword' : 'iron_sword')!))
+    })
+    game.world.turn = 40
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toBeUndefined()
+    expect(run.record.workshopDay).toBeUndefined()
+    game.world.tradingPost = TIER_TWO_LEVEL
+    game.world.workshop = 2
+    game.world.turn = 50
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toEqual({ tierTwo: 1, members: party.members.length })
+    expect(run.record.workshopDay).toEqual({ 2: 50 })
+    const first = { ...run.record.tierUpAtVisit! }
+    game.world.workshop = 4
+    game.world.turn = 70
+    expect(carryOut(run, party, { kind: 'hall' })).toBeNull()
+    expect(run.record.tierUpAtVisit).toEqual(first)
+    expect(run.record.workshopDay).toEqual({ 2: 50, 4: 70 })
   })
 
   it('orders the walk home on the forge errand, from a level 4 workshop only (stage 12 step 04)', () => {
@@ -3514,7 +3762,10 @@ describe('the simulator’s trade', () => {
         game.world.workshop = 3
         game.world.infirmary = 3
         // Stage 13: 300 gold, so that after the hall's 90 the post's level 5 (250 with its silver bought) is out of reach.
-        game.world.stock = { gold: 300, timber: 100, stone: 100, iron: 100 }
+        // Stage 14 G1: the party already in its tier up, and 500 gold, as the hall's recruit is bought its tier up before
+        // the routes and the Lodge; the gear of step 7 then leaves the post's level 5 out of reach.
+        game.world.stock = { gold: 500, timber: 100, stone: 100, iron: 100 }
+        tieredUp(game, game.parties[0])
       })
       const run = startCampaign(0, 1, args, 0, game)
       expect(carryOut(run, party, { kind: 'hall' })).toBeNull()

@@ -93,7 +93,7 @@ import {
   type OrderRequest,
 } from '../src/game/company.ts'
 import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
+import { GOOD_PRICE, MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyGood, buyMaterial, buyPrice, raiseTradingPost, goodsForSale, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -552,6 +552,12 @@ export interface CampaignRecord {
   kitAtLevel: Partial<Record<LevelMark, KitNote[]>>
   /** The marks of `kitAtLevel` reached with the workshop able to forge (level `FORGE_LEVEL[3]`, 4, or more); absent while none (report only). */
   forgeReadyAt?: LevelMark[]
+  /** Stage 14, report only: at the first home visit where the post already sold tier 2 on arrival, how many of the visiting party's members had a main hand of tier 2 or more after it; absent until then. */
+  tierUpAtVisit?: { tierTwo: number; members: number }
+  /** Stage 14, report only: the day (`world.turn`) a home visit first found the workshop at level 2 or more, and at level 4 or more; each key absent until then. */
+  workshopDay?: { 2?: number; 4?: number }
+  /** Stage 14, report only: the workshop's level at each mark of `battlesToLevel`; absent before the first mark. */
+  workshopAtLevel?: Partial<Record<LevelMark, number>>
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */
@@ -638,6 +644,7 @@ export function noteMarks(record: CampaignRecord, members: Party, battles: numbe
     if (record.battlesToLevel[mark] !== undefined || lowestLevel(members) < mark) continue
     record.battlesToLevel[mark] = battles
     record.kitAtLevel[mark] = members.map(kitNote)
+    ;(record.workshopAtLevel ??= {})[mark] = workshop
     if (workshop >= FORGE_LEVEL[3]) (record.forgeReadyAt ??= []).push(mark)
   }
 }
@@ -769,28 +776,39 @@ export function formGuard(game: GameState, parties: number, plans: CliArgs['plan
   return { party: formed, hired }
 }
 
+/** Gold a unit of `material` costs to buy now: the post's price for a `POST_MATERIALS` one, `GOOD_PRICE` for a good the Market Hall lists, else null. */
+function unitPrice(world: WorldState, material: Material): number | null {
+  if (POST_MATERIALS.includes(material)) return MATERIAL_PRICE
+  if (goodsForSale(world).some((o) => o.material === material)) return GOOD_PRICE
+  return null
+}
+
 /**
- * The gold `cost` needs with the post's materials bought where the stock is
- * short (stage 13): its gold and `MATERIAL_PRICE` a unit of each
- * `POST_MATERIALS` material short; null when a material the post does not sell
- * is short. Affordable when it is at most the stock's gold.
+ * The gold `cost` needs with what the post sells bought where the stock is
+ * short (stage 13, widened in stage 14): its gold, `MATERIAL_PRICE` a unit of
+ * each `POST_MATERIALS` material short, and `GOOD_PRICE` a unit of each short
+ * material that `goodsForSale` lists (the Market Hall's partner goods); null
+ * when a material neither sells is short. Affordable when it is at most the
+ * stock's gold.
  */
 export function purchasable(world: WorldState, cost: Stock): number | null {
   let gold = cost.gold ?? 0
   for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
     if (material === 'gold') continue
-    if (!POST_MATERIALS.includes(material)) return null
-    gold += MATERIAL_PRICE * lack
+    const price = unitPrice(world, material)
+    if (price === null) return null
+    gold += price * lack
   }
   return gold
 }
 
 /**
  * Raises a building whose next level costs `cost` (null at the top), buying
- * at the post exactly the materials the stock lacks (`buyMaterial`) and adding
- * their gold to `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and
- * nothing changed, away from home, at the top level, or when `purchasable`
- * gold is more than the stock holds.
+ * exactly the materials the stock lacks, at the post (`buyMaterial`) or, for a
+ * partner's good at the Market Hall, `buyGood`, and adding their gold to
+ * `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and nothing
+ * changed, away from home, at the top level, or when `purchasable` gold is
+ * more than the stock holds.
  */
 export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | null, raise: () => string | null, trade: Pick<Trade, 'goldOnMaterials'>): string | null {
   const { world } = game
@@ -801,9 +819,11 @@ export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | nu
   if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
   for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
     if (material === 'gold') continue
-    const refused = buyMaterial(game, party, material, lack)
+    const price = unitPrice(world, material)
+    if (price === null) throw new Error(`Buying ${lack} ${material} was refused: it has no price`)
+    const refused = POST_MATERIALS.includes(material) ? buyMaterial(game, party, material, lack) : buyGood(game, party, material, lack)
     if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
-    trade.goldOnMaterials += MATERIAL_PRICE * lack
+    trade.goldOnMaterials += price * lack
   }
   return raise()
 }
@@ -1055,6 +1075,39 @@ function wear(game: GameState, party: Expedition, member: number, slot: Equipmen
     clampHp(hero, before)
   }
   return gold
+}
+
+/** Stage 14 G1: the slots the tier-up pass buys, in order, each for every member before the next. */
+export const TIER_UP_SLOTS: readonly EquipmentSlot[] = ['mainHand', 'armor', 'offHand']
+
+/**
+ * Stage 14 G1 (S14-R1), at a home visit once the post sells tier 2: slot by slot in `TIER_UP_SLOTS` order (each slot for
+ * every member in party order before the next), each member bought the cheapest item of a higher tier of the worn
+ * family that the post sells and the stock's gold affords (a tie to the first listed), and wears it, the old one to the
+ * baggage. Skips an empty slot and an enchanted or forged item (no `baseItem`, no family, or no price at the post).
+ */
+export function tierUpGear(game: GameState, party: Expedition, trade: Trade): void {
+  const { world } = game
+  for (const slot of TIER_UP_SLOTS) {
+    for (const [member, hero] of party.members.entries()) {
+      const worn = hero.equipment[slot]
+      const base = worn && baseItem(worn)
+      if (!worn || !base || !worn.family) continue
+      if (buyPrice(craftedItem(base, worn.grade ?? 1)) === null) continue
+      const wornTier = base.tier ?? 1
+      let bought: Item | undefined
+      for (const candidate of wares(world, { family: worn.family })) {
+        const price = buyPrice(candidate)!
+        if ((candidate.tier ?? 1) <= wornTier || price > (world.stock.gold ?? 0)) continue
+        if (!bought || price < buyPrice(bought)!) bought = candidate
+      }
+      if (!bought || buy(game, party, bought.id) !== null) continue
+      trade.goldOnGear += buyPrice(bought)!
+      if (bought.tier === 2) trade.tierTwoBought += 1
+      party.baggage.pop()
+      trade.goldOnRunes += wear(game, party, member, slot, bought)
+    }
+  }
 }
 
 /**
@@ -1352,15 +1405,17 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; then the post, the workshop and the
- *    infirmary raised from the stock alone; routes opened to the contacted partners (`routeChoices`); the Builders'
- *    Lodge raised (to `lodgeCap`) from the stock alone;
+ * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; once the post sells tier 2, each
+ *    member's tier up (`tierUpGear`: every main hand, then armour, then shields, the cheapest higher tier of the worn
+ *    family); then the workshop, the post and the infirmary raised from the stock alone (stage 14 W1: the workshop
+ *    first); routes opened to the contacted partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`) from
+ *    the stock alone;
  * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
  *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
  * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
  *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
  *    can, else sold with it);
- * 7b. the post, the workshop, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
+ * 7b. the workshop, the post, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
  *    where short (stage 13 trial B: the gear first);
  * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes exchanged for empty sockets, then fused,
  *    bought and embedded (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
@@ -1400,8 +1455,11 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
   // Stage 13 trial B: the post raised to tier 2 (`TIER_TWO_LEVEL`), its materials bought where short; the rest from the
   // stock alone here, and with buying in 7b, after the gear.
   while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
-  while (raiseTradingPost(game, party) === null);
+  // Stage 14 G1: once the post sells tier 2, every member's tier up before any other building (below it, as before).
+  if (world.tradingPost >= TIER_TWO_LEVEL) tierUpGear(game, party, trade)
+  // Stage 14 W1: the workshop before the post.
   while (upgradeWorkshop(game, party) === null);
+  while (raiseTradingPost(game, party) === null);
   while (raiseInfirmary(game, party) === null);
   // Routes to the contacted partners, the shortest road first; each opened changes the stock and the slots left.
   for (const id of routeChoices(game, party)) {
@@ -1441,8 +1499,8 @@ export function visitFacilities(game: GameState, party: Expedition, parties = 1,
     }
   }
   // 7b (stage 13 trial B): what the gold leaves after the gear raises the buildings, their materials bought where short.
-  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
+  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
   while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
   while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
   // What was replaced is sold before the tempering, the runes and the crafts, which the gold may pay for.
@@ -2328,6 +2386,7 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
     case 'finish':
       return decision.outcome
     case 'hall': {
+      const postSoldTierTwo = world.tradingPost >= TIER_TWO_LEVEL
       const bought = { goldOnMaterials: 0 }
       record.recruits += visitGuildHall(game, party, run.args.parties, run.args.plans, bought)
       record.goldOnMaterials += bought.goldOnMaterials
@@ -2349,6 +2408,12 @@ export function carryOut(run: CampaignRun, party: Expedition, decision: Decision
       record.goldOnMaterials += trade.goldOnMaterials
       record.runesExchanged += trade.runesExchanged
       tally(run, trade.events)
+      if (postSoldTierTwo && !record.tierUpAtVisit) {
+        record.tierUpAtVisit = { tierTwo: party.members.filter((m) => kitNote(m).tier >= 2).length, members: party.members.length }
+      }
+      for (const level of [2, 4] as const) {
+        if (world.workshop >= level && record.workshopDay?.[level] === undefined) (record.workshopDay ??= {})[level] = world.turn
+      }
       return null
     }
     case 'fight': {
@@ -3121,6 +3186,26 @@ function kitSummary(records: readonly CampaignRecord[], level: LevelMark): KitSu
 }
 
 /**
+ * The summary's two stage 14 lines (report only): the main hands at the first visit after the post sells tier 2, and
+ * the days the workshop reached 2 and 4 with its level when the lowest hero reached 10. A part with no campaigns reads `—`.
+ */
+export function tierUpLines(records: readonly CampaignRecord[]): string[] {
+  const visits = records.flatMap((r) => (r.tierUpAtVisit ? [r.tierUpAtVisit] : []))
+  const days = (level: 2 | 4) => records.flatMap((r) => (r.workshopDay?.[level] === undefined ? [] : [r.workshopDay[level]]))
+  const day2 = days(2)
+  const day4 = days(4)
+  const at10 = records.flatMap((r) => (r.workshopAtLevel?.[10] === undefined ? [] : [r.workshopAtLevel[10]]))
+  const part = (values: readonly number[], digits: number) => (values.length > 0 ? mean(values).toFixed(digits) : '—')
+  const sum = (values: readonly number[]) => values.reduce((total, v) => total + v, 0)
+  const tierTwo = sum(visits.map((v) => v.tierTwo))
+  const members = sum(visits.map((v) => v.members))
+  return [
+    `Tier up: main hands at tier 2 or more at the first visit after the post sells tier 2: ${visits.length > 0 ? `${tierTwo} of ${members} members` : '—'} (${visits.length} campaigns)`,
+    `Workshop: level 2 by day ${part(day2, 0)} (${day2.length} campaigns), level 4 by day ${part(day4, 0)} (${day4.length} campaigns); at level 10: ${part(at10, 1)} (${at10.length} campaigns)`,
+  ]
+}
+
+/**
  * The summary's kit lines, two a mark some campaign reached: each role's mean
  * main-hand tier and runes worn then, against `expectedKit`'s tier and runes;
  * then the same over the forge-ready campaigns only, n of the N reaching it.
@@ -3279,6 +3364,7 @@ function main(): void {
     `Battles to level ${summary.toLevel.map(({ level, campaigns, avgBattles }) => `${level}: ${campaigns > 0 ? avgBattles.toFixed(1) : '—'} (${campaigns} campaigns)`).join('; ')}`,
   )
   for (const line of kitLines(summary)) console.log(line)
+  for (const line of tierUpLines(records)) console.log(line)
   console.log(
     `Company (${args.parties} ${args.parties === 1 ? 'party' : 'parties'} allowed, the hall raised to ${hallCap(args.parties)} at most): ${summary.avgWipes.toFixed(1)} parties wiped, ${summary.avgPromotions.toFixed(1)} promotions, ${summary.avgVanguardWalkHomeDays.toFixed(1)} days the vanguard walked home and ${summary.avgGuardBattles.toFixed(1)} guard battles a campaign; the hall at level 4 or more at the end in ${summary.hallFour} campaigns, 5 in ${summary.hallFive}`,
   )

@@ -35,7 +35,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 - `tradingPost.ts`: items, runes (and the two-for-one exchange), materials (the home ones bought at `MATERIAL_PRICE`) and partners' goods.
 - `rumours.ts`: the post's rumour of the nearest unsighted nest; never import it from `vision.ts` or `worldMap.ts`.
 - `crafting.ts`: modifiers on items, in the field or at the workshop; the workshop's levels, forging and tempering tiers 3 to 5.
-- `runecraft.ts`: embedding, fusing and extracting runes.
+- `runecraft.ts`: embedding, fusing, extracting runes; `runeSettingNote`.
 - `infirmary.ts`: the infirmary, `restHealing`, `naturalHealing` (a tenth of maximum hit points).
 - `itemPlace.ts`: where an item acted on lies, refused as stale when it is no longer there.
 - `loot.ts`: rune loot (kinds the company can use, `usableRunes`) and trophies after a win (`takeRunes`, `takeTrophies`).
@@ -46,7 +46,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 
 ## The rules
 
-World map, blight and territory, scaling, encounters, bandits and saving each have a section in `docs/reference/game.md`; read it before changing one. Three easy to get wrong: the encampment's name is the player's (read through `encampmentName`, never assumed); a site lost razes its improvement; and the home country is stage 8's map moved by `EARLY_SHIFT`, so a test's fixed world hex is `earlyHex(col, row)` of stage 8's offset (threat comes from `THREAT_RINGS`). Scaling (`docs/reference/game.md`, "Scaling"; `--near-source`: `one` 224, `company` 227, `rl10` 357, accepted): ring 7's and 9's kinds join the `SPAWN_KINDS` that `spawn` draws from at threats 7 and 9, so early campaigns that spawn there meet them. The 50-campaign check never spawns at 7 and cannot catch this; run `one` and `rl10`.
+World map, blight and territory, scaling, encounters, bandits and saving each have a section in `docs/reference/game.md`; read it before changing one. Three easy to get wrong: the encampment's name is the player's (`encampmentName`, never assumed); a site lost razes its improvement; and the home country is stage 8's map moved by `EARLY_SHIFT`, so a test's fixed world hex is `earlyHex(col, row)` of stage 8's offset (threat comes from `THREAT_RINGS`). Scaling (`docs/reference/game.md`, "Scaling"; `--near-source`: `one` 224, `company` 227, `rl10` 358, floor 357 accepted): ring 7's and 9's kinds join the `SPAWN_KINDS` that `spawn` draws from at threats 7 and 9, so early campaigns meet them there. The 50-campaign check never spawns at 7 and cannot catch this; run `one` and `rl10`.
 
 ## Adding content
 
