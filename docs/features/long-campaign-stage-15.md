@@ -3,12 +3,13 @@
 ## State
 
 - Request (user's words): "Next up is stage 15, from the follow-ups recorded in the stage 14 design: closing the gap to the gear and workshop targets; the hero side of reaching the long campaign's Source; G2's lead: raising the hall past the party limit lifted the threat 9 win rate to 0.71." Source: `docs/designs/long-campaign/stage-14-gear-tier-and-workshop.md` (Implementation notes, "Follow-ups for a stage 15 design"; Q6).
-- Slug `long-campaign-stage-15` · Phase: planning. Design f317f9c approved 2026-12-03 with Q1–Q5 at their defaults. Next: planner (opus) writes `docs/implementation-plans/long-campaign-stage-15/`.
+- Slug `long-campaign-stage-15` · Phase: implementation. Design f317f9c approved 2026-12-03 (Q1–Q5 defaults); plan a40bbe1, nine steps. Next: step 01 engineer.
 - Starting figures (stage 14 final, `long` 100 seed 1 unless marked): `Kit at 10` main-hand mean 1.53 (target ≥ 2.0); workshop 1.5 at end and at level 10 (target ≥ 2); threat 9 win rate 0.57 (G2 trial 0.71); Source 1 of 100, 6 and 2 of 500 (seeds 1, 2); `rl10` 358 (band 370–420, floor 357 accepted). Reference hash `5fc4a8f3…db7533`.
 - Branch `long-campaign-stage-15` off main e5d935d, worktree `/Users/ryan/personal/yomi-stage-15` (one branch per stage). Simulator runs only in this worktree, one at a time.
-- Links: design `docs/designs/long-campaign/stage-15-full-strength-and-seasoned-recruits.md`; designer's traced simulator and runs in `logs/s15-design/` (ignored by git); status message C0CMCLX2G8G, ts "1796270113.260299", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796270113260299
+- Links: design `docs/designs/long-campaign/stage-15-full-strength-and-seasoned-recruits.md`; plan `docs/implementation-plans/long-campaign-stage-15/index.md`, history `.../log.md`; designer's traced simulator and runs in `logs/s15-design/` (ignored by git); status message C0CMCLX2G8G, ts "1796270113.260299", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796270113260299
 - Open questions: none. C5 (trial T) comes back to the user with its figures before it is kept.
-- Tiers: designer opus; planner opus.
+- Tiers (engineer / reviewer): designer opus; planner opus; 01, 07, 09 sonnet / opus; 02–06, 08 opus / opus. Escalations: none.
+- Wall-time factor: 3x the plan's expected times (machine load ~5), stated in each engineer's brief.
 
 ## Decision log
 
@@ -20,3 +21,4 @@
 | 2026-12-03 | Q1: seasoned recruits (two levels below the best hero, from hall 4), a rule change | user | recruits at the hall's level | — |
 | 2026-12-03 | Q2: re-run trial T last; the user decides on its figures; revert if `rl10` < 357 | user | leave T reverted | — |
 | 2026-12-03 | Q3: gear and workshop stay targets, reachable only through T; otherwise reported missed | user | report-only; read kit at threat 9 | — |
+| 2026-12-03 | Accept the plan's departures (extra kit line, `recruitLevel` hall arg, `guardErrand` parties, 0.03 tolerance, manual edits with the keeping commit, pushed band stops the step) | orchestrator | — | Each serves a keep rule or a CLAUDE.md rule; none changes an approved decision |
