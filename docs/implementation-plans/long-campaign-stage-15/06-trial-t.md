@@ -129,3 +129,11 @@ shasum -a 256 logs/guard-50.jsonl
 - Docs: the manual's three places; `game.md`'s trading post; `simulator.md`'s two mentions. `levers.md` names no level for the constant: unchanged. No screenshot shows a changed screen (the post's shots are at level 4 and at a level 1 post's Goods; `encampment` shows the guild hall): none retaken.
 - Runs: the three files, 338 passed (runlog #760); `npm test` 3 failed of 3,205, all timeouts under load (`autoPlay`, `policies` snapshot, `loot`; #762), and those three files alone 144 passed (#763); `npm run build` passed (#764); browser `encampment` and `world` 106 passed (#765).
 
+### Review round 1 (reviewer: clean, 4 non-blocking findings; fixes in `c1a6f99`)
+
+- **F1 fixed:** below level 3 the effect names steel apart: level 2 reads "Sells plain and Fine gear, steel gear at every grade, and Lesser runes. From level 4: 2 to 5 gold every 5 days." (`encampment.test.ts` lines 79 and 172). The manual does not repeat the line.
+- **F2 fixed:** the `sells` test's title names `TIER_TWO_LEVEL` (level 2 since stage 15).
+- **F3 fixed:** the trial B comment says stone (40 gold and 15 stone, 85).
+- **F4 disputed in part:** stripping a member's armour cannot make the visit buy one. The gear loop skips an empty slot (`scripts/simulate.ts`, `if (!worn || !base) continue`), and a scratch probe (level 1 post, 39 to 100 gold, the archer's armour removed) left the slot empty every time. A level 1 post sells nothing better than the starting kit, so no purchase below the level can happen. The reviewer's other fix was taken: the comment says the test now pins only no tier-up and no raise below the level.
+- Runs on the committed tree `c1a6f99`: `npm test` 3,204 of 3,205 passed (#768). The one failure is `scripts/records.test.ts`: `docs/features/long-campaign-stage-15.md`'s State section is 3,078 bytes against its 3,000 cap. That file was not touched by this step (left to the orchestrator). `npm run build` passed (#769); browser `e2e/encampment.test.ts` 38 passed (#770).
+

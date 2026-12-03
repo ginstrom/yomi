@@ -300,3 +300,5 @@ First vanguard short-handed at threat 7+: 35 battles, 22 won
 - the refactor guard unmoved (above); its doc comment records it and the 50-campaign move;
 - the manual's three places (the facilities table, "Tiers", the Buy list), `game.md`'s trading post and `simulator.md`'s two mentions. `levers.md` does not name the level. No screenshot shows a changed screen: the post's shots are at level 4 and at level 1's Goods, and `encampment` shows the guild hall.
 
+Step 06 outcome: engineer opus, reviewer opus; verdict clean; 1 review round (F1 to F3 fixed, F4 fixed by its comment option since the visit fills no empty slot; `c1a6f99`; `npm test` #768 with one failure outside the step, the feature record's State over its cap; build #769; browser #770). T kept on the user's decision (2026-12-04), the workshop at level 10 accepted at 1.1.
+
