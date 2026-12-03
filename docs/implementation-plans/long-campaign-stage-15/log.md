@@ -136,3 +136,4 @@ First vanguard short-handed at threat 7+: 17 battles, 8 won
 
 **Outcome: C2 kept with offset 1**, committed through step 05 (step 02's row marked so). `rl10` sits exactly at the accepted floor; it is in band, but a later change that costs it one campaign pushes it out. **Q4:** `long` 2 of 100 out of days (not past 5). No flag.
 
+Steps 02 and 05 outcome: engineer opus, reviewer opus; verdict clean; 2 review rounds (B1, the can-reinforce test beside a threat 1 nest, fixed in `a05eb0f`; `npm test` at `a05eb0f`, runlog #741). Step 02's own engineer stopped on `rl10` 355; C2 landed gated through step 05 (`858559a`).
