@@ -103,7 +103,8 @@ const FACILITIES: readonly Facility[] = [
     about: () => 'Merchants sell plain gear and runes for gold and buy what the party no longer needs.',
     effect: (game, level) => {
       const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, 3) - 1]
-      const gear = level >= TIER_TWO_LEVEL ? `${grades} gear, in iron and steel` : `${grades} gear`
+      // Steel sells at every grade from TIER_TWO_LEVEL, iron at grades up to the level: below 3 the line names steel's grades apart.
+      const gear = level < TIER_TWO_LEVEL ? `${grades} gear` : level < 3 ? `${grades} gear, steel gear at every grade` : `${grades} gear, in iron and steel`
       // The runes it sells (RUNE_RANK_LEVELS): Lesser from level 2, the rank above from level 4.
       const runes = level >= RUNE_RANK_LEVELS[2]! ? ', and runes of the first two ranks' : level >= RUNE_RANK_LEVELS[1]! ? ', and Lesser runes' : ''
       const income = MARKET_INCOME[level - 1] ?? 0

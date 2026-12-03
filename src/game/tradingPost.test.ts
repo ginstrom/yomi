@@ -157,7 +157,7 @@ describe('trading post level 4', () => {
     expect(raiseTradingPost(game, game.parties[0])).toMatch(/costs/)
   })
 
-  it('sells tier 1 up to grade 3 and tier 2 at every grade from level 3 (S13-A3)', () => {
+  it('sells tier 1 up to grade 3 and tier 2 at every grade from TIER_TWO_LEVEL (level 2 since stage 15; S13-A3)', () => {
     const game = home()
     const tierOne = (grade: number) => itemById(grade === 1 ? 'iron_sword' : `iron_sword@${grade}`)!
     const tierTwo = (grade: number) => itemById(grade === 1 ? 'steel_longsword' : `steel_longsword@${grade}`)!

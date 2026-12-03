@@ -76,7 +76,7 @@ describe('the encampment', () => {
       })
     expect(effects('trading_post', [1, 2, 3, 4])).toEqual([
       'Sells plain gear. From level 4: 2 to 5 gold every 5 days.',
-      'Sells plain and Fine gear, in iron and steel, and Lesser runes. From level 4: 2 to 5 gold every 5 days.',
+      'Sells plain and Fine gear, steel gear at every grade, and Lesser runes. From level 4: 2 to 5 gold every 5 days.',
       'Sells plain, Fine and Masterwork gear, in iron and steel, and Lesser runes.',
       "Sells plain, Fine and Masterwork gear, in iron and steel, and runes of the first two ranks; brings 2 gold every 5 days, half while Hearthold's land is tainted.",
     ])
@@ -169,7 +169,7 @@ describe('the trading post as a market', () => {
       return view(game, 'trading_post').effect
     }
     expect(effect(1)).toBe('Sells plain gear. From level 4: 2 to 5 gold every 5 days.')
-    expect(effect(2)).toBe('Sells plain and Fine gear, in iron and steel, and Lesser runes. From level 4: 2 to 5 gold every 5 days.')
+    expect(effect(2)).toBe('Sells plain and Fine gear, steel gear at every grade, and Lesser runes. From level 4: 2 to 5 gold every 5 days.')
     expect(effect(3)).not.toContain('From level 4')
   })
 

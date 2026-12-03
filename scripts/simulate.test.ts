@@ -1346,7 +1346,7 @@ describe('the trading post and crafting in a campaign', () => {
       expect(trade.goldOnMaterials).toBe(0)
     })
 
-    // Stage 13 trial B: below tier 2 the post is still raised first, its copper bought (80 gold and 15 copper, 125).
+    // Stage 13 trial B: below tier 2 the post is still raised first, its stone bought (40 gold and 15 stone, 85; stage 15).
     it('raises the post to tier 2 with its materials bought before the gear (trial B)', () => {
       const game = shopping(TIER_TWO_LEVEL - 1, 200)
       const trade = visitFacilities(game, game.parties[0])
@@ -1479,7 +1479,8 @@ describe('the trading post and crafting in a campaign', () => {
 
     // Stage 15 (trial T): tier 2 from level 2, so a level 1 post (a level 2 post with 100 gold until stage 14, pinned at
     // d06cc7f before G1). 39 gold, short of the 40 and the stone that raising it costs: the visit at the old
-    // `TIER_TWO_LEVEL` 3 gives the same (the shrine's 20 gold, nothing bought).
+    // `TIER_TWO_LEVEL` 3 gives the same (the shrine's 20 gold, nothing bought). It now pins only no tier-up and no raise
+    // below the level: a level 1 post sells nothing better than the starting kit, and the visit fills no empty slot.
     it('changes nothing below TIER_TWO_LEVEL', () => {
       const { game, party } = home(TIER_TWO_LEVEL - 1, 39)
       const trade = visitFacilities(game, party, 1, () => null)
