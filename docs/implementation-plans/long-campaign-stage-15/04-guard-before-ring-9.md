@@ -108,3 +108,10 @@ The step ends by handing its table to the orchestrator.
 - [ ] The table is handed to the orchestrator.
 
 ## Execution record
+
+**Outcome: C4 reverted by K4** (the Source of 100 rose 10 → 11, not by 3; every other clause met; no band pushed, so not a stop). Figures and K4's working: [`log.md`](log.md) "Step 04". Patch (code and the S15-A5 tests): `logs/s15-04/c4.patch`; after the revert `git diff` on `scripts/` is empty.
+
+- **Built** test-first in `scripts/simulate.ts` and `scripts/simulate.test.ts` (six tests: true at exactly hall 4's gold plus three recruits, false a gold less; false with a guard, the target at 7, no target, a threatened held site, `parties` 1; the reserves and the vanguard's empty places counted; the hall-5 spending kept back; `decide` then the home visit forms a guard and the errand turns false; kept out below ring 9). Red checked: with `guardErrand` always false four fail; with the contract's hall-4-only gold rule the hall-5 test fails.
+- **Deviation (allowed by Changes item 2):** the gold clause mirrors `visitGuildHall`, which with `--parties 3` raises the hall to 5 when the gold goes that far and fills the vanguard's empty places before `formGuard`; the contract's reading could send the vanguard home and form no guard. In `decide` the call sits behind `game.parties.length === 1 && args.parties >= 2`, so `nextTarget` is walked only then.
+- **Runs:** `npx vitest run scripts/simulate.test.ts src/engine/policies.test.ts` 382 passed (runlog #755, refactor guard and policy snapshot green); 50-campaign hash identical `5fc4a8f3…db7533`; `long` 363 s, `company` 476 s, `rl10` 670 s (`yomi-measure`, loaded machine).
+- **For later steps:** `hallErrand` already brings the vanguard home for the hall whenever its next level up to 5 is affordable, so a rule meant to raise the hall sooner cannot work through a new errand; C4's only added walk was to form a guard at hall 4 or 5, which cost about 34 walking-home days a campaign.

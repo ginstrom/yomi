@@ -11,6 +11,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 02 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 applied (20 of 50, 257 days; 17.6 s) |
 | 05 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 gated at threat 7 (20 of 50, 257 days; 27.6 s) |
 | 03 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C3 applied on the kept C2 (19.0 s) |
+| 04 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C4 applied on the kept C3 (32 s, loaded machine) |
 
 ## Trials
 
@@ -21,6 +22,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | step 02 C2 (fill before fighting), uncommitted; patch `logs/s15-02/c2.patch` | — | 5 (2) | 0.90 (343) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 1043 | `company` 227 (263 days, 1.2 dead), **`rl10` 355** (458 days, 1.4 dead); `one` not run (hash identical) | **stopped**: `rl10` below 357 (decision 6); reverted, awaiting the orchestrator |
 | step 05 C2 gated on the next nest at threat 7+ (offset 1) | step 05 | 6 (2) | 0.90 (344) | 1.52 (1.50, 1.61, 1.46) | 1.9 / 1.5 | 1048 | `company` 227 (263 days, 1.2 dead), `rl10` 357 (450 days, 1.4 dead); `one` not run (hash identical) | **kept** (K2 met) |
 | step 03 C3 (seasoned recruits, hall 4, gap 2) on the kept C2, uncommitted; patch `logs/s15-03/c3.patch` | — | 10 (4) | **0.86 (265)** | 1.50 (1.48, 1.57, 1.45) | 1.8 / 1.6 | 1032 | `company` 227 (263 days, 1.2 dead), `rl10` 358 (432 days, 1.3 dead); `one` not run (hash identical) | **kept** on the user's decision (2026-12-03): the first vanguard at 9 accepted at 0.86 (a 0.04 fall); the rest of K3 met |
+| step 04 C4 (a guard before ring 9) on the kept C3, uncommitted; patch `logs/s15-04/c4.patch` | — | 11 (5) | 0.83 (238) | 1.51 (1.50, 1.58, 1.44) | 1.8 / 1.7 | 1148 | `company` 227 (263 days, 1.2 dead), `rl10` 359 (433 days, 1.3 dead); `one` not run (hash identical) | **reverted** (K4: the Source rose 1, not 3) |
 
 ## Step 01
 
@@ -190,3 +192,48 @@ Workshop: level 2 by day 810 (33 campaigns), level 4 by day 1013 (21 campaigns);
 **The user's decision (2026-12-03): keep C3 as measured**, accepting the first vanguard at threat 9 at 0.86 (a fall of 0.04 against the 0.03 allowance). C3 applied from `logs/s15-03/c3.patch` and committed. The routes test now runs with `--parties 1`: one party's hall stops at 3, below `SEASONED_HALL`, so C3 cannot reach it, and it reads 8 routes opened at post 4 against 4 from its own post (16 campaigns, the same seeds and about the same time). A per-day count would not have restored it (1 route in about 10,000 days against 4 in about 9,700); more campaigns would cost minutes with no assurance; other seeds would have been picked to pass.
 
 Step 03 outcome: engineer opus, reviewer opus; verdict clean; 1 review round (two non-blocking findings fixed: the reserves test made able to fail, the routes test's comment; `npm test` at `c66b862`, runlog #747; the fixes' runs #752 to #754). C3 kept on the user's decision (2026-12-03), the first vanguard at 9 accepted at 0.86.
+
+## Step 04
+
+C4 (`GUARD_BEFORE_THREAT` 9; `guardErrand(game, party, parties, target)` in `decide`'s `errand()` after `hallErrand`, behind the party-count checks so `nextTarget` is walked only for a company of one party) measured uncommitted on `12b8b44` (C2 gated and C3 kept). Logs `logs/s15-04-{long,company,rl10}.txt`, `logs/guard-50.txt`; wall times (loaded machine) guard 32 s, `long` 363 s, `company` 476 s, `rl10` 670 s (about 25 min in all). Hash identical (above). Patch with the tests: `logs/s15-04/c4.patch`.
+
+**The gold clause, tightened** (index C4 allows it): with `--parties 3` the home visit raises the hall up to 5 (`hallCap(3)`) as far as the gold goes, and fills the vanguard's empty places, before `formGuard`. So `guardErrand` prices the levels as `visitGuildHall` buys them (each next level while the summed `purchasable` gold suffices, up to `hallCap(parties)`, which must reach 4), then a recruit for each empty place in the vanguard and each of `GUARD_MIN_SIZE` the reserves do not hold, with room in `companyLimit`. At exactly hall 4's gold plus three recruits the two readings agree (S15-A5's test).
+
+| Reading | Kept state (step 03) | C4 | Change |
+| --- | --- | --- | --- |
+| The Source of 100 (out of days) | 10 (4) | **11 (5)**; 84 fell | +1 |
+| `At the Source at 20` | 20, all at 18 or more | 17, all at 18 or more | −3 |
+| First vanguard at 7, 9, 12 | 0.95 (582), 0.86 (265), 0.99 (164) | 0.95 (585), 0.83 (238), 0.99 (139) | 9: −0.03 |
+| Later vanguards at 9; guards at 9 | 0.39 (137); 0.55 (83) | 0.12 (224); 0.47 (110) | |
+| Short-handed first vanguard, threat 7+ | 25, 11 won | 31, 17 won | |
+| Kit at 10 mean (fighter, archer, mage) | 1.50 (1.48, 1.57, 1.45; 41) | 1.51 (1.50, 1.58, 1.44; 41) | +0.01 |
+| Workshop at the end / at 10 | 1.8 / 1.6 | 1.8 / 1.7; level 2 by day 810 (34), 4 by day 1094 (20) | |
+| Threat 9 win rate, all | 0.67 (326 of 485) | 0.48 (276 of 572) | −0.19 |
+| Recruits, heroes dead a campaign | 24.3, 4.8 | 30.1, 4.4 | |
+| `Company` line: wiped, promotions; walking home; guard battles; hall 4+ / 5 at the end | 4.5, 0.4; 226.1; 3.0; 43 / 23 | 5.6, 0.5; 260.3; 3.0; 43 / 23 | |
+| Days; walking (home) | 1032; 994.5 (226.1) | 1148; 1112.0 (260.3) | +116 |
+| Post at the end; Kit at 15 | 2.9; 2.6 / 2.3 / 2.5 (21) | 3.0; 3.1 / 2.7 / 2.6 (17) | |
+| `company` (500) | 227; 263 days, 1.2 dead | **227**; 263 days, 1.2 dead, 0 out of days, 0.0 promotions | 0 |
+| `rl10` (500) | 358; 432 days, 1.3 dead | **359**; 433 days, 1.3 dead, 0 out of days, 0.0 promotions; Kit at 10 main-hand mean 1.24 (1.19, 1.35, 1.18; 362) | +1 |
+
+C1's lines, verbatim:
+
+```
+Kit at 10, main-hand mean: 1.51 (fighter 1.50, archer 1.58, mage 1.44; 41 campaigns)
+First vanguard: threat 7 0.95 (585), 9 0.83 (238), 12 0.99 (139), 15 0.99 (103), 20 0.58 (12); later vanguards: threat 7 1.00 (10), 9 0.12 (224), 12 0.99 (76), 15 0.98 (130), 18 0.11 (197), 20 0.57 (7); guards: threat 7 0.91 (44), 9 0.47 (110), 12 0.81 (94), 15 0.63 (30)
+First vanguard short-handed at threat 7+: 31 battles, 17 won
+```
+
+**K4's working.**
+
+| Clause | Needed | Measured | Met |
+| --- | --- | --- | --- |
+| The Source rises | by at least 3 (to 13 or more) | 10 → 11 (+1) | **no** |
+| The kit | a fall of at most 0.05 | 1.50 → 1.51 (+0.01) | yes |
+| `company` | 220 to 260 | 227 | yes |
+| The days (`one`'s) | 243 to 297 | cited from step 01 (hash identical): in band | yes |
+| `rl10` | at least 357 | 359 | yes |
+
+**Outcome: C4 reverted** (the Source clause fails: revert, record, go on; not a stop). No band pushed. `git diff` on the code is empty; the patch is kept. **Q4:** `long` 5 of 100 out of days, at the limit and not past it: no flag.
+
+**Why it did little (for the record).** `hallErrand` already sends the vanguard home whenever the hall's next level up to `hallCap(3)` (5) is affordable, so C4 never raised the hall sooner: the hall at the end is unchanged (4 or more in 43 campaigns, 5 in 23). What C4 added is the walk home at hall 4 or 5 to form a guard on 30 gold, the walk `hallErrand`'s comment says stage 6 measured as costing days: walking home rose 226 → 260 days and the campaign 1032 → 1148 days, and the later vanguards' rate at threat 9 fell (0.39 → 0.12, on 224 battles; the cause not traced).
