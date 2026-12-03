@@ -123,19 +123,21 @@ describe('recruiting', () => {
     expect(recruitLevel(low)).toBe(5)
   })
 
-  it('counts the reserves toward the company’s best, and the recruit not at all', () => {
+  it('counts every party’s heroes and the reserves toward the company’s best, leaving the recruit its points', () => {
     const game = atHome()
     game.world.guildHall = 4
-    expect(toReserves(game, game.parties[0], 0)).toBeNull()
-    const [reserve] = game.reserves
-    while (reserve.level < 9) levelUp(reserve)
-    expect(recruitLevel(game)).toBe(7)
+    const [first, second] = game.parties[0].members.splice(0, 2)
+    game.parties.push(newExpedition([first], game.parties[0].position, 'party_2', 'Second Company'))
+    while (first.level < 11) levelUp(first)
+    expect(recruitLevel(game)).toBe(9)
+    game.reserves.push(second)
+    while (second.level < 12) levelUp(second)
+    expect(recruitLevel(game)).toBe(10)
     expect(recruit(game, game.parties[0], GARRICK)).toBeNull()
     const garrick = game.reserves.at(-1)!
-    expect(garrick.level).toBe(7)
+    expect(garrick.level).toBe(10)
     expect(garrick.xp).toBe(0)
     expect(canAdvance(garrick)).toBe(true)
-    expect(recruitLevel(game)).toBe(7)
   })
 
   it('is refused when the reserves are full or the stock short', () => {

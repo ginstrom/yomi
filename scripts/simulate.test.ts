@@ -592,8 +592,9 @@ describe('--trading-post', () => {
   // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3). Stage 14 G1 (the
   // tier-up's gold before the routes) tied the first 8 at 2 each, so it counts 16 (a level 4 start 6 routes, its own post 2).
   it('lets the careful company open more routes than it opens from its own post', () => {
-    // One party (stage 15): its hall stops at 3, below seasoned recruits, whose shorter two-party campaigns at post 4
-    // left too few days to open routes (1 against 4); one party reads 8 against 4, as fast.
+    // One party (stage 15): its hall stops at 3, below seasoned recruits. Under them the two-party campaigns at post 4
+    // grew shorter: the refilled party reaches `--ready-level` sooner and marches on the Source early (`nextTarget`), so
+    // few lived long enough to open routes (1 against 4). One party reads 8 against 4, as fast.
     const count = (flags: string[]) => {
       const args = parseArgs(['--campaign', '--parties', '1', '--ready-level', '10', ...flags])
       let opened = 0
