@@ -135,3 +135,5 @@ The step ends by handing its table to the orchestrator.
 - [ ] The table is handed to the orchestrator.
 
 ## Execution record
+
+- **Stopped, to the orchestrator (decision 5).** C3 built test-first (S15-A3, A4 tests green), measured uncommitted on `fabd31f`: the Source 6 → 10, kit 1.52 → 1.50, `company` 227, `rl10` 358, hash identical; the first vanguard at 9 0.90 → 0.86 (−0.04, past 0.03). Reverted; patch `logs/s15-03/c3.patch` (code, tests, manual, `game.md`, `formGuard`'s comment). Figures, K3's working and the moved `--trading-post` routes test: `log.md` "Step 03". `npm test` was not run at a committed C3 (nothing committed but records); with C3 applied, `npx vitest run src/game/guildHall.test.ts src/game/encampment.test.ts scripts/simulate.test.ts src/scenes` had 1 failure of 1,051 (the routes test). Wall: measurement about 16 min.

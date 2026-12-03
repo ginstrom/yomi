@@ -10,6 +10,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 01 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** after C1 (20 of 50; `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` unchanged: no guard campaign fights at threat 7 or more). The 'before' is stage 14's recorded value, not rerun. |
 | 02 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 applied (20 of 50, 257 days; 17.6 s) |
 | 05 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 gated at threat 7 (20 of 50, 257 days; 27.6 s) |
+| 03 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C3 applied on the kept C2 (19.0 s) |
 
 ## Trials
 
@@ -19,6 +20,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | step 01 baseline (C1 in) | `3f2a3ad` | 1 (0) | 0.85 (256) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 708 | cited: `one` 224, `company` 227, `rl10` 358; 263 days, 1.1 dead | — |
 | step 02 C2 (fill before fighting), uncommitted; patch `logs/s15-02/c2.patch` | — | 5 (2) | 0.90 (343) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 1043 | `company` 227 (263 days, 1.2 dead), **`rl10` 355** (458 days, 1.4 dead); `one` not run (hash identical) | **stopped**: `rl10` below 357 (decision 6); reverted, awaiting the orchestrator |
 | step 05 C2 gated on the next nest at threat 7+ (offset 1) | step 05 | 6 (2) | 0.90 (344) | 1.52 (1.50, 1.61, 1.46) | 1.9 / 1.5 | 1048 | `company` 227 (263 days, 1.2 dead), `rl10` 357 (450 days, 1.4 dead); `one` not run (hash identical) | **kept** (K2 met) |
+| step 03 C3 (seasoned recruits, hall 4, gap 2) on the kept C2, uncommitted; patch `logs/s15-03/c3.patch` | — | 10 (4) | **0.86 (265)** | 1.50 (1.48, 1.57, 1.45) | 1.8 / 1.6 | 1032 | `company` 227 (263 days, 1.2 dead), `rl10` 358 (432 days, 1.3 dead); `one` not run (hash identical) | **stopped**: the first vanguard at 9 fell 0.04 with the rest of K3 met (decision 5); reverted, awaiting the orchestrator |
 
 ## Step 01
 
@@ -137,3 +139,50 @@ First vanguard short-handed at threat 7+: 17 battles, 8 won
 **Outcome: C2 kept with offset 1**, committed through step 05 (step 02's row marked so). `rl10` sits exactly at the accepted floor; it is in band, but a later change that costs it one campaign pushes it out. **Q4:** `long` 2 of 100 out of days (not past 5). No flag.
 
 Steps 02 and 05 outcome: engineer opus, reviewer opus; verdict clean; 2 review rounds (B1, the can-reinforce test beside a threat 1 nest, fixed in `a05eb0f`; `npm test` at `a05eb0f`, runlog #741). Step 02's own engineer stopped on `rl10` 355; C2 landed gated through step 05 (`858559a`).
+
+## Step 03
+
+C3 (`SEASONED_HALL` 4, `SEASONED_GAP` 2; `recruitLevel(game, hall?)`; the hall's effect line from level 4 reads `…; recruits join at level N: 2 below your best hero, or the hall's level if higher.`) measured uncommitted on `fabd31f` (C2 gated kept). Logs `logs/s15-03-{long,company,rl10}.txt`; wall times `long` 158 s, `company` 243 s, `rl10` 535 s (about 16 min in all). Hash identical (above). Patch with the tests, the manual, `game.md` and `formGuard`'s comment: `logs/s15-03/c3.patch`.
+
+| Reading | Kept state (step 05) | C3 | Change |
+| --- | --- | --- | --- |
+| The Source of 100 (out of days) | 6 (2) | **10 (4)**; 86 fell | +4 |
+| `At the Source at 20` | 14 | 20, all at 18 or more | +6 |
+| First vanguard at 7, 9, 12 | 0.95 (635), 0.90 (344), 1.00 (256) | 0.95 (582), **0.86 (265)**, 0.99 (164) | 9: −0.04 |
+| Later vanguards at 9; guards at 9 | 0.02 (107); — | 0.39 (137); 0.55 (83) | |
+| Short-handed first vanguard, threat 7+ | 17, 8 won | 25, 11 won | |
+| Kit at 10 mean (fighter, archer, mage) | 1.52 (1.50, 1.61, 1.46) | 1.50 (1.48, 1.57, 1.45; 41 campaigns) | −0.02 |
+| Workshop at the end / at 10 | 1.9 / 1.5 | 1.8 / 1.6; level 2 by day 810 (33), 4 by day 1013 (21) | |
+| Threat 9 win rate, all | 0.69 (311 of 451) | 0.67 (326 of 485) | |
+| Recruits, heroes dead a campaign | 20.2, 4.0 | 24.3, 4.8 | |
+| Wipes, promotions; guard battles | 3.8, 0.1 | 4.5, 0.4; 3.0 | |
+| Days; walking home | 1048; 233.7 | 1032; 226.1 (of 994.5 walked) | |
+| Post at the end; Kit at 15 | 2.9; 2.7 / 2.7 / 2.6 (16) | 2.9; 2.6 / 2.3 / 2.5 (21) | |
+| `company` (500) | 227; 263 days, 1.2 dead | **227**; 263 days, 1.2 dead, 0 out of days, 0.0 promotions | 0 |
+| `rl10` (500) | 357; 450 days, 1.4 dead | **358**; 432 days, 1.3 dead, 0 out of days, 0.0 promotions; Kit at 10 main-hand mean 1.23 (1.18, 1.34, 1.17; 361) | +1 |
+
+C1's lines, verbatim:
+
+```
+Kit at 10, main-hand mean: 1.50 (fighter 1.48, archer 1.57, mage 1.45; 41 campaigns)
+First vanguard: threat 7 0.95 (582), 9 0.86 (265), 12 0.99 (164), 15 0.99 (136), 20 0.36 (14); later vanguards: threat 7 1.00 (11), 9 0.39 (137), 12 1.00 (98), 15 0.89 (158), 18 0.03 (176), 20 0.45 (11); guards: threat 7 0.90 (42), 9 0.55 (83), 12 0.84 (109), 15 0.59 (41), 18 0.00 (1)
+First vanguard short-handed at threat 7+: 25 battles, 11 won
+Workshop: level 2 by day 810 (33 campaigns), level 4 by day 1013 (21 campaigns); at level 10: 1.6 (41 campaigns)
+```
+
+**K3's working.**
+
+| Clause | Needed | Measured | Met |
+| --- | --- | --- | --- |
+| The Source rises | by at least 3 (to 9 or more) | 6 → 10 (+4) | yes |
+| First vanguard at 9 holds | a fall of at most 0.03 | 0.90 → 0.86 (−0.04) | **no** |
+| The kit | a fall of at most 0.05 | 1.52 → 1.50 (−0.02) | yes |
+| `company` | 220 to 260 | 227 | yes |
+| The days (`one`'s) | 243 to 297 | cited from step 01 (hash identical): in band | yes |
+| `rl10` | at least 357 | 358 | yes |
+
+**Outcome: stopped (decision 5).** The first vanguard at 9 is the only clause missed, by 0.01 past the allowance, on 265 battles (the prototype had 0.86 against C2's 0.90 too). C3 is reverted, its patch saved; the orchestrator decides (keep, the offsets `SEASONED_GAP` 3 or the gate at hall 5, or revert). **Q4:** `long` 4 of 100 out of days (not past 5): no flag.
+
+**If C3 is kept, one more test moves.** `scripts/simulate.test.ts` "--trading-post > lets the careful company open more routes than it opens from its own post" (16 campaigns, `--ready-level 10`, no `--near-source`) fails under C3: routes opened 4 (default) against 1 (`--trading-post 4`); without C3, 3 against 13. Under C3 the post-4 campaigns fall far sooner (one from 4,550 days to 558; most from 800 to 2,300 to 400 to 1,100), so few live long enough to open routes. The test needs a new reading (more campaigns, other seeds, or `routesOpened` per day) before C3 can be committed; that is a test-design call, not made here.
+
+**Checked, and true if kept:** S15-A3 and A4's domain tests passed (in the patch); the encampment panel at hall 4 with a level 12 hero shows the effect and Next lines in two lines each, fitting above the refusal (scratch e2e probe). The manual's shots do not change: `encampment` is at hall 1 → 2, and `guild-hall-parties` at hall 4 has level 1 heroes (a recruit joins at 4 either way). No version change (the diff touches no saved shape or event).
