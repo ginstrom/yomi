@@ -114,11 +114,11 @@ If `GUARD_RECORDS` changes, add one sentence to the doc comment above it saying 
 
 ## Completion criteria
 
-- [ ] C1 is in, as the index states, with the tests above.
-- [ ] The guard is green, with records-only changes if any. The 50-campaign hash is identical to `5fc4a8f3…db7533`.
-- [ ] `long` reproduces stage 14 step 08's figures and prints the three lines. Its table is in `log.md`.
-- [ ] `running.md` and `simulator.md` name the new fields and lines.
-- [ ] Commit `Stage 15 step 01: the record's split`. The index's row 01 shows `done` with the commit.
+- [x] C1 is in, as the index states, with the tests above.
+- [x] The guard is green, with records-only changes if any. The 50-campaign hash is identical to `5fc4a8f3…db7533`.
+- [x] `long` reproduces stage 14 step 08's figures and prints the three lines. Its table is in `log.md`.
+- [x] `running.md` and `simulator.md` name the new fields and lines.
+- [x] Commit `Stage 15 step 01: the record's split`. The index's row 01 shows `done` with the commit.
 
 ## Execution record
 

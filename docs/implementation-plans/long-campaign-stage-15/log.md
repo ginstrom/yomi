@@ -43,3 +43,6 @@ First vanguard short-handed at threat 7+: 64 battles, 34 won
 
 Against the design's trace: the split agrees (first 0.95 (616), 0.85 (256), 0.90 (78); replacements 13 of 19, 6 of 138, 1 of 24). **Short-handed differs: 64 battles, 34 won here, against the trace's 71, 36.** Counting the trace's `base.jsonl.gz` first-vanguard battles at 7 or more with fewer than 5 members gives exactly 71 and 36, so the trace used the fixed size 5 where C1 counts below `partyLimit(world)`; the 7 extra battles are parties that were full for a hall whose limit was below 5. C1's figure is the one the later steps read.
 
+The 7 extra short-handed battles (71 against 64) are in the trace's count, which used a fixed size of 5, and not in C1's, which counts below the party limit.
+
+Step 01 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round (`npm test` at `5a28485`, runlog #732).
