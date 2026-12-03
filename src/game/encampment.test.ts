@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LODGE_COSTS, SHRINE_COSTS } from './buildings.ts'
 import { newExpedition } from './expedition.ts'
+import { levelUp } from '../character/progression.ts'
 import { facilities, improveFacility, setFacilityLevel } from './encampment.ts'
 import { newGame } from './gameState.ts'
 
@@ -115,8 +116,19 @@ describe('the encampment', () => {
     const game = rich()
     expect(view(game, 'guild_hall').maxLevel).toBe(5)
     setFacilityLevel(game, 'guild_hall', 4)
-    expect(view(game, 'guild_hall').effect).toBe('A party of up to 5, 2 parties in the company; recruits join at level 4.')
+    expect(view(game, 'guild_hall').effect).toBe("A party of up to 5, 2 parties in the company; recruits join at level 4: 2 below your best hero, or the hall's level if higher.")
     expect(view(game, 'guild_hall').next).toMatch(/3 parties/)
+  })
+
+  it('says a recruit from hall level 4 joins two below the best hero, and names the rule on the Next line at hall 3', () => {
+    const game = rich()
+    const [best] = game.parties[0].members
+    while (best.level < 12) levelUp(best)
+    setFacilityLevel(game, 'guild_hall', 3)
+    expect(view(game, 'guild_hall').effect).toBe('A party of up to 5; recruits join at level 3.')
+    expect(view(game, 'guild_hall').next).toContain("recruits join at level 10: 2 below your best hero, or the hall's level if higher")
+    setFacilityLevel(game, 'guild_hall', 4)
+    expect(view(game, 'guild_hall').effect).toContain('recruits join at level 10')
   })
 
   it('acts for the party at home when the selected one is away, and refuses with none at home', () => {

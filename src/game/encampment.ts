@@ -2,7 +2,7 @@ import { SHRINE_STRENGTH } from './blight.ts'
 import { MAX_LODGE_LEVEL, MAX_SHRINE_LEVEL, canAfford, describeCost, lodgeCost, postSellsNote, raiseLodge, raiseShrine, shrineCost } from './buildings.ts'
 import type { Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
-import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, homeParty, noPartyHome, upgradeCost, upgradeGuildHall } from './guildHall.ts'
+import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, SEASONED_GAP, SEASONED_HALL, homeParty, noPartyHome, recruitLevel, upgradeCost, upgradeGuildHall } from './guildHall.ts'
 import { MAX_WORKSHOP_LEVEL, upgradeWorkshop, workshopCost } from './crafting.ts'
 import { MAX_INFIRMARY_LEVEL, infirmaryCost, infirmaryEffect, raiseInfirmary } from './infirmary.ts'
 import { IMPROVEMENT_YIELD, MARKET_INCOME, YIELD_DAYS, type Stock } from './territory.ts'
@@ -77,9 +77,10 @@ const FACILITIES: readonly Facility[] = [
     maxLevel: MAX_GUILD_HALL_LEVEL,
     level: (game) => game.world.guildHall,
     about: () => 'Heroes gather here: the reserves wait, recruits are hired, and the party is chosen.',
-    effect: (_, level) => {
+    effect: (game, level) => {
       const { partyLimit, parties } = GUILD_HALL_LEVELS[level - 1]
-      return `A party of up to ${partyLimit}${parties > 1 ? `, ${parties} parties in the company` : ''}; recruits join at level ${level}.`
+      const rule = level >= SEASONED_HALL ? `: ${SEASONED_GAP} below your best hero, or the hall's level if higher` : ''
+      return `A party of up to ${partyLimit}${parties > 1 ? `, ${parties} parties in the company` : ''}; recruits join at level ${recruitLevel(game, level)}${rule}.`
     },
     cost: (game) => upgradeCost(game.world),
     improve: upgradeGuildHall,

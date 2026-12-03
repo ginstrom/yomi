@@ -759,7 +759,7 @@ export function visitGuildHall(
  * At the guild hall, after `visitGuildHall`: forms a guard when the hall
  * allows another party, the company fields fewer than `parties` and at least
  * `GUARD_MIN_SIZE` heroes can be had: from the reserves first, then recruits
- * at the hall's level (the pre-rolls in turn), up to the party limit, each
+ * at `recruitLevel` (from hall 4, two below the best hero; the pre-rolls in turn), up to the party limit, each
  * spent by `autoAdvance`. Returns the new party and the recruits it took, or
  * null when it formed none.
  */
