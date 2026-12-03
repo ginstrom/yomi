@@ -102,3 +102,8 @@ The step ends by handing its table to the orchestrator.
 - [ ] The table is handed to the orchestrator.
 
 ## Execution record
+
+- **Built test-first** (uncommitted): S15-A2's three tests through `decide` in `scripts/simulate.test.ts` ("fill before fighting (stage 15, C2)": a level 4 guard beside a level 11 vanguard of four sends it home; a guard with a level 9 hero and two heroes does not, and `decideGuard` still orders the meeting; no guard unchanged). The first failed for the expected reason before the change; all 275 tests in the file passed after it. C2's line and `hallErrand`'s doc comment as the contract gives.
+- **50-campaign check** with C2 applied: `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533`, identical (20 of 50, 257 days).
+- **Trial brief** (`yomi-measure`, label `s15-02`): `long` 5 (2 out of days), first vanguard at 9 0.90; `company` 227; `rl10` **355**. Full table and K2's working in `log.md` "Step 02".
+- **Stopped on decision 6**: `rl10` below 357. Patch saved at `logs/s15-02/c2.patch`; `scripts/simulate.ts` and `scripts/simulate.test.ts` reverted (`git diff` on them empty). The step stays `in progress` pending the orchestrator (step 05's offset, or the user's call on 355). The docs changes (`scripts/CLAUDE.md`, `simulator.md`) were not made, since nothing is kept.

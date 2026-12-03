@@ -8,6 +8,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- |
 | start | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | stage 14 step 03 (G1 kept), unchanged to stage 14's end (20 of 50, 257 days) |
 | 01 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** after C1 (20 of 50; `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` unchanged: no guard campaign fights at threat 7 or more). The 'before' is stage 14's recorded value, not rerun. |
+| 02 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 applied (20 of 50, 257 days; 17.6 s) |
 
 ## Trials
 
@@ -15,6 +16,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | stage 14 step 08 | `9febb4c` | 1 (0) | 0.85 (256; the design's trace) | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 708 | `one` 224, `company` 227, `rl10` 358; 263 days, 1.1 dead | — |
 | step 01 baseline (C1 in) | `3f2a3ad` | 1 (0) | 0.85 (256) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 708 | cited: `one` 224, `company` 227, `rl10` 358; 263 days, 1.1 dead | — |
+| step 02 C2 (fill before fighting), uncommitted; patch `logs/s15-02/c2.patch` | — | 5 (2) | 0.90 (343) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 1043 | `company` 227 (263 days, 1.2 dead), **`rl10` 355** (458 days, 1.4 dead); `one` not run (hash identical) | **stopped**: `rl10` below 357 (decision 6); reverted, awaiting the orchestrator |
 
 ## Step 01
 
@@ -46,3 +48,47 @@ Against the design's trace: the split agrees (first 0.95 (616), 0.85 (256), 0.90
 The 7 extra short-handed battles (71 against 64) are in the trace's count, which used a fixed size of 5, and not in C1's, which counts below the party limit.
 
 Step 01 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round (`npm test` at `5a28485`, runlog #732).
+
+## Step 02
+
+C2 measured uncommitted on `a3c022b` (code identical to `aa4ce4f`; the orchestrator's commit touched the feature record only). Logs `logs/s15-02-{long,company,rl10}.txt`; wall times `long` 155 s, `company` 214 s, `rl10` 560 s (about 15.5 min, within the brief's 15 to 30).
+
+| Reading | Step 01 baseline | C2 |
+| --- | --- | --- |
+| The Source of 100 (out of days) | 1 (0) | **5 (2)**; 93 fell |
+| `At the Source at 20` | 3 fought it | 13 fought it, 13 at 18 or more (18.0) |
+| First vanguard at 7, 9, 12 | 0.95 (616), 0.85 (256), 0.90 (78) | 0.95 (635), **0.90 (343)**, 0.99 (242) |
+| Later vanguards at 9; guards | 0.04 (138); — | 0.02 (107); — |
+| Short-handed first vanguard, threat 7+ | 64 battles, 34 won | 19 battles, 9 won |
+| Kit at 10 mean (fighter, archer, mage) | 1.52 (1.50, 1.61, 1.46) | 1.52 (1.50, 1.61, 1.46; 40 campaigns) |
+| Workshop at the end / at 10 | 1.5 / 1.5 | 1.9 / 1.5; level 2 by day 838 (35), 4 by day 1100 (25) |
+| Threat 9 win rate, all | 0.566 (223 of 394) | 0.689 (310 of 450) |
+| Recruits, heroes dead a campaign | 12.5, 3.3 | 20.2, 4.0 |
+| Wipes, promotions | 2.6, 0.0 | 3.8, 0.2 |
+| Days; walking home | 708; 159.3 | **1043**; 232.1 (of 1006.7 walked) |
+| Post at the end | 2.6 | 2.9 |
+| Kit at 15 | 2.3 / 2.3 / 2.0 (8) | 2.7 / 2.7 / 2.6 (16) |
+| `company` (500) | 227; 263 days, 1.1 dead | 227 (in band); 263 days, 1.2 dead, 0 out of days |
+| `rl10` (500) | 358 | **355** (below 357); 458 days, 1.4 dead, 0 out of days; Kit at 10 1.2 / 1.4 / 1.2 (362), main-hand mean 1.25 |
+| 50-campaign hash | `5fc4a8f3…db7533` | identical |
+
+C1's lines, verbatim:
+
+```
+Kit at 10, main-hand mean: 1.52 (fighter 1.50, archer 1.61, mage 1.46; 40 campaigns)
+First vanguard: threat 7 0.95 (635), 9 0.90 (343), 12 0.99 (242), 15 1.00 (175), 18 0.67 (6), 20 0.38 (13); later vanguards: threat 7 0.50 (4), 9 0.02 (107), 12 0.25 (60), 15 0.28 (78), 18 0.00 (77); guards: —
+First vanguard short-handed at threat 7+: 19 battles, 9 won
+```
+
+**K2's working.**
+
+| Clause | Needed | Measured | Met |
+| --- | --- | --- | --- |
+| The Source rises | by at least 2 (to 3 or more) | 1 → 5 (+4) | yes |
+| First vanguard at 9 holds | a fall of at most 0.03 | 0.85 → 0.90 (+0.05) | yes |
+| `company` | 220 to 260 | 227 | yes |
+| `rl10` | at least 357 | **355** | **no** (2 below; −3 from 358) |
+
+**Outcome: stopped (decision 6).** `rl10` below 357 is a band pushed, so C2 is neither kept nor reverted on its own: its patch is saved at `logs/s15-02/c2.patch` (code and S15-A2's three tests; `git apply --check` clean on `a3c022b`), the tree is reverted, and the figures go to the orchestrator. Step 05's offset (gate C2 on the next target at threat 7 or more) is the plan's remedy if directed. Note: `company` is unmoved (227, identical figure), and `rl10`'s fall of 3 on 500 is within what one seed's noise could give; whether that is accepted is the user's call, not the engineer's.
+
+**Q4:** `long` 2 of 100 out of days (not past 5), days 708 → 1043; `long` 100 took 155 s. No flag.

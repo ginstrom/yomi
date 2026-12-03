@@ -206,7 +206,7 @@ Steps 02 to 06 end by handing their tables to the orchestrator, which may stop t
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Expected | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [The baseline and the record](01-baseline-and-record.md) | C1 (S15-R1, A1); hash identical; `long` baseline with the three lines | — | sonnet / opus | 1.5 to 2 h | done (`3f2a3ad`, `5a28485`) |
-| 02 | [Fill before fighting](02-fill-before-fighting.md) | C2 (S15-R2, A2); the trial brief; kept or reverted by K2 | 01 | opus / opus | 1.5 to 2.5 h | pending |
+| 02 | [Fill before fighting](02-fill-before-fighting.md) | C2 (S15-R2, A2); the trial brief; kept or reverted by K2 | 01 | opus / opus | 1.5 to 2.5 h | in progress |
 | 03 | [Seasoned recruits](03-seasoned-recruits.md) | C3 (S15-R3, R4, A3, A4), the hall's line and the manual; the trial brief; K3 | 02 | opus / opus | 2.5 to 3.5 h | pending |
 | 04 | [Trial: a guard before ring 9](04-guard-before-ring-9.md) | C4 (S15-R5, A5); the trial brief; K4 | 03 | opus / opus | 2.5 to 3.5 h | pending |
 | 05 | [Hold the bands (only if pushed)](05-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | pending |
