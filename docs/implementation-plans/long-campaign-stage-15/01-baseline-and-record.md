@@ -121,3 +121,13 @@ If `GUARD_RECORDS` changes, add one sentence to the doc comment above it saying 
 - [ ] Commit `Stage 15 step 01: the record's split`. The index's row 01 shows `done` with the commit.
 
 ## Execution record
+
+Engineer (sonnet), 2026-12-03. Commit `3f2a3ad` (code, tests, `running.md`, `simulator.md`), then the record commit.
+
+- Code: `countGeneration` (exported; called in `fightAt` just before the outcome is applied, so `wipe` has not yet raised the count), `kitMeanLine`, `generationLines`; the two optional `CampaignRecord` fields. `short` is read at the start of `fightAt` from `partyLimit(game.world)`.
+- Tests: five in `describe('the stage 15 split of the record ...')` in `scripts/simulate.test.ts` through `countGeneration`, `generationLines` and `kitMeanLine` (the seam: `fightAt` is not exported). The refactor guard is green with `GUARD_RECORDS` unchanged.
+- `npx vitest run scripts/simulate.test.ts`: 272 passed (runlog #730). `npm test`: 3198 passed (runlog #731). `npm run build` not run (no `src/` change).
+- 50-campaign check after the change: `5fc4a8f3…db7533`, identical (the 'before' is stage 14's recorded hash). Early figures are cited from stage 14 step 08.
+- `long`: see `log.md` "Step 01". Old lines identical to stage 14 step 08. Short-handed 64 (34 won) differs from the design trace's 71 (36): the trace counted fewer than 5 members, C1 counts below `partyLimit`; recorded in `log.md`.
+- Later steps: read the first vanguard at 9 as 0.85 (256) and the kit mean as 1.52.
+
