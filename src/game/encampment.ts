@@ -65,10 +65,8 @@ interface Facility {
   opens: boolean
 }
 
-/** The gear each level of the trading post adds to what it sells, by level - 1. */
-const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear'].map((gear, i) =>
-  i + 1 === TIER_TWO_LEVEL ? `${gear} and steel gear` : gear,
-)
+/** The grade each level of the trading post adds to what it sells, by level - 1 (steel comes at `TIER_TWO_LEVEL`). */
+const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear']
 
 const FACILITIES: readonly Facility[] = [
   {
@@ -124,6 +122,7 @@ const FACILITIES: readonly Facility[] = [
       const added = [TRADING_POST_GEAR[level - 1]]
       if (RUNE_RANK_LEVELS[1] === level) added.push('Lesser runes')
       if (RUNE_RANK_LEVELS[2] === level) added.push('runes of the second rank')
+      if (TIER_TWO_LEVEL === level) added.push('steel gear')
       if (income > 0) added.push(`${income} gold every ${YIELD_DAYS} days`)
       const list = added.filter((part) => part !== undefined)
       return `Adds ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]}.`

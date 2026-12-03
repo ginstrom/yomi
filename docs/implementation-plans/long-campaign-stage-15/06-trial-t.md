@@ -120,3 +120,12 @@ shasum -a 256 logs/guard-50.jsonl
 - Patch saved to `logs/s15-06/t.patch`, files checked out, `git diff` empty; the 50-campaign check after the revert gives `5fc4a8f3…db7533` (runlog #758).
 - Stopped at the user's gate. Phase 2 (on a yes) still needs: the two moved tests, the post's texts checked at level 2, the guard re-record and the new reference, the manual, `game.md`/`levers.md`, `npm test`, build and browser tests.
 
+### Phase 2 (engineer, opus; 2026-12-04): the user's yes
+
+- The user kept T (2026-12-04), accepting the workshop at level 10 at 1.1. `logs/s15-06/t.patch` applied on `29d9499`.
+- The post's Next line: level 2 "Adds Fine gear, Lesser runes and steel gear.", level 3 "Adds Masterwork gear." (`TRADING_POST_GEAR` now holds the grades only; `next` adds "steel gear" at `TIER_TWO_LEVEL`). The effect at level 2 says "in iron and steel" (it lists the grades the post sells of iron; steel there is sold at every grade, Masterwork included, which the line does not say, as at level 3 before).
+- Tests moved (reasons in titles or comments): `tradingPost.test.ts` two, `encampment.test.ts` three, `simulate.test.ts` two ("buys steel at grade 1 over iron at grade 2 from a level 2 post"; "changes nothing below `TIER_TWO_LEVEL`" on a level 1 post with 39 gold, checked identical at the old constant 3 with a scratch probe). S15-A5's test in.
+- **The refactor guard did not move** under T (the five campaigns end with the post at 1), so `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` are unchanged; the doc comment above `GUARD_RECORDS` records that and the 50-campaign move. New reference `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` (19 of 50, 257 days; runlog #761).
+- Docs: the manual's three places; `game.md`'s trading post; `simulator.md`'s two mentions. `levers.md` names no level for the constant: unchanged. No screenshot shows a changed screen (the post's shots are at level 4 and at a level 1 post's Goods; `encampment` shows the guild hall): none retaken.
+- Runs: the three files, 338 passed (runlog #760); `npm test` 3 failed of 3,205, all timeouts under load (`autoPlay`, `policies` snapshot, `loot`; #762), and those three files alone 144 passed (#763); `npm run build` passed (#764); browser `encampment` and `world` 106 passed (#765).
+

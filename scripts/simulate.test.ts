@@ -1326,14 +1326,13 @@ describe('the trading post and crafting in a campaign', () => {
       return game
     }
 
-    // Stage 13: tier 2 from level 3 (`TIER_TWO_LEVEL`), so a level 2 post; 100 gold, short of the 125 that raising it to 3
-    // costs with its copper bought.
-    it('buys iron at grade 2 from a level 2 post, no tier 2', () => {
+    // Stage 15 (trial T): tier 2 from level 2 (`TIER_TWO_LEVEL`; 3 in stages 13 and 14, when this post bought iron at
+    // grade 2). 100 gold, short of the 125 that raising it to 3 costs with its copper bought: the higher tier comes first.
+    it('buys steel at grade 1 over iron at grade 2 from a level 2 post (tier 2 from level 2 since stage 15)', () => {
       const game = shopping(2, 100)
       const trade = visitFacilities(game, game.parties[0])
-      // Its socket takes a rune bought there.
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('iron_sword@2')
-      expect(trade.tierTwoBought).toBe(0)
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
+      expect(trade.tierTwoBought).toBe(1)
     })
 
     // Stage 13 trial B: the gear before the buildings' bought materials. 100 gold would raise the workshop to 3 with its
@@ -1478,16 +1477,18 @@ describe('the trading post and crafting in a campaign', () => {
       expect(worn(party, 'mainHand')).toEqual(['mithril_longsword', 'ironwood_bow', 'emberblade'])
     })
 
-    // Today's visit on this state (pinned at d06cc7f, before G1): 100 gold, short of the post's next level.
+    // Stage 15 (trial T): tier 2 from level 2, so a level 1 post (a level 2 post with 100 gold until stage 14, pinned at
+    // d06cc7f before G1). 39 gold, short of the 40 and the stone that raising it costs: the visit at the old
+    // `TIER_TWO_LEVEL` 3 gives the same (the shrine's 20 gold, nothing bought).
     it('changes nothing below TIER_TWO_LEVEL', () => {
-      const { game, party } = home(TIER_TWO_LEVEL - 1, 100)
+      const { game, party } = home(TIER_TWO_LEVEL - 1, 39)
       const trade = visitFacilities(game, party, 1, () => null)
-      expect(trade).toEqual({ ...newTrade(), goldOnGear: 66, goldFromSales: 11 })
-      expect(game.world.stock).toEqual({ gold: 25 })
+      expect(trade).toEqual(newTrade())
+      expect(game.world.stock).toEqual({ gold: 19 })
       expect([game.world.tradingPost, game.world.workshop, game.world.infirmary, game.world.lodge, game.world.shrine]).toEqual([TIER_TWO_LEVEL - 1, 0, 0, 0, 1])
-      expect(worn(party, 'mainHand')).toEqual(['iron_sword@2', 'yew_bow', 'spark_wand'])
+      expect(worn(party, 'mainHand')).toEqual(['iron_sword', 'yew_bow', 'spark_wand'])
       expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
-      expect(worn(party, 'offHand')).toEqual(['oak_shield@2', '-', '-'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield', '-', '-'])
     })
   })
 
@@ -2606,6 +2607,10 @@ describe('runes in a campaign', () => {
  *
  * Stage 14 step 01 added the report-only record fields `tierUpAtVisit`, `workshopDay` and `workshopAtLevel` as records
  * only: the four campaigns that reached level 5 gain `workshopAtLevel`; the events hash and the 50-campaign hash are unchanged.
+ *
+ * Stage 15 step 06 (trial T, `TIER_TWO_LEVEL` 3 → 2, kept by the user) left the records and the events hash unchanged:
+ * these five campaigns end with the post at 1, so tier 2 from level 2 never reaches them. The 50-campaign check moved,
+ * 20 of 50 at 257 days (`5fc4a8f3...db7533`) to 19 of 50 at 257 days (`122e7d56...a0e1`).
  */
 const GUARD_RECORDS: CampaignRecord[] = [
   { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },

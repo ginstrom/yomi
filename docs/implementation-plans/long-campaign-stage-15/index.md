@@ -7,7 +7,7 @@ The simulator's record splits each outer threat's win rate between the first van
 ## Decisions in force (the user, 2026-12-03)
 
 - **Q1 yes:** C3, seasoned recruits (from hall level 4, two levels below the company's best hero), is built and kept by K3.
-- **Q2 yes:** C5 (trial T, `TIER_TWO_LEVEL` 3 → 2) runs **last**. Its figures go to the user before it is kept. It is reverted if `rl10` falls below 357.
+- **Q2 yes:** C5 (trial T, `TIER_TWO_LEVEL` 3 → 2) runs **last**. Its figures go to the user before it is kept. It is reverted if `rl10` falls below 357. **Kept** (2026-12-04): `rl10` 359; the workshop at level 10 accepted at 1.1 against K5's 1.3.
 - **Q3:** `Kit at 10` at least 2.0 and the workshop at least 2 (at the end or at level 10) stay targets, reachable only through C5. Otherwise they are reported missed, with C1's lines.
 - **Q4:** the recruit loop is reported, not fixed. **Q5:** battle strength is a stage 16's subject; it is out of scope here.
 - **Only the user changes a band or accepts an out-of-band figure.** A measuring step that lands out of band stops and reports. It does not accept the figure.
@@ -210,14 +210,14 @@ Steps 02 to 06 end by handing their tables to the orchestrator, which may stop t
 | 03 | [Seasoned recruits](03-seasoned-recruits.md) | C3 (S15-R3, R4, A3, A4), the hall's line and the manual; the trial brief; K3 | 02 | opus / opus | 2.5 to 3.5 h | done (`c66b862`, `fecca2f`, review fixes; C3 kept, the user accepted the first vanguard at 9 at 0.86, 2026-12-03; see `log.md` Step 03) |
 | 04 | [Trial: a guard before ring 9](04-guard-before-ring-9.md) | C4 (S15-R5, A5); the trial brief; K4 | 03 | opus / opus | 2.5 to 3.5 h | done (`ed5425c`; C4 reverted by K4: the Source 10 → 11; see `log.md` Step 04) |
 | 05 | [Hold the bands (only if pushed)](05-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | done (`858559a`, `a05eb0f`; C2 with offset 1, the threat 7 gate; K2 met, `rl10` 357) |
-| 06 | [Trial T](06-trial-t.md) | C5 (S15-R6, A5); the T brief; K5's working; stops for the user; on a yes, the texts, tests, guard and manual | 04, 05 | opus / opus | 1.5 to 2.5 h, and 1 to 1.5 h on a yes | blocked (the user's decision on T; measured and reverted, see `log.md` Step 06) |
+| 06 | [Trial T](06-trial-t.md) | C5 (S15-R6, A5); the T brief; K5's working; stops for the user; on a yes, the texts, tests, guard and manual | 04, 05 | opus / opus | 1.5 to 2.5 h, and 1 to 1.5 h on a yes | done (`15fefbd` measured; T kept on the user's yes, 2026-12-04, the workshop at 10 accepted at 1.1: COMMIT; new reference `122e7d56…a0e1`) |
 | 07 | [The final measures](07-final-measures.md) | the final brief; R's table; `bands.md` "Now" (S15-A6) | 06 | sonnet / opus | 2 to 3 h | pending |
 | 08 | [The play script](08-play.md) | design §7's three sections in the dev build; notes in `log.md` | 06 | opus / opus | 2 to 3 h | pending |
 | 09 | [Document](09-document.md) | `simulator.md`, `game.md`, the balance skill, CLAUDE.md lines, the manual checked, the design's implementation notes, the stages index (S15-R8) | 07, 08 | sonnet / opus | 2 to 3 h | pending |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons. The expected times cover the engineer and one review round, with the runs at M's unloaded times.
 
-**Blocked steps:** 06, on the user's decision on T (Q2).
+**Blocked steps:** none.
 
 ## Execution order
 

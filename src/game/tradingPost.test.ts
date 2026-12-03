@@ -122,10 +122,10 @@ describe('the price list', () => {
     expect(buyPrice(itemById('wolfhide_boots')!)).toBe(10)
   })
 
-  // Stage 13: tier 2 from level 3 (`TIER_TWO_LEVEL`), so tier 1 alone at levels 1 and 2.
-  it('lists tier 1 only below level 3, every family, at grades up to its level', () => {
+  // Stage 15 (trial T): tier 2 from level 2 (`TIER_TWO_LEVEL`; 3 in stages 13 and 14), so tier 1 alone at level 1.
+  it('lists tier 1 only at level 1 (below level 2 since stage 15), every family, at grade 1', () => {
     const game = home()
-    for (const level of [1, 2]) {
+    for (const level of [1]) {
       game.world.tradingPost = level
       const listed = wares(game.world)
       expect(listed.every((item) => item.tier === 1)).toBe(true)
@@ -135,12 +135,12 @@ describe('the price list', () => {
     }
   })
 
-  it('refuses a tier-2 item below level 3, naming the level', () => {
+  it('refuses a tier-2 item below level 2 (3 before stage 15) and a grade above the level, naming the level', () => {
     const game = home()
     game.world.tradingPost = 2
-    expect(buy(game, game.parties[0], 'steel_longsword')).toBe('A level 3 trading post sells that.')
     expect(buy(game, game.parties[0], 'iron_sword@3')).toBe('A level 3 trading post sells that.')
     game.world.tradingPost = 1
+    expect(buy(game, game.parties[0], 'steel_longsword')).toBe('A level 2 trading post sells that.')
     expect(buy(game, game.parties[0], 'iron_sword@2')).toBe('A level 2 trading post sells that.')
     expect(game.world.stock.gold).toBe(100)
   })
@@ -172,13 +172,14 @@ describe('trading post level 4', () => {
     expect(sells(game.world, STORM_WAND)).toBe(false)
   })
 
-  it('lists tier 2 at grades 1 to 3 from a level 3 post, and none at level 2 (S13-A3)', () => {
+  // Stage 15 (trial T): tier 2 from level 2 (3 in stages 13 and 14).
+  it('lists tier 2 at grades 1 to 3 from a level 2 post, and none at level 1 (S15-A5)', () => {
     const game = home()
     const tierTwoGrades = () => [...new Set(wares(game.world).filter((item) => item.tier === 2).map((item) => item.grade ?? 1))].sort()
-    expect(TIER_TWO_LEVEL).toBe(3)
-    game.world.tradingPost = 2
+    expect(TIER_TWO_LEVEL).toBe(2)
+    game.world.tradingPost = 1
     expect(tierTwoGrades()).toEqual([])
-    game.world.tradingPost = 3
+    game.world.tradingPost = 2
     expect(tierTwoGrades()).toEqual([1, 2, 3])
   })
 

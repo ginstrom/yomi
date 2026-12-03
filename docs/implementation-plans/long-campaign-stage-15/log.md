@@ -14,6 +14,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 04 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C4 applied on the kept C3 (32 s, loaded machine) |
 | 06 (T applied, uncommitted) | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | **moved** under T, as G allows (19 of 50, 257 days; 22 s); identical to stage 14's T hash. Not a reference: T is not kept |
 | 06 (T reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** to the last reference after the revert (20 of 50, 257 days; 26.7 s, runlog #758) |
+| **06 (T kept)** | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | **the new reference** (the user kept T, 2026-12-04): 19 of 50, 257 days (runlog #761). The refactor guard did not move under T (its five campaigns end with the post at 1); `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` unchanged, the doc comment says so |
 
 ## Trials
 
@@ -25,7 +26,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | step 05 C2 gated on the next nest at threat 7+ (offset 1) | step 05 | 6 (2) | 0.90 (344) | 1.52 (1.50, 1.61, 1.46) | 1.9 / 1.5 | 1048 | `company` 227 (263 days, 1.2 dead), `rl10` 357 (450 days, 1.4 dead); `one` not run (hash identical) | **kept** (K2 met) |
 | step 03 C3 (seasoned recruits, hall 4, gap 2) on the kept C2, uncommitted; patch `logs/s15-03/c3.patch` | — | 10 (4) | **0.86 (265)** | 1.50 (1.48, 1.57, 1.45) | 1.8 / 1.6 | 1032 | `company` 227 (263 days, 1.2 dead), `rl10` 358 (432 days, 1.3 dead); `one` not run (hash identical) | **kept** on the user's decision (2026-12-03): the first vanguard at 9 accepted at 0.86 (a 0.04 fall); the rest of K3 met |
 | step 04 C4 (a guard before ring 9) on the kept C3, uncommitted; patch `logs/s15-04/c4.patch` | — | 11 (5) | 0.83 (238) | 1.51 (1.50, 1.58, 1.44) | 1.8 / 1.7 | 1148 | `company` 227 (263 days, 1.2 dead), `rl10` 359 (433 days, 1.3 dead); `one` not run (hash identical) | **reverted** (K4: the Source rose 1, not 3) |
-| step 06 C5 (trial T, `TIER_TWO_LEVEL` 2) on the kept state (C2 gated, C3), uncommitted; patch `logs/s15-06/t.patch` | — | 10 (0) | 0.90 (355) | **1.71** (1.67, 1.79, 1.66; 48) | 2.1 / **1.1** | 1026 | `one` 228 (262 days, 1.1 dead), `company` 227, `rl10` 359 (427 days, 1.2 dead; Kit at 10 mean 1.42); 0 out of days | **reverted, for the user** (Q2): K5's workshop clause missed (1.1 against 1.3); every other measured clause met |
+| step 06 C5 (trial T, `TIER_TWO_LEVEL` 2) on the kept state (C2 gated, C3), uncommitted; patch `logs/s15-06/t.patch` | — | 10 (0) | 0.90 (355) | **1.71** (1.67, 1.79, 1.66; 48) | 2.1 / **1.1** | 1026 | `one` 228 (262 days, 1.1 dead), `company` 227, `rl10` 359 (427 days, 1.2 dead; Kit at 10 mean 1.42); 0 out of days | **kept on the user's decision** (2026-12-04), accepting the workshop at level 10 at 1.1 against K5's 1.3; every other measured clause met |
 
 ## Step 01
 
@@ -292,3 +293,10 @@ First vanguard short-handed at threat 7+: 35 battles, 22 won
 | The user says yes | — | for the user | — |
 
 **Outcome: reverted, for the user.** Every measured clause but one is met; the workshop at level 10 falls to 1.1 against the 1.3 floor (stage 14's T showed the same fall, 1.5 → 1.0: gold that went to the workshop by level 10 goes to steel gear). The kit's rise clears its clause by 0.01. `rl10` is 359, above the user's 357. The tree is clean (`git diff` empty; hash back to `5fc4a8f3…db7533`, runlog #758). The user decides whether T is kept (Q2) and whether the workshop clause's miss is accepted. **Q4:** `long` 0 of 100 out of days: no flag.
+
+**The user's decision (2026-12-04): keep T**, accepting the workshop at level 10 at 1.1 against K5's 1.3. T applied from `logs/s15-06/t.patch` with:
+- the post's Next line: level 2 "Adds Fine gear, Lesser runes and steel gear.", level 3 "Adds Masterwork gear." (`TRADING_POST_GEAR` is the grades alone; `next` adds "steel gear" at `TIER_TWO_LEVEL`). The level 2 effect reads "Sells plain and Fine gear, in iron and steel, and Lesser runes. From level 4: 2 to 5 gold every 5 days.";
+- the moved tests, each saying why in its title or comment: `tradingPost.test.ts` (tier 1 alone at level 1; the refusals at levels 1 and 2), `encampment.test.ts` (the effect and Next lines), `simulate.test.ts` (a level 2 post buys steel at grade 1 over iron at grade 2; "changes nothing below `TIER_TWO_LEVEL`" on a level 1 post with 39 gold, the same visit at the old constant 3, checked);
+- the refactor guard unmoved (above); its doc comment records it and the 50-campaign move;
+- the manual's three places (the facilities table, "Tiers", the Buy list), `game.md`'s trading post and `simulator.md`'s two mentions. `levers.md` does not name the level. No screenshot shows a changed screen: the post's shots are at level 4 and at level 1's Goods, and `encampment` shows the guild hall.
+
