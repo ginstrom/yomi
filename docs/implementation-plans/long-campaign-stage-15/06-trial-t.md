@@ -111,3 +111,12 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 06 shows `done` with the commits.
 
 ## Execution record
+
+### Phase 1 (engineer, opus; 2026-12-04)
+
+- T applied uncommitted on `8b44d71` (code as `e4ac316`): `TIER_TWO_LEVEL` 2, `TRADING_POST_COSTS`' comment ("level 2 adds tier 2 … 3 in stages 13 and 14, 4 before"), S15-A5's test replacing S13-A3's listing test. `npx vitest run src/game/tradingPost.test.ts`: S15-A5 passed; 2 of 44 failed, the two tests pinning level 3 that phase 2 moves.
+- One `yomi-measure` brief (label `s15-06-t`): the 50-campaign check under T `122e7d56…a0e1` (moved, 19 of 50; stage 14's T hash), then `long`, `one`, `company`, `rl10`. Wall about 19 min (budget 20 to 40, factor 3x). Figures and K5's working: `log.md` Step 06.
+- K5: every measured clause met except **the workshop at level 10, 1.1 against 1.3**. Kit 1.50 → 1.71 (+0.21); first vanguard at 9 0.86 → 0.90; `one` 228 (262 days, 1.1 dead); `company` 227; `rl10` 359. Targets: kit 2.0 missed; workshop 2 met at the end (2.1).
+- Patch saved to `logs/s15-06/t.patch`, files checked out, `git diff` empty; the 50-campaign check after the revert gives `5fc4a8f3…db7533` (runlog #758).
+- Stopped at the user's gate. Phase 2 (on a yes) still needs: the two moved tests, the post's texts checked at level 2, the guard re-record and the new reference, the manual, `game.md`/`levers.md`, `npm test`, build and browser tests.
+

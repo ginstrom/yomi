@@ -12,6 +12,8 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 05 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 gated at threat 7 (20 of 50, 257 days; 27.6 s) |
 | 03 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C3 applied on the kept C2 (19.0 s) |
 | 04 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C4 applied on the kept C3 (32 s, loaded machine) |
+| 06 (T applied, uncommitted) | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | **moved** under T, as G allows (19 of 50, 257 days; 22 s); identical to stage 14's T hash. Not a reference: T is not kept |
+| 06 (T reverted) | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** to the last reference after the revert (20 of 50, 257 days; 26.7 s, runlog #758) |
 
 ## Trials
 
@@ -23,6 +25,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | step 05 C2 gated on the next nest at threat 7+ (offset 1) | step 05 | 6 (2) | 0.90 (344) | 1.52 (1.50, 1.61, 1.46) | 1.9 / 1.5 | 1048 | `company` 227 (263 days, 1.2 dead), `rl10` 357 (450 days, 1.4 dead); `one` not run (hash identical) | **kept** (K2 met) |
 | step 03 C3 (seasoned recruits, hall 4, gap 2) on the kept C2, uncommitted; patch `logs/s15-03/c3.patch` | — | 10 (4) | **0.86 (265)** | 1.50 (1.48, 1.57, 1.45) | 1.8 / 1.6 | 1032 | `company` 227 (263 days, 1.2 dead), `rl10` 358 (432 days, 1.3 dead); `one` not run (hash identical) | **kept** on the user's decision (2026-12-03): the first vanguard at 9 accepted at 0.86 (a 0.04 fall); the rest of K3 met |
 | step 04 C4 (a guard before ring 9) on the kept C3, uncommitted; patch `logs/s15-04/c4.patch` | — | 11 (5) | 0.83 (238) | 1.51 (1.50, 1.58, 1.44) | 1.8 / 1.7 | 1148 | `company` 227 (263 days, 1.2 dead), `rl10` 359 (433 days, 1.3 dead); `one` not run (hash identical) | **reverted** (K4: the Source rose 1, not 3) |
+| step 06 C5 (trial T, `TIER_TWO_LEVEL` 2) on the kept state (C2 gated, C3), uncommitted; patch `logs/s15-06/t.patch` | — | 10 (0) | 0.90 (355) | **1.71** (1.67, 1.79, 1.66; 48) | 2.1 / **1.1** | 1026 | `one` 228 (262 days, 1.1 dead), `company` 227, `rl10` 359 (427 days, 1.2 dead; Kit at 10 mean 1.42); 0 out of days | **reverted, for the user** (Q2): K5's workshop clause missed (1.1 against 1.3); every other measured clause met |
 
 ## Step 01
 
@@ -237,3 +240,55 @@ First vanguard short-handed at threat 7+: 31 battles, 17 won
 **Outcome: C4 reverted** (the Source clause fails: revert, record, go on; not a stop). No band pushed. `git diff` on the code is empty; the patch is kept. **Q4:** `long` 5 of 100 out of days, at the limit and not past it: no flag.
 
 **Why it did little (for the record).** `hallErrand` already sends the vanguard home whenever the hall's next level up to `hallCap(3)` (5) is affordable, so C4 never raised the hall sooner: the hall at the end is unchanged (4 or more in 43 campaigns, 5 in 23). What C4 added is the walk home at hall 4 or 5 to form a guard on 30 gold, the walk `hallErrand`'s comment says stage 6 measured as costing days: walking home rose 226 → 260 days and the campaign 1032 → 1148 days, and the later vanguards' rate at threat 9 fell (0.39 → 0.12, on 224 battles; the cause not traced).
+
+## Step 06
+
+T (`TIER_TWO_LEVEL` 3 → 2, `TRADING_POST_COSTS`' comment, and S15-A5's test replacing S13-A3's listing test) measured uncommitted on `8b44d71` (code as `e4ac316`; C2 gated and C3 kept, C4 reverted). Patch: `logs/s15-06/t.patch`. Logs `logs/s15-06-t-{long,one,company,rl10}.txt`, `logs/guard-50.txt`; wall times guard 22 s, `long` 176 s, `one` 278 s, `company` 228 s, `rl10` 449 s (about 19 min in all, within the brief's 20 to 40). 0 out of days in every run. The comparison is the kept state: step 03's runs (C3 on gated C2) for `long`, `company` and `rl10`; `one` is cited from step 01 (the hash was identical through steps 01 to 05, and `--parties 1` cannot reach C2 or C3).
+
+**The unit test** (`npx vitest run src/game/tradingPost.test.ts`, under T): S15-A5's test (a level 2 post lists tier 2 at grades 1 to 3, a level 1 post none) passed; 2 of 44 failed, both pinning level 3 and both to move on a yes: "lists tier 1 only below level 3…" and "refuses a tier-2 item below level 3, naming the level". Those moves are not in the patch (phase 2's work).
+
+| Reading | Kept state | T | Change |
+| --- | --- | --- | --- |
+| The Source of 100 (out of days) | 10 (4) | **10 (0)**; 90 fell | 0 |
+| `At the Source at 20` | 20, all at 18 or more | 25, all at 18 or more | +5 |
+| First vanguard at 7, 9, 12 | 0.95 (582), 0.86 (265), 0.99 (164) | 0.96 (634), **0.90 (355)**, 0.98 (232) | 9: +0.04 |
+| Later vanguards at 9; guards at 9 | 0.39 (137); 0.55 (83) | 0.52 (82); 0.52 (95) | |
+| Short-handed first vanguard, threat 7+ | 25, 11 won | 35, 22 won | |
+| Kit at 10 mean (fighter, archer, mage) | 1.50 (1.48, 1.57, 1.45; 41) | **1.71** (1.67, 1.79, 1.66; 48) | +0.21 |
+| Workshop at the end / at 10 | 1.8 / 1.6 | **2.1 / 1.1**; level 2 by day 829 (42), 4 by day 955 (29) | +0.3 / −0.5 |
+| Threat 9 win rate, all | 0.67 (326 of 485) | 0.78 (413 of 532) | +0.11 |
+| Recruits, heroes dead a campaign | 24.3, 4.8 | 21.5, 5.8 | |
+| Wiped, promotions; walking home; guard battles | 4.5, 0.4; 226.1; 3.0 | 3.9, 0.3; 250.8; 3.7 | |
+| Days; walking | 1032; 994.5 | 1026; 986.6 | −6 |
+| Post at the end; Kit at 15 | 2.9; 2.6 / 2.3 / 2.5 (21) | 2.7; 2.9 / 2.7 / 2.7 (27) | |
+| `one` (500) | 224; 263 days, 1.1 dead (step 01) | **228**; 262 days, 1.1 dead, 0 out of days | +4 |
+| `company` (500) | 227; 263 days, 1.2 dead | **227**; 262 days, 0 out of days | 0 |
+| `rl10` (500) | 358; 432 days, 1.3 dead; Kit at 10 mean 1.23; workshop at 10 1.0 | **359**; 427 days, 1.2 dead, 0 out of days; Kit at 10 mean 1.42 (1.35, 1.53, 1.36; 359); workshop at 10 0.8 | +1 |
+| 50-campaign hash | `5fc4a8f3…db7533` | `122e7d56…a0e1` (moved; stage 14's T hash); after the revert `5fc4a8f3…db7533` | |
+
+C1's lines and the workshop line, verbatim (`long`):
+
+```
+Kit at 10, main-hand mean: 1.71 (fighter 1.67, archer 1.79, mage 1.66; 48 campaigns)
+Workshop: level 2 by day 829 (42 campaigns), level 4 by day 955 (29 campaigns); at level 10: 1.1 (48 campaigns)
+First vanguard: threat 7 0.96 (634), 9 0.90 (355), 12 0.98 (232), 15 0.99 (170), 18 0.00 (1), 20 0.33 (18); later vanguards: threat 7 1.00 (26), 9 0.52 (82), 12 0.79 (131), 15 0.76 (138), 18 0.05 (98), 20 0.50 (8); guards: threat 7 0.89 (44), 9 0.52 (95), 12 0.80 (123), 15 0.63 (65), 18 0.00 (3)
+First vanguard short-handed at threat 7+: 35 battles, 22 won
+```
+
+**The targets (Q3).** `Kit at 10` mean 1.71 against 2.0: **missed** (by 0.29). The workshop at least 2 at the end or at level 10: **met at the end** (2.1), missed at level 10 (1.1).
+
+**K5's working.**
+
+| Clause | Needed | Measured | Met |
+| --- | --- | --- | --- |
+| The kit rises | by at least 0.20 | 1.50 → 1.71 (+0.21) | yes (by 0.01) |
+| First vanguard at 9 holds | a fall of at most 0.03 | 0.86 → 0.90 (+0.04) | yes |
+| The workshop at level 10 | at least 1.3 | 1.6 → **1.1** | **no** (0.2 short) |
+| `one` | 215 to 250 | 228 | yes |
+| `company` | 220 to 260 | 227 | yes |
+| The days (`one`'s) | 243 to 297 | 262 | yes |
+| The heroes dead (`one`'s) | at most 2.0 | 1.1 | yes |
+| `rl10` | at least 357 | 359 | yes |
+| The user says yes | — | for the user | — |
+
+**Outcome: reverted, for the user.** Every measured clause but one is met; the workshop at level 10 falls to 1.1 against the 1.3 floor (stage 14's T showed the same fall, 1.5 → 1.0: gold that went to the workshop by level 10 goes to steel gear). The kit's rise clears its clause by 0.01. `rl10` is 359, above the user's 357. The tree is clean (`git diff` empty; hash back to `5fc4a8f3…db7533`, runlog #758). The user decides whether T is kept (Q2) and whether the workshop clause's miss is accepted. **Q4:** `long` 0 of 100 out of days: no flag.

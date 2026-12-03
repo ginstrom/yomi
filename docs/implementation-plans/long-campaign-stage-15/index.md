@@ -210,14 +210,14 @@ Steps 02 to 06 end by handing their tables to the orchestrator, which may stop t
 | 03 | [Seasoned recruits](03-seasoned-recruits.md) | C3 (S15-R3, R4, A3, A4), the hall's line and the manual; the trial brief; K3 | 02 | opus / opus | 2.5 to 3.5 h | done (`c66b862`, `fecca2f`, review fixes; C3 kept, the user accepted the first vanguard at 9 at 0.86, 2026-12-03; see `log.md` Step 03) |
 | 04 | [Trial: a guard before ring 9](04-guard-before-ring-9.md) | C4 (S15-R5, A5); the trial brief; K4 | 03 | opus / opus | 2.5 to 3.5 h | done (`ed5425c`; C4 reverted by K4: the Source 10 → 11; see `log.md` Step 04) |
 | 05 | [Hold the bands (only if pushed)](05-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | done (`858559a`, `a05eb0f`; C2 with offset 1, the threat 7 gate; K2 met, `rl10` 357) |
-| 06 | [Trial T](06-trial-t.md) | C5 (S15-R6, A5); the T brief; K5's working; stops for the user; on a yes, the texts, tests, guard and manual | 04, 05 | opus / opus | 1.5 to 2.5 h, and 1 to 1.5 h on a yes | pending |
+| 06 | [Trial T](06-trial-t.md) | C5 (S15-R6, A5); the T brief; K5's working; stops for the user; on a yes, the texts, tests, guard and manual | 04, 05 | opus / opus | 1.5 to 2.5 h, and 1 to 1.5 h on a yes | blocked (the user's decision on T; measured and reverted, see `log.md` Step 06) |
 | 07 | [The final measures](07-final-measures.md) | the final brief; R's table; `bands.md` "Now" (S15-A6) | 06 | sonnet / opus | 2 to 3 h | pending |
 | 08 | [The play script](08-play.md) | design §7's three sections in the dev build; notes in `log.md` | 06 | opus / opus | 2 to 3 h | pending |
 | 09 | [Document](09-document.md) | `simulator.md`, `game.md`, the balance skill, CLAUDE.md lines, the manual checked, the design's implementation notes, the stages index (S15-R8) | 07, 08 | sonnet / opus | 2 to 3 h | pending |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons. The expected times cover the engineer and one review round, with the runs at M's unloaded times.
 
-**Blocked steps:** none.
+**Blocked steps:** 06, on the user's decision on T (Q2).
 
 ## Execution order
 
