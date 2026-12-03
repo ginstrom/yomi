@@ -57,6 +57,8 @@ import {
   SOURCE_READY_LEVEL,
   HALL_FOR_PARTIES,
   hallErrand,
+  canReinforce,
+  FILL_BEFORE_THREAT,
   buyAndRaise,
   purchasable,
   nextTarget,
@@ -3291,6 +3293,50 @@ describe('the company policy', () => {
     expect(guard.members).not.toContain(best)
     expect(run.record.promotions).toBe(1)
     expect(decideGuard(run, guard)).toEqual({ kind: 'order', order: { kind: 'home' } })
+  })
+
+  describe('fill before fighting (stage 15, C2)', () => {
+    /** A level 11 vanguard of four (limit 5), away, 10 gold in stock, and guards of the given levels at home. */
+    const shortOf = (guards: number[][]) => {
+      const c = companyOf(guards, (game) => (game.world.stock = { gold: 10 }))
+      c.vanguard.members.splice(4)
+      for (const m of c.vanguard.members) m.level = 11
+      away(c.game, c.vanguard, 4)
+      return c
+    }
+    const homeOrder = (game: Game) => ({ kind: 'order', order: { kind: 'travel', to: home(game) } })
+
+    it('sends the vanguard home to fill its place when its guard cannot reinforce it (level 4 recruits beside level 11) and its next nest is in the outer rings', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 4, 4]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat >= FILL_BEFORE_THREAT)
+      expect(vanguard.members).toHaveLength(4)
+      expect(canReinforce(game.world, guard, vanguard)).toBe(false)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeGreaterThanOrEqual(FILL_BEFORE_THREAT)
+      expect(decide(run, vanguard)).toEqual(homeOrder(game))
+    })
+
+    it('keeps the vanguard out, as before, when that guard cannot reinforce it but its next nest is below the outer rings', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 4, 4]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat < FILL_BEFORE_THREAT)
+      expect(canReinforce(game.world, guard, vanguard)).toBe(false)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeLessThan(FILL_BEFORE_THREAT)
+      expect(decide(run, vanguard)).not.toEqual(homeOrder(game))
+      expect(planOf(run, vanguard).phase).not.toBe('home')
+    })
+
+    it('keeps the vanguard out when its guard can reinforce it, and the guard meets it as before', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 9]])
+      expect(canReinforce(game.world, guard, vanguard)).toBe(true)
+      expect(decide(run, vanguard)).not.toEqual(homeOrder(game))
+      expect(planOf(run, vanguard).phase).not.toBe('home')
+      expect(guardChoice(run, guard)).toEqual({ kind: 'reinforce' })
+      expect(decideGuard(run, guard)).toEqual({ kind: 'order', order: { kind: 'meet', party: vanguard.id } })
+    })
+
+    it('sends a vanguard with no guard home, as before', () => {
+      const { run, game } = shortOf([])
+      expect(decide(run, game.parties[0])).toEqual(homeOrder(game))
+    })
   })
 
   describe('the swap promotion (decision 16 as amended)', () => {

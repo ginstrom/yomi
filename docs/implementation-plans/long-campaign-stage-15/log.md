@@ -9,6 +9,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | start | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | stage 14 step 03 (G1 kept), unchanged to stage 14's end (20 of 50, 257 days) |
 | 01 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** after C1 (20 of 50; `GUARD_RECORDS` and `GUARD_EVENTS_SHA256` unchanged: no guard campaign fights at threat 7 or more). The 'before' is stage 14's recorded value, not rerun. |
 | 02 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 applied (20 of 50, 257 days; 17.6 s) |
+| 05 | `5fc4a8f3e7cfb05482eb5edc65b141134039e2e1a74ff511ce26f5aae6db7533` | **identical** with C2 gated at threat 7 (20 of 50, 257 days; 27.6 s) |
 
 ## Trials
 
@@ -17,6 +18,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | stage 14 step 08 | `9febb4c` | 1 (0) | 0.85 (256; the design's trace) | 1.53 (1.5, 1.6, 1.5) | 1.5 / 1.5 | 708 | `one` 224, `company` 227, `rl10` 358; 263 days, 1.1 dead | — |
 | step 01 baseline (C1 in) | `3f2a3ad` | 1 (0) | 0.85 (256) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 708 | cited: `one` 224, `company` 227, `rl10` 358; 263 days, 1.1 dead | — |
 | step 02 C2 (fill before fighting), uncommitted; patch `logs/s15-02/c2.patch` | — | 5 (2) | 0.90 (343) | 1.52 (1.50, 1.61, 1.46) | 1.5 / 1.5 | 1043 | `company` 227 (263 days, 1.2 dead), **`rl10` 355** (458 days, 1.4 dead); `one` not run (hash identical) | **stopped**: `rl10` below 357 (decision 6); reverted, awaiting the orchestrator |
+| step 05 C2 gated on the next nest at threat 7+ (offset 1) | step 05 | 6 (2) | 0.90 (344) | 1.52 (1.50, 1.61, 1.46) | 1.9 / 1.5 | 1048 | `company` 227 (263 days, 1.2 dead), `rl10` 357 (450 days, 1.4 dead); `one` not run (hash identical) | **kept** (K2 met) |
 
 ## Step 01
 
@@ -92,3 +94,45 @@ First vanguard short-handed at threat 7+: 19 battles, 9 won
 **Outcome: stopped (decision 6).** `rl10` below 357 is a band pushed, so C2 is neither kept nor reverted on its own: its patch is saved at `logs/s15-02/c2.patch` (code and S15-A2's three tests; `git apply --check` clean on `a3c022b`), the tree is reverted, and the figures go to the orchestrator. Step 05's offset (gate C2 on the next target at threat 7 or more) is the plan's remedy if directed. Note: `company` is unmoved (227, identical figure), and `rl10`'s fall of 3 on 500 is within what one seed's noise could give; whether that is accepted is the user's call, not the engineer's.
 
 **Q4:** `long` 2 of 100 out of days (not past 5), days 708 → 1043; `long` 100 took 155 s. No flag.
+
+## Step 05
+
+The orchestrator directed design §6's offset for C2 (step 02 stopped on `rl10` 355). **Offset 1:** C2 applied from `logs/s15-02/c2.patch`, gated: `guarded` is any guard (as before C2) unless the vanguard's next nest (`nextTarget(world, party, args.readyLevel, takenTargets(run, party))`) is at `FILL_BEFORE_THREAT` (7) or more, where only a guard that can reinforce it counts. Measured uncommitted on `cfd444c`; patch `logs/s15-05/c2-gated.patch`. Logs `logs/s15-05-1-{long,company,rl10}.txt`; wall times `company` 165 s, `rl10` 376 s, `long` up to 2,416 s from the agent's start stamp (an upper bound: the measuring agent's wait loop matched its own `pgrep -f scripts/simulate.ts` and stalled; step 02's `long` took 155 s on the same code path).
+
+| Reading | Step 01 baseline | C2 (step 02) | C2 gated (offset 1) |
+| --- | --- | --- | --- |
+| The Source of 100 (out of days) | 1 (0) | 5 (2) | **6 (2)**; 92 fell |
+| `At the Source at 20` | 3 | 13 | 14, all at 18 or more |
+| First vanguard at 7, 9, 12 | 0.95 (616), 0.85 (256), 0.90 (78) | 0.95 (635), 0.90 (343), 0.99 (242) | 0.95 (635), **0.90 (344)**, 1.00 (256) |
+| Later vanguards at 9; guards | 0.04 (138); — | 0.02 (107); — | 0.02 (107); — |
+| Short-handed first vanguard, threat 7+ | 64, 34 won | 19, 9 won | 17, 8 won |
+| Kit at 10 mean (fighter, archer, mage) | 1.52 (1.50, 1.61, 1.46) | 1.52 | 1.52 (1.50, 1.61, 1.46; 40 campaigns) |
+| Workshop at the end / at 10 | 1.5 / 1.5 | 1.9 / 1.5 | 1.9 / 1.5; level 2 by day 838 (35), 4 by day 1100 (25) |
+| Threat 9 win rate, all | 0.566 | 0.689 | 0.69 (311 of 451) |
+| Recruits, heroes dead a campaign | 12.5, 3.3 | 20.2, 4.0 | 20.2, 4.0 |
+| Wipes, promotions | 2.6, 0.0 | 3.8, 0.2 | 3.8, 0.1 |
+| Days; walking home | 708; 159.3 | 1043; 232.1 | 1048; 233.7 (of 1011.6 walked) |
+| Post at the end; Kit at 15 | 2.6; 2.3 / 2.3 / 2.0 (8) | 2.9; 2.7 / 2.7 / 2.6 (16) | 2.9; 2.7 / 2.7 / 2.6 (16) |
+| `company` (500) | 227; 263 days, 1.1 dead | 227; 263 days, 1.2 dead | **227** (in band); 263 days, 1.2 dead, 0 out of days |
+| `rl10` (500) | 358 | 355 | **357** (the accepted floor); 450 days, 1.4 dead, 0 out of days; Kit at 10 main-hand mean 1.25 (1.21, 1.36, 1.19; 362) |
+| 50-campaign hash | `5fc4a8f3…db7533` | identical | identical |
+
+C1's lines, verbatim:
+
+```
+Kit at 10, main-hand mean: 1.52 (fighter 1.50, archer 1.61, mage 1.46; 40 campaigns)
+First vanguard: threat 7 0.95 (635), 9 0.90 (344), 12 1.00 (256), 15 1.00 (183), 18 0.67 (6), 20 0.43 (14); later vanguards: threat 7 0.50 (4), 9 0.02 (107), 12 0.26 (57), 15 0.28 (78), 18 0.00 (77); guards: —
+First vanguard short-handed at threat 7+: 17 battles, 8 won
+```
+
+**K2's working (offset 1).**
+
+| Clause | Needed | Measured | Met |
+| --- | --- | --- | --- |
+| The Source rises | by at least 2 (to 3 or more) | 1 → 6 (+5) | yes |
+| First vanguard at 9 holds | a fall of at most 0.03 | 0.85 → 0.90 (+0.05) | yes |
+| `company` | 220 to 260 | 227 | yes |
+| `rl10` | at least 357 | 357 | yes (at the floor; 1 below the baseline's 358) |
+
+**Outcome: C2 kept with offset 1**, committed through step 05 (step 02's row marked so). `rl10` sits exactly at the accepted floor; it is in band, but a later change that costs it one campaign pushes it out. **Q4:** `long` 2 of 100 out of days (not past 5). No flag.
+

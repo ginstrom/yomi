@@ -79,3 +79,12 @@ For each offset in the change's row, in order:
 - [ ] The index's row 05 shows `done` or `skipped`, with the commit.
 
 ## Execution record
+
+- **Directed for C2** (step 02 stopped on `rl10` 355). Offset 1 only: `logs/s15-02/c2.patch` applied, then `guarded` gated on the next nest's threat (`FILL_BEFORE_THREAT` 7, exported from `scripts/simulate.ts`; `hallErrand`'s doc comment says so). Patch saved at `logs/s15-05/c2-gated.patch`.
+- **Test-first:** a fourth test in "fill before fighting (stage 15, C2)" (a guard that cannot reinforce, next nest below 7: the vanguard stays out) failed against ungated C2 for the expected reason and passes gated. The first test now strips nests below 7 and asserts the next nest is at 7 or more (in the default world it was a threat 1 nest).
+- **50-campaign check:** `5fc4a8f3…db7533`, identical (20 of 50, 257 days). Refactor guard unedited and green.
+- **Trial brief** (`yomi-measure`, `s15-05-1`): `long` 6 of 100 (2 out of days), first vanguard at 9 0.90 (344); `company` 227; `rl10` 357. K2 met on every clause; table in `log.md` "Step 05". `long`'s wall time is unreliable (up to 2,416 s: the agent's wait loop matched its own `pgrep`); `company` 165 s, `rl10` 376 s.
+- **Docs:** `scripts/CLAUDE.md` (the refill clause) and `docs/reference/simulator.md` (the guard paragraph), as step 02 would have written. No band, version or other lever changed.
+- **For later steps:** `rl10` sits at the floor (357). C3 and C4 have no margin there.
+- `npm test`: runlog #735 (code), #736 at the commit (3202 passed).
+

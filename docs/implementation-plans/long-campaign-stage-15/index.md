@@ -81,7 +81,7 @@ In `decide`'s `'start'` phase (`scripts/simulate.ts`, about line 1861):
 const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard' && canReinforce(world, p, party))
 ```
 
-It was the same test without `canReinforce`. `hallErrand`, `canReinforce` and the promotion code are unchanged. `hallErrand`'s doc comment says that only a guard that can reinforce keeps the vanguard from its refill.
+It was the same test without `canReinforce`. `hallErrand`, `canReinforce` and the promotion code are unchanged. **As kept (step 05, offset 1):** the stricter test applies only when the vanguard's next nest (`nextTarget(world, party, args.readyLevel, takenTargets(run, party))`) is at `FILL_BEFORE_THREAT` (7, exported) or more; below it, any guard keeps the vanguard from its refill, as before C2. `hallErrand`'s doc comment says that only a guard that can reinforce keeps the vanguard from its refill.
 
 ### C3. Seasoned recruits (step 03; a rule of play)
 
@@ -206,10 +206,10 @@ Steps 02 to 06 end by handing their tables to the orchestrator, which may stop t
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Expected | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [The baseline and the record](01-baseline-and-record.md) | C1 (S15-R1, A1); hash identical; `long` baseline with the three lines | — | sonnet / opus | 1.5 to 2 h | done (`3f2a3ad`, `5a28485`) |
-| 02 | [Fill before fighting](02-fill-before-fighting.md) | C2 (S15-R2, A2); the trial brief; kept or reverted by K2 | 01 | opus / opus | 1.5 to 2.5 h | in progress |
+| 02 | [Fill before fighting](02-fill-before-fighting.md) | C2 (S15-R2, A2); the trial brief; kept or reverted by K2 | 01 | opus / opus | 1.5 to 2.5 h | done through step 05 (stopped on `rl10` 355; C2 landed gated, in step 05's commit) |
 | 03 | [Seasoned recruits](03-seasoned-recruits.md) | C3 (S15-R3, R4, A3, A4), the hall's line and the manual; the trial brief; K3 | 02 | opus / opus | 2.5 to 3.5 h | pending |
 | 04 | [Trial: a guard before ring 9](04-guard-before-ring-9.md) | C4 (S15-R5, A5); the trial brief; K4 | 03 | opus / opus | 2.5 to 3.5 h | pending |
-| 05 | [Hold the bands (only if pushed)](05-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | pending |
+| 05 | [Hold the bands (only if pushed)](05-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | done for C2 (offset 1, the threat 7 gate; K2 met, `rl10` 357) |
 | 06 | [Trial T](06-trial-t.md) | C5 (S15-R6, A5); the T brief; K5's working; stops for the user; on a yes, the texts, tests, guard and manual | 04, 05 | opus / opus | 1.5 to 2.5 h, and 1 to 1.5 h on a yes | pending |
 | 07 | [The final measures](07-final-measures.md) | the final brief; R's table; `bands.md` "Now" (S15-A6) | 06 | sonnet / opus | 2 to 3 h | pending |
 | 08 | [The play script](08-play.md) | design §7's three sections in the dev build; notes in `log.md` | 06 | opus / opus | 2 to 3 h | pending |

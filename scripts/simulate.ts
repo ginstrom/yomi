@@ -697,16 +697,21 @@ function guardWanted(game: GameState, parties: number): boolean {
   return game.parties.length < Math.min(parties, maxParties(game.world)) && heroesForGuard(game) >= GUARD_MIN_SIZE
 }
 
+/** The threat of the vanguard's next nest from which only a guard that can reinforce it keeps it from walking home to fill its places (stage 15, C2's gate). */
+export const FILL_BEFORE_THREAT = 7
+
 /**
  * Whether the careful party should go home to the guild hall: to raise it,
  * once the stock affords the next level up to `hallCap(parties)`, the post's
  * materials bought with its gold where short (`purchasable`), and no held
  * site is under threat; or to fill an empty place in the party when the stock
- * affords a recruit, unless `guarded` (the vanguard of a company with a guard,
- * whose places the guard fills by promotion). It never walks home only to
- * form a guard: `formGuard` forms one when the party is home for another
- * errand (stage 6 step 11 measured that walk as costing walking days for no
- * more wins).
+ * affords a recruit, unless `guarded`: the vanguard of a company with a guard
+ * that can reinforce it (`canReinforce`), whose places the guard fills by
+ * promotion. Only such a guard keeps the vanguard from its refill when its next
+ * nest is at `FILL_BEFORE_THREAT` or more (stage 15); nearer in, any guard does.
+ * It never walks home only to form a guard: `formGuard` forms one when the
+ * party is home for another errand (stage 6 step 11 measured that walk as
+ * costing walking days for no more wins).
  */
 export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded = false): boolean {
   const { world } = game
@@ -1862,7 +1867,13 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
         const meeting = game.parties.find((p) => p !== party && p.order.kind === 'meet' && p.order.party === party.id && !hexEquals(p.position, party.position))
         if (meeting && !plan.skipReinforce) return { kind: 'order', order: { kind: 'meet', party: meeting.id } }
         const home = world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position
-        const guarded = game.parties.some((p) => p !== party && roleOf(run, p) === 'guard')
+        // Only a guard that can really reinforce keeps the vanguard from its refill when its next nest is in the outer
+        // rings (stage 15, C2, gated by step 05); nearer in, any guard does, as before.
+        const guards = game.parties.filter((p) => p !== party && roleOf(run, p) === 'guard')
+        const guarded =
+          guards.length > 0 &&
+          (guards.some((p) => canReinforce(world, p, party)) ||
+            (nextTarget(world, party, args.readyLevel, takenTargets(run, party))?.threat ?? 0) < FILL_BEFORE_THREAT)
         // The workshop check repeats forgeErrand's own, so nextTarget is not walked on every decide below level 4.
         const errand = () =>
           hallErrand(game, party, args.parties, guarded) ||
