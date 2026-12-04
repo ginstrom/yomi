@@ -155,3 +155,12 @@ The simulator never makes an estimate, so the guard and the hash cannot move. Th
 - [ ] Commit `Stage 16 step 09: who is at risk`. The index's row 09 shows `done` with the commit.
 
 ## Execution record
+
+### Execution record (engineer)
+
+- `Forecast.fallen`, `forecastHint(forecast, names)` as F1; callers pass `expedition().members` names (world) and the player units' names (battle). A hint with `heroLost > 0` but no `fallen` count (the old `f(wins, heroLost)` test helper) reads as before.
+- Tests: S16-A6's example verbatim; no fall; order and cap of three; tie in setup order; `over 95%`; `under 0.1`; `Hero 3`; average before drag; "an honest count" compares `fallen` with a by-hand count. The fixture entries gained `fallen` only: every tally and `logs` digest is unchanged (all 18 entries passed with the old digests).
+- e2e: `e2e/battle.test.ts` passes names; two new tests in `e2e/debug.test.ts` (deadly battle hint and world tooltip at 840x560).
+- Found by the browser run: at 840 wide a three-name hint wraps to three lines and ended at 74 px, past the header's 64. `BattleScene.setHint` now lifts the hint, and the round text with it, so the hint ends at `HEADER_BOTTOM` (commit `3714056`).
+- Manual: §5 "The estimate" and §3's Auto-resolve bullet. No screenshot shows the hover, so none retaken.
+- Runs: `npm test` #970 (3226 passed) and `npm run build` #971, both at `6eac1ae` + the scene fix. Full browser run #968 at `6eac1ae`: 197 of 208 passed; one real failure (the hint, fixed above) and ten 60 s timeouts under load (other agents were running). Rerun of the five failing files alone, #969 with the fix: 107 of 107 passed. `world.test.ts` and the other eight files passed in #968 and are not touched by the fix. The 50-campaign hash is not run: the simulator never makes an estimate.
