@@ -147,10 +147,12 @@ describe.each(Object.entries(ENCOUNTERS))('the %s encounter, as the threat rises
    * from threat 6 up, so its threats 7 to 20 are its threat 6 (`held`), and its three at 6 are worth more than the four.
    * And the Hill Giant Steading (long-campaign stage 12 step 03, the orchestrator's go-ahead): four at 12 and 13 (a
    * Young Giant with the three), three from 14, as the expected kit steps up at 13 and three at 12 were won 495 times in 500.
+   * And the Bandit Camp, by the user's decision (long-campaign stage 16, Q2): two at 3 to 5, four at 6 and three at 7,
+   * as four at 7 were the first vanguard's worst battle of ring 7 (BC7K 225 of 500); worth less at 7 than at 6.
    */
-  const falls = id === 'wyvern_roost' || id === 'barrow_wights' || id === 'hill_giant_steading' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
+  const falls = id === 'wyvern_roost' || id === 'bandit_camp' || id === 'barrow_wights' || id === 'hill_giant_steading' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
   /** Where a falling encounter's count changes, by how many foes: the threats not named keep their count. */
-  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, hill_giant_steading: { 14: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
+  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, bandit_camp: { 6: 2, 7: -1 }, barrow_wights: { 12: -1 }, hill_giant_steading: { 14: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
   /** A threat fought as the one below it: the Source's from 7 (all at 20). */
   const held = (threat: number) => id === 'source_guardians' && threat > HOME_THREATS + 1
   const fallsAt = (threat: number) => FALLS[id as EncounterId]?.[threat] ?? 0
@@ -368,18 +370,18 @@ describe('banditCamp', () => {
     cutthroat: { kind: 'bandit_cutthroat', name: 'Cutthroat', at: [8, 6] },
   } as const
 
-  it('is registered, with the band 3 to 7 and the counts 2, 2, 2, 4, 4', () => {
+  it('is registered, with the band 3 to 7 and the counts 2, 2, 2, 4, 3', () => {
     expect(ENCOUNTERS.bandit_camp).toBe(banditCamp)
     expect(ENCOUNTER_BANDS.bandit_camp).toEqual({ min: 3, max: 7 })
-    expect(ENCOUNTER_COUNTS.bandit_camp).toEqual([2, 2, 2, 4, 4])
+    expect(ENCOUNTER_COUNTS.bandit_camp).toEqual([2, 2, 2, 4, 3])
   })
 
-  it('fields the Captain with the Brute at threat 3, the Hedge-Mage at 4 and the Archer at 5, and the Crossbowman in the fourth place from 6', () => {
+  it('fields the Captain with the Brute at threat 3, the Hedge-Mage at 4 and the Archer at 5, the Crossbowman in the fourth place at 6, and three at 7 without him', () => {
     expect(field(3)).toEqual(['captain', 'brute'])
     expect(field(4)).toEqual(['captain', 'mage'])
     expect(field(5)).toEqual(['captain', 'archer'])
     expect(field(6)).toEqual(['captain', 'archer', 'mage', 'crossbowman'])
-    expect(field(7)).toEqual(['captain', 'archer', 'mage', 'crossbowman'])
+    expect(field(7)).toEqual(['captain', 'archer', 'mage'])
   })
 
   it('gives each bandit its kind, name and hex, and stats built by hero rules at the threat\'s level and grade', () => {

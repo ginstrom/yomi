@@ -843,7 +843,12 @@ describe('a campaign', () => {
       expect(Math.min(...(starts[at - 1].meta.partyLevels as number[]))).toBeLessThan(5)
       if (at < starts.length) expect(Math.min(...(starts[at].meta.partyLevels as number[]))).toBeGreaterThanOrEqual(5)
     } else expect(record.battlesToLevel[5]).toBeUndefined()
-    expect(record.battlesToLevel[20]).toBeUndefined()
+    // Level 20 is a mark too: reached, when the party's lowest level got there, after level 15 and within the
+    // campaign's battles (this campaign first reached it in long-campaign stage 16 step 06, the Bandit Camp at 7).
+    if (lowestEver >= 20) {
+      expect(record.battlesToLevel[20]).toBeGreaterThanOrEqual(record.battlesToLevel[15]!)
+      expect(record.battlesToLevel[20]).toBeLessThanOrEqual(record.battles)
+    } else expect(record.battlesToLevel[20]).toBeUndefined()
   })
 })
 

@@ -540,10 +540,11 @@ const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, ma
 const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 4, 4, 5] }
 /**
  * Bandits are fought from threat 3. Two at threats 3 to 5, tuned by the simulator (a third made the camp a wall:
- * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); the counts past 5 are the first guess, for the
- * stage that grows the map to tune.
+ * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); four at 6, the first guess. Four at 7
+ * became three in long-campaign stage 16 (BC7K 225 of 500 to 482): the first vanguard's worst battle of ring 7, so
+ * threat 7 gives less experience than 6 (the plan's log).
  */
-const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 4] }
+const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 3] }
 /** The Bandit Company, four at each of threats 8 to 13 (long-campaign stage 9; first values, for the simulator to judge). */
 const BANDIT_COMPANY: EncounterDef = { slots: BANDIT_COMPANY_SLOTS, band: { min: 8, max: 13 }, counts: [4, 4, 4, 4, 4, 4] }
 /** The Freebooter Host, four at threats 14 to 16, five at 17 and six from 18 to 20 (long-campaign stage 9; the sixth from stage 12 step 03, when five at 18 were won 500 times in 500 in the expected kit and six 477). */
