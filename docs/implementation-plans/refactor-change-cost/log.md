@@ -20,3 +20,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - 06 (2d29d68): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations across 5 files; test diff imports only). Guard #865, npm test #866 (3210 pass).
 - 07 (7df8df1): sonnet engineer; move verified by the orchestrator (moved-code check ok across 7 files; test diff imports only). Guard #867, npm test #868 (3210 pass).
 - 08 (cc56248): sonnet engineer; move verified by the orchestrator (moved-code check ok across 9 files; test diff imports only). Guard #869, npm test #870 (3210 pass).
+- 09 (c8c9142): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations across 11 files; test diff imports only; no campaign module imports simulate.ts). Guard #871, npm test #872 (3210 pass), CLI smoke #873 battles, #874 campaign. simulate.ts now 978 lines.
