@@ -294,7 +294,7 @@ export function sellRune(game: GameState, party: Expedition, key: RuneKey): stri
 
 /** The trading post level (the Market Hall) from which partners' goods are sold. */
 export const GOODS_LEVEL = 5
-/** Gold a unit of a partner's good. */
+/** Gold a unit of a partner's good. A good the post also sells (`POST_MATERIALS`, such as timber or salt) costs `MATERIAL_PRICE` instead: one price per material (`unitPrice`). */
 export const GOOD_PRICE = 3
 
 export interface GoodOffer { partner: string; name: string; material: Material }
