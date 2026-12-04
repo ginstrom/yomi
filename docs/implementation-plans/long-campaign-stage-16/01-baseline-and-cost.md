@@ -136,3 +136,8 @@ A change to `GUARD_RECORDS` or `GUARD_EVENTS_SHA256`, or a 50-campaign hash that
 - [ ] Commit `Stage 16 step 01: the cost in the record`. The index's row 01 shows `done` with the commit.
 
 ## Execution record
+
+Commit `e039c21` (code, tests, `running.md`, `simulator.md`); step-record commit follows.
+- Tests: three new tests in `scripts/simulate.test.ts` (written with the code, not seen red first). `npm test` run #896 failed 3 tests by 5 s timeouts under load (`bandits`, `encounters`, `roadsView`); those files with `simulate.test.ts` and `claudeMd.test.ts` pass alone (#897, 604 passed). Full `npm test` at the head: see the report.
+- 50-campaign hash identical (#898). `long`: see `log.md` "Step 01"; old lines identical, cost line matches the trace.
+- Deviations: none. `running.md` 6,449 of 8,000 bytes.
