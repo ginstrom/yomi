@@ -9,6 +9,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | start | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | stage 15 step 06 (T kept), unchanged to stage 15's end (19 of 50, 257 days) |
 | 01 | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | identical (runlog #898, commit `e039c21`); refactor guard unedited |
 | 02 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | **new reference**, B1 kept (`f3fdd0d`): 21 of 50 at 257 days (from 19 of 50); refactor guard's events hash re-recorded (`f8660f95…` to `d2a8ea2f…`), records unchanged |
+| 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); trial reverted (stop), the reference stands; refactor guard unedited |
 
 ## Trials
 
@@ -16,6 +17,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | baseline (step 01) | `e039c21` | 10 of 100 (0 out of days) | 0.96; 0.90; 0.33 | 0.17; 0.20 | not read | 1026 days; 5.8 heroes dead | cited: `one` 228, 262 days, 1.1 dead; `company` 227; `rl10` 359 (stage 15 step 07; hash identical) | — | baseline |
 | B1, the damage line (step 02) | `f3fdd0d` | 19 of 100 (2 out of days) | 0.97; 0.91; 0.65 | 0.14; 0.15 | 1.66 (`long`); 1.40 (`rl10`) | 1031 days; 5.5 heroes dead | `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 373 (425 days) | SG10 1; BCO9K 499; FH15K 463 | **kept** (K1 met) |
+| B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | reverted (stop) | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475) | **stopped for the user** (WR9 above 475; K2 otherwise met) |
 
 ## Steps
 
@@ -77,3 +79,39 @@ First vanguard's cost: threat 7 0.14 of battles won with a hero dead, 0.22 heroe
 Step 02 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; `npm test` #915 at `41eb612`.
 
 Step 03 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; `npm test` #926 and browser #925 at `afc136c`.
+
+### Step 04
+
+The Worg Riders at 9 fielding 4 (`[3, 3, 4]`), measured uncommitted on `3c45e51` by `yomi-measure` (label `s16-04`, seed 1), one run at a time: the 50-campaign check 15 s (#928), `long` (100) 2m44s (#929), `company` 2m34s (#930), `rl10` 5m08s (#931), `wr9` 15 s (#932). Logs `logs/s16-04-*.txt`, `logs/guard-50.txt`. `one` not run: the hash is identical (decision 9).
+
+| Reading | Kept state (step 02) | Trial | Rule |
+| --- | --- | --- | --- |
+| The Source of 100 | 19 (2 out of days) | **26** (2 out of days) | K2: does not fall |
+| First vanguard at 9 | 0.91 (379) | **0.95** (452) | K2: +0.01 at least |
+| Cost line at 9 | 0.15 | **0.13** | K2: does not rise |
+| A campaign (`long`) | 1031 days; 5.5 heroes dead | 988 days; 5.9 | report only |
+| `Kit at 10` mean | 1.66 (`long`); 1.40 (`rl10`) | 1.67 (52 campaigns); 1.40 (382) | report only |
+| `company` | 234 | **234** (262 days, 1.1 dead, 0 out of days) | 220 to 260 |
+| `one` | 234, 262 days, 1.0 dead | not run (hash identical): cited | 215 to 250; days 243 to 297 |
+| `rl10` | 373 (425 days) | **381** (427 days, 0 out of days) | at least 357 (K2); 370 to 420 |
+| WR9 | 326 (stage 12) | **497** | at most 475 (above: the user's, Q2) |
+| 50-campaign check | `459aaf71…a913` (21 of 50, 257 days) | **identical** (21 of 50, 257 days) | may move |
+
+Verbatim (`long`, trial):
+
+```
+First vanguard: threat 7 0.97 (660), 9 0.95 (452), 12 0.99 (354), 15 1.00 (252), 18 0.50 (2), 20 0.67 (30); later vanguards: threat 7 0.90 (20), 9 0.57 (77), 12 0.98 (82), 15 0.97 (103), 18 0.26 (95), 20 0.75 (8); guards: threat 7 0.86 (57), 9 0.68 (114), 12 0.87 (142), 15 0.77 (115), 18 0.50 (2)
+First vanguard's cost: threat 7 0.13 of battles won with a hero dead, 0.21 heroes a won battle; 9 0.13, 0.23; 12 0.07, 0.11; 15 0.08, 0.08; 18 0.50, 2.00; 20 0.50, 1.05
+```
+
+**K2's working**, clause by clause:
+
+1. The first vanguard at 9 rises by at least 0.01: 0.91 to 0.95, +0.04. Met.
+2. The Source does not fall: 19 to 26. Met.
+3. The cost line at 9 does not rise: 0.15 to 0.13. Met.
+4. `company` in band (220 to 260): 234. Met.
+5. The days hold: `one`'s cited (hash identical), 262; `company` 262. Met.
+6. `rl10` at least 357: 381 (in 370 to 420). Met.
+7. WR9 at most 475: **497. Not met: a stop for the user (Q2).** Stage 11's tuning had four foes at 9 at 498 (the encounter's doc comment), so the figure was foreseeable; the plan reads it as a stop.
+
+Outcome: **stopped**. The trial is saved as `logs/s16-04/wr9.patch` and reverted (`git diff 3c45e51 -- src/game/encounters.ts` empty); the hash had not moved, so no re-check. Row 04 is `blocked` for the user's decision on WR9 497.

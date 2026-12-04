@@ -162,3 +162,9 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 04 shows `done (kept)`, `done (reverted)` or `blocked (…)`, with the commits.
 
 ## Execution record
+
+- **Phase 1.** `WORG_RIDERS.counts` set to `[3, 3, 4]` and `src/game/encounters.test.ts` updated (red: 2 failures on the old counts; green: 275 of 275). The trial brief run by `yomi-measure` (label `s16-04`) on `3c45e51` plus the trial, one run at a time: #928 to #932, about 11 min in all. `one` not run (hash identical, decision 9).
+- **K2:** every clause met but the cell: first vanguard at 9 0.91 to 0.95, the Source 19 to 26, cost line at 9 0.15 to 0.13, `company` 234, `rl10` 381, days cited 262; **WR9 497, above 475**. Working and table: `log.md`, "Step 04".
+- **Stop** (WR9 above 475 is the user's, Q2): diff saved as `logs/s16-04/wr9.patch` (git-ignored), code reverted (`git diff 3c45e51 -- src/game/encounters.ts` empty), the hash identical so no re-check, row 04 `blocked`. The figures are committed with `log.md`, this file and the index only.
+- **For the decision:** the encounter's own doc comment records four foes at 9 won 498 of 500 in stage 11's tuning, so any 4-foe Worg Riders at 9 reads near 500. Options: (a) the user accepts WR9 497 and the trial is re-applied from the patch and kept (K2 otherwise met; guard, hash and snapshot untouched, as the hash did not move); (b) revert stands and step 05 runs. Recommendation: (a), since the cell is report only and every measured clause of K2 moved the right way.
+
