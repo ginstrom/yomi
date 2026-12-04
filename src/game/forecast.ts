@@ -33,6 +33,8 @@ export interface Forecast {
   heroLost: number
   /** Samples stopped past the round limit (counted as not won). */
   stalled: number
+  /** For each player-side unit, in the start's order (its setup's or snapshot's units with side 'player'), the samples that ended with it at hp <= 0. */
+  fallen: number[]
 }
 
 /** murmur3's finaliser: a bijection on 32-bit integers that spreads every bit. */
@@ -90,14 +92,15 @@ export class Forecaster {
   constructor(start: ForecastStart, base: number, samples = FORECAST_SAMPLES) {
     this.start = start
     this.base = base
-    this.tally = { samples, wins: 0, heroLost: 0, stalled: 0 }
+    const units = 'setup' in start ? start.setup.units : start.snapshot.units
+    this.tally = { samples, wins: 0, heroLost: 0, stalled: 0, fallen: units.filter((u) => u.side === 'player').map(() => 0) }
   }
 
   /** Takes one engine step, beginning the next sample as one ends; the forecast once all are done (and on every call after), else null. */
   step(): Forecast | null {
     for (;;) {
       if (!this.engine || !this.options) {
-        if (this.next >= this.tally.samples) return { ...this.tally }
+        if (this.next >= this.tally.samples) return { ...this.tally, fallen: [...this.tally.fallen] }
         this.begin(this.next++)
       }
       if (playStep(this.engine!, this.options!)) return null
@@ -126,7 +129,11 @@ export class Forecaster {
   private record(engine: BattleEngine): void {
     const state = engine.getState()
     if (state.winner === 'player') this.tally.wins++
-    if (state.units.some((u) => u.side === 'player' && u.hp <= 0)) this.tally.heroLost++
+    const heroes = state.units.filter((u) => u.side === 'player')
+    if (heroes.some((u) => u.hp <= 0)) this.tally.heroLost++
+    heroes.forEach((u, i) => {
+      if (u.hp <= 0 && i < this.tally.fallen.length) this.tally.fallen[i]++
+    })
     if (state.phase !== 'over') this.tally.stalled++
   }
 }
@@ -172,8 +179,12 @@ export function forecastLabel(forecast: Forecast | null, short: boolean): string
   return dies ? `Auto-resolve (win ${figure}, a hero dies ${dies})` : `Auto-resolve (win ${figure})`
 }
 
-/** The hint line; "Estimating how auto-resolve would go…" for null. */
-export function forecastHint(forecast: Forecast | null): string {
+/**
+ * The hint line; "Estimating how auto-resolve would go…" for null. When a trial
+ * saw a hero fall it names up to three heroes (`names`, in the start's order;
+ * "Hero 3" without one) by their chance of falling, and the heroes lost on average.
+ */
+export function forecastHint(forecast: Forecast | null, names: readonly string[] = []): string {
   if (!forecast) return 'Estimating how auto-resolve would go…'
   const f = forecast
   const about = (n: number): string => {
@@ -182,6 +193,17 @@ export function forecastHint(forecast: Forecast | null): string {
     if (figure === '<5%') return 'under 5%'
     return `about ${figure}`
   }
+  let lost = ''
+  if (f.heroLost > 0) {
+    const named = f.fallen
+      .map((count, i) => ({ count, i }))
+      .filter((h) => h.count > 0)
+      .sort((a, b) => b.count - a.count || a.i - b.i)
+      .slice(0, 3)
+      .map((h) => `${names[h.i] ?? `Hero ${h.i + 1}`} ${about(h.count)}`)
+    const average = f.fallen.reduce((sum, n) => sum + n, 0) / f.samples
+    if (named.length > 0) lost = `: ${named.join(', ')}; ${average < 0.05 ? 'under 0.1' : average.toFixed(1)} heroes lost on average`
+  }
   const drag = f.stalled > 0 ? `; ${f.stalled} of ${f.samples} drag on past ${AUTO_ROUND_LIMIT} rounds` : ''
-  return `Estimate from ${f.samples} trial battles with the AI playing your side: it wins ${about(f.wins)} of them, and a hero dies in ${about(f.heroLost)}${drag}. Your own play may do better.`
+  return `Estimate from ${f.samples} trial battles with the AI playing your side: it wins ${about(f.wins)} of them, and a hero dies in ${about(f.heroLost)}${lost}${drag}. Your own play may do better.`
 }

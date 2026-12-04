@@ -1412,7 +1412,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** The whole estimate in the hint, in its normal colour, while the pointer is over Auto. */
   private showForecastHint(): void {
-    this.hintText.setText(forecastHint(this.shownForecast)).setColor('#9e9e9e')
+    this.hintText.setText(forecastHint(this.shownForecast, this.engine.getState().units.filter((u) => u.side === 'player').map((u) => u.name))).setColor('#9e9e9e')
   }
 
   /** Shows the hint of the unit's turn, or the warning for the foe under the pointer. */

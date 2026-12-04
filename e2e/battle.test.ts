@@ -653,7 +653,12 @@ describe('auto-resolve on the battle screen', () => {
     // Hovering Auto puts the whole estimate in the hint; moving off brings the turn's hint back.
     await game.hover(ready.buttons.auto)
     const hovered = await game.settled('Battle', (b) => b.hint.startsWith('Estimate from'))
-    expect(hovered.hint).toBe(forecastHint(ready.forecast))
+    expect(hovered.hint).toBe(
+      forecastHint(
+        ready.forecast,
+        ready.state.units.filter((u) => u.side === 'player').map((u) => u.name),
+      ),
+    )
     expect(hovered.hint).toMatch(/^Estimate from 40 trial battles.*Your own play may do better\.$/)
     await game.hover(battleHexOnScreen(ready, hero(ready).position))
     expect((await game.settled('Battle', (b) => !b.hint.startsWith('Estimate from'))).hint).toContain('Click a foe to attack')

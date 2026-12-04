@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { koboldScouts } from '../src/game/encounters.ts'
 import { partyFighters, readyMadeParty } from '../src/game/party.ts'
 import { blightTiles } from '../src/scenes/blightTiles.ts'
+import { HEADER_BOTTOM } from '../src/scenes/partyPanel.ts'
 import { WORLD_LAYOUT } from '../src/scenes/boardGeometry.ts'
 import { RAIDERS, battleHexOnScreen, useGames, type Game } from './driver.ts'
 
@@ -141,6 +142,46 @@ describe('the debug console', () => {
     const widest = 'Auto-resolve (win >95%, a hero dies >95%)'.length * 10 + 24
     const others = [scout, wait, attack].filter((b) => b.visible).reduce((sum, b) => sum + b.width!, 0)
     expect(others + widest + 12 * (row.length - 1)).toBeLessThanOrEqual(840 - 80)
+  })
+
+  it('names the heroes at risk and the heroes lost on average in a deadly battle\'s hover, and the hint fits at the least window size', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    await game.newGame()
+    await game.press('Shift+Backquote')
+    await command(game, 'fight source_guardians 5')
+    await game.waitForScenes(['Battle'])
+    await game.press('Escape')
+    const ready = await game.waitFor('Battle', (b) => b.playerControl && b.forecast !== null)
+    await game.hover(ready.buttons.auto)
+    const hovered = await game.settled('Battle', (b) => b.hint.startsWith('Estimate from'))
+    const heroes = hovered.state.units.filter((u) => u.side === 'player').map((u) => u.name)
+    expect(heroes.some((name) => hovered.hint.includes(`${name} `))).toBe(true)
+    expect(hovered.hint).toMatch(/heroes lost on average\./)
+    const { x, y, width, height } = hovered.hintBounds
+    expect(x).toBeGreaterThanOrEqual(0)
+    expect(x + width).toBeLessThanOrEqual(840)
+    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM)
+  })
+
+  it('names the heroes at risk and the heroes lost on average in the world tooltip, inside the window at the least size', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    await game.newGame()
+    await game.travelTo(RAIDERS.position)
+    await game.press('Shift+Backquote')
+    await command(game, 'hp 1 all')
+    await game.press('Escape')
+    const deadly = await game.waitFor('World', (w) => w.forecast !== null && w.autoLabel.includes('dies'))
+    await game.hover(deadly.buttons.autoResolve)
+    const hovered = await game.waitFor('World', (w) => w.forecastTip !== null)
+    expect(readyMadeParty().some((member) => hovered.forecastTipText.includes(`${member.name} `))).toBe(true)
+    expect(hovered.forecastTipText).toMatch(/heroes lost on average\./)
+    const tip = hovered.forecastTip!
+    expect(tip.x).toBeGreaterThanOrEqual(0)
+    expect(tip.y).toBeGreaterThanOrEqual(0)
+    expect(tip.x + tip.width).toBeLessThanOrEqual(840)
+    expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.buttons.autoResolve.y)
   })
 
   it('shows a foe with abilities its ability list on hover, and nothing over a hero, through the foe\'s turn', async () => {
