@@ -10,6 +10,7 @@ The rule stays in `src/inventory/CLAUDE.md`, "One id is one object". Touch every
 
 ## Tests that catch a miss
 
-- `src/game/save.test.ts` only round-trips the items already in `BASE_ITEMS` and `MAGIC_ITEMS`; that a new item is listed there is not enforced; check by hand.
+- `src/game/itemIds.test.ts` (a world reward, a starting-party item or a bandit gear id that does not resolve by its id, such as an enchanted item left out of `MAGIC_ITEMS`).
+- `src/game/save.test.ts` round-trips the items already in `BASE_ITEMS` and `MAGIC_ITEMS`.
 - `src/scenes/itemIcons.test.ts` (an exported icon for every item).
 - `src/scenes/unitLook.test.ts` (a worn look for every gear icon).

@@ -119,10 +119,6 @@ describe('a save', () => {
     expect(parsed.game.parties[0].baggage.length).toBeGreaterThan(0)
   })
 
-  it('is version 37: the hall\'s fallen heroes (play UI follow-ups); 36 was ring 18\'s fixed nests became the Ashen Court, the Last Wyrm and the Blightmarch Drake (stage 11 step 12); 35 was ring 15\'s (step 11), 34 ring 12\'s (step 10), 33 ring 9\'s (step 09), 32 ring 7\'s (step 08), 31 the trophies in the stock (stage 10)', () => {
-    expect(SAVE_VERSION).toBe(37)
-  })
-
   it('round-trips a stock of mithril and a trophy, a forged item in the baggage and a tempered, runed one worn', () => {
     const game = gameUnderWay()
     Object.assign(game.world, { workshop: 6 })

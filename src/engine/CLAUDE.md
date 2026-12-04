@@ -11,7 +11,7 @@ Loaded when working in `src/engine/`. The root `CLAUDE.md` has the module map; `
 
 Nothing else may change a battle's state, and a scene must not decide outcomes.
 
-- **Events are the engine's only output and the log format.** Bump `LOG_SCHEMA_VERSION` whenever an event's shape changes. Put detail in the event (AP spent and left, the numbers behind each roll) and keep `formatEvent`'s on-screen line short. `battle_start` records the seed and policies so any battle can be replayed.
+- **Events are the engine's only output and the log format.** Bump `LOG_SCHEMA_VERSION` whenever an event's shape changes; `logSchema.test.ts` lists each event's keys beside it. Put detail in the event (AP spent and left, the numbers behind each roll) and keep `formatEvent`'s on-screen line short. `battle_start` records the seed and policies so any battle can be replayed.
 - **Saving**: `snapshot()` gives the whole engine as plain data and `BattleEngine.restore` takes it up without starting anything over. It changes no events, so it needs no log bump, but a new field on `UnitRecord` or the snapshot is a save-shape change (raise `SAVE_VERSION`, and have `restore` take a missing field up as false or `[]`, as it does for `moved`, `attackedYet` and the rest).
 - **`legalActions`** lists a unit's attacks, then casts (also when it lacks the AP to attack), then abilities. It never lists `equip`, so the AI never changes gear; gear changes reach the engine only as the scene's `equip` action carrying newly derived stats.
 - A battle ends the moment a side is down (`checkWinner`); the player's side is judged first, so a cast that fells the last of both sides loses.

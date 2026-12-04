@@ -41,7 +41,7 @@ Pass `model: "sonnet"` for work that is not too complex: searching, reading and 
 | `src/game/` | everything outside battle: encounters, the day loop, world map, blight, trade partners and routes, encampment, `GameState`, saving | yes |
 | `src/story/` | cutscenes and tutorial (change no rule) | yes |
 | `src/scenes/` | Phaser scenes and their Phaser-free helpers | yes |
-| `scripts/` | the simulator and balance bands | yes |
+| `scripts/` | the simulator (`campaign/`: the player, by errand) and bands | yes |
 | `e2e/`, `art/`, `audio/` | in-browser tests, sprite and sound sources | yes |
 
 Contracts that span directories (each guide has the detail):
@@ -79,5 +79,7 @@ Update the right file in the commit that makes it wrong; search the CLAUDE.md fi
 | full rule text and detail | `docs/reference/<area>.md` |
 | a feature's state / its history | `docs/features/<slug>.md` State / the plan's `log.md` |
 | what a grep answers, what the code says | nowhere |
+
+Comments state the rule and why, not the plan step ("stage 13", "trial B"); history lives in the plan's `log.md` and git.
 
 `scripts/claudeMd.test.ts` caps this file at 16 KB, each directory's at 8 KB, and the `.claude/` skills, agents and always-loaded total; when it fails, move detail into `docs/reference/` or a skill.

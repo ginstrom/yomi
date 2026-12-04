@@ -242,11 +242,11 @@ export interface AttackResult {
 
 export type RNG = () => number
 
-export function rollDie(sides: number, rng: RNG = Math.random): number {
+export function rollDie(sides: number, rng: RNG): number {
   return Math.floor(rng() * sides) + 1
 }
 
-export function rollDamage(roll: DamageRoll, rng: RNG = Math.random): number {
+export function rollDamage(roll: DamageRoll, rng: RNG): number {
   let total = roll.bonus
   for (let i = 0; i < roll.count; i++) {
     total += rollDie(roll.sides, rng)
@@ -302,7 +302,7 @@ export function damageThrough(rolled: number, resistance: number): number {
 export function resolveAttack(
   attacker: CombatantStats,
   defenderAc: number,
-  rng: RNG = Math.random,
+  rng: RNG,
   situationalBonus = 0,
   defenderResistance = 0,
 ): AttackResult {
@@ -320,7 +320,7 @@ export function resolveAttack(
 export function rollToHit(
   attacker: CombatantStats,
   defenderAc: number,
-  rng: RNG = Math.random,
+  rng: RNG,
   situationalBonus = 0,
 ): Omit<AttackResult, 'damage'> {
   const attackRoll = 101 - rollDie(100, rng)
@@ -336,7 +336,7 @@ export function rollToHit(
  * multiplying the dice's count by `critMultiplier` (2, or 3 for Deadeye's
  * shots); never below 0, as a modifier may lower a weapon's bonus.
  */
-export function rollHitDamage(dice: DamageRoll, critical: boolean, rng: RNG = Math.random, critMultiplier = 2): number {
+export function rollHitDamage(dice: DamageRoll, critical: boolean, rng: RNG, critMultiplier = 2): number {
   return Math.max(0, rollDamage(critical ? { ...dice, count: dice.count * critMultiplier } : dice, rng))
 }
 
@@ -906,9 +906,9 @@ const FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> =
 ]
 
 /**
- * The same fighter in gear §5.8's expected kit (long-campaign stage 11, decision 5; stage 12, S12-R1):
+ * The same fighter in the expected kit a campaign has reached by each level:
  * [level, hero hit, hit points, mean damage a turn] of the ready-made fighter raised to each level and dressed by
- * `expectedGear(fighter, level, 0)` (`scripts/simulate.ts`, measured from `expectedKit`), read from
+ * `expectedGear(fighter, level, 0)` (`scripts/campaign/gear.ts`, from `expectedKit` in `record.ts`), read from
  * `deriveCombatStats`: its chance to hit, its hit points, and its attacks a turn times the mean of its damage roll
  * and on-hit damage. Rows at both ends of each of `expectedKit`'s tiers (1-4, 5-8, 9-12, 13-16, 17-20), and at 10
  * and 15, so the interpolation never crosses a change of tier. Measured 2026-11-28 by `kittedFighterRow`; a test in

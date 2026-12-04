@@ -294,7 +294,7 @@ export function sellRune(game: GameState, party: Expedition, key: RuneKey): stri
 
 /** The trading post level (the Market Hall) from which partners' goods are sold. */
 export const GOODS_LEVEL = 5
-/** Gold a unit of a partner's good. */
+/** Gold a unit of a partner's good. A good the post also sells (`POST_MATERIALS`, such as timber or salt) costs `MATERIAL_PRICE` instead: one price per material (`unitPrice`). */
 export const GOOD_PRICE = 3
 
 export interface GoodOffer { partner: string; name: string; material: Material }
@@ -310,6 +310,13 @@ export function goodsForSale(world: WorldState): GoodOffer[] {
   return offers
 }
 
+/** Gold a unit of `material` costs to buy now: `MATERIAL_PRICE` for a `POST_MATERIALS` one, else `GOOD_PRICE` for a good the Market Hall lists (`goodsForSale`), else null. */
+export function unitPrice(world: WorldState, material: Material): number | null {
+  if (POST_MATERIALS.includes(material)) return MATERIAL_PRICE
+  if (goodsForSale(world).some((o) => o.material === material)) return GOOD_PRICE
+  return null
+}
+
 /** Why `amount` of a partner's good cannot be bought now, or null when it can. */
 export function buyGoodRefusal(game: GameState, party: Expedition, material: Material, amount: number): string | null {
   const { world } = game
@@ -317,17 +324,17 @@ export function buyGoodRefusal(game: GameState, party: Expedition, material: Mat
   if (world.tradingPost < GOODS_LEVEL) return `A level ${GOODS_LEVEL} trading post sells partners' goods.`
   if (!goodsForSale(world).some((o) => o.material === material)) return `No partner sells ${materialName(material)} here.`
   if (!Number.isInteger(amount) || amount < 1) return 'Buy a whole number of at least 1.'
-  const price = GOOD_PRICE * amount
+  const price = unitPrice(world, material)! * amount
   if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
   return null
 }
 
-/** Buys `amount` of a partner's good into the stock for `GOOD_PRICE` gold a unit. */
+/** Buys `amount` of a partner's good into the stock for `unitPrice` gold a unit. */
 export function buyGood(game: GameState, party: Expedition, material: Material, amount: number): string | null {
   const refusal = buyGoodRefusal(game, party, material, amount)
   if (refusal) return refusal
   const { stock } = game.world
-  spend(stock, { gold: GOOD_PRICE * amount })
+  spend(stock, { gold: unitPrice(game.world, material)! * amount })
   stock[material] = (stock[material] ?? 0) + amount
   return null
 }
@@ -338,17 +345,17 @@ export function buyMaterialRefusal(game: GameState, party: Expedition, material:
   if (!atEncampment(world, party)) return notHere(world)
   if (!POST_MATERIALS.includes(material)) return `The trading post does not sell ${materialName(material)}.`
   if (!Number.isInteger(amount) || amount < 1) return 'Buy a whole number of at least 1.'
-  const price = MATERIAL_PRICE * amount
+  const price = unitPrice(world, material)! * amount
   if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
   return null
 }
 
-/** Buys `amount` of a home material into the stock for `MATERIAL_PRICE` gold a unit. No time passes. */
+/** Buys `amount` of a home material into the stock for `unitPrice` gold a unit. No time passes. */
 export function buyMaterial(game: GameState, party: Expedition, material: Material, amount: number): string | null {
   const refusal = buyMaterialRefusal(game, party, material, amount)
   if (refusal) return refusal
   const { stock } = game.world
-  spend(stock, { gold: MATERIAL_PRICE * amount })
+  spend(stock, { gold: unitPrice(game.world, material)! * amount })
   stock[material] = (stock[material] ?? 0) + amount
   return null
 }
