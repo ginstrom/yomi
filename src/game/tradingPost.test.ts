@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS, IRON_SWORD, SPARK_WAND, STORM_WAND, itemById } from '../inventory/inventory.ts'
 import { newGame } from './gameState.ts'
 import type { RuneKey } from '../inventory/runes.ts'
-import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyMaterial, buyMaterialRefusal, buyRune, exchangeRuneRefusal, exchangeRunes, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellMaterial, sellRune, sellables, sells, tradingPostName, wares } from './tradingPost.ts'
+import { MATERIAL_PRICE } from './buildings.ts'
+import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyMaterial, buyMaterialRefusal, buyRune, exchangeRuneRefusal, exchangeRunes, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellMaterial, sellRune, sellables, sells, tradingPostName, unitPrice, wares } from './tradingPost.ts'
 
 /** A new game at home, with 100 gold. */
 function home() {
@@ -436,6 +437,33 @@ describe('partners\' goods at the Market Hall', () => {
     const before = structuredClone(game.world.stock)
     expect(buyGood(game, game.parties[0], 'mithril', 1)).not.toBeNull()
     expect(game.world.stock).toEqual(before)
+  })
+})
+
+describe('the price of a unit', () => {
+  const market = (level: number, contacted: string[]) => {
+    const { world } = newGame(undefined, null, 1, 'Hearthold')
+    world.tradingPost = level
+    world.contacted = [...contacted]
+    world.silent = []
+    return world
+  }
+
+  it('is MATERIAL_PRICE for a home material', () => {
+    expect(unitPrice(market(1, []), 'stone')).toBe(MATERIAL_PRICE)
+  })
+
+  it('is GOOD_PRICE for a listed good the post does not sell', () => {
+    expect(unitPrice(market(GOODS_LEVEL, ['stonehollow']), 'mithril')).toBe(GOOD_PRICE)
+  })
+
+  it('is MATERIAL_PRICE for a partner good the post also sells, the post coming first', () => {
+    expect(unitPrice(market(GOODS_LEVEL, ['millbrook']), 'timber')).toBe(MATERIAL_PRICE)
+  })
+
+  it('is null for a material not for sale', () => {
+    expect(unitPrice(market(GOODS_LEVEL, []), 'mithril')).toBeNull()
+    expect(unitPrice(market(GOODS_LEVEL - 1, ['stonehollow']), 'mithril')).toBeNull()
   })
 })
 

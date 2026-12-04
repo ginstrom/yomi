@@ -98,3 +98,5 @@ Inspected paths; all exist today.
 - [ ] Committed as `Refactor change cost step 04: one price for a material`; step 04's status and commit hash updated in [index.md](index.md). Step 05's moved-code check uses this commit as its base: note the hash in the execution record.
 
 ## 7. Execution record
+
+Done. `unitPrice` added to `tradingPost.ts` and used by the four buy functions, `goodRows`, and the simulator (`purchasable`; `buyAndRaise` records the stock's real gold drop and no longer reads a price). Four `unitPrice` tests added. Four R6 comments rewritten. Guard run: `scripts/simulate.test.ts` 276 passed, hash and records unchanged; `npm test` 3210 passed. Runlog IDs are in the report. Deviation: `MATERIAL_PRICE`/`GOOD_PRICE`/`goodsForSale` imports dropped from simulate.ts; `docs/reference/game.md` left as is. Step 05's base is this step's commit.

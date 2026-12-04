@@ -1,7 +1,7 @@
-import { MATERIAL_PRICE, POST_MATERIALS, shortfall } from '../game/buildings.ts'
+import { POST_MATERIALS, shortfall } from '../game/buildings.ts'
 import type { FacilityView } from '../game/encampment.ts'
 import { RUMOUR_GOLD } from '../game/rumours.ts'
-import { GOOD_PRICE, goodsForSale } from '../game/tradingPost.ts'
+import { goodsForSale, unitPrice } from '../game/tradingPost.ts'
 import { materialName, type Material, type Stock } from '../game/territory.ts'
 import type { WorldState } from '../game/worldMap.ts'
 
@@ -35,17 +35,16 @@ const capital = (text: string): string => text.charAt(0).toUpperCase() + text.sl
 /** The post's materials in `POST_MATERIALS` order, then the partners' goods (from the Market Hall), then the rumour. */
 export function goodRows(world: WorldState): GoodRow[] {
   const post = POST_MATERIALS.map(
-    (material): GoodRow => ({ id: `post:${material}`, kind: 'material', label: `${capital(materialName(material))}: ${MATERIAL_PRICE} gold a unit`, price: MATERIAL_PRICE, material }),
+    (material): GoodRow => {
+      const price = unitPrice(world, material)!
+      return { id: `post:${material}`, kind: 'material', label: `${capital(materialName(material))}: ${price} gold a unit`, price, material }
+    },
   )
   const goods = goodsForSale(world).map(
-    ({ partner, name, material }): GoodRow => ({
-      id: `good:${partner}:${material}`,
-      kind: 'good',
-      label: `${capital(materialName(material))}, from ${name}: ${GOOD_PRICE} gold a unit`,
-      price: GOOD_PRICE,
-      material,
-      partner,
-    }),
+    ({ partner, name, material }): GoodRow => {
+      const price = unitPrice(world, material)!
+      return { id: `good:${partner}:${material}`, kind: 'good', label: `${capital(materialName(material))}, from ${name}: ${price} gold a unit`, price, material, partner }
+    },
   )
   return [...post, ...goods, { id: 'rumour', kind: 'rumour', label: `A rumour of a nest: ${RUMOUR_GOLD} gold`, price: RUMOUR_GOLD }]
 }
