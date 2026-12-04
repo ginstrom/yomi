@@ -58,10 +58,11 @@ import {
   kitLines,
   tierUpLines,
   generationLines,
+  costLine,
   kitMeanLine,
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
-import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
+import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
 import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
@@ -3895,4 +3896,38 @@ describe('the refactor guard', () => {
     expect(records).toEqual(GUARD_RECORDS)
     expect(createHash('sha256').update(lines.join('\n')).digest('hex')).toBe(GUARD_EVENTS_SHA256)
   }, 60_000)
+})
+
+describe('the stage 16 cost of the first vanguard\'s won battles', () => {
+  const fresh = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1'])).record
+
+  it('counts won battles with a hero dead and the heroes dead, by threat', () => {
+    const record = fresh()
+    countCost(record, 'vanguard', 9, 2)
+    countCost(record, 'vanguard', 9, 0)
+    expect(record.firstCost).toEqual({ 9: [1, 2] })
+    record.byGeneration = { 9: { first: [2, 2], later: [0, 0], guard: [0, 0] } }
+    expect(costLine([record])).toBe("First vanguard's cost: threat 9 0.50 of battles won with a hero dead, 1.00 heroes a won battle")
+  })
+
+  it('counts neither a later vanguard, a guard, nor a battle below threat 7', () => {
+    const record = fresh()
+    countCost(record, 'vanguard', 5, 1)
+    countCost(record, 'guard', 9, 1)
+    expect('firstCost' in record).toBe(false)
+    record.roles.vanguard.wipes++
+    countCost(record, 'vanguard', 9, 1)
+    expect('firstCost' in record).toBe(false)
+  })
+
+  it('prints the dash forms, and sums the records with the first threat in words', () => {
+    expect(costLine([fresh()])).toBe("First vanguard's cost: —")
+    const a = fresh()
+    a.byGeneration = { 7: { first: [4, 4], later: [0, 0], guard: [0, 0] }, 9: { first: [2, 0], later: [0, 0], guard: [0, 0] } }
+    countCost(a, 'vanguard', 7, 3)
+    const b = fresh()
+    b.byGeneration = { 7: { first: [1, 1], later: [0, 0], guard: [0, 0] } }
+    countCost(b, 'vanguard', 7, 0)
+    expect(costLine([a, b])).toBe("First vanguard's cost: threat 7 0.20 of battles won with a hero dead, 0.60 heroes a won battle; 9 0.00, —")
+  })
 })

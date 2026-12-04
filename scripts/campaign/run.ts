@@ -116,6 +116,15 @@ export function countGeneration(record: CampaignRecord, role: Role, threat: numb
   }
 }
 
+/** The stage 16 cost: counts a won battle at `threat` with `dead` heroes fallen for the first vanguard (read as `countGeneration` reads it); a no-op below threat 7 and for any other party. */
+export function countCost(record: CampaignRecord, role: Role, threat: number, dead: number): void {
+  if (threat < GENERATION_THREAT) return
+  if (role !== 'vanguard' || record.roles.vanguard.wipes !== 0) return
+  const pair = ((record.firstCost ??= {})[threat] ??= [0, 0])
+  if (dead > 0) pair[0]++
+  pair[1] += dead
+}
+
 /**
  * Fights `target`, which the party confronts: the battle logged, and on a win
  * the party's wounds, rewards and runes taken and the location cleared
@@ -160,6 +169,7 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   })
   const { dead } = rewardVictory(members, xpReward(encounter), party.baggage)
   record.deaths += dead.length
+  countCost(record, role, target.threat, dead.length)
   // The fallen are buried before the experience is given, so each keeps the level it died at.
   record.deathsAtLevel.push(...dead.map((member) => member.level))
   // The runes are rolled once the fallen are buried and before a level gained is spent, as BattleScene rolls them (stage 13).

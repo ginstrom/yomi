@@ -795,6 +795,36 @@ export function generationLines(records: readonly CampaignRecord[]): string[] {
 }
 
 /**
+ * The summary's stage 16 line: for each threat of 7 or more the first vanguard
+ * fought at, its share of battles fought won with a hero dead, and the heroes
+ * fallen a battle won.
+ */
+export function costLine(records: readonly CampaignRecord[]): string {
+  const fought = new Map<number, [number, number]>()
+  const cost = new Map<number, [number, number]>()
+  for (const r of records) {
+    for (const [key, row] of Object.entries(r.byGeneration ?? {})) {
+      const t = fought.get(Number(key)) ?? [0, 0]
+      fought.set(Number(key), [t[0] + row.first[0], t[1] + row.first[1]])
+    }
+    for (const [key, pair] of Object.entries(r.firstCost ?? {})) {
+      const t = cost.get(Number(key)) ?? [0, 0]
+      cost.set(Number(key), [t[0] + pair[0], t[1] + pair[1]])
+    }
+  }
+  const cells = [...fought.entries()]
+    .filter(([, [n]]) => n > 0)
+    .sort((a, b) => a[0] - b[0])
+    .map(([t, [n, won]], i) => {
+      const [withDeath, dead] = cost.get(t) ?? [0, 0]
+      const a = (withDeath / n).toFixed(2)
+      const b = won > 0 ? (dead / won).toFixed(2) : '—'
+      return i === 0 ? `threat ${t} ${a} of battles won with a hero dead, ${b} heroes a won battle` : `${t} ${a}, ${b}`
+    })
+  return `First vanguard's cost: ${cells.join('; ') || '—'}`
+}
+
+/**
  * The summary's kit lines, two a mark some campaign reached: each role's mean
  * main-hand tier and runes worn then, against `expectedKit`'s tier and runes;
  * then the same over the forge-ready campaigns only, n of the N reaching it.
@@ -969,6 +999,7 @@ function main(): void {
   console.log(`Callings (the vanguard's heroes at the end, a tie counting every tied path): ${listCounts(summary.callings)}`)
   console.table(summary.byThreat.map((row) => ({ ...row, winRate: Number(row.winRate.toFixed(3)) })))
   for (const line of generationLines(records)) console.log(line)
+  console.log(costLine(records))
   const { playerTechniques, enemyTechniques, ...scalars } = tally.summary(battles)
   console.table(scalars)
   printTechniques(playerTechniques, enemyTechniques)

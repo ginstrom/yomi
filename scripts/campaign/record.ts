@@ -135,6 +135,8 @@ export interface CampaignRecord {
   byGeneration?: Record<number, { first: [number, number]; later: [number, number]; guard: [number, number] }>
   /** Stage 15, report only: the first vanguard's battles at threat 7 or more fought below the party limit, as `[fought, won]`; absent until the first vanguard fights short-handed at threat 7 or more. */
   shortHanded?: [number, number]
+  /** Stage 16, report only: by threat of 7 or more, the first vanguard's won battles as `[wonWithDeath, heroesDead]` (battles with a hero fallen, and the heroes fallen in them); absent until it wins a battle at 7 or more. */
+  firstCost?: Record<number, [number, number]>
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */
