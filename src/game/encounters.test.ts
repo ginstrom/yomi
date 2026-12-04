@@ -81,7 +81,7 @@ const party = () => partyFighters([...readyMadeParty(), createWarrior()])
 const HOME_THREATS = 5
 /** Ring 7's counts, from each band's first threat up (stage 11 step 08; the cells' tuning is in the plan's log). */
 const WOLF_PACK_COUNTS = [4, 4, 4, 5]
-const WORG_RIDERS_COUNTS = [3, 3, 5]
+const WORG_RIDERS_COUNTS = [3, 3, 4]
 const OGRE_CAMP_COUNTS = [3, 3, 4, 4]
 /** Ring 9's counts (stage 11 step 09; the cells' tuning is in the plan's log). */
 const WYVERN_ROOST_COUNTS = [4, 4, 3, 3]
@@ -615,7 +615,7 @@ describe('ring 7\'s encounters (long-campaign stage 11 step 08)', () => {
     expect(wolfPack(party(), 5)).toEqual(wolfPack(party(), 6))
   })
 
-  it('fields the Worg Riders, the Chief leading: three riders at 7, and from 8 the wolves in the Outrider\'s place, five at 9', () => {
+  it('fields the Worg Riders, the Chief leading: three riders at 7, and from 8 the wolves in the Outrider\'s place, four at 9', () => {
     expect(fielded(worgRiders, 7)).toEqual([
       ['worg_rider', 'Worg Rider Chief'],
       ['worg_rider', 'Worg Rider'],
@@ -631,9 +631,8 @@ describe('ring 7\'s encounters (long-campaign stage 11 step 08)', () => {
       ['wolf', 'Grey Wolf'],
       ['worg_rider', 'Worg Rider'],
       ['wolf', 'Lean Wolf'],
-      ['wolf', 'Young Wolf'],
     ])
-    expect(WORG_RIDERS_COUNTS).toEqual([3, 3, 5])
+    expect(WORG_RIDERS_COUNTS).toEqual([3, 3, 4])
     atLevel(worgRiders, 7)
     atLevel(worgRiders, 9)
     expect(worgRiders(party(), 6)).toEqual(worgRiders(party(), 7))

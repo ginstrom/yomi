@@ -555,10 +555,12 @@ const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { mi
  */
 const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 5] }
 /**
- * The Worg Riders, threats 7 to 9 (the rider is native to 7): three at 7 and 8, five at 9. At 7 the three are riders
- * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326.
+ * The Worg Riders, threats 7 to 9 (the rider is native to 7): three at 7 and 8, four at 9. At 7 the three are riders
+ * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326. Five at 9
+ * became four in long-campaign stage 16: the first vanguard's worst battle of ring 9, the user accepting the cell at
+ * 497 of 500 (the plan's log).
  */
-const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 5] }
+const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 4] }
 /** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 8, the wolf too from 9 (an Ogre and a rider alone at 7 were won 500 times in 500; three at 9, stage 12 step 06, 500, four 442). */
 const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 4, 4] }
 /**
