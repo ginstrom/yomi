@@ -9,3 +9,7 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - R2 probe: the exact-keys pattern (step 03) failed `tsc` on an added `extra?: number` on `UnitDownEvent` (`Type 'true' is not assignable to type '"unit_down"'`) and on `unspentAp` left out of `end_turn`'s list; it passed on the true lists. Scratch file deleted.
 - R4: `goldOnMaterials` is a `CampaignRecord` field, so it is in the guard's records. `buyMaterial` and `buyGood` take exactly `MATERIAL_PRICE * amount` and `GOOD_PRICE * amount`, the sums the simulator adds today, so recording the stock's real drop leaves every record, the hash and the printed `materialsLines` figures unchanged.
 - R1: the moved-code check ([moved-code-check.mjs](moved-code-check.mjs)) reported `ok` on the unsplit file and caught a one-space change and a moved declaration in a negative test.
+
+## Steps
+
+- 01 (5002702): sonnet / sonnet, clean in 1 round. Guard #839, npm test #841 (3208 pass); SHADOW_CLOAK removal fails the new test (#843). Worktree now uses an APFS clone of node_modules (symlink broke jsdom scene tests).
