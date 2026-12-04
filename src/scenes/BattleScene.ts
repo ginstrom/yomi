@@ -1009,6 +1009,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.hintText.setWordWrapWidth(width - 40)
+    this.liftHint()
     this.resultShade.setSize(width, height)
     this.bannerText.setPosition(width / 2, height / 2 - 100)
     // A victory adds the experience won and a line for each member it levelled or stood back up,
@@ -1416,8 +1417,13 @@ export class BattleScene extends Phaser.Scene {
 
   /** Sets the header's hint; one that wraps past the header's foot (the estimate naming three heroes in a narrow window) is lifted to end at it, the round text with it. */
   private setHint(text: string, color: string): void {
-    this.hintText.setText(text).setColor(color).setY(HINT_Y)
-    const over = Math.max(0, this.hintText.y + this.hintText.height - HEADER_BOTTOM)
+    this.hintText.setText(text).setColor(color)
+    this.liftHint()
+  }
+
+  /** Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window. */
+  private liftHint(): void {
+    const over = Math.min(ROUND_Y, Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM))
     this.hintText.setY(HINT_Y - over)
     this.roundText.setY(ROUND_Y - over)
   }

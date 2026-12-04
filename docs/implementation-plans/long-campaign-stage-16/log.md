@@ -256,4 +256,4 @@ Fixture and snapshots: `forecast.test.ts`'s three `source_guardians` entries (10
 
 Step 08 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; kept (`58be2a6`); `npm test` #963 at `102e6b6`.
 
-Step 09 outcome: engineer sonnet, reviewer pending; kept (`6eac1ae`, `3714056`); `npm test` #970; browser #968 + rerun #969.
+Step 09 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; kept (`6eac1ae`, `3714056`); `npm test` #970; browser #968 + rerun #969.
