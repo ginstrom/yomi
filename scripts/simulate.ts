@@ -707,18 +707,19 @@ export const FILL_BEFORE_THREAT = 7
  * site is under threat; or to fill an empty place in the party when the stock
  * affords a recruit, unless `guarded`: the vanguard of a company with a guard
  * that can reinforce it (`canReinforce`), whose places the guard fills by
- * promotion. Only such a guard keeps the vanguard from its refill when its next
- * nest is at `FILL_BEFORE_THREAT` or more (stage 15); nearer in, any guard does.
+ * promotion (a function, evaluated only once the party is short and can afford
+ * a recruit). Only such a guard keeps the vanguard from its refill when its
+ * next nest is at `FILL_BEFORE_THREAT` or more (stage 15); nearer in, any guard does.
  * It never walks home only to form a guard: `formGuard` forms one when the
  * party is home for another errand (stage 6 step 11 measured that walk as
  * costing walking days for no more wins).
  */
-export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded = false): boolean {
+export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded: boolean | (() => boolean) = false): boolean {
   const { world } = game
   const cost = world.guildHall < hallCap(parties) ? upgradeCost(world) : null
   const needs = cost && purchasable(world, cost)
   if (needs !== null && needs <= (world.stock.gold ?? 0) && world.threatened.length === 0) return true
-  return !guarded && party.members.length < partyLimit(world) && canAfford(world.stock, RECRUIT_COST)
+  return party.members.length < partyLimit(world) && canAfford(world.stock, RECRUIT_COST) && !(typeof guarded === 'function' ? guarded() : guarded)
 }
 
 /** Hires the next pre-roll into the reserves (renamed when the name is taken), the `at`th in turn, through party `party` at the hall; whether it did. */
@@ -1870,7 +1871,7 @@ export function decide(run: CampaignRun, party: Expedition): Decision {
         // Only a guard that can really reinforce keeps the vanguard from its refill when its next nest is in the outer
         // rings (stage 15, C2, gated by step 05); nearer in, any guard does, as before.
         const guards = game.parties.filter((p) => p !== party && roleOf(run, p) === 'guard')
-        const guarded =
+        const guarded = () =>
           guards.length > 0 &&
           (guards.some((p) => canReinforce(world, p, party)) ||
             (nextTarget(world, party, args.readyLevel, takenTargets(run, party))?.threat ?? 0) < FILL_BEFORE_THREAT)
