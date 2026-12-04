@@ -19,3 +19,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - 05 (e350a74): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations; simulate.test.ts diff is import lines only), no reviewer spawned. Guard #863, npm test #864 (3210 pass).
 - 06 (2d29d68): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations across 5 files; test diff imports only). Guard #865, npm test #866 (3210 pass).
 - 07 (7df8df1): sonnet engineer; move verified by the orchestrator (moved-code check ok across 7 files; test diff imports only). Guard #867, npm test #868 (3210 pass).
+- 08 (cc56248): sonnet engineer; move verified by the orchestrator (moved-code check ok across 9 files; test diff imports only). Guard #869, npm test #870 (3210 pass).

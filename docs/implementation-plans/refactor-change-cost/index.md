@@ -25,7 +25,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 | 05 | [05-split-battle-record.md](05-split-battle-record.md) | R1: `scripts/campaign/battle.ts` and `record.ts` | 04 | sonnet, 30 min | done e350a74 |
 | 06 | [06-split-buying-hall.md](06-split-buying-hall.md) | R1: `scripts/campaign/buying.ts` and `hall.ts` | 05 | sonnet, 20 min | done 2d29d68 |
 | 07 | [07-split-gear-runes.md](07-split-gear-runes.md) | R1: `scripts/campaign/gear.ts` and `runes.ts` | 06 | sonnet, 30 min | done 7df8df1 |
-| 08 | [08-split-targets-facilities.md](08-split-targets-facilities.md) | R1: `scripts/campaign/targets.ts` and `facilities.ts` | 07 | sonnet, 25 min | done |
+| 08 | [08-split-targets-facilities.md](08-split-targets-facilities.md) | R1: `scripts/campaign/targets.ts` and `facilities.ts` | 07 | sonnet, 25 min | done cc56248 |
 | 09 | [09-split-decide-run.md](09-split-decide-run.md) | R1: `scripts/campaign/decide.ts` and `run.ts` | 08 | sonnet, 40 min | pending |
 | 10 | [10-docs-and-convention.md](10-docs-and-convention.md) | R1's docs and R6's convention line | 09 | sonnet, 25 min | pending |
 

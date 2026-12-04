@@ -3,7 +3,7 @@
 ## State
 
 - Request (user's words): "Please address these refactoring findings" (six findings, highest recurring cost first; restated with their fixes in the design).
-- Slug `refactor-change-cost` · Phase: implementation. Plan ec19f73, ten steps (01 R3, 02 R5, 03 R2, 04 R4, 05–09 R1 moves, 10 docs and R6). Done: 01-07 (07: 7df8df1). Next: step 08 engineer.
+- Slug `refactor-change-cost` · Phase: implementation. Plan ec19f73, ten steps (01 R3, 02 R5, 03 R2, 04 R4, 05–09 R1 moves, 10 docs and R6). Done: 01-08 (08: cc56248). Next: step 09 engineer.
 - Branch `refactor-change-cost` off main 01c4699, worktree `/Users/ryan/personal/yomi-refactor`. Simulator runs one at a time.
 - Links: design `docs/designs/refactor-change-cost.md`; plan `docs/implementation-plans/refactor-change-cost/index.md`, history `log.md`; status message C0CMCLX2G8G, ts "1796360748.538609", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796360748538609
 - Open questions: none.
