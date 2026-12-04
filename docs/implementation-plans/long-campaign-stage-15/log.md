@@ -366,3 +366,79 @@ Stage 14 final: 6 and 2 beat the Source, 18 and 15 ready.
 **Q4:** no flag. `long` 100: 0 of 100 out of days; `long` 500: 12 and 13 of 500 (2.4%, 2.6%); no `long` 500 run past 40 minutes (18 and 16).
 
 **Note for step 09:** `bands.md` "Now" is updated to these figures (7,936 of 8,000 bytes); the history goes to `game.md` "Scaling". Out of band and not accepted by a user decision recorded here: `rl10` 359 is below the 370 to 420 band but above the accepted floor 357 (accepted in stage 13 step 07, so read against it); nothing else new.
+
+## Step 08: the play script
+
+2026-12-04, head `4adb3eb`, clean tree. Kept state: C2 (the simulator's refill, gated at threat 7), C3 (`SEASONED_HALL` 4, `SEASONED_GAP` 2), T (`TIER_TWO_LEVEL` 2); C4 reverted. The dev build (Vite's dev server from `createServer`, as `npm run dev` runs it; port 5185, Chromium's CDP 9185, under `caffeinate -i` with a 4 h alarm) was driven in headless Chromium by Playwright, from stage 14 step 09's driver retargeted to this worktree (clicks at the scenes' probes, console lines typed into `#yomi-debug input`). `?seed=42` for all three sections, 10× life speed, the ready-made party, tutorial unticked, Oakvale. Each section began from a new game (localStorage cleared). Every note is marked **(observed)**: what the game showed on screen, in a probe or in its save. Or it is marked **(inferred)**: my reading.
+
+### 1. Seasoned recruits (new game)
+
+- **Hall 3: confirmed verbatim (observed).** After `facility guild_hall 3`, the guild hall's details read `A party of up to 5; recruits join at level 3.` (`s1-hall3.png`).
+- **The Next line at hall 3 names the rule (observed):** `Next: A party of up to 5, 2 parties in the company; recruits join at level 4: 2 below your best hero, or the hall's level if higher.  Cost: 120 gold, 40 iron, 20 stone.` Every hero was level 1, so the hall's level (4) wins (inferred: correct by `recruitLevel`).
+- **Hall 4: confirmed verbatim (observed).** After `level 12 Aldric` (`Aldric is now level 12.`) and `facility guild_hall 4`, the line read `A party of up to 5, 2 parties in the company; recruits join at level 10: 2 below your best hero, or the hall's level if higher.` (`s1-hall4.png`). The panel dropped the flavour line at this length, which is the fit loop's own last resort (observed; inferred as designed).
+- **A recruit joins at 10 with its points (observed).** After `stock gold 100`, the recruit offer was Garrick, Durgan, Maren, Sable and Kord (`s1-recruit-offer.png`). Hiring Garrick showed `Garrick joins the reserves at level 10.` The roster read `Garrick Level 10  + to spend`, and the stock went from 100 to 90 gold (`s1-recruit-joined.png`). The save held Garrick at level 10 with 0 xp, 27 skill points and 9 perk points.
+
+### 2. The refill (a careful player's choice; set up with debug commands)
+
+- **Set-up (observed):** a new game, then `level 9 all auto`, `facility guild_hall 4` and `stock gold 300`. In the hall, three recruits joined at level 7 (`Garrick joins the reserves at level 7.`, likewise Durgan and Maren): 9 − 2, the seasoned rule. They formed `Second Company`, idle at home (`s2-two-parties.png`). `goto ashen_ogres @party_1` put the First Company (Aldric, Brenna, Delwyn, all level 9) before the Ashen Hill Ogres (threat 7), 61 hexes east of Oakvale. The real nest's forecast read 10%.
+- **The death far out (observed):** `fight ogre_camp 6 @party_1` was won by auto, but `Aldric and Brenna fell and will not rise again.` Delwyn was left alone at 4 of 49 hit points (`s2-battle-result-t6.png`). Asking for threat 5 or 2 gave the same battle. The ogre camp's band starts at 7, so the threat is clamped to 7 (read from `encounters.ts`), and the console still echoes the threat asked for (see "Other findings").
+- **The walk home: 61 days (observed).** Withdrawing (Scout) took day 1 to day 2. The walk to Oakvale went from day 2 to day 63, about a hex a day, and stopped four times: one cleansing (a Timber Stand) and three sightings (`go` resumed each). On arrival the First Company "met Second Company".
+- **Recruiting (observed):** at hall 4 with Delwyn (9) the best hero, Sable and Kord joined First Company at level 7, with 18 and 12 skill points and 6 perk points each (`s2-refilled.png`). (10 gold each: inferred from section 1).
+- **Inferred:**
+  - The refill costs a careful player about 125 days: 1 day to withdraw, 61 home, 61 back to the same nest, and Delwyn's camp to heal from 4 of 49.
+  - With C3, the recruits who join on the spot are level 7, as high as the "green" second party at home, so the party waiting at home brings no level advantage. A player could just as well merge it, at no gold.
+
+### 3. A stretch of play (new game, no debug command that changed the game)
+
+Battles were fought by the world map's Auto-resolve, at a forecast of 80% or better. Points were spent by the build plan, by clicks. The careful player's choices:
+- sell spare starting weapons;
+- wear lair finds;
+- buy two rumours at most visits;
+- buy steel when post 2 sells it (T);
+- not sell materials, except peat on day 600 to raise the hall.
+
+The play log has no console line from `=== S3 START` (observed). One read-only console line, `party`, was typed on day 600 after the replacements were hired, to read their points. It changed nothing.
+
+**By ring (observed):**
+
+| Ring (threat) | First battle, day | Levels after | Notes |
+| --- | --- | --- | --- |
+| 1 | 5 | 2 | as stage 14 |
+| 2 | 29 | 4 | as stage 14; Garrick hired (hall 2) on day 18 |
+| 3 | 151 | 5 | no rumour bought on day 113 (the steel instead); found by exploring from day 113 |
+| 4 | 304 | 6 | the party explored without finding ring 4 from day 158 to day 243; rumours bought on day 268 |
+| 5 | 382 (Spider Nest) | 7 | found by a march east from ring 4 |
+| 7 | **537** (Salamander Spring, a spawned threat-7 nest 55 hexes out); a ring-7 lair (Hollow Riders, 62 hexes) sighted day 542, beaten day 664 | 8, then 9 | forecast 95% at the Spring, more than 95% at the Riders |
+
+**The section's figures (observed):**
+1. **The hall's level when the first hero died: 2.** On day 537 Aldric (8) and Garrick (8) fell at the Salamander Spring, a battle won at a 95% forecast (`The battle cost 145 HP: Aldric 77, Garrick 65, Brenna 3.`). They were the two front-liners in Steel Plate (`s3-day542-after-deaths.png`).
+2. **The level the replacement joined at: 6.** The two survivors (Brenna, Delwyn, 8) walked home from day 543 to day 600 (57 days). The hall's line at 2 read `recruits join at level 2.` (`s3-day600-hall2.png`). The player raised it to 3 for 60 gold and 30 iron, and its Next line read `recruits join at level 6: 2 below your best hero, or the hall's level if higher.` (`s3-day600-hall3.png`). So the player bought 20 stone and sold 56 peat for 28 gold to raise it to 4 (`s3-day600-hall4.png`). Durgan and Kord joined at **6** (`s3-day600-recruits.png`), with 10 skill points and 5 perk points each.
+   - Inferred: without the hall's Next line, a player at hall 2 would have refilled at level 2. The line is what made the 240 gold for halls 3 and 4 (with the stone) look worth it.
+3. **Then:** the refilled party (Brenna 8, Delwyn 8, Durgan 6, Kord 6) won a Bandit Gang (threat 5) on day 646. It turned down a threat-7 Bandit Gang at a 45% forecast on day 658, and beat the Hollow Riders (ring 7) on day 664 at a forecast over 95%. Durgan, the level-6 replacement in Steel Plate, fell there (`s3-after-hollow-riders.png`). The section stopped on day 664, 62 hexes out, with Brenna and Delwyn at 9 and Kord at 7.
+
+**Other figures (observed):** post 2 on day 113, and a Steel Longsword bought for Aldric the same day (30 gold; `s3-day113-post-mainhand.png` shows steel on sale at post 2). The workshop reached 1 on day 268. The post stayed at 2: steel at every grade sells from post 2 under T, so post 3 adds only Masterwork iron (the encampment's line), and the player never bought it. Two Steel Plates were bought on day 450 (75 gold each). Lair finds carried three hands: Emberblade (twice), Hawkeye Bow and Wand of Storms. No rune was set; 8 Mind and 3 Lesser Mind were held on day 664. Two parts of the land were threatened (Silver Lode, Copper Pit) and left alone.
+
+**Inferred:**
+- At threat 7 the forecast speaks of the win, not of the cost. Both threat-7 wins above 95% killed front-liners: two at the Spring and one at the Riders. A careful player cannot see that risk before the battle. This fits design Q5 (battle strength is the next subject); it is not a defect.
+- Ring 7 came 155 days after ring 5. About 80 of those went on the home visit from day 408 to day 488 (rumours, armour), and the rest on ring-5 spawns.
+
+### Defects and other findings
+
+- **D1 (minor, layout; observed).** In the encampment's details panel, a two-line refusal under the details is crossed by the top edge of the buttons. With the hall's longer C3 Next line, it also sits right against the details.
+  - **Steps:** a new game, `facility guild_hall 3` (with an empty stock), Enter Oakvale, click the Guild Hall.
+  - **Expected:** the refusal note sits clear of the Next line and of the buttons.
+  - **Actual:** its second line (`sells iron and stone at 3 gold a unit.`) is cut by the buttons' top border, and its first line touches the Next line's second (`s1-hall3-crop.png`; also `s1-hall4-crop.png`).
+  - **Inferred cause:** `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` (446) and wraps to two lines, reaching past the buttons' top (`BUTTON_Y` 474 less half their height). This part is likely older than C3, which only makes the Next line longer. Not fixed.
+- **Debug console (not a game defect; observed):** `fight <encounter> <threat>` below the encounter's band replies `Fighting ogre_camp at threat 5.` but fights at the band's floor (7). The battle was identical at 6, 5 and 2.
+- **No other defect.** Every expected text of section 1 was seen verbatim.
+
+### Evidence and environment
+
+- Screenshots, the play log, the server log, the saves and the driver scripts (git-ignored, not committed) are in `logs/s15-08/`:
+  - section 1: `s1-hall3.png`, `s1-hall4.png` (and their `-crop` enlargements), `s1-recruit-offer.png`, `s1-recruit-joined.png`;
+  - section 2: `s2-two-parties.png`, `s2-battle-result-t6.png`, `s2-battle-result.png`, `s2-far-out-after.png`, `s2-refilled.png`, `s2-home-refilled.png`;
+  - section 3: `s3-day113-post-mainhand.png`, `s3-day268-post-mainhand.png`, `s3-day450-post-mainhand.png`, `s3-day542-after-deaths.png`, `s3-day600-hall2.png`, `s3-day600-hall3.png`, `s3-day600-hall4.png`, `s3-day600-recruits.png`, `s3-hollow-riders.png`, `s3-after-hollow-riders.png`;
+  - `play.log`, `server.log` (only `READY`: no page error or console error), `saves/` (section 3 after each battle, `s2-before-fight.json`, `s2-after-fight.json`, `s3-end.json`), `scripts/`.
+- About 40 minutes of wall time. No command went quiet for long.
+- The server and its Chromium were stopped. Nothing listened on 5185 or 9185 afterwards, and no Chromium of this step's was left (the headless Chromiums running before the step were left alone).
+- No simulation was run. No code, test, manual or other doc was changed.

@@ -45,3 +45,27 @@ Walk design §7's three play-script sections in the dev build and note what was 
 - [ ] Commit `Stage 15 step 08: the play script` (`log.md`, this file and the index only). The index's row 08 shows `done` with the commit.
 
 ## Execution record
+
+2026-12-04, engineer (model unset).
+
+**What was done.** Design §7's three sections were walked on the dev build at `4adb3eb`, with `?seed=42` throughout and 10× life speed. The build was driven by Playwright in headless Chromium from stage 14 step 09's driver, retargeted to this worktree: Vite on 5185, CDP on 9185. Each section began from a new game. Notes are in `log.md` "Step 08". Evidence (git-ignored), with the scripts, is in `logs/s15-08/`.
+
+**Outcome.**
+- Section 1: every expected text was seen verbatim, including the Next line at hall 3 naming the rule. The recruit joined at 10 with 27 skill and 9 perk points.
+- Section 2: the walk home was 61 days, and the refill recruits joined at 7.
+- Section 3, for step 09's notes:
+  - the hall stood at **2** when the first heroes died (day 537, the first threat-7 battle);
+  - the replacements joined at **6**, after the player raised the hall to 4 on day 600;
+  - a ring-7 lair was beaten on day 664, where the level-6 replacement died;
+  - rings 1 to 5 were first fought on days 5, 29, 151, 304 and 382.
+- **Defects:** D1 (minor layout): in the encampment's details, a two-line refusal is crossed by the buttons and touches the C3 Next line. It is not fixed. The debug `fight` threat echo is noted; it is not a game defect.
+
+**Deviations.**
+- Section 2 used `fight ogre_camp 6` far out, not the real nest (forecast 10% at level 9 in starting gear). Two heroes died, not one. The walk is the same.
+- Section 3 used one read-only console line (`party`, day 600) after the figures were taken. It changed nothing.
+- Ring 7's first battle was a spawned threat-7 nest 55 hexes out. A ring-7 lair was beaten later, on day 664.
+
+**Checks.**
+- The server and Chromium were stopped. Ports 5185 and 9185 were free afterwards, and no new headless Chromium was left.
+- No simulation was run, and no code changed.
+- `npm test`: the first run had 4 tests time out at 5 s under load (the load average was 11 to 16; runlog #789). The four files passed alone (#790), and the full rerun passed: 112 files, 3205 tests (#791).
