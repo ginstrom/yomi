@@ -92,3 +92,8 @@ Run in order from `/Users/ryan/personal/yomi-refactor`:
 
 ## 7. Execution record
 
+
+- Created `scripts/campaign/buying.ts` (`purchasable`, `buyAndRaise`, `Trade`) and `hall.ts` (hall declarations, `canHire` +export), moved byte-identical; `meanLevel` left in `simulate.ts`. `simulate.ts` imports `hallCap` and the names it still calls; unused `src/` imports removed. `simulate.test.ts`: import lines only.
+- `tsc`: clean. Moved-code check against b240c90: `ok: 172 declarations unchanged across 5 files`.
+- Guard (`vitest run scripts/simulate.test.ts`): runlog #865, 276 passed. `npm test`: runlog #866, 3210 passed.
+- No deviations.

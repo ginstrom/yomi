@@ -51,12 +51,7 @@ import {
   sourceLevelLine,
   FORT_FIRST_DAYS,
   IMPROVE_ERRAND_RADIUS,
-  HALL_FOR_PARTIES,
-  hallErrand,
   canReinforce,
-  FILL_BEFORE_THREAT,
-  buyAndRaise,
-  purchasable,
   nextTarget,
   improveErrand,
   exchangeForSockets,
@@ -76,7 +71,6 @@ import {
   visitFacilities,
   TIER_UP_SLOTS,
   tierUpGear,
-  type Trade,
   PREFERRED_MODIFIERS,
   RUNE_ORDER,
   runecraftGear,
@@ -96,7 +90,6 @@ import {
   HAMMER_RESISTANCE,
   leadFoeResistance,
   wantsFamily,
-  visitGuildHall,
   carryOut,
   decide,
   fieldCraft,
@@ -106,11 +99,9 @@ import {
   setVanguard,
   startCampaign,
   finishCampaign,
-  GUARD_MIN_SIZE,
   IDLE_DAYS,
   advanceLimit,
   decideGuard,
-  formGuard,
   guardChoice,
   needsDecision,
   playRound,
@@ -124,6 +115,8 @@ import {
   routeRaiders,
   towerErrand,
 } from './simulate.ts'
+import { purchasable, buyAndRaise, type Trade } from './campaign/buying.ts'
+import { HALL_FOR_PARTIES, hallErrand, FILL_BEFORE_THREAT, visitGuildHall, GUARD_MIN_SIZE, formGuard } from './campaign/hall.ts'
 import { playerPlan, raisedParty, encounterLeadResistance, type LoggedEvent } from './campaign/battle.ts'
 import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, NEAR_SOURCE, SOURCE_READY_LEVEL, expectedKit, kitNote, noteMarks, kitRole, type CampaignRecord } from './campaign/record.ts'
 

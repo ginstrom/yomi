@@ -30,7 +30,7 @@ import { attributesOf, type PerkId } from '../src/character/perks.ts'
 import { SKILL_IDS, type SkillId } from '../src/character/skills.ts'
 import { ABILITY_IDS, MONSTER_ABILITY_IDS, type AbilityId } from '../src/combat/abilities.ts'
 import { ENCOUNTERS, heroId, xpReward, type EncounterId } from '../src/game/encounters.ts'
-import { PREROLLS, autoHeal, partyFighters, rewardVictory, type Party } from '../src/game/party.ts'
+import { autoHeal, partyFighters, rewardVictory, type Party } from '../src/game/party.ts'
 import { blightAt, blightedShare, boardIndex, monsterStrength, seedBlight, type WorldEvent } from '../src/game/blight.ts'
 import { seedSight } from '../src/game/vision.ts'
 import {
@@ -38,11 +38,9 @@ import {
   IMPROVEMENT_LODGE,
   LODGE_COSTS,
   MAX_LODGE_LEVEL,
-  POST_MATERIALS,
   ROAD_LODGE_LEVEL,
   SHRINE_COSTS,
   TOWER_COST,
-  atEncampment,
   canAfford,
   canBuildTower,
   improveRefusal,
@@ -50,7 +48,6 @@ import {
   nextImprovement,
   raiseLodge,
   raiseShrine,
-  shortfall,
   shrineCost,
   towerHexRefusal,
 } from '../src/game/buildings.ts'
@@ -60,27 +57,13 @@ import { MAX_PARTIES, presenceOf, type DayAction, type Expedition } from '../src
 import { newGame, partyById, type GameState } from '../src/game/gameState.ts'
 import {
   GUILD_HALL_LEVELS,
-  MAX_RESERVES,
-  RECRUIT_COST,
   atGuildHall,
-  company,
-  companyLimit,
-  homeParties,
-  maxParties,
   partyLimit,
-  recruit,
-  recruitRefusal,
-  toParty,
-  upgradeCost,
-  upgradeGuildHall,
 } from '../src/game/guildHall.ts'
 import { canCamp, partyWounded } from '../src/game/camp.ts'
 import {
   advance,
-  defaultPartyName,
   exchange,
-  formParty,
-  moveHero,
   orderAction,
   passDay,
   setOrder,
@@ -91,7 +74,7 @@ import {
   type OrderRequest,
 } from '../src/game/company.ts'
 import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyGood, buyMaterial, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, unitPrice, wares } from '../src/game/tradingPost.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
 import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
 import {
   ENCAMPMENT_ID,
@@ -119,6 +102,8 @@ import { removeAt, replaceAt, type ItemPlace } from '../src/game/itemPlace.ts'
 import { hasCaster, takeRunes, takeTrophies } from '../src/game/loot.ts'
 import { embed, extract, extractCost, extractRefusal, fuse, fuseCost, fuseRefusal, embedCost } from '../src/game/runecraft.ts'
 import { EXCHANGE_GOLD_PER_RANK, buyRune, buyRuneRefusal, exchangeRuneRefusal, exchangeRunes, runePrice, runeWares } from '../src/game/tradingPost.ts'
+import { type Trade, buyAndRaise } from './campaign/buying.ts'
+import { hallCap, FILL_BEFORE_THREAT, hallErrand, GUARD_MIN_SIZE, canHire, visitGuildHall, formGuard } from './campaign/hall.ts'
 import { type CliArgs, playerPlan, type LoggedEvent, startingParty, fight, raisedParty, encounterLeadResistance } from './campaign/battle.ts'
 import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, SOURCE_READY_LEVEL, NEAR_SOURCE, type CampaignOutcome, type CampaignRecord, type Role, LEVEL_MARKS, type LevelMark, type KitRole, KIT_ROLES, kitRole, expectedKit, kitNote, noteMarks, type Campaign, lowestLevel, socketsFilled } from './campaign/record.ts'
 
@@ -321,190 +306,7 @@ export function runBattle(battleId: number, seed: number, args: CliArgs): Logged
   return fight(setup, seed, party, args, meta).getLog().map((event) => ({ ...event, battleId }))
 }
 
-/**
- * The guild hall level the careful company raises the hall to, by `--parties`:
- * all that its parties use (level 3 for one party of five, 4 for a second
- * party, 5 for a third).
- */
-export const HALL_FOR_PARTIES = [3, 4, 5] as const
-
-/** The hall level a company of at most `parties` parties raises the hall to. */
-export const hallCap = (parties: number): number => HALL_FOR_PARTIES[parties - 1]
-
-/** The fewest heroes a new guard is formed with. */
-export const GUARD_MIN_SIZE = 3
-
 const meanLevel = (party: Party) => party.reduce((sum, member) => sum + member.level, 0) / party.length
-
-/** How many heroes a new guard could have now: the reserves and the recruits the stock affords and the hall has room for. */
-function heroesForGuard(game: GameState): number {
-  const { world } = game
-  const affordable = Math.floor((world.stock.gold ?? 0) / (RECRUIT_COST.gold ?? 1))
-  return game.reserves.length + Math.max(0, Math.min(affordable, companyLimit(world) - company(game).length))
-}
-
-/** Whether the hall could hire a recruit now, wherever the party stands: the stock affords one and the company and the reserves have room. */
-function canHire(game: GameState): boolean {
-  const { world } = game
-  return canAfford(world.stock, RECRUIT_COST) && company(game).length < companyLimit(world) && game.reserves.length < MAX_RESERVES
-}
-
-/** Whether the company should form another party: the hall allows one, it fields fewer than `parties`, and a guard of `GUARD_MIN_SIZE` can be had. */
-function guardWanted(game: GameState, parties: number): boolean {
-  return game.parties.length < Math.min(parties, maxParties(game.world)) && heroesForGuard(game) >= GUARD_MIN_SIZE
-}
-
-/** The threat of the vanguard's next nest from which only a guard that can reinforce it keeps it from walking home to fill its places (stage 15, C2's gate). */
-export const FILL_BEFORE_THREAT = 7
-
-/**
- * Whether the careful party should go home to the guild hall: to raise it,
- * once the stock affords the next level up to `hallCap(parties)`, the post's
- * materials bought with its gold where short (`purchasable`), and no held
- * site is under threat; or to fill an empty place in the party when the stock
- * affords a recruit, unless `guarded`: the vanguard of a company with a guard
- * that can reinforce it (`canReinforce`), whose places the guard fills by
- * promotion (a function, evaluated only once the party is short and can afford
- * a recruit). Only such a guard keeps the vanguard from its refill when its
- * next nest is at `FILL_BEFORE_THREAT` or more (stage 15); nearer in, any guard does.
- * It never walks home only to form a guard: `formGuard` forms one when the
- * party is home for another errand (stage 6 step 11 measured that walk as
- * costing walking days for no more wins).
- */
-export function hallErrand(game: GameState, party: Expedition, parties = 1, guarded: boolean | (() => boolean) = false): boolean {
-  const { world } = game
-  const cost = world.guildHall < hallCap(parties) ? upgradeCost(world) : null
-  const needs = cost && purchasable(world, cost)
-  if (needs !== null && needs <= (world.stock.gold ?? 0) && world.threatened.length === 0) return true
-  return party.members.length < partyLimit(world) && canAfford(world.stock, RECRUIT_COST) && !(typeof guarded === 'function' ? guarded() : guarded)
-}
-
-/** Hires the next pre-roll into the reserves (renamed when the name is taken), the `at`th in turn, through party `party` at the hall; whether it did. */
-function hire(game: GameState, party: Expedition, at: number): boolean {
-  const taken = company(game).map((member) => member.name)
-  const base = PREROLLS[at % PREROLLS.length].draft
-  let name = base.name
-  for (let n = 2; taken.includes(name); n++) name = `${base.name} ${n}`
-  return recruit(game, party, { ...base, name }) === null
-}
-
-/**
- * At the guild hall: raises it as far as the gold allows, up to
- * `hallCap(parties)`, buying the post's materials it lacks (`buyAndRaise`, the
- * gold added to `trade`), then fills the party's empty places with recruits, the
- * pre-rolls in turn (renamed when the name is taken), their points spent by
- * `autoAdvance`. Returns how many it hired.
- */
-export function visitGuildHall(
-  game: GameState,
-  party: Expedition,
-  parties = 1,
-  plans: CliArgs['plans'] = {},
-  trade: Pick<Trade, 'goldOnMaterials'> = { goldOnMaterials: 0 },
-): number {
-  while (game.world.guildHall < hallCap(parties) && buyAndRaise(game, party, upgradeCost(game.world), () => upgradeGuildHall(game, party), trade) === null);
-  let hired = 0
-  while (party.members.length < partyLimit(game.world) && recruitRefusal(game, party) === null) {
-    if (!hire(game, party, party.members.length + game.reserves.length)) break
-    toParty(game, party, game.reserves.length - 1)
-    autoAdvance(party.members.at(-1)!, playerPlan(plans, party.members.at(-1)!))
-    hired++
-  }
-  return hired
-}
-
-/**
- * At the guild hall, after `visitGuildHall`: forms a guard when the hall
- * allows another party, the company fields fewer than `parties` and at least
- * `GUARD_MIN_SIZE` heroes can be had: from the reserves first, then recruits
- * at `recruitLevel` (from hall 4, two below the best hero; the pre-rolls in turn), up to the party limit, each
- * spent by `autoAdvance`. Returns the new party and the recruits it took, or
- * null when it formed none.
- */
-export function formGuard(game: GameState, parties: number, plans: CliArgs['plans'] = {}): { party: Expedition; hired: number } | null {
-  const { world } = game
-  const at = homeParties(game)[0]
-  if (!at || !guardWanted(game, parties)) return null
-  let hired = 0
-  const more = () => {
-    if (!hire(game, at, company(game).length)) return false
-    hired++
-    return true
-  }
-  if (game.reserves.length === 0 && !more()) return null
-  const formed = formParty(game, defaultPartyName(game), { from: 'reserves', index: 0 })
-  if (typeof formed === 'string') throw new Error(`The guard could not be formed: ${formed}`)
-  autoAdvance(formed.members[0], playerPlan(plans, formed.members[0]))
-  while (formed.members.length < partyLimit(world)) {
-    if (game.reserves.length === 0 && !more()) break
-    if (moveHero(game, { from: 'reserves', index: 0 }, { party: formed.id }) !== null) break
-    autoAdvance(formed.members.at(-1)!, playerPlan(plans, formed.members.at(-1)!))
-  }
-  return { party: formed, hired }
-}
-
-/**
- * The gold `cost` needs with what the post sells bought where the stock is
- * short: its gold, plus `unitPrice` a unit of each material short; null when
- * a short material is not for sale (neither a home material nor a good the
- * Market Hall lists). Affordable when it is at most the stock's gold.
- */
-export function purchasable(world: WorldState, cost: Stock): number | null {
-  let gold = cost.gold ?? 0
-  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
-    if (material === 'gold') continue
-    const price = unitPrice(world, material)
-    if (price === null) return null
-    gold += price * lack
-  }
-  return gold
-}
-
-/**
- * Raises a building whose next level costs `cost` (null at the top), buying
- * exactly the materials the stock lacks, at the post (`buyMaterial`) or, for a
- * partner's good at the Market Hall, `buyGood`, and adding the gold the stock
- * lost to `trade.goldOnMaterials`; then `raise()`'s answer. Refused, and nothing
- * changed, away from home, at the top level, or when `purchasable` gold is
- * more than the stock holds.
- */
-export function buyAndRaise(game: GameState, party: Expedition, cost: Stock | null, raise: () => string | null, trade: Pick<Trade, 'goldOnMaterials'>): string | null {
-  const { world } = game
-  if (!atEncampment(world, party)) return 'The trading post is not here.'
-  if (!cost) return 'There is no next level.'
-  const gold = purchasable(world, cost)
-  if (gold === null) return 'The trading post does not sell what is short.'
-  if (gold > (world.stock.gold ?? 0)) return `It needs ${gold} gold, more than the stock holds.`
-  for (const [material, lack] of Object.entries(shortfall(world.stock, cost)) as [Material, number][]) {
-    if (material === 'gold') continue
-    const before = world.stock.gold ?? 0
-    const refused = POST_MATERIALS.includes(material) ? buyMaterial(game, party, material, lack) : buyGood(game, party, material, lack)
-    if (refused) throw new Error(`Buying ${lack} ${material} was refused: ${refused}`)
-    trade.goldOnMaterials += before - (world.stock.gold ?? 0)
-  }
-  return raise()
-}
-
-/** What a home visit or a field craft traded and made, for the campaign's record. */
-export interface Trade {
-  goldOnGear: number
-  goldFromSales: number
-  crafted: number
-  /** Tier-2 items bought. */
-  tierTwoBought: number
-  /** Runes bought, fused and embedded, and the gold spent on them, extractions included. */
-  runesBought: number
-  runesFused: number
-  runesEmbedded: number
-  goldOnRunes: number
-  /** Gold spent forging and tempering. */
-  goldOnForging: number
-  /** Gold spent buying short materials at the post or the Market Hall, and rune exchanges made. */
-  goldOnMaterials: number
-  runesExchanged: number
-  /** The `route_opened` events of the routes opened, for the run to tally. */
-  events: WorldEvent[]
-}
 
 /**
  * The modifier the careful party wants on each plain item, best first: the
