@@ -24,7 +24,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 | 04 | [04-one-material-price.md](04-one-material-price.md) | R4 (+R6 for its comments): `unitPrice` in `tradingPost.ts`, used by the buy functions, the Goods view and the simulator, which records the stock's real drop in gold | — | sonnet, 35 min | done b240c90 |
 | 05 | [05-split-battle-record.md](05-split-battle-record.md) | R1: `scripts/campaign/battle.ts` and `record.ts` | 04 | sonnet, 30 min | done e350a74 |
 | 06 | [06-split-buying-hall.md](06-split-buying-hall.md) | R1: `scripts/campaign/buying.ts` and `hall.ts` | 05 | sonnet, 20 min | done 2d29d68 |
-| 07 | [07-split-gear-runes.md](07-split-gear-runes.md) | R1: `scripts/campaign/gear.ts` and `runes.ts` | 06 | sonnet, 30 min | done |
+| 07 | [07-split-gear-runes.md](07-split-gear-runes.md) | R1: `scripts/campaign/gear.ts` and `runes.ts` | 06 | sonnet, 30 min | done 7df8df1 |
 | 08 | [08-split-targets-facilities.md](08-split-targets-facilities.md) | R1: `scripts/campaign/targets.ts` and `facilities.ts` | 07 | sonnet, 25 min | pending |
 | 09 | [09-split-decide-run.md](09-split-decide-run.md) | R1: `scripts/campaign/decide.ts` and `run.ts` | 08 | sonnet, 40 min | pending |
 | 10 | [10-docs-and-convention.md](10-docs-and-convention.md) | R1's docs and R6's convention line | 09 | sonnet, 25 min | pending |

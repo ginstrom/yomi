@@ -18,3 +18,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - 04 (b240c90): sonnet / sonnet, clean in 1 round. Guard #859, npm test #860 (3210 pass), reviewer #861-862. Base for the moved-code check in 05-09: b240c90.
 - 05 (e350a74): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations; simulate.test.ts diff is import lines only), no reviewer spawned. Guard #863, npm test #864 (3210 pass).
 - 06 (2d29d68): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations across 5 files; test diff imports only). Guard #865, npm test #866 (3210 pass).
+- 07 (7df8df1): sonnet engineer; move verified by the orchestrator (moved-code check ok across 7 files; test diff imports only). Guard #867, npm test #868 (3210 pass).
