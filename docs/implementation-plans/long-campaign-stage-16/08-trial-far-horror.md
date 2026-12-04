@@ -150,3 +150,4 @@ Deviations: (1) `src/engine/policies.test.ts` (the policy snapshot) failed on th
 
 Verification: `npm test` and `npm run build` (#961) pass; versions unchanged.
 
+Review: opus, round 1, clean; `npm test` #963 at `102e6b6` (3,219 passed). The policy-snapshot re-record (deviation 1) was accepted by the orchestrator as forced; the reviewer confirmed only the far Source's `source_guardians` lines above threat 5 moved. Index decision 10 amended to name it.

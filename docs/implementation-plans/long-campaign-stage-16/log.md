@@ -23,7 +23,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
 | B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05; seed 1, seed 2 below) | `07dce4d` | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **kept** (seed 1: the cost line at 9 rose 0.03, reverted; the user's seed 2 check: 0.14 to 0.15, kept) |
 | B2, the Bandit Camp at 7 `[2, 2, 2, 4, 3]` (step 06) | `fcd1162` | 33 of 100 (2 out of days) | 0.99; 0.96; 0.63 | 0.10; 0.13 | 1.65 (`long`); 1.40 (`rl10`) | 1245 days; 7.0 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 382 (425 days) | **BC7K 482** (above 475; reported) | **kept** (K2 met) |
-| B3, the far Horror at armour class 70 (step 08) | step 08's keep commit | 43 of 100 (0 out of days) | 0.99; 0.96; 0.85 (40 battles; 0.63 before) | 0.10; 0.13 | 1.65 (`long`) | 1083 days; 6.5 heroes dead | hash identical; `one`, `company`, `rl10` not run (the far Source is not in them: cited) | SGK20 495 (445) | kept |
+| B3, the far Horror at armour class 70 (step 08) | `58be2a6` | 43 of 100 (0 out of days) | 0.99; 0.96; 0.85 (40 battles; 0.63 before) | 0.10; 0.13 | 1.65 (`long`) | 1083 days; 6.5 heroes dead | hash identical; `one`, `company`, `rl10` not run (the far Source is not in them: cited) | SGK20 495 (445) | kept |
 
 ## Steps
 
@@ -254,4 +254,4 @@ First vanguard's cost: threat 7 0.10 of battles won with a hero dead, 0.15 heroe
 
 Fixture and snapshots: `forecast.test.ts`'s three `source_guardians` entries (10 twice, 20) failed and were re-recorded (their `logs`; the 20 entry's tally 0 wins of 4, now 1); no other entry moved; the yardstick needed no `EXCEPTIONS` entry. The policy snapshot (`src/engine/policies.test.ts`, outside the plan's list) failed too, for the Source's far lines alone: both hashes that held them now leave them out (`!far`), the far slice is 2,162 lines (2,151), the total 21,984 (21,973) with the boundaries 11 higher; the non-far 19,822 lines are identical before and after (checked by dumping both trees). The refactor guard (`scripts/simulate.test.ts`) needed nothing.
 
-Step 08 outcome: engineer sonnet (run by the orchestrated engineer), reviewer pending; kept (`58be2a6`); `npm test` #962 at `58be2a6`.
+Step 08 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; kept (`58be2a6`); `npm test` #963 at `102e6b6`.
