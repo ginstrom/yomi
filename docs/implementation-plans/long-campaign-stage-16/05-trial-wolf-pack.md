@@ -171,4 +171,5 @@ shasum -a 256 logs/guard-50.jsonl
   - `logs/s16-05/wp9.patch` re-applied; the Wolf Pack's doc comments (`WOLF_PACK`, `wolfPack`) and `docs/reference/game.md` (four at every threat) updated.
   - The policy snapshot failed on `wolf_pack` 9 only (171 lines to 172). Both trees' lines were dumped with a temporary write in the test (removed) and match exactly without those lines. Re-recorded under decision 10, the reason in the title and comments.
   - 50-campaign hash identical on the kept tree (#944); refactor guard unedited.
-
+  - Runs: `npm test` #945 (before commit) and #946 at `95ee1b3`, 3,219 passed; `npm run build` passed; kept as `07dce4d`.
+- **Review:** clean, round 1 (opus); `npm test` #947, build #948 at `95ee1b3`. The `WOLF_PACK` comment's "WP9 358 to 498" corrected to "WP9 498 of 500; 358 in stage 12" (WP9 was never measured on step 04's state).

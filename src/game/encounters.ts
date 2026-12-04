@@ -552,8 +552,8 @@ const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { mi
  * Ring 7's encounters (long-campaign stage 11 step 08), their counts tuned against the ring's cells (a party of the
  * threat's level in the expected kit, 300 to 475 wins of 500 at both ends of the band; the plan's log has the trials).
  * The Wolf Pack, threats 6 to 9: four wolves at every threat (three at threat 6 were won 497 times in 500; four, 418).
- * Five at 9 became four in long-campaign stage 16 (WP9 358 to 498 of 500): the first vanguard's second worst battle
- * of ring 9, kept by the user's seed 2 check of its cost (the plan's log).
+ * Five at 9 became four in long-campaign stage 16 (WP9 498 of 500; 358 in stage 12): the first vanguard's second
+ * worst battle of ring 9, kept by the user's seed 2 check of its cost (the plan's log).
  */
 const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 4] }
 /**
