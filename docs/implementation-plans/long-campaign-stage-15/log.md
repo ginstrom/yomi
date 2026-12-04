@@ -330,18 +330,18 @@ The cells are unchanged (all eight equal the stage 14 figures). No `out of days`
 
 **R's table** (`long` 100, seed 1; 5m17s, runlog #783; identical to step 06's T `long` run, as the code is the same):
 
-| Reading | Stage 14 final | Final | Kind |
-| --- | --- | --- | --- |
-| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 | 10 (0); 25, all at 18 or more | report |
-| First vanguard at 7, 9, 12 | 0.95 (616), 0.85 (256), 0.90 (78) | 0.96 (634), 0.90 (355), 0.98 (232) | report |
-| Later vanguards at 9; guards at 9 | 0.04 (138); — | 0.52 (82); 0.52 (95) | report |
-| Short-handed line | 71 battles, 36 won | 35 battles, 22 won | report |
-| `Kit at 10` main-hand mean (fighter, archer, mage) | 1.53 (1.5, 1.6, 1.5) | **1.71** (1.67, 1.79, 1.66; 48) | target at least 2.0: **MISSED** by 0.29 |
-| Workshop at the end; at level 10 | 1.5; 1.5 | 2.1; **1.1** (level 2 by day 829, level 4 by 955) | target at least 2 at either: **MET at the end** (2.1); 1.1 at level 10 |
-| Threat 9 win rate, all | 0.566 | 0.776 (413 of 532) | report |
-| Recruits; heroes dead; wiped, promotions | 12.5; 3.3; 2.6, 0.0 | 21.5; 5.8; 3.9, 0.3 | report |
-| Days; walking home | 708; 159 | 1026; 250.8 | report (Q4) |
-| Post at the end; `Kit at 15` | 2.6; 2.3 / 2.3 / 2.0 (8) | 2.7; 2.9 / 2.7 / 2.7 (27) | report |
+| Reading | Stage 14 final | Step 01 (C1 in) | Final | Kind |
+| --- | --- | --- | --- | --- |
+| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 | 1 (0); 3 | 10 (0); 25, all at 18 or more | report |
+| First vanguard at 7, 9, 12 | 0.95 (616), 0.85 (256), 0.90 (78) | 0.95 (616), 0.85 (256), 0.90 (78) | 0.96 (634), 0.90 (355), 0.98 (232) | keep-rule input |
+| Later vanguards at 9; guards at 9 | 0.04 (138); — | 0.04 (138); — | 0.52 (82); 0.52 (95) | report |
+| Short-handed line | 71 battles, 36 won | 64 battles, 34 won (C1 counts below `partyLimit`; the trace's 71 used a fixed 5) | 35 battles, 22 won | report |
+| `Kit at 10` main-hand mean (fighter, archer, mage) | 1.53 (1.5, 1.6, 1.5) | 1.52 (1.50, 1.61, 1.46; 40) | **1.71** (1.67, 1.79, 1.66; 48) | target at least 2.0: **MISSED** by 0.29 |
+| Workshop at the end; at level 10 | 1.5; 1.5 | 1.5; 1.5 | 2.1; **1.1** (level 2 by day 829, level 4 by 955) | target at least 2 at either: **MET at the end** (2.1); 1.1 at level 10 |
+| Threat 9 win rate, all | 0.566 | 0.566 (223 of 394) | 0.776 (413 of 532) | report |
+| Recruits; heroes dead; wiped, promotions | 12.5; 3.3; 2.6, 0.0 | 12.5; 3.3; 2.6, 0.0 | 21.5; 5.8; 3.9, 0.3 | report |
+| Days; walking home | 708; 159 | 708; 159.3 | 1026; 250.8 | report (Q4) |
+| Post at the end; `Kit at 15` | 2.6; 2.3 / 2.3 / 2.0 (8) | 2.6; 2.3 / 2.3 / 2.0 (8) | 2.7; 2.9 / 2.7 / 2.7 (27) | report |
 
 C1's lines, verbatim (`long` 100):
 
@@ -397,14 +397,14 @@ Battles were fought by the world map's Auto-resolve, at a forecast of 80% or bet
 - buy steel when post 2 sells it (T);
 - not sell materials, except peat on day 600 to raise the hall.
 
-The play log has no console line from `=== S3 START` (observed). One read-only console line, `party`, was typed on day 600 after the replacements were hired, to read their points. It changed nothing.
+The play log has no console line from `=== S3 START` (observed), but it does not log the one read-only console line, `party`, that was typed on day 600 after the replacements were hired, to read their points; its output is not kept. It changed nothing.
 
 **By ring (observed):**
 
 | Ring (threat) | First battle, day | Levels after | Notes |
 | --- | --- | --- | --- |
 | 1 | 5 | 2 | as stage 14 |
-| 2 | 29 | 4 | as stage 14; Garrick hired (hall 2) on day 18 |
+| 2 | 29 | 3 on day 29, 4 on day 51 | as stage 14; Garrick hired (hall 2) on day 18 |
 | 3 | 151 | 5 | no rumour bought on day 113 (the steel instead); found by exploring from day 113 |
 | 4 | 304 | 6 | the party explored without finding ring 4 from day 158 to day 243; rumours bought on day 268 |
 | 5 | 382 (Spider Nest) | 7 | found by a march east from ring 4 |
@@ -412,7 +412,7 @@ The play log has no console line from `=== S3 START` (observed). One read-only c
 
 **The section's figures (observed):**
 1. **The hall's level when the first hero died: 2.** On day 537 Aldric (8) and Garrick (8) fell at the Salamander Spring, a battle won at a 95% forecast (`The battle cost 145 HP: Aldric 77, Garrick 65, Brenna 3.`). They were the two front-liners in Steel Plate (`s3-day542-after-deaths.png`).
-2. **The level the replacement joined at: 6.** The two survivors (Brenna, Delwyn, 8) walked home from day 543 to day 600 (57 days). The hall's line at 2 read `recruits join at level 2.` (`s3-day600-hall2.png`). The player raised it to 3 for 60 gold and 30 iron, and its Next line read `recruits join at level 6: 2 below your best hero, or the hall's level if higher.` (`s3-day600-hall3.png`). So the player bought 20 stone and sold 56 peat for 28 gold to raise it to 4 (`s3-day600-hall4.png`). Durgan and Kord joined at **6** (`s3-day600-recruits.png`), with 10 skill points and 5 perk points each.
+2. **The level the replacement joined at: 6.** The two survivors (Brenna, Delwyn, 8) walked home from day 543 to day 600 (57 days). The hall's line at 2 read `recruits join at level 2.` (`s3-day600-hall2.png`). The player raised it to 3 for 60 gold and 30 iron, and its Next line read `recruits join at level 6: 2 below your best hero, or the hall's level if higher.` (`s3-day600-hall3.png`). So the player bought 20 stone and sold 56 peat for 28 gold to raise it to 4 (`s3-day600-hall4.png`). Durgan and Kord joined at **6** (`s3-day600-recruits.png`), with 10 skill points and 5 perk points each (inferred: read from the unlogged `party` line, with no screenshot or save to back it; the screenshot shows only "Level 6 + to spend").
    - Inferred: without the hall's Next line, a player at hall 2 would have refilled at level 2. The line is what made the 240 gold for halls 3 and 4 (with the stone) look worth it.
 3. **Then:** the refilled party (Brenna 8, Delwyn 8, Durgan 6, Kord 6) won a Bandit Gang (threat 5) on day 646. It turned down a threat-7 Bandit Gang at a 45% forecast on day 658, and beat the Hollow Riders (ring 7) on day 664 at a forecast over 95%. Durgan, the level-6 replacement in Steel Plate, fell there (`s3-after-hollow-riders.png`). The section stopped on day 664, 62 hexes out, with Brenna and Delwyn at 9 and Kord at 7.
 
@@ -424,11 +424,11 @@ The play log has no console line from `=== S3 START` (observed). One read-only c
 
 ### Defects and other findings
 
-- **D1 (minor, layout; observed).** In the encampment's details panel, a two-line refusal under the details is crossed by the top edge of the buttons. With the hall's longer C3 Next line, it also sits right against the details.
+- **D1 (minor, layout; observed).** In the encampment's details panel, a two-line refusal under the details is crossed by the top edge of the buttons. Its first line also sits right against the details. C3 does not change the hall-3 layout: the stage 14 Next line also wrapped to two lines. It shows in ordinary play, with no debug command: `s3-day600-hall3.png` (section 3, day 600).
   - **Steps:** a new game, `facility guild_hall 3` (with an empty stock), Enter Oakvale, click the Guild Hall.
   - **Expected:** the refusal note sits clear of the Next line and of the buttons.
   - **Actual:** its second line (`sells iron and stone at 3 gold a unit.`) is cut by the buttons' top border, and its first line touches the Next line's second (`s1-hall3-crop.png`; also `s1-hall4-crop.png`).
-  - **Inferred cause:** `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` (446) and wraps to two lines, reaching past the buttons' top (`BUTTON_Y` 474 less half their height). This part is likely older than C3, which only makes the Next line longer. Not fixed.
+  - **Inferred cause:** `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` (446) and wraps to two lines, reaching past the buttons' top (`BUTTON_Y` 474 less half their height). The cause is not C3: the refusal has been two lines since stage 13 (`postSellsNote`, `d213724`), and `MESSAGE_Y` 446 assumes a one-line refusal while the buttons' top is at 456. Not fixed.
 - **Debug console (not a game defect; observed):** `fight <encounter> <threat>` below the encounter's band replies `Fighting ogre_camp at threat 5.` but fights at the band's floor (7). The battle was identical at 6, 5 and 2.
 - **No other defect.** Every expected text of section 1 was seen verbatim.
 

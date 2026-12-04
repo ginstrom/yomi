@@ -35,7 +35,7 @@ It proposes, safest first (§5):
 - **`Kit at 10`:** no policy reaches 2.0. The prototype's C2 and C3 leave it at 1.53. Only a rule change moves it: trial T (1.73 in stage 14) or another (Q2, Q3).
 - **The workshop:** C2 lengthens the campaigns, and the workshop ends at 1.8 to 1.9 against 1.5. It stays at 1.5 to 1.6 at level 10.
 
-**Status:** ready for planning once the user answers Q1 and Q2, which decide whether C3 and C5 are built. C1 and C2 need no answer. Every question has a recommended default (§8), and the design is written to them.
+**Status:** done (see [Implementation notes](#implementation-notes)); it was ready for planning when written, once the user answered Q1 and Q2 (both yes, 2026-12-03). C1 and C2 needed no answer.
 
 ## 2. Scope
 
@@ -421,3 +421,51 @@ No e2e test is needed: nothing here is seen only in the running game. `npm test`
 - Runs, `long` 100 seed 1: `base.txt`, `g2.txt`, `p1.txt`, `p1h1.txt` (ungated), `p1h1g.txt` (gated), with their traces `*.jsonl.gz`. `h1-one.txt` is `one` (500) under the ungated C3.
 - `an.py`: the analysis.
 - Stage 14's runs: `/Users/ryan/personal/yomi-stage-14/logs/` (`s14-08-long.txt`, `s14-05-g2-long.txt`, `s14-05/g2.patch`).
+
+## Implementation notes
+
+Built as nine steps (`docs/implementation-plans/long-campaign-stage-15/`; every figure is in its `log.md`, seed 1, `long` of 100 campaigns unless marked, one simulation at a time; the decisions and the user's answers are in `docs/features/long-campaign-stage-15.md`). The rules are in `docs/reference/simulator.md` ("Campaigns") and `docs/reference/game.md` ("Scaling", "Guild hall", "Trading post"). `SAVE_VERSION` (37) and `LOG_SCHEMA_VERSION` (27) did not move.
+
+**What was built and kept.**
+- **C1, the record:** `byGeneration` and `shortHanded` on `CampaignRecord`, and the three summary lines (`Kit at 10, main-hand mean`, `First vanguard:`, `First vanguard short-handed at threat 7+:`). Report only. The short-handed line counts below `partyLimit`, so it reads 64 battles, 34 won at the baseline, not the trace's 71 and 36 (which used a fixed size of 5).
+- **C2, fill before fighting:** `decide`'s `guarded` counts a guard only if it `canReinforce` the vanguard, gated at `FILL_BEFORE_THREAT` (7): nearer in, any guard counts as before. Ungated it pushed `rl10` to 355, so step 05 applied design §6's offset 1.
+- **C3, seasoned recruits:** `recruitLevel(game, hall?)`, `SEASONED_HALL` 4 and `SEASONED_GAP` 2; the guild hall's effect line says the rule from level 4, and its Next line at 3. The routes test in `simulate.test.ts` runs with `--parties 1`, which C3 cannot reach.
+- **C5, trial T:** `TIER_TWO_LEVEL` 2, with the post's level texts, the tests and the manual's three places.
+
+**The trials** (each on the kept state before it; the keep rule of §6 and the working are in `log.md`).
+
+| Change | The Source of 100 (out of days) | First vanguard at 9 | `Kit at 10` mean | Workshop end / at 10 | Early | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline (stage 14 final, C1 in) | 1 (0) | 0.85 (256) | 1.52 | 1.5 / 1.5 | `one` 224, `company` 227, `rl10` 358 | — |
+| C2 ungated | 5 (2) | 0.90 | 1.52 | 1.5 / 1.5 | **`rl10` 355** | stopped on a band (decision 6) |
+| C2 gated at threat 7 | 6 (2) | 0.90 (344) | 1.52 | 1.9 / 1.5 | `company` 227, `rl10` 357 | kept (K2 met) |
+| C3, hall 4, gap 2 | 10 (4) | **0.86** (265) | 1.50 | 1.8 / 1.6 | `company` 227, `rl10` 358 | kept on the user's decision: the fall of 0.04 against the 0.03 allowance accepted (2026-12-03) |
+| C4, a guard before ring 9 | 11 (5) | 0.83 (238) | 1.51 | 1.8 / 1.7 | `company` 227, `rl10` 359 | reverted: the Source rose 1, not 3 |
+| C5 (T), `TIER_TWO_LEVEL` 2 | 10 (0) | 0.90 (355) | **1.71** | 2.1 / **1.1** | `one` 228, `company` 227, `rl10` 359 | kept on the user's yes (2026-12-04), accepting the workshop at level 10 at 1.1 against K5's 1.3 |
+
+C4 did little because `hallErrand` already sends the vanguard home whenever the hall's next level is affordable, so C4 raised the hall no sooner; what it added was a walk home on 30 gold to form a guard, which cost days (walking home 226 to 260; the campaign 1,032 to 1,148) and left the later vanguards at 9 at 0.12 on 224 battles (0.39 before; the cause not traced).
+
+**The guard references.** The 50-campaign check was identical (`5fc4a8f3…7533`, 20 of 50, 257 days) through steps 01 to 05, as the design said it must be (`--parties 1` has no guard and its hall stops at 3). It moved once, under T, to `122e7d56…a0e1` (19 of 50, 257 days; stage 14's T hash), the new reference, unchanged to the end (step 07). The refactor guard and the policy snapshot did not move.
+
+**The early guard** (step 07, `standard`): `one` 228 (215 to 250), `company` 227 (220 to 260), days 262, 1.1 heroes dead, GR3 500, BC3 455, BC4 454, SN5 451, SP5 475, SG7 0, all in band. Out of band and accepted by the user: `rl10` 359 (370 to 420; the floor 357, stage 13), BC5 494, SG10 0. Every cell equals stage 14's.
+
+**The targets (Q3), stated plainly.** **`Kit at 10` main-hand tier mean 1.71 against at least 2.0: missed** (1.67, 1.79, 1.66; 48 campaigns), by 0.29; T was the one lever that moved it (+0.21) and no other trial changed it by more than 0.02. **The workshop: met at the end** (2.1 against at least 2) and **1.1 at level 10** (stage 14: 1.5; accepted by the user with T). Reported with them (`long`, 100): the Source 10 of 100 (stage 14: 1; 0 out of days); 60 of 500 from seed 1 (12 out of days) and 48 from seed 2 (13) against 6 and 2, with 110 and 93 reaching it ready (18 and 15); threat 9 win rate 0.566 to 0.776; recruits 21.5 and 5.8 heroes dead a campaign (12.5 and 3.3); days 708 to 1,026; the post 2.7; `Kit at 15` 2.9, 2.7, 2.7 (27 campaigns). The waiting check holds (2.2 a day campaigning, 0.9 waiting). The Source at 10 of 100 is far from the vision (two in three); what remains is battle strength (Q5).
+
+**What C1 showed.** At threat 9 the first vanguard won 0.85 at stage 14's end and 0.90 here (355 battles); the later vanguards won 0.04 (138 battles) and 0.52 (82); guards 0.52 (95). Stage 14's G2 lead in the mixed rate (0.566 to 0.709) was who fought, as §4.3 said.
+
+**The play script** (step 08; the dev build, `?seed=42`; every note marked observed or inferred in the log):
+- The hall's lines read verbatim at level 3 ("recruits join at level 3.") and, with a level 12 hero, at level 4 ("recruits join at level 10: 2 below your best hero, or the hall's level if higher."); the Next line at 3 named the rule. A recruit joined at level 10 with 27 skill points and 9 perk points unspent, and the stock fell by its 10 gold.
+- The refill: a party sent to a threat 7 nest lost two heroes to an ogre camp; the walk home took 61 days and the whole refill about 125 (inferred). The recruits who joined on the spot were level 7, as high as the second party waiting at home.
+- A careful player's stretch (no debug command that changed the game): ring 7 reached on day 537 (Salamander Spring); the first heroes died there at a 95% forecast, with the hall at 2; the replacements joined at level 6 after the player raised the hall to 4 (the Next line made its 240 gold look worth it); the party then beat the Hollow Riders on day 664. Steel sold at post 2 (day 113). At threat 7 the forecast speaks of the win, not the cost: two wins above 95% killed front-liners (inferred; design Q5's subject, not a defect).
+- **D1 (minor, layout), found in play:** in the encampment's details panel a two-line refusal under the details is crossed by the buttons' top edge, and its first line touches the Next line's second (seen at hall 3 and 4, and in ordinary play on day 600 of the careful player's stretch). Steps: a new game, `facility guild_hall 3` with an empty stock, Enter Oakvale, click the Guild Hall. Inferred cause: `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` and wraps to two lines, reaching past the buttons; not C3's: the refusal has been two lines since stage 13 (`postSellsNote`, `d213724`), and `MESSAGE_Y` 446 assumes one line while the buttons' top is at 456. **Its fix is to be recorded by the orchestrator** (it is in `src/scenes/`, not this step's).
+- Not a game defect: the debug `fight <encounter> <threat>` below the encounter's band echoes the threat asked for but fights at the band's floor (7).
+
+**The recruit loop (Q4), reported and not fixed.** Out of days in `long` (100): 2 with C2 ungated and 2 gated, 4 with C3, 5 with C4 (at the limit of more than 5 that flags), 0 with T and at the end. In `long` of 500: 12 (seed 1) and 13 (seed 2), 2.4% and 2.6%. No run was flagged: `long` of 500 took 18 and 16 minutes (against 40). The later-vanguard line at 9 was 0.04 (138) at the baseline, 0.02 (107) after C2, 0.39 (137) after C3 and 0.52 (82) at the end: seasoned recruits turned the replacements from hopeless into a party that wins about half its battles there.
+
+**Follow-ups.**
+- **Stage 16, battle strength (Q5):** what remains is the first vanguard's wipes in rings 7 and 9 (0.96 and 0.90 a battle), forecasts that say nothing of cost at threat 7, and a ready party's win at the Source. The levers are the damage line (campaign §6.4), grades 4 and 5, higher-tier spells and the Source's tuning.
+- **The kit target (2.0):** policy and tier 2 from post 2 got to 1.71, and no lever left in this stage's scope is known to reach 2.0; it needs a design of its own.
+- **The workshop at level 10** (1.1): T's price; gold that went to the workshop goes to steel.
+- **`rl10` 359:** below its 370 band, above the floor 357 accepted in stage 13; the user's bands are unchanged.
+- **D1**, the encampment's refusal note (above).
+- **Tried and not kept**: C4 (a guard before ring 9); G2 (stage 14) is not re-tried.

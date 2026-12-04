@@ -68,3 +68,22 @@ Bring every document up to stage 15's rules, policy and figures: `docs/reference
 - [ ] Commit `Stage 15 step 09: document`. The index's row 09 shows `done` with the commit.
 
 ## Execution record
+
+Engineer sonnet; 2026-12-04, on `0e197f9`. No simulation was run; no `src/`, `e2e/`, constant, band or fixture changed; `docs/features/` untouched.
+
+| Row | Result |
+| --- | --- |
+| `docs/manual/README.md` | **Checked, current, unchanged.** The guild hall's recruit sentence (seasoned from hall 4: two below the best hero, reserves counted, or the hall's level if higher; the hall's line gives the level) matches `recruitLevel` (`SEASONED_HALL` 4, `SEASONED_GAP` 2, `company(game)` includes the reserves). The post's tier 2 from level 2 (the "Tiers" paragraph, the Buy list) matches `TIER_TWO_LEVEL` 2. No shot retaken: `encampment` shows hall 1 to 2 and `guild-hall-parties` has level 1 heroes (step 03's finding), and no post shot shows level 2's list (step 06's). |
+| `docs/reference/simulator.md` | The "Stage 15 step 01 additions" paragraph became "Stage 15 additions": C1's fields and lines, C2 as kept (gated), C3, C4 reverted with its figures, T kept; the threat 9 split as the reading. Stage 14's T sentence and the tuner section point to T's keeping. Two stale "at the hall's level" mentions fixed. |
+| `docs/reference/game.md` | "Scaling": a Stage 15 block (early figures, trials, the long campaign, C1's reading, play) and a history line. "Guild hall" and "Trading post" were already current (steps 03 and 06). |
+| `scripts/CLAUDE.md` | Checked, current (the policy line names the refill and `FILL_BEFORE_THREAT`); C4 was reverted, so no guard-errand line. 1,902 bytes. |
+| `levers.md` | A Stage 15 line (the refill, seasoned recruits, T, C4 reverted, the split as the reading); stage 14's line and two older ones trimmed. 7,976 of 8,000. |
+| `bands.md` | N2 from step 07's review: workshop "2.1 at the end (target met) and 1.1 at level 10 (accepted by the user)"; the History line reaches stage 15. 7,974 of 8,000. |
+| `running.md` | Checked: step 01's line matches C1's contract. Unchanged. |
+| `src/game/CLAUDE.md` | The scaling sentence's `one` 224 to 228 and `rl10` 358 to 359; no module line is wrong. 7,985 of 8,000. |
+| The design | Status line; a new "Implementation notes" (built, trials, guard references, the targets, play, D1 as found in play with its fix for the orchestrator, the recruit loop, follow-ups). |
+| `docs/designs/long-campaign/index.md` | Row 15 done, with the headline figures. |
+| `log.md` | N1 from step 07's review: R's table gains a "Step 01 (C1 in)" column from step 01's figures; the first vanguard row is labelled "keep-rule input". |
+
+Deviations: none. Verification runs are in the final report.
+
