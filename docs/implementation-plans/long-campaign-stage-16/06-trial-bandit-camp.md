@@ -21,7 +21,7 @@ Field 3 bandits at threat 7, not 4, on the kept state after step 05, and keep it
 
 - **S16-R4:** trial B2, the three counts, each measured and kept by K2; a count not kept leaves no change. This step is the third count.
 - **S16-A4:** each kept count has its encounter test updated; a count not kept leaves `git diff` on `encounters.ts` empty for it. Each trial's figures and its keep or revert are in `log.md`.
-- **The user's answer to Q2 (2026-12-04):** yes, as trials. **A ring cell above 475 comes back to the user.**
+- **The user's answer to Q2 (2026-12-04):** yes, as trials. **A ring cell above 475 comes back to the user** (step 04; the user kept WR9 at 497 on 2026-12-04). **From step 05, a ring cell above 475 is reported, not a stop, when every other K2 clause is met** (the user, 2026-12-04).
 - **Why (design §4.2, §4.3, §4.6):**
   - the Bandit Camp at 7 made 13 of ring 7's 23 first-vanguard wipes (0.93 over 179 battles);
   - one foe fewer took the replay from 0.916 to 0.991 at 7;
@@ -57,7 +57,7 @@ This step does row 06 only. Steps 04 and 05 are kept or reverted as `log.md` say
 
 | Change | Measured on | Kept when |
 | --- | --- | --- |
-| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (above it is a stop for the user) |
+| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (step 04: above it a stop for the user; steps 05 and 06: above it reported, not a stop, when every other clause is met) |
 
 Index decision 4 (noise):
 - a rise of 0.01 in the cost line, or a fall of 0.01 to 0.03 in a rate that must rise, with every other clause met, is a stop for the orchestrator;
@@ -153,7 +153,7 @@ shasum -a 256 logs/guard-50.jsonl
 - when a run fails or exceeds twice its time;
 - when an early run shows `out of days`;
 - **when a band is pushed:** `company` outside 220 to 260, `one` outside 215 to 250 or its days outside 243 to 297 or its heroes dead above 2.0, or `rl10` below 357 or above 420. Design §6's offset for `rl10` below 357 is to revert the last count kept and ask, which is step 07's on direction;
-- **when BC7K is above 475** (the user's, Q2);
+- not when BC7K is above 475: since the user's decision of 2026-12-04, BC7K above 475 is reported in the table, not a stop, when every other K2 clause is met;
 - when K2 misses by noise only (decision 4);
 - when a reverted count leaves the hash off the last reference;
 - when a version would need raising, or the policy snapshot fails outside decision 10.

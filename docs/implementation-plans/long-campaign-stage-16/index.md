@@ -7,7 +7,7 @@ The simulator's record gains the cost of the first vanguard's wins (B0, report o
 ## Decisions in force (the user, 2026-12-04)
 
 - **Q1 yes:** B1, the damage line, is a rule of play: from level 9, step 2, bandits too. It is kept by K1's measured clauses; the user's yes is already given.
-- **Q2 yes:** B2's three counts are trials, one at a time, in the order Worg Riders, Wolf Pack, Bandit Camp, each kept by K2. **A ring cell above 475 comes back to the user.**
+- **Q2 yes:** B2's three counts are trials, one at a time, in the order Worg Riders, Wolf Pack, Bandit Camp, each kept by K2. **A ring cell above 475 comes back to the user** (step 04; the user kept WR9 at 497 on 2026-12-04). **From step 05, a ring cell above 475 is reported, not a stop, when every other K2 clause is met** (the user, 2026-12-04).
 - **Q3 yes:** B3 (the far Horror's armour class 70) runs **last**, kept by K3's measured clauses.
 - **Q4:** the kit target goes to a design of its own. This stage reports `Kit at 10` and `Kit at 15` only.
 - **Q5 yes:** F1, the estimate's hover names the heroes at risk and the heroes lost on average. The button's label does not change.
@@ -193,7 +193,7 @@ export function forecastHint(forecast: Forecast | null, names: readonly string[]
 | --- | --- | --- |
 | B0 | — | always (record only); the hash and every other figure unchanged |
 | B1 (K1) | step 01's baseline | the Source rises by **at least 5** (from 10); the first vanguard at 7 and at 9 holds; the cost line at 7 and 9 does not rise; `one` (215 to 250), `company` (220 to 260), the days (243 to 297) and the heroes dead (at most 2.0) in band; `rl10` at least 357 and at most 420. Any failure is a stop (decision 3) |
-| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (above it is a stop for the user) |
+| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (step 04: above it a stop for the user; steps 05 and 06: above it reported, not a stop, when every other clause is met) |
 | B3 (K3) | the kept state after B2 | the Source rises by **at least 5** over B2's kept state; the first vanguard at 20 rises |
 
 ### G. The guard regime
@@ -252,7 +252,7 @@ Stop and bring the figures to the orchestrator when any of the following happens
 - A run fails, or exceeds twice its expected time (M).
 - An early run (`one`, `company`, `rl10`) shows campaigns `out of days`.
 - **A band is pushed:** `one` outside 215 to 250, `company` outside 220 to 260, days outside 243 to 297, heroes dead above 2.0, or `rl10` below 357 or above 420. Report it; do not tune it and do not accept it. Step 07 holds it if the orchestrator directs.
-- **A ring cell above 475** under a B2 count (`wr9`, `wp9`, `bc7k`). This goes to the user (Q2).
+- **A ring cell above 475** under step 04's count (`wr9`) went to the user (Q2; kept at 497). Under steps 05 and 06 (`wp9`, `bc7k`) it is reported, not a stop, when every other K2 clause is met (the user, 2026-12-04).
 - Any K1 clause fails (decision 3), or a K2 or K3 clause misses by noise only (decision 4).
 - The 50-campaign hash moves where G says identical, or differs from the last reference after a revert.
 - A change would need `SAVE_VERSION` or `LOG_SCHEMA_VERSION` raised.
@@ -267,7 +267,7 @@ Steps 02, 04, 05, 06 and 08 each end by handing their table to the orchestrator,
 | 01 | [The baseline and the cost in the record](01-baseline-and-cost.md) | B0 (S16-R1, A1); hash identical; `long` baseline with the cost line | — | sonnet / opus | 1.5 to 2 h | done (`e039c21`) |
 | 02 | [The damage line](02-damage-line.md) | B1 (S16-R2, A2), the yardstick rows, the guard, the fixture, §7 of the manual; the B1 brief; K1 | 01 | opus / opus | 3 to 4 h | done (`f3fdd0d`; K1 met) |
 | 03 | [The damage line on the character panel](03-panel-damage-hover.md) | B1-P (S16-R3, A3), the manual's §4; browser tests | 02 (B1 kept) | sonnet / opus | 2 to 3 h | done (`afc136c`) |
-| 04 | [Trial: the Worg Riders at 9](04-trial-worg-riders.md) | B2's first count (S16-R4, A4); the trial brief; K2 | 02 (03 if run first) | opus / opus | 1.5 to 2 h | blocked (WR9 497 > 475, the user's under Q2; every other K2 clause met; trial reverted, patch `logs/s16-04/wr9.patch`) |
+| 04 | [Trial: the Worg Riders at 9](04-trial-worg-riders.md) | B2's first count (S16-R4, A4); the trial brief; K2 | 02 (03 if run first) | opus / opus | 1.5 to 2 h | done (kept: `830a64d`; WR9 497 accepted by the user, 2026-12-04; stop `0d5718f`) |
 | 05 | [Trial: the Wolf Pack at 9](05-trial-wolf-pack.md) | B2's second count; the trial brief; K2 | 04 | opus / opus | 1.5 to 2 h | pending |
 | 06 | [Trial: the Bandit Camp at 7](06-trial-bandit-camp.md) | B2's third count; the trial brief; K2 | 05 | opus / opus | 1.5 to 2 h | pending |
 | 07 | [Hold the bands (only if directed)](07-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | pending |

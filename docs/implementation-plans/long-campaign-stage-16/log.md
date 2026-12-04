@@ -9,7 +9,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | start | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | stage 15 step 06 (T kept), unchanged to stage 15's end (19 of 50, 257 days) |
 | 01 | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | identical (runlog #898, commit `e039c21`); refactor guard unedited |
 | 02 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | **new reference**, B1 kept (`f3fdd0d`): 21 of 50 at 257 days (from 19 of 50); refactor guard's events hash re-recorded (`f8660f95…` to `d2a8ea2f…`), records unchanged |
-| 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); trial reverted (stop), the reference stands; refactor guard unedited |
+| 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); the count kept, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
 
 ## Trials
 
@@ -17,7 +17,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | baseline (step 01) | `e039c21` | 10 of 100 (0 out of days) | 0.96; 0.90; 0.33 | 0.17; 0.20 | not read | 1026 days; 5.8 heroes dead | cited: `one` 228, 262 days, 1.1 dead; `company` 227; `rl10` 359 (stage 15 step 07; hash identical) | — | baseline |
 | B1, the damage line (step 02) | `f3fdd0d` | 19 of 100 (2 out of days) | 0.97; 0.91; 0.65 | 0.14; 0.15 | 1.66 (`long`); 1.40 (`rl10`) | 1031 days; 5.5 heroes dead | `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 373 (425 days) | SG10 1; BCO9K 499; FH15K 463 | **kept** (K1 met) |
-| B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | reverted (stop) | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475) | **stopped for the user** (WR9 above 475; K2 otherwise met) |
+| B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
 
 ## Steps
 
@@ -115,3 +115,6 @@ First vanguard's cost: threat 7 0.13 of battles won with a hero dead, 0.21 heroe
 7. WR9 at most 475: **497. Not met: a stop for the user (Q2).** Stage 11's tuning had four foes at 9 at 498 (the encounter's doc comment), so the figure was foreseeable; the plan reads it as a stop.
 
 Outcome: **stopped**. The trial is saved as `logs/s16-04/wr9.patch` and reverted (`git diff 3c45e51 -- src/game/encounters.ts` empty); the hash had not moved, so no re-check. Row 04 is `blocked` for the user's decision on WR9 497.
+
+**The user's decision (2026-12-04, through the orchestrator, `b749541`):** WR9 497 is accepted and the count kept (the step's option a). Clause 7 is so met by the user's acceptance, and K2 is **met: kept**. The patch was re-applied unchanged (`830a64d`); the refactor guard and the hash needed nothing (hash identical). The policy snapshot failed on the `worg_riders` 9 lines only (176 to 172; every other line the same, in order, checked by dumping both trees' lines) and was re-recorded as decision 10 allows: `worg_riders: [9, 9]` joins `MOVED`, the boundaries after ring 7 fall by 4, 21,920 lines, `80bbc17a…a81a`. From step 05 a ring cell above 475 is reported, not a stop, when every other K2 clause is met.
+
