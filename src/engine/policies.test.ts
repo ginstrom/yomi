@@ -1149,13 +1149,16 @@ describe('policies', () => {
       // lines below threat 9, in the same order. The figures after this one are stage 16's; each names the one before.
       // Its step 06 (the Bandit Camp at 7, three not four) re-recorded it: 8,762 lines, `8c018f6d…2ae8`, became 8,814,
       // the bandit_camp 7 lines alone moving (176 to 228).
-      expect(sha(lines.filter((line) => Number(line.split(' ')[1]) < 9))).toBe('fb3b35a6c4a38b14aa0d7cad2d0e0800faca145af0f312e6787cc8a0f61202e8')
+      // Its step 08 (the Source at 20's Horror at armour class 70) moved the Source's far lines alone (2,151 lines to
+      // 2,162), so both hashes that held them now leave them out: this one is `fb3b35a6…02e8` with them, 8,814 lines,
+      // and the 8,476 lines without the far ones are the same lines before and after.
+      const far = (line: string) => line.startsWith('source_guardians ') && Number(line.split(' ')[1]) > 5
+      expect(sha(lines.filter((line) => Number(line.split(' ')[1]) < 9 && !far(line)))).toBe('b39df6099a0961e64c94ea6f2b6abe67bb7cdc956bf43e56eb92c7bb7d5187d2')
       // Step 13 re-recorded the Source's guardians above threat 5 (the Source at 20) and nothing else: step 12's snapshot
       // (24,048 lines, `b41a6374…ee3c`) without its 4,301 `source_guardians` lines above threat 5 was 19,747 lines,
       // `a30c30ea…abed`, and step 13's without them the same. The verification re-recorded the three encounters whose
       // back rank moved and nothing else: step 13's snapshot (21,963 lines, `631a06bf…f88c`) without their 2,929 lines
       // is 19,034 lines, `0a0879f5…8d75`; the lines now, without theirs, are those same lines in the same order.
-      const far = (line: string) => line.startsWith('source_guardians ') && Number(line.split(' ')[1]) > 5
       // Stage 12 step 03 re-recorded the slices of the three encounters whose counts moved, at the threats they moved
       // at, and nothing else: step 02's snapshot (22,032 lines, `badab14b…aaab`) without its 1,308 lines of them is
       // 20,724 lines, `33f34caf…34dd`; the lines now, without their 1,282, are those same lines in the same order.
@@ -1173,6 +1176,7 @@ describe('policies', () => {
         const range = MOVED[id as EncounterId]
         return range !== undefined && Number(threat) >= range[0] && Number(threat) <= range[1]
       }
+      // Without the Source's far lines too (step 08): `af38e1c6…6656` with them, 18,581 lines; the 16,430 left are as before.
       // `31e570f8…78b5a` until stage 16; `b567f417…78b3` until its step 04, which re-recorded the Worg Riders at 9 (four,
       // not five; 176 lines to 172) and nothing else: step 02's snapshot without its 2,996 moved lines, theirs included,
       // is 18,928 lines, `6c340a38…3ef6`, and the lines now without their 2,992 are those same lines in the same order.
@@ -1181,7 +1185,7 @@ describe('policies', () => {
       // without their 3,164 are those same lines in the same order. Its step 06 re-recorded the Bandit Camp at 7 (three,
       // not four; 176 lines to 228) and nothing else: step 05's snapshot without its 3,340 moved lines, theirs included,
       // is 18,581 lines, `af38e1c6…6656`, and the lines now without their 3,392 are those same lines in the same order.
-      expect(sha(lines.filter((line) => !moved(line)))).toBe('af38e1c64fbc8613a8829efa44f2371afd21e76b9619d4f95d20c3bcf8c86656')
+      expect(sha(lines.filter((line) => !moved(line) && !far(line)))).toBe('8c6d509c9df7a2b74d0f2e5beef584b317ed7a74f25e1804f6f04c5934439f35')
       // Before them, the four encounters and the Source near home, as step 12 had them (stage 12 step 06: its threat 1
       // 5 lines longer, 4,218 before).
       const NEAR = 4223
@@ -1189,10 +1193,11 @@ describe('policies', () => {
       expect(lines[NEAR - 1].startsWith('source_guardians 5 ')).toBe(true)
       expect(sha(lines.slice(0, NEAR))).toBe('cecd9b4f5e4968d838868989440948d3f5fe8cdf50b2abd425d2a5ff91f77b9d')
       // The Source at 20's lines (threats 6 to 20, each fought at 20), together.
-      // 2,216 lines, `b66cf7d2…0f95`, until stage 16.
-      const AT_20 = NEAR + 2151
+      // 2,216 lines, `b66cf7d2…0f95`, until stage 16; 2,151, `32dcecd7…b699`, until its step 08 (the Horror at armour
+      // class 70), whose 2,162 lines are the only ones it moved: every other line, and the order, is as before.
+      const AT_20 = NEAR + 2162
       expect(lines.slice(NEAR, AT_20).every(far)).toBe(true)
-      expect(sha(lines.slice(NEAR, AT_20))).toBe('32dcecd727929672b15f405f8ca95a681bd8af47e6783958802a7a0c89b9b699')
+      expect(sha(lines.slice(NEAR, AT_20))).toBe('bd7b4c6a6e0357127734312d815f437515669d3d38cac9cb04aef22cdce26c13')
       // After them, every other encounter (15,529 lines as step 12 had them, 15,550 now), the rings in `ENCOUNTERS` order: the
       // boundaries of steps 08 to 12 were 14,242, 16,403, 17,051, 19,649, 20,573 and 22,394; today's are below.
       expect(lines.slice(AT_20).some(far)).toBe(false)
@@ -1207,7 +1212,7 @@ describe('policies', () => {
       // stage 16, whose damage line shortened the fights at threat 9 or more (13,972 to 20,259 after ring 7 until its
       // step 04, whose Worg Riders at 9 fight 4 lines shorter; 13,968 to 20,255 until its step 05, whose Wolf Pack at 9
       // fights 1 line longer; 11,841 and 13,969 to 20,256 until its step 06, whose Bandit Camp at 7, before ring 7, fights 52 lines longer).
-      const [EARLIER, RING_7, RING_9, RING_12, GOLEM_RUIN, RING_15] = [11893, 14021, 14713, 17388, 18323, 20308]
+      const [EARLIER, RING_7, RING_9, RING_12, GOLEM_RUIN, RING_15] = [11904, 14032, 14724, 17399, 18334, 20319]
       const kinds = (from: number, to: number) => new Set(lines.slice(from, to).map((line) => line.split(' ')[0]))
       expect(kinds(EARLIER, RING_7)).toEqual(new Set(['wolf_pack', 'worg_riders', 'ogre_camp']))
       expect(kinds(RING_7, RING_9)).toEqual(new Set(['wyvern_roost']))
@@ -1219,9 +1224,9 @@ describe('policies', () => {
       expect(sha(lines.slice(RING_15 - LAIR, RING_15))).toBe('5d4d564819f850ac9946103505e5686620156e05eafb6d51cf1ee9558e9ef85e')
       expect(kinds(RING_15, lines.length)).toEqual(new Set(['blight_lich_court', 'elder_wyrm']))
       // 21,924 lines, `05a50225…a878`, until stage 16 step 04; 21,920, `80bbc17a…a81a`, until its step 05; 21,921,
-      // `f76d06e1…b483`, until its step 06.
-      expect(lines.length).toBe(21973)
-      expect(sha(lines)).toBe('8e642b714eb735f7223d7c73a188b3851a643c1cf97988d220cf450659ff9e51')
+      // `f76d06e1…b483`, until its step 06; 21,973, `8e642b71…9e51`, until its step 08 (11 lines longer: the boundaries above rose by 11).
+      expect(lines.length).toBe(21984)
+      expect(sha(lines)).toBe('31b58deb81b3a1ddc3231f9c14d3c88d480fa8cdf77ded7f893e489d6bf7c368')
     }, 60_000)
   })
 })

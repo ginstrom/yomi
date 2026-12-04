@@ -12,6 +12,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); the count kept, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
 | 05 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-05`) and on the kept tree (runlog #944); the count kept after the user's seed 2 check, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
 | 06 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-06`; 21 of 50, 257 days); the count kept, the reference stands (the near-source campaigns' Bandit Camps at 7 do not move it); refactor guard unedited |
+| 08 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #956; 21 of 50, 257 days), the reference stands; refactor guard unedited; policy snapshot re-recorded for the far Source's lines alone |
 
 ## Trials
 
@@ -22,6 +23,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
 | B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05; seed 1, seed 2 below) | `07dce4d` | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **kept** (seed 1: the cost line at 9 rose 0.03, reverted; the user's seed 2 check: 0.14 to 0.15, kept) |
 | B2, the Bandit Camp at 7 `[2, 2, 2, 4, 3]` (step 06) | `fcd1162` | 33 of 100 (2 out of days) | 0.99; 0.96; 0.63 | 0.10; 0.13 | 1.65 (`long`); 1.40 (`rl10`) | 1245 days; 7.0 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 382 (425 days) | **BC7K 482** (above 475; reported) | **kept** (K2 met) |
+| B3, the far Horror at armour class 70 (step 08) | step 08's keep commit | 43 of 100 (0 out of days) | 0.99; 0.96; 0.85 (40 battles; 0.63 before) | 0.10; 0.13 | 1.65 (`long`) | 1083 days; 6.5 heroes dead | hash identical; `one`, `company`, `rl10` not run (the far Source is not in them: cited) | SGK20 495 (445) | kept |
 
 ## Steps
 
@@ -224,3 +226,30 @@ Outcome: **kept** (`fcd1162`). The refactor guard and the hash needed nothing (h
 
 
 Step 06 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; kept (`fcd1162`; BC7K 482 reported); `npm test` #954 at `66841f3`; the manual's bandit and Wolf Pack counts and the level-20 check's `starts` lines at the close (#955).
+
+### Step 08
+
+The far Horror at armour class 70 (80 before), measured uncommitted on `d7f70e9` (label `s16-08`, seed 1), one run at a time: the 50-campaign check 15 s (runlog #956), `long` (100) 2 min 46 s (#957), `sgk20` (`source_guardians` 20, level 20, expected kit, 500) 31 s (#958). Logs `logs/s16-08-long.txt`, `logs/s16-08-sgk20.txt`, `logs/guard-50.txt`. I ran the simulator myself (no `yomi-measure` spawn).
+
+| Reading | Kept state (step 06) | Trial | Rule |
+| --- | --- | --- | --- |
+| The Source of 100 | 33 (2 out of days) | **43** (0 out of days) | K3: +5 at least |
+| First vanguard at 20 | 0.63 (40) | **0.85** (40) | K3: rises |
+| First vanguard at 7; 9 | 0.99 (743); 0.96 (605) | 0.99 (743); 0.96 (605) | report only |
+| Cost line at 7; 9; 20 | 0.10; 0.13; 0.33 (0.96 heroes a won battle) | 0.10; 0.13; 0.35 (0.71) | report only |
+| A campaign (`long`) | 1245 days; 7.0 heroes dead | 1083 days; 6.5 | report only |
+| At the Source at 20 | 45 fought it, 44 at level 18 or more | 45, 44 | report only |
+| `Kit at 10` mean | 1.65 | 1.65 | report only |
+| SGK20 | 445 | **495** | report only |
+| 50-campaign check | `459aaf71…a913` | **identical** (21 of 50, 257 days) | identical |
+
+Verbatim (`long`, trial):
+
+```
+First vanguard: threat 7 0.99 (743), 9 0.96 (605), 12 0.99 (449), 15 1.00 (356), 18 0.00 (1), 20 0.85 (40); later vanguards: threat 7 1.00 (8), 9 0.44 (98), 12 0.95 (80), 15 0.94 (118), 18 0.08 (38), 20 1.00 (9); guards: threat 7 0.88 (75), 9 0.70 (148), 12 0.89 (253), 15 0.69 (136), 18 0.20 (5)
+First vanguard's cost: threat 7 0.10 of battles won with a hero dead, 0.15 heroes a won battle; 9 0.13, 0.21; 12 0.05, 0.06; 15 0.07, 0.09; 18 0.00, —; 20 0.35, 0.71
+```
+
+**K3's working:** 1. The Source rises by at least 5: 33 to 43, +10. Met. 2. The first vanguard at 20 rises: 0.63 to 0.85 (40 battles each). Met. Outcome: **kept**.
+
+Fixture and snapshots: `forecast.test.ts`'s three `source_guardians` entries (10 twice, 20) failed and were re-recorded (their `logs`; the 20 entry's tally 0 wins of 4, now 1); no other entry moved; the yardstick needed no `EXCEPTIONS` entry. The policy snapshot (`src/engine/policies.test.ts`, outside the plan's list) failed too, for the Source's far lines alone: both hashes that held them now leave them out (`!far`), the far slice is 2,162 lines (2,151), the total 21,984 (21,973) with the boundaries 11 higher; the non-far 19,822 lines are identical before and after (checked by dumping both trees). The refactor guard (`scripts/simulate.test.ts`) needed nothing.

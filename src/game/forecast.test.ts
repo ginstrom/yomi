@@ -389,6 +389,11 @@ describe('words', () => {
  * other six (`bandit_company` 9, `source_guardians` 10 twice, `freebooter_host`
  * 18, `source_guardians` 20 and the stalling `goblin_raid` at level 10) kept
  * their tallies.
+ *
+ * Long-campaign stage 16, step 08: the three `source_guardians` entries
+ * (10 twice, 20) re-recorded, and nothing else, for the Source at 20's Horror
+ * at armour class 70 (80 before): their `logs`, and the 20 entry's tally, no
+ * win of 4 before, 1 now (4 with a hero lost, unchanged).
  */
 describe('the estimate fixture (stage 10 step 07)', () => {
   interface Entry {
@@ -475,13 +480,13 @@ describe('the estimate fixture (stage 10 step 07)', () => {
     { level: 12, tier: 3, encounter: 'bandit_company', threat: 12, base: 1008, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0 },
       logs: '7de90c4768d02ab2b02cea4bcb68689299191b67d0d94f5e8069446a97e081d2' },
     { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1009, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0 },
-      logs: 'ee37400c86b86daa2c897e90772ebf242a55d4a1f3a22e8222d7bc5b07278d3e' },
+      logs: '3235c2519d1d9c81923b6e95a5043e2a899716da5e162ad7d9d58a9cec07826f' },
     { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1010, samples: 40, forecast: { samples: 40, wins: 25, heroLost: 26, stalled: 0 },
       logs: '0ceed9f3c7987f1b6368d17e7df11916f0806494e46b3aec9e508442813cd2dc' },
     { level: 18, tier: 5, encounter: 'freebooter_host', threat: 18, base: 1011, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0 },
       logs: '9b8ddf9649a11daf7dd74464fbf2b252269bbdca19ca94c033a8d046ce1b5344' },
-    { level: 18, tier: 5, encounter: 'source_guardians', threat: 20, base: 1012, samples: 4, forecast: { samples: 4, wins: 0, heroLost: 4, stalled: 0 },
-      logs: '9feee53b58c3bd228c30ee1589e89f1dbdff6cf151e96f394cb37d37406941a7' },
+    { level: 18, tier: 5, encounter: 'source_guardians', threat: 20, base: 1012, samples: 4, forecast: { samples: 4, wins: 1, heroLost: 4, stalled: 0 },
+      logs: '98e2b3813e6da41a4e711f0ee6315c8cab67f1fbfb2bbfabd4b1aef91363e920' },
     { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1013, samples: 8, steps: 6, forecast: { samples: 8, wins: 5, heroLost: 3, stalled: 0 },
       logs: '312e81a66ec8025e906ee37e8ce4e0dc549dc7018569dfd0d36944a61570593c' },
     { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1014, samples: 8, steps: 15, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0 },
@@ -489,7 +494,7 @@ describe('the estimate fixture (stage 10 step 07)', () => {
     { level: 4, tier: 1, encounter: 'troll_lair', threat: 3, base: 1015, samples: 8, steps: 20, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0 },
       logs: '49c7933eca12cc83f84a31464e9a6978d42610ed5b384c6a1f7fa63eda33497d' },
     { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1016, samples: 6, steps: 10, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0 },
-      logs: '4e197d897ba05911214fdb2681811252821879ace445c3dfba70e75beef8eec1' },
+      logs: 'a9d020ffd61305538211b0ad88805b0259300b79cbd82790364d38acfe4e7de6' },
     { level: 10, tier: 1, encounter: 'goblin_raid', threat: 1, base: 1017, samples: 4, foeHp: 3000, forecast: { samples: 4, wins: 0, heroLost: 0, stalled: 4 },
       logs: 'a1acf1f3b42175ecd8cd6032c5c57faf334124faed1e59180891b2d070a36cda' },
   ]

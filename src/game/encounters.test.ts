@@ -250,6 +250,7 @@ describe('sourceGuardians', () => {
     for (const threat of [6, 12, 20]) {
       expect(sourceGuardians(party(), threat).threat).toBe(20)
       expect(horror(threat)).toEqual({ ...foeStats('source_horror', 20), name: 'Blight Horror' })
+      expect(horror(threat).ac).toBe(70)
     }
     expect(sourceGuardians(party(), 5.9)).toEqual(sourceGuardians(party(), 5))
   })
