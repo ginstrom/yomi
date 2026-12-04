@@ -1,0 +1,11 @@
+# Refactor change cost: log
+
+What the plan accumulates as steps finish: runs, measurements, review summaries. Status lives in [index.md](index.md).
+
+## Planning (2026-12-04)
+
+- Baseline at aa62db0: `npx vitest run scripts/simulate.test.ts` passed, 276 tests, 81 s (runlog #838). Recent `npm test` runs on main took about 2 min (3,205 tests).
+- R5 probe: with the five `= Math.random` defaults removed, `tsc` reported no errors: every caller in `src/` and the tests already passes an RNG. No caller forwards an optional `rng?` (with `strictNullChecks` off, such a forward would pass `tsc`).
+- R2 probe: the exact-keys pattern (step 03) failed `tsc` on an added `extra?: number` on `UnitDownEvent` (`Type 'true' is not assignable to type '"unit_down"'`) and on `unspentAp` left out of `end_turn`'s list; it passed on the true lists. Scratch file deleted.
+- R4: `goldOnMaterials` is a `CampaignRecord` field, so it is in the guard's records. `buyMaterial` and `buyGood` take exactly `MATERIAL_PRICE * amount` and `GOOD_PRICE * amount`, the sums the simulator adds today, so recording the stock's real drop leaves every record, the hash and the printed `materialsLines` figures unchanged.
+- R1: the moved-code check ([moved-code-check.mjs](moved-code-check.mjs)) reported `ok` on the unsplit file and caught a one-space change and a moved declaration in a negative test.
