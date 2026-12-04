@@ -23,7 +23,8 @@ import { partyFighters } from '../src/game/party.ts'
 import { MATERIALS, type Tier } from '../src/inventory/catalog.ts'
 import { itemById, type EquipmentSlot } from '../src/inventory/inventory.ts'
 import { maxHp } from '../src/character/character.ts'
-import { parseArgs as parseSimulateArgs, raisedParty } from './simulate.ts'
+import { parseArgs as parseSimulateArgs } from './simulate.ts'
+import { raisedParty } from './campaign/battle.ts'
 
 const { values } = parseArgs({ options: { samples: { type: 'string', default: String(FORECAST_SAMPLES) }, runs: { type: 'string', default: '5' } } })
 const samples = Number(values.samples)

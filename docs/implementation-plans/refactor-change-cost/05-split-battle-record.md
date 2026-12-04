@@ -78,3 +78,8 @@ In this order:
 - [ ] Committed as `Refactor change cost step 05: battle and record modules`; index row 05 set to done with the commit hash.
 
 ## 7. Execution record
+
+- Created `scripts/campaign/battle.ts` and `record.ts` by moving the C2 declarations byte-identical; `+export` on `startingParty`, `fight`, `KIT_ROLES`, `lowestLevel`, `socketsFilled`. `simulate.ts`, `simulate.test.ts` (import block only) and `forecastCost.ts` repointed; no re-exports.
+- Typecheck clean. Moved-code check (base b240c90): `ok: 172 declarations unchanged across 3 files`, exit 0.
+- Guard `npx vitest run scripts/simulate.test.ts`: runlog #863, 276 passed, hash and records untouched. `npm test`: runlog #864, 115 files, 3210 tests passed.
+- Deviations: none.

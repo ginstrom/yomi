@@ -44,9 +44,6 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  CAMPAIGN_SEED_STEP,
-  MAX_CAMPAIGN_DAYS,
-  NEAR_SOURCE,
   campaignGame,
   tally,
   materialsLines,
@@ -54,7 +51,6 @@ import {
   sourceLevelLine,
   FORT_FIRST_DAYS,
   IMPROVE_ERRAND_RADIUS,
-  SOURCE_READY_LEVEL,
   HALL_FOR_PARTIES,
   hallErrand,
   canReinforce,
@@ -66,8 +62,6 @@ import {
   exchangeForSockets,
   UNUSED_RUNES,
   parseArgs,
-  playerPlan,
-  raisedParty,
   runBattle,
   runCampaign,
   summarize,
@@ -86,19 +80,14 @@ import {
   PREFERRED_MODIFIERS,
   RUNE_ORDER,
   runecraftGear,
-  expectedKit,
   expectedGear,
   kitLabel,
   kittedFighterRow,
-  encounterLeadResistance,
   kitLines,
   tierUpLines,
   countGeneration,
   generationLines,
   kitMeanLine,
-  kitNote,
-  noteMarks,
-  kitRole,
   armourScore,
   forgeChoice,
   forgeGear,
@@ -134,9 +123,9 @@ import {
   routeChoices,
   routeRaiders,
   towerErrand,
-  type CampaignRecord,
-  type LoggedEvent,
 } from './simulate.ts'
+import { playerPlan, raisedParty, encounterLeadResistance, type LoggedEvent } from './campaign/battle.ts'
+import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, NEAR_SOURCE, SOURCE_READY_LEVEL, expectedKit, kitNote, noteMarks, kitRole, type CampaignRecord } from './campaign/record.ts'
 
 function battle(battleId: number, rounds: number, winner: Side | null): LoggedEvent[] {
   return [
