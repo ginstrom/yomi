@@ -42,7 +42,7 @@ It proposes, safest first (§5):
 - **Forecasts:** F1 makes the cost of a battle readable before it is fought. B1 and B2 also make it lower: won battles with a hero dead at threat 9 fall from 0.20 to 0.14 in the prototype (#888: the line from level 8, B2's threat 9 counts and B3).
 - **The kit target:** not in this stage. It gets a design of its own (Q4, recommended), because its levers are the economy's (gold at the post-3 visit, tier and building costs), its measure is not a battle, and stage 15 showed that two changes measured in one stage confound each other's keep rules.
 
-**Status: at the approval gate.** It is ready for planning once the user answers Q1 (the damage line, a rule of play), Q2 and Q3 (the foe trials), Q4 (where the kit target goes) and Q5 (the forecast change). B0 needs no answer.
+**Status: approved by the user, 2026-12-04; ready for planning.** Q1 to Q5 answered at the recommendations: the damage line as a rule of play, both foe trials (counts, then the far Horror), the forecast's hover naming the heroes at risk, and the kit target to a design of its own. B0 needs no answer; Q6 (the headline) stays report only.
 
 ## 2. Scope
 
