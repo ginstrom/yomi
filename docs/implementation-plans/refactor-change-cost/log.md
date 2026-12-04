@@ -16,3 +16,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - 02 (97e5aaa, e113f45): sonnet engineer; five-line signature diff reviewed by the orchestrator (no reviewer spawned), clean. Guard #846, npm test #847 (3208 pass).
 - 03 (f293e24): sonnet / sonnet, clean in 1 round. Guard #851, npm test #853 (3206 = 3208 - 4 pins + 2); negatives fail tsc both ways (#848-850, #855-857). Orchestrator split a merged bullet in battle-event.md.
 - 04 (b240c90): sonnet / sonnet, clean in 1 round. Guard #859, npm test #860 (3210 pass), reviewer #861-862. Base for the moved-code check in 05-09: b240c90.
+- 05 (e350a74): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations; simulate.test.ts diff is import lines only), no reviewer spawned. Guard #863, npm test #864 (3210 pass).
