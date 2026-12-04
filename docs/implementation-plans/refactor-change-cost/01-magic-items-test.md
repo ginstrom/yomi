@@ -55,3 +55,9 @@ Exclusions: no change to `inventory.ts`, `worldMap.ts` or any rule; no new item.
 - [ ] Committed; index row 01 set to `done` with the commit hash.
 
 ## Execution record
+
+- Added `src/game/itemIds.test.ts` (world loot of `newWorld(1)`, `readyMadeParty()` items, every `GEAR` id); exported `GEAR` in `src/game/bandits.ts`; `item.md` now names the test.
+- Red first: before `GEAR` was exported the bandit test failed; then 3 passed.
+- Negative check: removing `SHADOW_CLOAK` from `MAGIC_ITEMS` failed the world-reward test listing `shadow_cloak`; reverted with `git checkout`.
+- Guard: `npx vitest run scripts/simulate.test.ts` passed (276 tests), runlog #839; hash and fixture untouched.
+- `npm test`: runlog #840 failed only because the symlinked `node_modules` makes the jsdom `scenes` project unable to load `vitest-canvas-mock` (also fails on the untouched base). Deviation: replaced the symlink with an APFS clone (`cp -Rc` of the main repo's `node_modules`, gitignored). Rerun green: runlog #841, 3208 tests, 113 files. Later steps should use the clone, not the symlink.

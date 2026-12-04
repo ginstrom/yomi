@@ -18,7 +18,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 
 | Step | File | Outcome | Depends on | Tier, wall time | Status |
 | --- | --- | --- | --- | --- | --- |
-| 01 | [01-magic-items-test.md](01-magic-items-test.md) | R3: a test fails when an item a reward, the starting kit or a bandit role uses does not resolve by its id | — | sonnet, 20 min | pending |
+| 01 | [01-magic-items-test.md](01-magic-items-test.md) | R3: a test fails when an item a reward, the starting kit or a bandit role uses does not resolve by its id | — | sonnet, 20 min | done (see commit "step 01") |
 | 02 | [02-dice-rng-required.md](02-dice-rng-required.md) | R5: the five dice functions take a required `rng` | — | sonnet, 10 min | pending |
 | 03 | [03-schema-shape-tests.md](03-schema-shape-tests.md) | R2: `tsc` fails when an event's or save type's top-level keys change without the listed keys (beside the version) changing | — | sonnet, 40 min | pending |
 | 04 | [04-one-material-price.md](04-one-material-price.md) | R4 (+R6 for its comments): `unitPrice` in `tradingPost.ts`, used by the buy functions, the Goods view and the simulator, which records the stock's real drop in gold | — | sonnet, 35 min | pending |

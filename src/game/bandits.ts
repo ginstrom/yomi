@@ -102,7 +102,7 @@ export function banditDraft(role: BanditRole): CharacterDraft {
 type GearIds = readonly [tier1: string, tier2: string, tier3: string, tier4: string, tier5: string]
 
 /** What each role wears and holds; nothing else (no starting breastplate or shield of its own). */
-const GEAR: Record<BanditRole, { mainHand: GearIds; offHand?: GearIds; armor?: GearIds }> = {
+export const GEAR: Record<BanditRole, { mainHand: GearIds; offHand?: GearIds; armor?: GearIds }> = {
   cutthroat: { mainHand: ['iron_dagger', 'steel_dagger', 'mithril_dagger', 'adamant_dagger', 'starmetal_dagger'] },
   archer: { mainHand: ['yew_bow', 'ironwood_bow', 'elderwood_bow', 'wyrmwood_bow', 'heartwood_bow'] },
   brute: {
