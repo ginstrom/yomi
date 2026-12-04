@@ -21,3 +21,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 - 07 (7df8df1): sonnet engineer; move verified by the orchestrator (moved-code check ok across 7 files; test diff imports only). Guard #867, npm test #868 (3210 pass).
 - 08 (cc56248): sonnet engineer; move verified by the orchestrator (moved-code check ok across 9 files; test diff imports only). Guard #869, npm test #870 (3210 pass).
 - 09 (c8c9142): sonnet engineer; move verified by the orchestrator (moved-code check ok, 172 declarations across 11 files; test diff imports only; no campaign module imports simulate.ts). Guard #871, npm test #872 (3210 pass), CLI smoke #873 battles, #874 campaign. simulate.ts now 978 lines.
+- 10 (350b3ca): sonnet engineer; docs and the R6 line (root CLAUDE.md), claudeMd #877, npm test #878. Orchestrator repointed the expected-kit comment in src/combat/combat.ts to scripts/campaign/ and dropped its stage citations.

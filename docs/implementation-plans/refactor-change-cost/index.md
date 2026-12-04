@@ -27,7 +27,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 | 07 | [07-split-gear-runes.md](07-split-gear-runes.md) | R1: `scripts/campaign/gear.ts` and `runes.ts` | 06 | sonnet, 30 min | done 7df8df1 |
 | 08 | [08-split-targets-facilities.md](08-split-targets-facilities.md) | R1: `scripts/campaign/targets.ts` and `facilities.ts` | 07 | sonnet, 25 min | done cc56248 |
 | 09 | [09-split-decide-run.md](09-split-decide-run.md) | R1: `scripts/campaign/decide.ts` and `run.ts` | 08 | sonnet, 40 min | done c8c9142 |
-| 10 | [10-docs-and-convention.md](10-docs-and-convention.md) | R1's docs and R6's convention line | 09 | sonnet, 25 min | done |
+| 10 | [10-docs-and-convention.md](10-docs-and-convention.md) | R1's docs and R6's convention line | 09 | sonnet, 25 min | done 350b3ca |
 
 Wall times are base estimates including the two verification runs (about 4 min); apply the feature's wall-time factor. Tiers: every step's shape is decided here, so all are mechanical; escalate to opus only if a step's verification fails for a reason the task file does not explain.
 

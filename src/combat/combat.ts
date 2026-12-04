@@ -906,9 +906,9 @@ const FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> =
 ]
 
 /**
- * The same fighter in gear §5.8's expected kit (long-campaign stage 11, decision 5; stage 12, S12-R1):
+ * The same fighter in the expected kit a campaign has reached by each level:
  * [level, hero hit, hit points, mean damage a turn] of the ready-made fighter raised to each level and dressed by
- * `expectedGear(fighter, level, 0)` (`scripts/simulate.ts`, measured from `expectedKit`), read from
+ * `expectedGear(fighter, level, 0)` (`scripts/campaign/gear.ts`, from `expectedKit` in `record.ts`), read from
  * `deriveCombatStats`: its chance to hit, its hit points, and its attacks a turn times the mean of its damage roll
  * and on-hit damage. Rows at both ends of each of `expectedKit`'s tiers (1-4, 5-8, 9-12, 13-16, 17-20), and at 10
  * and 15, so the interpolation never crosses a change of tier. Measured 2026-11-28 by `kittedFighterRow`; a test in
