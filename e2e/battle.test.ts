@@ -506,7 +506,7 @@ describe('a battle', () => {
     await game.press('Shift+Backquote')
     const world = await game.waitFor('World', (w) => w.parties.length === 2 && w.parties[1].confronting)
     await game.click(world.parties[1])
-    const selected = await game.waitFor('World', (w) => w.selectedParty === 'party_2' && w.buttons.attack.visible)
+    const selected = await game.waitFor('World', (w) => w.selectedParty === 'party_2' && w.buttons.attack.visible && w.forecast !== null)
     await game.click(selected.buttons.attack)
     await game.waitForScenes(['Battle'])
     await game.waitFor('Battle', (b) => b.playerControl)
