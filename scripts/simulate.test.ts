@@ -44,46 +44,24 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  campaignGame,
-  tally,
   materialsLines,
   walkingLine,
   sourceLevelLine,
-  canReinforce,
   parseArgs,
   runBattle,
-  runCampaign,
   summarize,
   summarizeCampaigns,
   tradeLine,
   waitingLine,
-  waitingIncome,
-  yieldValue,
-  vanguardTallies,
   kitLabel,
   kittedFighterRow,
   kitLines,
   tierUpLines,
-  countGeneration,
   generationLines,
   kitMeanLine,
-  carryOut,
-  decide,
-  takeDays,
-  planOf,
-  roleOf,
-  setVanguard,
-  startCampaign,
-  finishCampaign,
-  IDLE_DAYS,
-  advanceLimit,
-  decideGuard,
-  guardChoice,
-  needsDecision,
-  playRound,
-  strongestParty,
-  takenTargets,
 } from './simulate.ts'
+import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
+import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
 import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'

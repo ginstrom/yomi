@@ -91,3 +91,7 @@ In order:
 - [ ] Handoff for step 10: the final module list and `wc -l` of each file recorded below.
 
 ## 7. Execution record
+
+- Moved by script (declaration chunks cut whole, imports regenerated from usage then pruned by `tsc`); no `+export` needed. `simulate.test.ts` import block only repointed.
+- Checks: typecheck clean; moved-code check against b240c90: `ok: 172 declarations unchanged across 11 files`; guard runlog #871 (276 pass, hash and records unchanged); `npm test` runlog #872 (3210 pass); smoke `--battles 20 --seed 1` #873 exit 0, tiny campaign (`--battles 2 --ready-level 7 --near-source`) #874 exit 0. The section 4 grep prints nothing.
+- Handoff for step 10, `wc -l`: simulate.ts 978; campaign/ battle 131, record 244, buying 72, hall 130, gear 379, runes 130, targets 146, facilities 194, decide 562, run 559.
