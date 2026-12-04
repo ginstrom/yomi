@@ -428,7 +428,7 @@ The play log has no console line from `=== S3 START` (observed), but it does not
   - **Steps:** a new game, `facility guild_hall 3` (with an empty stock), Enter Oakvale, click the Guild Hall.
   - **Expected:** the refusal note sits clear of the Next line and of the buttons.
   - **Actual:** its second line (`sells iron and stone at 3 gold a unit.`) is cut by the buttons' top border, and its first line touches the Next line's second (`s1-hall3-crop.png`; also `s1-hall4-crop.png`).
-  - **Inferred cause:** `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` (446) and wraps to two lines, reaching past the buttons' top (`BUTTON_Y` 474 less half their height). The cause is not C3: the refusal has been two lines since stage 13 (`postSellsNote`, `d213724`), and `MESSAGE_Y` 446 assumes a one-line refusal while the buttons' top is at 456. Not fixed.
+  - **Inferred cause:** `EncampmentScene.drawDetails` fits the details above `MESSAGE_Y − 8`, but the message is centred on `MESSAGE_Y` (446) and wraps to two lines, reaching past the buttons' top (`BUTTON_Y` 474 less half their height). The cause is not C3: the refusal has been two lines since stage 13 (`postSellsNote`, `d213724`), and `MESSAGE_Y` 446 assumes a one-line refusal while the buttons' top is at 456. **Fixed in `2f41ff0`**: the refusal is bottom-aligned above the buttons, the details fit above it, and the frame grew from 720×500 to 528.
 - **Debug console (not a game defect; observed):** `fight <encounter> <threat>` below the encounter's band replies `Fighting ogre_camp at threat 5.` but fights at the band's floor (7). The battle was identical at 6, 5 and 2.
 - **No other defect.** Every expected text of section 1 was seen verbatim.
 
@@ -442,3 +442,5 @@ The play log has no console line from `=== S3 START` (observed), but it does not
 - About 40 minutes of wall time. No command went quiet for long.
 - The server and its Chromium were stopped. Nothing listened on 5185 or 9185 afterwards, and no Chromium of this step's was left (the headless Chromiums running before the step were left alone).
 - No simulation was run. No code, test, manual or other doc was changed.
+
+Step 09 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round (two non-blocking fixes in `game.md`: the seasoned rule's "or the hall's level if higher", and D1's fix `2f41ff0` cited); `7300f5d`; cap tests runlog #795.
