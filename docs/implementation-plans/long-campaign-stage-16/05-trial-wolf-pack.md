@@ -162,3 +162,8 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 05 shows `done (kept)`, `done (reverted)` or `blocked (…)`, with the commits.
 
 ## Execution record
+
+- **Phase 1.** `WOLF_PACK.counts` set to `[4, 4, 4, 4]` and `WOLF_PACK_COUNTS` in `src/game/encounters.test.ts` to match (red: 2 failures on the old counts; green: 275 of 275). The trial brief run by `yomi-measure` (label `s16-05`) on `5c7bcb6` plus the trial, one run at a time, about 11 min (50-check 16 s, `long` 158 s, `company` 154 s, `rl10` 295 s, `wp9` 17 s). `one` not run (hash identical, decision 9).
+- **K2:** first vanguard at 9 0.95 to 0.96 (+0.01, met at the edge); the Source 26 to 33 (4 out of days, under the flag of 5); **cost line at 9 0.13 to 0.16 (+0.03, beyond decision 4's 0.01 noise: fails)**; `company` 234; days cited 262; `rl10` 387; WP9 498 (above 475, reported). Working and table: `log.md`, "Step 05".
+- **Phase 2b, reverted:** diff saved as `logs/s16-05/wp9.patch` (git-ignored), both files checked out; `git diff c8c84e3 -- src/game/encounters.ts` shows no Wolf Pack change. The hash never moved, so the reference stands with no re-check. Refactor guard, policy snapshot and estimate fixture unedited. Committed with `log.md`, this file and the index only.
+- **For the orchestrator:** the cost line's rise came with more first-vanguard battles at 9 (513 from 452) and a Source 7 higher; the rule as written reads it as a fail, not noise, so the revert follows decision 4 without a stop.

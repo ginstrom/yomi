@@ -10,6 +10,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 01 | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | identical (runlog #898, commit `e039c21`); refactor guard unedited |
 | 02 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | **new reference**, B1 kept (`f3fdd0d`): 21 of 50 at 257 days (from 19 of 50); refactor guard's events hash re-recorded (`f8660f95…` to `d2a8ea2f…`), records unchanged |
 | 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); the count kept, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
+| 05 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-05`); the count reverted, the reference stands; refactor guard unedited |
 
 ## Trials
 
@@ -18,6 +19,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | baseline (step 01) | `e039c21` | 10 of 100 (0 out of days) | 0.96; 0.90; 0.33 | 0.17; 0.20 | not read | 1026 days; 5.8 heroes dead | cited: `one` 228, 262 days, 1.1 dead; `company` 227; `rl10` 359 (stage 15 step 07; hash identical) | — | baseline |
 | B1, the damage line (step 02) | `f3fdd0d` | 19 of 100 (2 out of days) | 0.97; 0.91; 0.65 | 0.14; 0.15 | 1.66 (`long`); 1.40 (`rl10`) | 1031 days; 5.5 heroes dead | `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 373 (425 days) | SG10 1; BCO9K 499; FH15K 463 | **kept** (K1 met) |
 | B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
+| B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05) | reverted (patch `logs/s16-05/wp9.patch`) | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **reverted** (K2 failed: the cost line at 9 rose 0.03) |
 
 ## Steps
 
@@ -119,3 +121,41 @@ Outcome: **stopped**. The trial is saved as `logs/s16-04/wr9.patch` and reverted
 **The user's decision (2026-12-04, through the orchestrator, `b749541`):** WR9 497 is accepted and the count kept (the step's option a). Clause 7 is so met by the user's acceptance, and K2 is **met: kept**. The patch was re-applied unchanged (`830a64d`); the refactor guard and the hash needed nothing (hash identical). The policy snapshot failed on the `worg_riders` 9 lines only (176 to 172; every other line the same, in order, checked by dumping both trees' lines) and was re-recorded as decision 10 allows: `worg_riders: [9, 9]` joins `MOVED`, the boundaries after ring 7 fall by 4, 21,920 lines, `80bbc17a…a81a`. From step 05 a ring cell above 475 is reported, not a stop, when every other K2 clause is met.
 
 Step 04 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; kept (`830a64d`, WR9 497 accepted by the user); `npm test` #938 at `8374543`.
+
+### Step 05
+
+The Wolf Pack at 9 fielding 4 (`[4, 4, 4, 4]`), measured uncommitted on `5c7bcb6` by `yomi-measure` (label `s16-05`, seed 1), one run at a time: the 50-campaign check 16 s, `long` (100) 158 s, `company` 154 s, `rl10` 295 s, `wp9` (party level 9, expected kit) 17 s; about 11 min in all. Logs `logs/s16-05-*.txt`, `logs/guard-50.txt`. `one` not run: the hash is identical (decision 9).
+
+| Reading | Kept state (step 04) | Trial | Rule |
+| --- | --- | --- | --- |
+| The Source of 100 | 26 (2 out of days) | **33** (4 out of days) | K2: does not fall |
+| First vanguard at 9 | 0.95 (452) | **0.96** (513) | K2: +0.01 at least |
+| Cost line at 9 | 0.13 | **0.16** | K2: does not rise |
+| `At the Source at 20` | not read | 43, 43 | report only |
+| A campaign (`long`) | 988 days; 5.9 heroes dead | 1231 days; 6.9 | report only |
+| `Kit at 10` mean | 1.67 (`long`); 1.40 (`rl10`) | 1.68 (57 campaigns); 1.40 (388) | report only |
+| `company` | 234 | **234** (262 days, 1.1 dead, 0 out of days) | 220 to 260 |
+| `one` | 234, 262 days, 1.0 dead | not run (hash identical): cited | 215 to 250; days 243 to 297 |
+| `rl10` | 381 (427 days) | **387** (429 days, 1.2 dead, 0 out of days) | at least 357 (K2); 370 to 420 |
+| WP9 | 358 (stage 12) | **498** | reading 300 to 475 (above: reported, the user's rule of 2026-12-04) |
+| 50-campaign check | `459aaf71…a913` (21 of 50, 257 days) | **identical** (21 of 50, 257 days) | may move |
+
+Verbatim (`long`, trial):
+
+```
+First vanguard: threat 7 0.97 (661), 9 0.96 (513), 12 0.99 (417), 15 0.99 (326), 18 1.00 (1), 20 0.64 (36); later vanguards: threat 7 0.95 (21), 9 0.53 (77), 12 1.00 (106), 15 0.82 (183), 18 0.06 (179), 20 0.77 (13); guards: threat 7 0.89 (62), 9 0.71 (161), 12 0.86 (213), 15 0.83 (163), 18 0.29 (7)
+First vanguard's cost: threat 7 0.13 of battles won with a hero dead, 0.21 heroes a won battle; 9 0.16, 0.26; 12 0.05, 0.08; 15 0.08, 0.08; 18 1.00, 1.00; 20 0.36, 1.04
+```
+
+**K2's working**, clause by clause:
+
+1. The first vanguard at 9 rises by at least 0.01: 0.95 to 0.96, +0.01. Met (at the edge).
+2. The Source does not fall: 26 to 33. Met.
+3. The cost line at 9 does not rise: 0.13 to 0.16, **+0.03. Not met**, and by more than decision 4's noise (a rise of 0.01): K2 fails.
+4. `company` in band (220 to 260): 234. Met.
+5. The days hold: `one`'s cited (hash identical), 262; `company` 262. Met.
+6. `rl10` at least 357: 387 (in 370 to 420). Met.
+7. WP9 at most 475: 498, above; reported, not a stop (the user's rule of 2026-12-04), and moot after clause 3.
+
+Outcome: **reverted**. The trial is saved as `logs/s16-05/wp9.patch`; `git diff 5c7bcb6 -- src/game/encounters.ts` is empty and `git diff c8c84e3 -- src/game/encounters.ts` shows no Wolf Pack change. The hash never moved, so no re-check. Guard, snapshot and fixture unedited.
+
