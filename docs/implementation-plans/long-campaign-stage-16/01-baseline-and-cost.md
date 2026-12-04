@@ -129,11 +129,11 @@ A change to `GUARD_RECORDS` or `GUARD_EVENTS_SHA256`, or a 50-campaign hash that
 
 ## Completion criteria
 
-- [ ] B0 is in, as the index states, with the tests above.
-- [ ] The guard is green and unedited; the 50-campaign hash is identical to `122e7d56…a0e1`.
-- [ ] `long` reproduces the baseline and prints the cost line; its table is in `log.md`.
-- [ ] `running.md` and `simulator.md` name the field and the line.
-- [ ] Commit `Stage 16 step 01: the cost in the record`. The index's row 01 shows `done` with the commit.
+- [x] B0 is in, as the index states, with the tests above.
+- [x] The guard is green and unedited; the 50-campaign hash is identical to `122e7d56…a0e1`.
+- [x] `long` reproduces the baseline and prints the cost line; its table is in `log.md`.
+- [x] `running.md` and `simulator.md` name the field and the line.
+- [x] Commit `Stage 16 step 01: the cost in the record`. The index's row 01 shows `done` with the commit.
 
 ## Execution record
 
@@ -141,3 +141,6 @@ Commit `e039c21` (code, tests, `running.md`, `simulator.md`); step-record commit
 - Tests: three new tests in `scripts/simulate.test.ts` (written with the code, not seen red first). `npm test` run #896 failed 3 tests by 5 s timeouts under load (`bandits`, `encounters`, `roadsView`); those files with `simulate.test.ts` and `claudeMd.test.ts` pass alone (#897, 604 passed). Full `npm test` at the head: see the report.
 - 50-campaign hash identical (#898). `long`: see `log.md` "Step 01"; old lines identical, cost line matches the trace.
 - Deviations: none. `running.md` 6,449 of 8,000 bytes.
+- Clean full `npm test` at `1e4ba5d`: runlog #901 (115 files, 3,213 passed).
+- Deviation: the three new tests were written with the code, not seen red first.
+- Review: clean, round 1 (opus); npm test #901.

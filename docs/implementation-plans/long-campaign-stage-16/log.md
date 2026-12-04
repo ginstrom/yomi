@@ -30,3 +30,5 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Early (cited, stage 15 step 07) | `one` 228, 262 days, 1.1 dead; `company` 227; `rl10` 359 |
 
 The cost line agrees with the design's trace at 7 (109 of 634 = 0.17; 170 in 611 = 0.28) and 9 (70 of 355 = 0.20; 120 in 321 = 0.37).
+
+Step 01 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; `npm test` #901 at `1e4ba5d`.
