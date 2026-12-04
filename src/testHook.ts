@@ -533,6 +533,8 @@ export interface InventoryProbe {
   statLines: string[]
   /** The lines of the item tooltip shown now, from the hovered item's name down to its sockets; empty when hidden. */
   tooltip: string[]
+  /** The Character tab's `Damage:` line on screen, which shows what the level adds when pointed at; null off that tab. */
+  damageLine: Rect | null
   /** The perks the Skills tab lists: those the character has a rank of. */
   takenPerks: Array<{ perk: string; ranks: number }>
   /** The Skills tab's line over the skills: "3 skill points to spend" while a raise can be made here, else "Skill points: N". */

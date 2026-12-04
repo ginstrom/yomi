@@ -108,3 +108,11 @@ If step 07 changed `DAMAGE_LINE_FROM` or `DAMAGE_LINE_STEP` (see `log.md`), use 
 - [ ] Commit `Stage 16 step 03: the damage line on the character panel`. The index's row 03 shows `done` with the commit.
 
 ## Execution record
+
+Engineer (sonnet), a1ced3e base.
+
+- Built: `damageHoverLines` (`src/scenes/damageHover.ts`, test beside it); a zone over the stat block's `Damage:` line (`buildDamageHover`: row from the lines, pitch read off the drawn text's height and spacing); `showTextTooltip` shared with `showTooltip`; the tooltip now lives on the panel, not the Inventory tab's content, so it shows over the Character tab (`showTab` hides it on every change); `InventoryProbe.damageLine`; manual §4 sentence; §7's sentence was there (step 02).
+- Smoke test: not possible, the `scenes` project's InventoryScene test only constructs the scene (no Phaser canvas in jsdom); covered by `e2e/character.test.ts` "names what the level adds to the damage when the Damage line is pointed at" (level 13: `+3 from level` and the rule; hover away empties it; null `damageLine` off the tab).
+- Checked by screenshot (level 13 hero, 1280x800): tooltip sits on the Damage line and covers the lines above it. Not checked with wards or on-hit lines shown (the sword with runes would not equip through the console); the pitch is computed from the drawn text, not assumed.
+- Runs: `npm test` #919 (3219 passed), `npm run build` #920, new e2e #918, full browser #921 (21 failed, all "execution context destroyed / timeout" across every file, while docs were edited under the dev server), then reruns clean: character #922 (18), audio+battle #923 (37), debug, encampment, exchange, menu, overlayScale, party, world #924 (132).
+- Screenshots: none retaken (`panel-character` is level 1, unchanged).

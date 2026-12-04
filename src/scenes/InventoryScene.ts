@@ -48,6 +48,7 @@ import type { InventoryProbe } from '../testHook.ts'
 import type { Point } from './boardGeometry.ts'
 import { pressMoved, rectContains, type Rect } from './mapScroll.ts'
 import { addPanelButton, fitText } from './panelButton.ts'
+import { damageHoverLines } from './damageHover.ts'
 import type { GameState } from '../game/gameState.ts'
 import { applyMove, planDrag, validTargets, type DragSource, type DropTarget } from './gearDrag.ts'
 import { WARDS_WIDE_ROW_CHARS, attackCostWarning, onHitLines, wardsLines } from './gearCompare.ts'
@@ -312,6 +313,8 @@ export class InventoryScene extends Phaser.Scene {
   private doll: UnitFigure | null = null
   /** The Character tab's stat column and its badges, for the probe to tell they fit. */
   private statBlock: Phaser.GameObjects.Text | null = null
+  /** The Character tab's `Damage:` line in the panel's pixels; null while that tab is not built. */
+  private damageZone: Rect | null = null
   private badgeBounds: Rect | null = null
   /** Where the Inventory tab's stat lines end, which the gear hint below keeps clear of. */
   private statsBottom = 0
@@ -460,6 +463,7 @@ export class InventoryScene extends Phaser.Scene {
       attackWarning: attackCostWarning(this.stats.attackApCost, this.stats.actionPoints),
       statLines: this.statLines(),
       tooltip: this.tooltipLines,
+      damageLine: this.activeTab === 'character' && this.damageZone ? onScreenRect(this.damageZone) : null,
       takenPerks: this.takenPerks().map((id) => ({ perk: id, ranks: perkRanks(this.character, id) })),
       skillPointsLine: skillPointsLine(this.character, this.canAdvance).text,
       raiseHint: this.raiseHint?.active ? this.raiseHint.text : '',
@@ -601,10 +605,8 @@ export class InventoryScene extends Phaser.Scene {
     this.inventoryContent.setVisible(tab === 'inventory')
     this.treeContent.setVisible(tab === 'trees')
     this.spellsContent.setVisible(tab === 'abilities')
-    if (tab !== 'inventory') {
-      this.hideTooltip()
-      this.endPress()
-    }
+    this.hideTooltip()
+    if (tab !== 'inventory') this.endPress()
     if (tab !== 'abilities' && this.worldCast) this.setWorldCast(null)
 
     // A tree is a view of its tab, whose button stays lit for it.
@@ -672,6 +674,7 @@ export class InventoryScene extends Phaser.Scene {
     let spacing = 12
     while (this.statBlock.y + this.statBlock.height > STAT_BLOCK_BOTTOM_MAX && spacing > 0) this.statBlock.setLineSpacing(--spacing)
     this.characterContent.add([this.heading('In battle', COMBAT_X, SHEET_Y), this.statBlock])
+    this.buildDamageHover(lines, spacing)
     const warning = attackCostWarning(this.stats.attackApCost, this.stats.actionPoints)
     if (warning) {
       this.characterContent.add(
@@ -685,6 +688,24 @@ export class InventoryScene extends Phaser.Scene {
     }
 
     this.buildCharacterBadges(BADGES_X, BADGES_Y)
+  }
+
+  /** An invisible zone over the stat block's `Damage:` line, whose hover tells what the level adds. */
+  private buildDamageHover(lines: string[], spacing: number): void {
+    const block = this.statBlock
+    const row = lines.findIndex((line) => line.startsWith('Damage:'))
+    if (!block || row < 0) return
+    // The text's lines are as tall as its font and `spacing` apart; read the pitch off what was drawn.
+    const pitch = (block.height + spacing) / lines.length
+    const zone = { x: block.x, y: block.y + row * pitch, width: block.width, height: pitch - spacing }
+    this.damageZone = zone
+    const hit = this.add
+      .zone(zone.x, zone.y, zone.width, zone.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on('pointerover', () => this.showTextTooltip(damageHoverLines(this.character.level), zone.x + zone.width / 2, zone.y - 4))
+      .on('pointerout', () => this.hideTooltip())
+    this.characterContent.add(hit)
   }
 
   private heading(label: string, x: number, y: number): Phaser.GameObjects.Text {
@@ -1366,6 +1387,7 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   private buildTooltip(): void {
+    this.tooltip?.destroy()
     this.tooltipText = this.add.text(0, 0, '', {
       fontFamily: 'monospace',
       fontSize: '12px',
@@ -1373,11 +1395,17 @@ export class InventoryScene extends Phaser.Scene {
     })
     this.tooltipBg = this.add.rectangle(0, 0, 10, 10, 0x000000, 0.85).setStrokeStyle(1, 0xc9a227)
     this.tooltip = this.add.container(0, 0, [this.tooltipBg, this.tooltipText]).setVisible(false)
-    this.inventoryContent.add(this.tooltip)
+    // On the panel itself, so it shows over whichever tab points at something.
+    this.panel.add(this.tooltip)
   }
 
   private showTooltip(item: Item, x: number, y: number): void {
-    this.tooltipLines = [item.name, item.description, ...describeItemStats(item.stats, attributeLevel(this.character, 'strength')), ...socketLines(item)]
+    this.showTextTooltip([item.name, item.description, ...describeItemStats(item.stats, attributeLevel(this.character, 'strength')), ...socketLines(item)], x, y)
+  }
+
+  /** The tooltip over `(x, y)`, the panel's pixels, with these lines. */
+  private showTextTooltip(lines: string[], x: number, y: number): void {
+    this.tooltipLines = lines
     this.tooltipText.setText(this.tooltipLines.join('\n'))
     this.tooltipText.setPosition(-this.tooltipText.width / 2, -this.tooltipText.height - 6)
     this.tooltipBg.setSize(this.tooltipText.width + 16, this.tooltipText.height + 12)
