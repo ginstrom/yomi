@@ -3,11 +3,11 @@
 ## State
 
 - Request (user's words, 2026-12-04): "Please do the next task, starting with design: 1. Stage 16, battle strength (main item) … wipes: the first vanguard is wiped out often in rings 7 and 9 (0.96 and 0.90 a battle); forecasts: at threat 7 they show the chance of winning but not the cost; the Source: only 10 of 100 long campaigns reach it, against the vision of two in three. The levers named are the damage line (campaign §6.4), grades 4 and 5, higher-tier spells and tuning the Source itself. 2. The kit target (1.71 against 2.0) … needs its own design. 3. The workshop at level 10 is 1.1 (accepted). 4. rl10 is 359 (floor 357 accepted). … That design would also need to say whether the kit target goes into stage 16 or gets a design of its own." Source: stage 15 design's Implementation notes, "Follow-ups".
-- Slug `long-campaign-stage-16` · Phase: design. Size: medium (tuning and rules in existing modules; no architecture, as stage 15). Next: designer (opus) writes `docs/designs/long-campaign/stage-16-battle-strength.md`; then the approval gate.
+- Slug `long-campaign-stage-16` · Phase: design, at the approval gate. Size: medium (no architecture, as stage 15). Design 703b759 (designer opus; runs #886–#894, prototypes in `logs/s16-design/`). Next: the user's approval and Q1–Q5; then send answers to the designer if any differ, then the planner.
 - Starting figures (stage 15 final, `long` 100 seed 1): Source 10/100 (0 out of days); first vanguard at 9 0.90 (355); `Kit at 10` 1.71 (target ≥ 2.0); workshop 2.1 end / 1.1 at 10 (accepted); `one` 228, `company` 227, `rl10` 359 (floor 357 accepted). 50-campaign reference `122e7d56…a0e1`. Items 3 and 4 are accepted figures: constraints, not work.
 - Branch `long-campaign-stage-16` off main deb0064, worktree `/Users/ryan/personal/yomi-stage-16` (one branch per stage). Simulator runs only in this worktree, one at a time.
-- Links: design (to come) `docs/designs/long-campaign/stage-16-battle-strength.md`; previous stage `docs/features/long-campaign-stage-15.md`; status message C0CMCLX2G8G, ts "1796370006.045629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796370006045629
-- Open questions: none yet.
+- Links: design `docs/designs/long-campaign/stage-16-battle-strength.md`; previous stage `docs/features/long-campaign-stage-15.md`; status message C0CMCLX2G8G, ts "1796370006.045629", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796370006045629
+- Open questions (design §8): Q1 damage line as a rule (blocks B1); Q2 ring-outlier counts (B2); Q3 far Horror AC 80→70 (B3); Q4 kit target its own design (blocks nothing); Q5 name at-risk heroes in the forecast (F1); Q6 headline unreachable this stage, report only. Recommended: yes to all.
 - Tiers: designer opus.
 - Notes: lid-closed sleep pauses runs and their limits; full `npm test` may time out under outside load (rerun failing files alone); runlog `--timeout` bounds runs.
 
