@@ -135,9 +135,16 @@ export function randomRecruit(game: GameState): Preroll | null {
   return available[Math.floor(draw() * available.length)]
 }
 
-/** The level a recruit joins at: the guild hall's level. */
-export function recruitLevel(game: GameState): number {
-  return Math.max(1, game.world.guildHall)
+/** The hall level from which a recruit joins below the company's best hero rather than at the hall's level (stage 15). */
+export const SEASONED_HALL = 4
+/** How many levels below the company's best hero a seasoned recruit joins. */
+export const SEASONED_GAP = 2
+
+/** The level a recruit joins at, with the hall at `hall`: the hall's level below `SEASONED_HALL`; from it, the hall's level or the company's highest level less `SEASONED_GAP`, whichever is higher. */
+export function recruitLevel(game: GameState, hall = game.world.guildHall): number {
+  if (hall < SEASONED_HALL) return Math.max(1, hall)
+  const highest = Math.max(0, ...company(game).map((hero) => hero.level))
+  return Math.max(hall, highest - SEASONED_GAP)
 }
 
 /** Why a recruit named `name` cannot join now, or null when one can. */

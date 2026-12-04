@@ -25,7 +25,7 @@ import { encampmentName, type WorldState } from './worldMap.ts'
  * start; each action returns why it was refused, or null when done.
  */
 
-/** What raising the post to each level costs, from level 1 (built). Levels 1 to 3 sell tier 1 at grades up to the level; level 3 adds tier 2 at every grade (`TIER_TWO_LEVEL`; 4 before stage 13), and levels 4 to 6 sell the gear 3 does. Runes: rank 1 from level 2, rank 2 from level 4. Level 5 and up also sell partners' goods (`goodsForSale`). Levels 4 to 6 also bring gold (`MARKET_INCOME`, territory.ts). */
+/** What raising the post to each level costs, from level 1 (built). Levels 1 to 3 sell tier 1 at grades up to the level; level 2 adds tier 2 at every grade (`TIER_TWO_LEVEL`; 3 in stages 13 and 14, 4 before), and levels 4 to 6 sell the gear 3 does. Runes: rank 1 from level 2, rank 2 from level 4. Level 5 and up also sell partners' goods (`goodsForSale`). Levels 4 to 6 also bring gold (`MARKET_INCOME`, territory.ts). */
 export const TRADING_POST_COSTS: readonly Stock[] = [
   {},
   { gold: 40, stone: 15 },
@@ -42,7 +42,7 @@ export function tradingPostName(level: number): string {
 }
 
 /** The level from which the post sells tier 2. */
-export const TIER_TWO_LEVEL = 3
+export const TIER_TWO_LEVEL = 2
 
 /** What a plain item of each family costs at tier 1 and grade 1. */
 export const PRICES: Readonly<Record<FamilyId, number>> = {

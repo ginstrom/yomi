@@ -57,6 +57,8 @@ import {
   SOURCE_READY_LEVEL,
   HALL_FOR_PARTIES,
   hallErrand,
+  canReinforce,
+  FILL_BEFORE_THREAT,
   buyAndRaise,
   purchasable,
   nextTarget,
@@ -91,6 +93,9 @@ import {
   encounterLeadResistance,
   kitLines,
   tierUpLines,
+  countGeneration,
+  generationLines,
+  kitMeanLine,
   kitNote,
   noteMarks,
   kitRole,
@@ -587,8 +592,11 @@ describe('--trading-post', () => {
   // exchange) tied the first 4 at 2 each, so it counts 8 (a level 4 start 12 routes, its own post 3). Stage 14 G1 (the
   // tier-up's gold before the routes) tied the first 8 at 2 each, so it counts 16 (a level 4 start 6 routes, its own post 2).
   it('lets the careful company open more routes than it opens from its own post', () => {
+    // One party (stage 15): its hall stops at 3, below seasoned recruits. Under them the two-party campaigns at post 4
+    // grew shorter: the refilled party reaches `--ready-level` sooner and marches on the Source early (`nextTarget`), so
+    // few lived long enough to open routes (1 against 4). One party reads 8 against 4, as fast.
     const count = (flags: string[]) => {
-      const args = parseArgs(['--campaign', '--ready-level', '10', ...flags])
+      const args = parseArgs(['--campaign', '--parties', '1', '--ready-level', '10', ...flags])
       let opened = 0
       for (let c = 0; c < 16; c++) opened += runCampaign(c, 1000 + c, args).record.routesOpened
       return opened
@@ -1318,14 +1326,13 @@ describe('the trading post and crafting in a campaign', () => {
       return game
     }
 
-    // Stage 13: tier 2 from level 3 (`TIER_TWO_LEVEL`), so a level 2 post; 100 gold, short of the 125 that raising it to 3
-    // costs with its copper bought.
-    it('buys iron at grade 2 from a level 2 post, no tier 2', () => {
+    // Stage 15 (trial T): tier 2 from level 2 (`TIER_TWO_LEVEL`; 3 in stages 13 and 14, when this post bought iron at
+    // grade 2). 100 gold, short of the 125 that raising it to 3 costs with its copper bought: the higher tier comes first.
+    it('buys steel at grade 1 over iron at grade 2 from a level 2 post (tier 2 from level 2 since stage 15)', () => {
       const game = shopping(2, 100)
       const trade = visitFacilities(game, game.parties[0])
-      // Its socket takes a rune bought there.
-      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('iron_sword@2')
-      expect(trade.tierTwoBought).toBe(0)
+      expect(unruned(game.parties[0].members[0].equipment.mainHand!).id).toBe('steel_longsword')
+      expect(trade.tierTwoBought).toBe(1)
     })
 
     // Stage 13 trial B: the gear before the buildings' bought materials. 100 gold would raise the workshop to 3 with its
@@ -1339,7 +1346,7 @@ describe('the trading post and crafting in a campaign', () => {
       expect(trade.goldOnMaterials).toBe(0)
     })
 
-    // Stage 13 trial B: below tier 2 the post is still raised first, its copper bought (80 gold and 15 copper, 125).
+    // Stage 13 trial B: below tier 2 the post is still raised first, its stone bought (40 gold and 15 stone, 85; stage 15).
     it('raises the post to tier 2 with its materials bought before the gear (trial B)', () => {
       const game = shopping(TIER_TWO_LEVEL - 1, 200)
       const trade = visitFacilities(game, game.parties[0])
@@ -1470,16 +1477,19 @@ describe('the trading post and crafting in a campaign', () => {
       expect(worn(party, 'mainHand')).toEqual(['mithril_longsword', 'ironwood_bow', 'emberblade'])
     })
 
-    // Today's visit on this state (pinned at d06cc7f, before G1): 100 gold, short of the post's next level.
+    // Stage 15 (trial T): tier 2 from level 2, so a level 1 post (a level 2 post with 100 gold until stage 14, pinned at
+    // d06cc7f before G1). 39 gold, short of the 40 and the stone that raising it costs: the visit at the old
+    // `TIER_TWO_LEVEL` 3 gives the same (the shrine's 20 gold, nothing bought). It now pins only no tier-up and no raise
+    // below the level: a level 1 post sells nothing better than the starting kit, and the visit fills no empty slot.
     it('changes nothing below TIER_TWO_LEVEL', () => {
-      const { game, party } = home(TIER_TWO_LEVEL - 1, 100)
+      const { game, party } = home(TIER_TWO_LEVEL - 1, 39)
       const trade = visitFacilities(game, party, 1, () => null)
-      expect(trade).toEqual({ ...newTrade(), goldOnGear: 66, goldFromSales: 11 })
-      expect(game.world.stock).toEqual({ gold: 25 })
+      expect(trade).toEqual(newTrade())
+      expect(game.world.stock).toEqual({ gold: 19 })
       expect([game.world.tradingPost, game.world.workshop, game.world.infirmary, game.world.lodge, game.world.shrine]).toEqual([TIER_TWO_LEVEL - 1, 0, 0, 0, 1])
-      expect(worn(party, 'mainHand')).toEqual(['iron_sword@2', 'yew_bow', 'spark_wand'])
+      expect(worn(party, 'mainHand')).toEqual(['iron_sword', 'yew_bow', 'spark_wand'])
       expect(worn(party, 'armor')).toEqual(['iron_breastplate', 'iron_breastplate', 'iron_breastplate'])
-      expect(worn(party, 'offHand')).toEqual(['oak_shield@2', '-', '-'])
+      expect(worn(party, 'offHand')).toEqual(['oak_shield', '-', '-'])
     })
   })
 
@@ -1917,6 +1927,68 @@ describe('the kit of forge-ready campaigns (report only)', () => {
       'Kit at 10, forge-ready campaigns: fighter tier 3.0, 2.0 runes; mage tier 3.0, 1.0 runes (1 of 2)',
     ])
   }, 20_000)
+})
+
+describe('the stage 15 split of the record (first vanguard, later vanguards, guards)', () => {
+  const fresh = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1'])).record
+
+  it('counts a first vanguard that wins at 9 and is then wiped at 9, and the next vanguard under later; threat 5 adds no key', () => {
+    const record = fresh()
+    countGeneration(record, 'vanguard', 5, false, true)
+    expect('byGeneration' in record).toBe(false)
+    countGeneration(record, 'vanguard', 9, false, true)
+    countGeneration(record, 'vanguard', 9, false, false)
+    record.roles.vanguard.wipes++ // what `wipe` does after the loss
+    countGeneration(record, 'vanguard', 9, false, true)
+    countGeneration(record, 'guard', 9, false, false)
+    expect(record.byGeneration).toEqual({ 9: { first: [2, 1], later: [1, 1], guard: [1, 0] } })
+    expect(record.shortHanded).toBeUndefined()
+  })
+
+  it('counts a first vanguard below the party limit as short-handed, and never a later one', () => {
+    const record = fresh()
+    countGeneration(record, 'vanguard', 7, true, true)
+    countGeneration(record, 'vanguard', 7, true, false)
+    record.roles.vanguard.wipes++
+    countGeneration(record, 'vanguard', 7, true, true)
+    expect(record.shortHanded).toEqual([2, 1])
+  })
+
+  it('leaves both fields absent in a record that fought nothing at 7 or more', () => {
+    const record = fresh()
+    expect('byGeneration' in record).toBe(false)
+    expect('shortHanded' in record).toBe(false)
+  })
+
+  it('prints the two split lines: rates and counts, the dash forms and the sums', () => {
+    expect(generationLines([fresh()])).toEqual([
+      'First vanguard: —; later vanguards: —; guards: —',
+      'First vanguard short-handed at threat 7+: 0 battles, 0 won',
+    ])
+    const a = fresh()
+    const b = fresh()
+    for (let i = 0; i < 4; i++) countGeneration(a, 'vanguard', 7, i < 2, i < 3)
+    countGeneration(a, 'vanguard', 9, false, false)
+    countGeneration(b, 'vanguard', 7, true, true)
+    b.roles.vanguard.wipes++
+    countGeneration(b, 'vanguard', 9, false, true)
+    countGeneration(b, 'guard', 12, false, true)
+    expect(generationLines([a, b])).toEqual([
+      'First vanguard: threat 7 0.80 (5), 9 0.00 (1); later vanguards: threat 9 1.00 (1); guards: threat 12 1.00 (1)',
+      'First vanguard short-handed at threat 7+: 3 battles, 3 won',
+    ])
+  })
+
+  it('prints the Kit at 10 main-hand mean to two decimals, and the dash form with no campaign at 10', () => {
+    const base = fresh()
+    const note = (role: 'fighter' | 'archer' | 'mage', tier: number) => ({ role, tier, sockets: 0 })
+    const records = [
+      { ...base, kitAtLevel: { 10: [note('fighter', 3), note('archer', 2), note('mage', 1)] } },
+      { ...base, kitAtLevel: { 10: [note('fighter', 2), note('archer', 2), note('mage', 1)] } },
+    ]
+    expect(kitMeanLine(summarizeCampaigns([], records).kit)).toBe('Kit at 10, main-hand mean: 1.83 (fighter 2.50, archer 2.00, mage 1.00; 2 campaigns)')
+    expect(kitMeanLine(summarizeCampaigns([], [base]).kit)).toBe('Kit at 10, main-hand mean: — (0 campaigns)')
+  })
 })
 
 describe('the gear policy (stage 10: families by role from tier 3)', () => {
@@ -2536,6 +2608,10 @@ describe('runes in a campaign', () => {
  *
  * Stage 14 step 01 added the report-only record fields `tierUpAtVisit`, `workshopDay` and `workshopAtLevel` as records
  * only: the four campaigns that reached level 5 gain `workshopAtLevel`; the events hash and the 50-campaign hash are unchanged.
+ *
+ * Stage 15 step 06 (trial T, `TIER_TWO_LEVEL` 3 → 2, kept by the user) left the records and the events hash unchanged:
+ * these five campaigns end with the post at 1, so tier 2 from level 2 never reaches them. The 50-campaign check moved,
+ * 20 of 50 at 257 days (`5fc4a8f3...db7533`) to 19 of 50 at 257 days (`122e7d56...a0e1`).
  */
 const GUARD_RECORDS: CampaignRecord[] = [
   { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
@@ -3226,6 +3302,52 @@ describe('the company policy', () => {
     expect(guard.members).not.toContain(best)
     expect(run.record.promotions).toBe(1)
     expect(decideGuard(run, guard)).toEqual({ kind: 'order', order: { kind: 'home' } })
+  })
+
+  describe('fill before fighting (stage 15, C2)', () => {
+    /** A level 11 vanguard of four (limit 5), away, 10 gold in stock, and guards of the given levels at home. */
+    const shortOf = (guards: number[][]) => {
+      const c = companyOf(guards, (game) => (game.world.stock = { gold: 10 }))
+      c.vanguard.members.splice(4)
+      for (const m of c.vanguard.members) m.level = 11
+      away(c.game, c.vanguard, 4)
+      return c
+    }
+    const homeOrder = (game: Game) => ({ kind: 'order', order: { kind: 'travel', to: home(game) } })
+
+    it('sends the vanguard home to fill its place when its guard cannot reinforce it (level 4 recruits beside level 11) and its next nest is in the outer rings', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 4, 4]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat >= FILL_BEFORE_THREAT)
+      expect(vanguard.members).toHaveLength(4)
+      expect(canReinforce(game.world, guard, vanguard)).toBe(false)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeGreaterThanOrEqual(FILL_BEFORE_THREAT)
+      expect(decide(run, vanguard)).toEqual(homeOrder(game))
+    })
+
+    it('keeps the vanguard out, as before, when that guard cannot reinforce it but its next nest is below the outer rings', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 4, 4]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat < FILL_BEFORE_THREAT)
+      expect(canReinforce(game.world, guard, vanguard)).toBe(false)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeLessThan(FILL_BEFORE_THREAT)
+      expect(decide(run, vanguard)).not.toEqual(homeOrder(game))
+      expect(planOf(run, vanguard).phase).not.toBe('home')
+    })
+
+    it('keeps the vanguard out when its guard can reinforce it, and the guard meets it as before', () => {
+      const { run, game, vanguard, guards: [guard] } = shortOf([[4, 9]])
+      game.world.locations = game.world.locations.filter((l) => l.kind !== 'monsters' || l.threat >= FILL_BEFORE_THREAT)
+      expect(canReinforce(game.world, guard, vanguard)).toBe(true)
+      expect(nextTarget(game.world, vanguard, args.readyLevel)!.threat).toBeGreaterThanOrEqual(FILL_BEFORE_THREAT)
+      expect(decide(run, vanguard)).not.toEqual(homeOrder(game))
+      expect(planOf(run, vanguard).phase).not.toBe('home')
+      expect(guardChoice(run, guard)).toEqual({ kind: 'reinforce' })
+      expect(decideGuard(run, guard)).toEqual({ kind: 'order', order: { kind: 'meet', party: vanguard.id } })
+    })
+
+    it('sends a vanguard with no guard home, as before', () => {
+      const { run, game } = shortOf([])
+      expect(decide(run, game.parties[0])).toEqual(homeOrder(game))
+    })
   })
 
   describe('the swap promotion (decision 16 as amended)', () => {

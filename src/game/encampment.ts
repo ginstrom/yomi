@@ -2,7 +2,7 @@ import { SHRINE_STRENGTH } from './blight.ts'
 import { MAX_LODGE_LEVEL, MAX_SHRINE_LEVEL, canAfford, describeCost, lodgeCost, postSellsNote, raiseLodge, raiseShrine, shrineCost } from './buildings.ts'
 import type { Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
-import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, homeParty, noPartyHome, upgradeCost, upgradeGuildHall } from './guildHall.ts'
+import { GUILD_HALL_LEVELS, MAX_GUILD_HALL_LEVEL, SEASONED_GAP, SEASONED_HALL, homeParty, noPartyHome, recruitLevel, upgradeCost, upgradeGuildHall } from './guildHall.ts'
 import { MAX_WORKSHOP_LEVEL, upgradeWorkshop, workshopCost } from './crafting.ts'
 import { MAX_INFIRMARY_LEVEL, infirmaryCost, infirmaryEffect, raiseInfirmary } from './infirmary.ts'
 import { IMPROVEMENT_YIELD, MARKET_INCOME, YIELD_DAYS, type Stock } from './territory.ts'
@@ -65,10 +65,11 @@ interface Facility {
   opens: boolean
 }
 
-/** The gear each level of the trading post adds to what it sells, by level - 1. */
-const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear'].map((gear, i) =>
-  i + 1 === TIER_TWO_LEVEL ? `${gear} and steel gear` : gear,
-)
+/** The grade each level of the trading post adds to what it sells, by level - 1 (steel comes at `TIER_TWO_LEVEL`). */
+const TRADING_POST_GRADES: readonly (string | undefined)[] = ['plain', 'Fine', 'Masterwork']
+
+/** The level from which iron sells at every grade (Masterwork): one level for each grade the post adds. */
+const ALL_GRADES_LEVEL = TRADING_POST_GRADES.length
 
 const FACILITIES: readonly Facility[] = [
   {
@@ -77,9 +78,10 @@ const FACILITIES: readonly Facility[] = [
     maxLevel: MAX_GUILD_HALL_LEVEL,
     level: (game) => game.world.guildHall,
     about: () => 'Heroes gather here: the reserves wait, recruits are hired, and the party is chosen.',
-    effect: (_, level) => {
+    effect: (game, level) => {
       const { partyLimit, parties } = GUILD_HALL_LEVELS[level - 1]
-      return `A party of up to ${partyLimit}${parties > 1 ? `, ${parties} parties in the company` : ''}; recruits join at level ${level}.`
+      const rule = level >= SEASONED_HALL ? `: ${SEASONED_GAP} below your best hero, or the hall's level if higher` : ''
+      return `A party of up to ${partyLimit}${parties > 1 ? `, ${parties} parties in the company` : ''}; recruits join at level ${recruitLevel(game, level)}${rule}.`
     },
     cost: (game) => upgradeCost(game.world),
     improve: upgradeGuildHall,
@@ -103,8 +105,9 @@ const FACILITIES: readonly Facility[] = [
     level: (game) => game.world.tradingPost,
     about: () => 'Merchants sell plain gear and runes for gold and buy what the party no longer needs.',
     effect: (game, level) => {
-      const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, 3) - 1]
-      const gear = level >= TIER_TWO_LEVEL ? `${grades} gear, in iron and steel` : `${grades} gear`
+      const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, ALL_GRADES_LEVEL) - 1]
+      // Steel sells at every grade from TIER_TWO_LEVEL, iron at grades up to the level: below `ALL_GRADES_LEVEL` the line names steel's grades apart.
+      const gear = level < TIER_TWO_LEVEL ? `${grades} gear` : level < ALL_GRADES_LEVEL ? `${grades} gear, steel gear at every grade` : `${grades} gear, in iron and steel`
       // The runes it sells (RUNE_RANK_LEVELS): Lesser from level 2, the rank above from level 4.
       const runes = level >= RUNE_RANK_LEVELS[2]! ? ', and runes of the first two ranks' : level >= RUNE_RANK_LEVELS[1]! ? ', and Lesser runes' : ''
       const income = MARKET_INCOME[level - 1] ?? 0
@@ -115,14 +118,17 @@ const FACILITIES: readonly Facility[] = [
       return `Sells ${gear}${level >= GOODS_LEVEL ? `, runes of the first two ranks and ${PARTNER_GOODS}` : runes}${market}.${ahead}`
     },
     next: (_, level) => {
-      if (level === 1) return `Sells ${TRADING_POST_GEAR[0]}.`
+      if (level === 1) return `Sells ${TRADING_POST_GRADES[0]} gear.`
       const income = MARKET_INCOME[level - 1] ?? 0
       const before = MARKET_INCOME[level - 2] ?? 0
       // The Next line shares a row with the cost: where it adds the goods it says nothing of the old income, which the effect states.
       if (before > 0) return level === GOODS_LEVEL ? `Adds ${PARTNER_GOODS} and ${income} gold every ${YIELD_DAYS} days.` : `Brings ${income} gold every ${YIELD_DAYS} days, up from ${before}.`
-      const added = [TRADING_POST_GEAR[level - 1]]
+      // A level adds its grade in iron and steel, or in iron alone once steel already sells at every grade (from TIER_TWO_LEVEL).
+      const grade = TRADING_POST_GRADES[level - 1]
+      const added = [grade && `${grade}${TIER_TWO_LEVEL < level ? ' iron' : ''} gear`]
       if (RUNE_RANK_LEVELS[1] === level) added.push('Lesser runes')
       if (RUNE_RANK_LEVELS[2] === level) added.push('runes of the second rank')
+      if (TIER_TWO_LEVEL === level) added.push('steel gear')
       if (income > 0) added.push(`${income} gold every ${YIELD_DAYS} days`)
       const list = added.filter((part) => part !== undefined)
       return `Adds ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]}.`

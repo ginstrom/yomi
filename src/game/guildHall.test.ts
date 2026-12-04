@@ -9,6 +9,8 @@ import {
   RECRUIT_POOL,
   MAX_GUILD_HALL_LEVEL,
   MAX_RESERVES,
+  SEASONED_GAP,
+  SEASONED_HALL,
   atGuildHall,
   availablePrerolls,
   company,
@@ -101,6 +103,41 @@ describe('recruiting', () => {
     expect(recruitLevel(first)).toBe(1)
     first.world.guildHall = 5
     expect(recruitLevel(first)).toBe(5)
+  })
+
+  it('from hall level 4 joins two levels below the company’s best hero, or at the hall’s level if higher', () => {
+    expect([SEASONED_HALL, SEASONED_GAP]).toEqual([4, 2])
+    const game = atHome()
+    const [best] = game.parties[0].members
+    while (best.level < 12) levelUp(best)
+    game.world.guildHall = 3
+    expect(recruitLevel(game)).toBe(3)
+    expect(recruitLevel(game, 4)).toBe(10)
+    expect(game.world.guildHall).toBe(3)
+    game.world.guildHall = 4
+    expect(recruitLevel(game)).toBe(10)
+
+    const low = atHome()
+    for (const member of low.parties[0].members) while (member.level < 6) levelUp(member)
+    low.world.guildHall = 5
+    expect(recruitLevel(low)).toBe(5)
+  })
+
+  it('counts every party’s heroes and the reserves toward the company’s best, leaving the recruit its points', () => {
+    const game = atHome()
+    game.world.guildHall = 4
+    const [first, second] = game.parties[0].members.splice(0, 2)
+    game.parties.push(newExpedition([first], game.parties[0].position, 'party_2', 'Second Company'))
+    while (first.level < 11) levelUp(first)
+    expect(recruitLevel(game)).toBe(9)
+    game.reserves.push(second)
+    while (second.level < 12) levelUp(second)
+    expect(recruitLevel(game)).toBe(10)
+    expect(recruit(game, game.parties[0], GARRICK)).toBeNull()
+    const garrick = game.reserves.at(-1)!
+    expect(garrick.level).toBe(10)
+    expect(garrick.xp).toBe(0)
+    expect(canAdvance(garrick)).toBe(true)
   })
 
   it('is refused when the reserves are full or the stock short', () => {

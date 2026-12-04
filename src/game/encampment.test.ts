@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LODGE_COSTS, SHRINE_COSTS } from './buildings.ts'
 import { newExpedition } from './expedition.ts'
+import { levelUp } from '../character/progression.ts'
 import { facilities, improveFacility, setFacilityLevel } from './encampment.ts'
 import { newGame } from './gameState.ts'
 
@@ -75,7 +76,7 @@ describe('the encampment', () => {
       })
     expect(effects('trading_post', [1, 2, 3, 4])).toEqual([
       'Sells plain gear. From level 4: 2 to 5 gold every 5 days.',
-      'Sells plain and Fine gear, and Lesser runes. From level 4: 2 to 5 gold every 5 days.',
+      'Sells plain and Fine gear, steel gear at every grade, and Lesser runes. From level 4: 2 to 5 gold every 5 days.',
       'Sells plain, Fine and Masterwork gear, in iron and steel, and Lesser runes.',
       "Sells plain, Fine and Masterwork gear, in iron and steel, and runes of the first two ranks; brings 2 gold every 5 days, half while Hearthold's land is tainted.",
     ])
@@ -115,8 +116,19 @@ describe('the encampment', () => {
     const game = rich()
     expect(view(game, 'guild_hall').maxLevel).toBe(5)
     setFacilityLevel(game, 'guild_hall', 4)
-    expect(view(game, 'guild_hall').effect).toBe('A party of up to 5, 2 parties in the company; recruits join at level 4.')
+    expect(view(game, 'guild_hall').effect).toBe("A party of up to 5, 2 parties in the company; recruits join at level 4: 2 below your best hero, or the hall's level if higher.")
     expect(view(game, 'guild_hall').next).toMatch(/3 parties/)
+  })
+
+  it('says a recruit from hall level 4 joins two below the best hero, and names the rule on the Next line at hall 3', () => {
+    const game = rich()
+    const [best] = game.parties[0].members
+    while (best.level < 12) levelUp(best)
+    setFacilityLevel(game, 'guild_hall', 3)
+    expect(view(game, 'guild_hall').effect).toBe('A party of up to 5; recruits join at level 3.')
+    expect(view(game, 'guild_hall').next).toContain("recruits join at level 10: 2 below your best hero, or the hall's level if higher")
+    setFacilityLevel(game, 'guild_hall', 4)
+    expect(view(game, 'guild_hall').effect).toContain('recruits join at level 10')
   })
 
   it('acts for the party at home when the selected one is away, and refuses with none at home', () => {
@@ -157,7 +169,7 @@ describe('the trading post as a market', () => {
       return view(game, 'trading_post').effect
     }
     expect(effect(1)).toBe('Sells plain gear. From level 4: 2 to 5 gold every 5 days.')
-    expect(effect(2)).toBe('Sells plain and Fine gear, and Lesser runes. From level 4: 2 to 5 gold every 5 days.')
+    expect(effect(2)).toBe('Sells plain and Fine gear, steel gear at every grade, and Lesser runes. From level 4: 2 to 5 gold every 5 days.')
     expect(effect(3)).not.toContain('From level 4')
   })
 
@@ -169,8 +181,8 @@ describe('the trading post as a market', () => {
     }
     expect([0, 1, 2, 3, 4, 5].map(next)).toEqual([
       'Sells plain gear.',
-      'Adds Fine gear and Lesser runes.',
-      'Adds Masterwork gear and steel gear.',
+      'Adds Fine gear, Lesser runes and steel gear.',
+      'Adds Masterwork iron gear.',
       'Adds runes of the second rank and 2 gold every 5 days.',
       "Adds partners' goods and 3 gold every 5 days.",
       'Brings 5 gold every 5 days, up from 3.',
