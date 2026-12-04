@@ -70,3 +70,5 @@ All with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`, long ones through `runlog` 
 - [ ] Committed as `Refactor change cost step 10: docs and the comment convention` (no attribution lines, files staged by path; do not push); index row 10 set to done with the hash.
 
 ## 7. Execution record
+
+Docs only. Edited `scripts/CLAUDE.md` (modules, no plan-step citations), `docs/reference/simulator.md` opener, root `CLAUDE.md` (R6 line, `scripts/` row), and `docs/reference/game.md` (`expectedKit` now in `scripts/campaign/record.ts`). Left: the `src/combat/combat.ts:911` comment still says `scripts/simulate.ts` for `expectedGear`/`expectedKit` (code; out of scope). First run exceeded the 8,500-byte always-loaded cap (#875, #876); shortened the root additions. Final: claudeMd test #877 passed, `npm test` #878 passed (3210).
