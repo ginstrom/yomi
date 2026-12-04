@@ -200,6 +200,33 @@ describe('the encampment', () => {
     })
   }
 
+  // A refusal that wraps to two lines (the hall at 4, short of silver and stone the post sells) once ran under the buttons
+  // and touched the Next line above it (stage 15 step 08, D1).
+  it('keeps every facility\'s details, a wrapped refusal and the buttons clear of each other at 840 by 560', async () => {
+    const game = await games.open()
+    const plant = { 'world.guildHall': 4, 'world.shrine': 2, 'world.workshop': 3, 'world.infirmary': 2, 'world.lodge': 2, 'parties.0.members.0.level': 12 }
+    await richAtHome(game, { gold: 100 }, 5, plant)
+    await game.resize(840, 560)
+    let camp = await enter(game)
+    const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 528)
+    for (const id of ['guild_hall', 'shrine', 'trading_post', 'workshop', 'infirmary', 'builders_lodge']) {
+      await game.click(facility(camp, id))
+      camp = await game.settled('Encampment', (c) => c.selected === id)
+      expect(camp.refusal, id).toMatch(/more than the stock holds/)
+      expect(camp.messageRect, id).not.toBeNull()
+      const message = camp.messageRect!
+      expect(camp.detailsBottom!, id).toBeLessThanOrEqual(message.y)
+      for (const button of Object.values(camp.buttons).filter((b) => b.visible)) {
+        expect(message.y + message.height, id).toBeLessThanOrEqual(button.y - 18 * scale)
+      }
+      if (id === 'guild_hall') {
+        expect(camp.refusal).toBe('It costs 200 gold, 30 silver, 20 stone, more than the stock holds. The trading post sells silver and stone at 3 gold a unit.')
+        expect(message.height).toBeGreaterThan(20)
+        expect(camp.details.at(-1)).toMatch(/^Next: /)
+      }
+    }
+  })
+
   for (const [name, plant] of [
     ['bare plots', {}],
     ['every facility at its top', { 'world.guildHall': 5, 'world.shrine': 3, 'world.workshop': 6, 'world.infirmary': 3, 'world.lodge': 3, 'world.tradingPost': 6 }],
@@ -210,9 +237,9 @@ describe('the encampment', () => {
       await game.resize(840, 560)
       const camp = await enter(game)
       expect(camp.facilities).toHaveLength(6)
-      // The frame is 720 by 500, scaled down to fit and centred; the probe's boxes are on screen.
-      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 500)
-      const frame = { x: 420, y: 280, width: 720 * scale, height: 500 * scale }
+      // The frame is 720 by 528, scaled down to fit and centred; the probe's boxes are on screen.
+      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 528)
+      const frame = { x: 420, y: 280, width: 720 * scale, height: 528 * scale }
       const boxes = camp.facilities.flatMap((f) => [
         { what: `${f.id} building`, box: f.building, of: f.id },
         { what: `${f.id} label`, box: f.label, of: f.id },

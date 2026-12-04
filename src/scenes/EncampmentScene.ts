@@ -28,9 +28,12 @@ interface EncampmentData {
   select?: FacilityId
 }
 
-/** Drawn in a frame of this size, centred over the map and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`). */
+/**
+ * Drawn in a frame of this size, centred over the map and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`).
+ * 528 high is the most that still draws at 1x at the game's least size (560 less the margin), room for a two-line refusal under the details.
+ */
 const FRAME_W = 720
-const FRAME_H = 500
+const FRAME_H = 528
 const CENTRE_X = FRAME_W / 2
 const TITLE_Y = 34
 /** The picture of the encampment: grass, a clearing, a palisade behind and the facilities on their plots. */
@@ -46,8 +49,9 @@ const LABEL_DY = 6
 const LABEL_WRAP = 240
 /** The details of the facility clicked, under the picture. */
 const DETAILS_Y = 372
-const MESSAGE_Y = 446
-const BUTTON_Y = 474
+const BUTTON_Y = FRAME_H - 26
+/** The message under the details ends here, just above the buttons, and grows upwards as it wraps; the details must end above its top. */
+const MESSAGE_BOTTOM = BUTTON_Y - 18 - 2
 const BUTTON_W = 190
 const buttonAt = (index: number, of: number): Rect => ({
   x: CENTRE_X + (index - (of - 1) / 2) * (BUTTON_W + 16),
@@ -90,6 +94,9 @@ export class EncampmentScene extends Phaser.Scene {
   /** The text of the details drawn, line by line, and their font size, for the probe. */
   private detailLines: string[] = []
   private detailSize = 0
+  /** The bottom of the details drawn, in the frame, or null while none are; and the message under them. For the probe. */
+  private detailsBottom: number | null = null
+  private messageText: Phaser.GameObjects.Text | null = null
   /** Where each label was drawn, in the frame, for the probe. */
   private labelBoxes: Partial<Record<FacilityId, BoxProbe>> = {}
   private controls: Partial<Record<keyof EncampmentProbe['buttons'], { at: Rect; enabled: boolean }>> = {}
@@ -158,6 +165,8 @@ export class EncampmentScene extends Phaser.Scene {
       stock: this.stockText.text,
       stockRect: (({ x, y, width, height }) => ({ x, y, width, height }))(this.stockText.getBounds()),
       pictureTop: onScreen({ x: PICTURE.x, y: PICTURE.y - PICTURE.height / 2 }).y,
+      detailsBottom: this.detailsBottom === null ? null : onScreen({ x: 0, y: this.detailsBottom }).y,
+      messageRect: this.messageText?.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
     }
   }
 
@@ -176,6 +185,7 @@ export class EncampmentScene extends Phaser.Scene {
     this.labelBoxes = {}
     this.detailLines = []
     this.detailSize = 0
+    this.detailsBottom = null
     const { world } = this.gameState
     const stock = Object.entries(world.stock)
       .filter(([, amount]) => amount)
@@ -196,14 +206,14 @@ export class EncampmentScene extends Phaser.Scene {
     const all = facilities(this.gameState, this.expedition)
     all.forEach((facility, index) => this.drawFacility(facility, index))
     const selected = all.find((f) => f.id === this.selected) ?? null
-    this.drawDetails(selected)
-    // Under the details, what the action did, or while it has not been tried why it cannot be done.
+    // Under the details, what the action did, or while it has not been tried why it cannot be done. Set first, as a
+    // wrapped message takes room from the details above it.
     const note = this.message || selected?.refusal || ''
-    this.frame.add(
-      this.add
-        .text(CENTRE_X, MESSAGE_Y, note, { fontFamily: FONT, fontSize: '13px', color: this.message ? TEXT : REFUSED, align: 'center', wordWrap: { width: FRAME_W - 40 } })
-        .setOrigin(0.5),
-    )
+    this.messageText = this.add
+      .text(CENTRE_X, MESSAGE_BOTTOM, note, { fontFamily: FONT, fontSize: '13px', color: this.message ? TEXT : REFUSED, align: 'center', wordWrap: { width: FRAME_W - 40 } })
+      .setOrigin(0.5, 1)
+    this.frame.add(this.messageText)
+    this.drawDetails(selected, MESSAGE_BOTTOM - this.messageText.height)
   }
 
   /** The grass, the clearing, a palisade along the back, two tents and the campfire: the encampment's look, which nothing changes. */
@@ -273,8 +283,8 @@ export class EncampmentScene extends Phaser.Scene {
     this.frame.add([building, edge, label])
   }
 
-  /** What the facility clicked does and costs, and the buttons for it; a hint while none is. */
-  private drawDetails(facility: FacilityView | null): void {
+  /** What the facility clicked does and costs, and the buttons for it; a hint while none is. The details end above `messageTop`. */
+  private drawDetails(facility: FacilityView | null, messageTop: number): void {
     const leaveAt = (of: number) => buttonAt(of - 1, of)
     if (!facility) {
       this.frame.add(
@@ -290,7 +300,7 @@ export class EncampmentScene extends Phaser.Scene {
     this.detailLines = [title]
     this.frame.add(this.add.text(left, DETAILS_Y - 16, title, { fontFamily: FONT, fontSize: '16px', color: GOLD }))
     // Each line sits below the one before at its wrapped height, so a long description cannot print over the next. A trading post's
-    // lines are long: if they would run into the message line, they are set smaller, then without the flavour line, until they fit.
+    // lines are long: if they would run into the message (one line or two), they are set smaller, then without the flavour line, until they fit.
     const lines = [[facility.about, DIM], [facility.effect, TEXT], [next, facility.refusal ? REFUSED : TEXT]] as const
     const width = FRAME_W - 2 * left
     const attempts = [{ size: 12, about: true }, { size: 11, about: true }, { size: 11, about: false }]
@@ -302,10 +312,11 @@ export class EncampmentScene extends Phaser.Scene {
         drawn.push(line)
         y += line.height + 3
       }
-      if (y <= MESSAGE_Y - 8 || i === attempts.length - 1) {
+      if (y <= messageTop || i === attempts.length - 1) {
         this.frame.add(drawn)
         this.detailLines.push(...lines.slice(about ? 0 : 1).map(([text]) => text))
         this.detailSize = size
+        this.detailsBottom = y - 3
         break
       }
       for (const line of drawn) line.destroy()

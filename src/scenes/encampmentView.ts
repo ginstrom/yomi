@@ -32,7 +32,7 @@ export function facilityFrame(facility: Pick<FacilityView, 'id' | 'level'>): str
 
 /**
  * Where each plot's building stands, its bottom centre, in the screen's
- * frame (720 by 500), in the order `facilities` lists them: three columns,
+ * frame (720 by 528), in the order `facilities` lists them: three columns,
  * each with a building across the back and, but for the middle one's, across
  * the front: guild hall and shrine at the front corners, trading post and
  * workshop at the back corners, the infirmary behind the middle and the

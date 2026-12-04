@@ -282,6 +282,10 @@ export interface EncampmentProbe {
   stockRect: { x: number; y: number; width: number; height: number }
   /** The top of the encampment's picture on screen. */
   pictureTop: number
+  /** The bottom, on screen, of the facility's details (its title and lines), or null while none is shown. */
+  detailsBottom: number | null
+  /** The box on screen (top-left corner and size) of the message under the details, or null while it is empty. */
+  messageRect: { x: number; y: number; width: number; height: number } | null
 }
 
 export interface TradingPostProbe {
