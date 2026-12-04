@@ -68,6 +68,9 @@ interface Facility {
 /** The grade each level of the trading post adds to what it sells, by level - 1 (steel comes at `TIER_TWO_LEVEL`). */
 const TRADING_POST_GRADES: readonly (string | undefined)[] = ['plain', 'Fine', 'Masterwork']
 
+/** The level from which iron sells at every grade (Masterwork): one level for each grade the post adds. */
+const ALL_GRADES_LEVEL = TRADING_POST_GRADES.length
+
 const FACILITIES: readonly Facility[] = [
   {
     id: 'guild_hall',
@@ -102,9 +105,9 @@ const FACILITIES: readonly Facility[] = [
     level: (game) => game.world.tradingPost,
     about: () => 'Merchants sell plain gear and runes for gold and buy what the party no longer needs.',
     effect: (game, level) => {
-      const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, 3) - 1]
-      // Steel sells at every grade from TIER_TWO_LEVEL, iron at grades up to the level: below 3 the line names steel's grades apart.
-      const gear = level < TIER_TWO_LEVEL ? `${grades} gear` : level < 3 ? `${grades} gear, steel gear at every grade` : `${grades} gear, in iron and steel`
+      const grades = ['plain', 'plain and Fine', 'plain, Fine and Masterwork'][Math.min(level, ALL_GRADES_LEVEL) - 1]
+      // Steel sells at every grade from TIER_TWO_LEVEL, iron at grades up to the level: below `ALL_GRADES_LEVEL` the line names steel's grades apart.
+      const gear = level < TIER_TWO_LEVEL ? `${grades} gear` : level < ALL_GRADES_LEVEL ? `${grades} gear, steel gear at every grade` : `${grades} gear, in iron and steel`
       // The runes it sells (RUNE_RANK_LEVELS): Lesser from level 2, the rank above from level 4.
       const runes = level >= RUNE_RANK_LEVELS[2]! ? ', and runes of the first two ranks' : level >= RUNE_RANK_LEVELS[1]! ? ', and Lesser runes' : ''
       const income = MARKET_INCOME[level - 1] ?? 0
