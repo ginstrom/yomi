@@ -143,3 +143,10 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 08 shows `done (kept)` or `done (reverted)`, with the commits.
 
 ## Execution record
+
+Measured by the engineer directly (no `yomi-measure` spawn), uncommitted on `d7f70e9`: 50-campaign hash identical (#956), `long` Source 33 to 43 and first vanguard at 20 0.63 to 0.85 (#957), SGK20 495 (#958). K3 met on both clauses; kept. Figures in `log.md` "Step 08".
+
+Deviations: (1) `src/engine/policies.test.ts` (the policy snapshot) failed on the far Source's lines alone and was re-recorded (both hashes that held them now exclude `far` lines; slice 2,151 to 2,162 lines; total 21,984; boundaries +11; the non-far lines verified identical by dumping both trees). The plan listed only the estimate fixture. (2) The three `source_guardians` fixture entries were re-recorded (10 twice, 20; the 20 entry's tally 0 wins to 1). No `EXCEPTIONS` entry was needed. (3) S16-A5's test is one line added to the existing "raises its foes to the threat itself up to 5, and fields the Source at 20 above" test (`horror(threat).ac` is 70 at 6, 12, 20); the near-home block equality was already tested there.
+
+Verification: `npm test` and `npm run build` (#961) pass; versions unchanged.
+

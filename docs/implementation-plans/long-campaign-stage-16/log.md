@@ -253,3 +253,5 @@ First vanguard's cost: threat 7 0.10 of battles won with a hero dead, 0.15 heroe
 **K3's working:** 1. The Source rises by at least 5: 33 to 43, +10. Met. 2. The first vanguard at 20 rises: 0.63 to 0.85 (40 battles each). Met. Outcome: **kept**.
 
 Fixture and snapshots: `forecast.test.ts`'s three `source_guardians` entries (10 twice, 20) failed and were re-recorded (their `logs`; the 20 entry's tally 0 wins of 4, now 1); no other entry moved; the yardstick needed no `EXCEPTIONS` entry. The policy snapshot (`src/engine/policies.test.ts`, outside the plan's list) failed too, for the Source's far lines alone: both hashes that held them now leave them out (`!far`), the far slice is 2,162 lines (2,151), the total 21,984 (21,973) with the boundaries 11 higher; the non-far 19,822 lines are identical before and after (checked by dumping both trees). The refactor guard (`scripts/simulate.test.ts`) needed nothing.
+
+Step 08 outcome: engineer sonnet (run by the orchestrated engineer), reviewer pending; kept (`58be2a6`); `npm test` #962 at `58be2a6`.

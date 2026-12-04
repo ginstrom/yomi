@@ -271,7 +271,7 @@ Steps 02, 04, 05, 06 and 08 each end by handing their table to the orchestrator,
 | 05 | [Trial: the Wolf Pack at 9](05-trial-wolf-pack.md) | B2's second count; the trial brief; K2 | 04 | opus / opus | 1.5 to 2 h | done (kept, `07dce4d`, after the user's seed 2 check: cost line at 9 0.14 to 0.15; seed 1's revert `fe424dc`; WP9 498 reported) |
 | 06 | [Trial: the Bandit Camp at 7](06-trial-bandit-camp.md) | B2's third count; the trial brief; K2 | 05 | opus / opus | 1.5 to 2 h | done (kept, `fcd1162`; BC7K 482 reported) |
 | 07 | [Hold the bands (only if directed)](07-hold-the-bands.md) | design §6's offsets, one at a time, when the orchestrator directs; else `skipped` | the step that stopped | opus / opus | 0, or 1 to 3 h | skipped (no band pushed; orchestrator, 2026-12-04) |
-| 08 | [Trial: the far Horror](08-trial-far-horror.md) | B3 (S16-R5, A5); the B3 brief; K3 | 06 (and 07) | sonnet / opus | 1 to 1.5 h | in progress |
+| 08 | [Trial: the far Horror](08-trial-far-horror.md) | B3 (S16-R5, A5); the B3 brief; K3 | 06 (and 07) | sonnet / opus | 1 to 1.5 h | done (kept, `58be2a6`; Source 33 to 43, SGK20 495) |
 | 09 | [Who is at risk](09-forecast-who-is-at-risk.md) | F1 (S16-R6, A6), the manual's §5; browser tests | 01 | sonnet / opus | 2 to 3 h | pending |
 | 10 | [The final measures](10-final-measures.md) | the final brief; R's table; `bands.md` "Now" (S16-A7) | 08, 09 | sonnet / opus | 2.5 to 3 h | pending |
 | 11 | [The play script](11-play.md) | design §7's five sections in the dev build; notes in `log.md` | 08, 09 | opus / opus | 2 to 3 h | pending |
