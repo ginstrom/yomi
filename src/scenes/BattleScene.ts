@@ -259,6 +259,10 @@ const IDLE_STAGGER_MS = 230
 const LUNGE_PX = 10
 const LUNGE_MS = 70
 
+/** The header's round text and hint line, from the window's top. */
+const ROUND_Y = 16
+const HINT_Y = 38
+
 export class BattleScene extends Phaser.Scene {
   private gameState!: GameState
   /** The party that fights. */
@@ -451,10 +455,10 @@ export class BattleScene extends Phaser.Scene {
     this.foeInfo = []
 
     this.roundText = this.add
-      .text(20, 16, '', { fontFamily: 'monospace', fontSize: '20px', color: '#ffffff' })
+      .text(20, ROUND_Y, '', { fontFamily: 'monospace', fontSize: '20px', color: '#ffffff' })
       .setScrollFactor(0)
     this.hintText = this.add
-      .text(20, 38, '', {
+      .text(20, HINT_Y, '', {
         fontFamily: 'monospace',
         fontSize: '13px',
         color: '#9e9e9e',
@@ -1410,9 +1414,17 @@ export class BattleScene extends Phaser.Scene {
     this.shownForecast = null
   }
 
+  /** Sets the header's hint; one that wraps past the header's foot (the estimate naming three heroes in a narrow window) is lifted to end at it, the round text with it. */
+  private setHint(text: string, color: string): void {
+    this.hintText.setText(text).setColor(color).setY(HINT_Y)
+    const over = Math.max(0, this.hintText.y + this.hintText.height - HEADER_BOTTOM)
+    this.hintText.setY(HINT_Y - over)
+    this.roundText.setY(ROUND_Y - over)
+  }
+
   /** The whole estimate in the hint, in its normal colour, while the pointer is over Auto. */
   private showForecastHint(): void {
-    this.hintText.setText(forecastHint(this.shownForecast, this.engine.getState().units.filter((u) => u.side === 'player').map((u) => u.name))).setColor('#9e9e9e')
+    this.setHint(forecastHint(this.shownForecast, this.engine.getState().units.filter((u) => u.side === 'player').map((u) => u.name)), '#9e9e9e')
   }
 
   /** Shows the hint of the unit's turn, or the warning for the foe under the pointer. */
@@ -1421,7 +1433,7 @@ export class BattleScene extends Phaser.Scene {
       this.showForecastHint()
       return
     }
-    this.hintText.setText(this.hoverHint ?? this.baseHint).setColor(this.hoverHint ? '#ffb74d' : '#9e9e9e')
+    this.setHint(this.hoverHint ?? this.baseHint, this.hoverHint ? '#ffb74d' : '#9e9e9e')
   }
 
   /** The panel of a hovered standing foe's abilities, spells and wards, beside its hex; nothing for a foe with none of them. */
@@ -2308,7 +2320,7 @@ export class BattleScene extends Phaser.Scene {
         .setAlpha(enabled ? 1 : 0.5)
       bg.on('pointerover', () => {
         if (enabled) bg.setFillStyle(0x3182ce)
-        this.hintText.setText(this.skillRowHint(row)).setColor(enabled ? '#9e9e9e' : '#ffb74d')
+        this.setHint(this.skillRowHint(row), enabled ? '#9e9e9e' : '#ffb74d')
       })
       bg.on('pointerout', () => {
         bg.setFillStyle(enabled ? 0x2b6cb0 : 0x424242)
@@ -2345,7 +2357,7 @@ export class BattleScene extends Phaser.Scene {
     if (!entry) return
     if (!entry.row.enabled) {
       playCue(this, 'ui.error')
-      this.hintText.setText(this.skillRowHint(entry.row)).setColor('#ffb74d')
+      this.setHint(this.skillRowHint(entry.row), '#ffb74d')
       return
     }
     playCue(this, 'ui.click')
