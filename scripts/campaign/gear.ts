@@ -1,4 +1,4 @@
-/** The careful party's gear choices: what it forges, tiers up, tempers and crafts, and the kit it is expected to wear. */
+// The careful party's gear choices: what it forges, tiers up, tempers and crafts, and the kit it is expected to wear.
 import { type Character } from '../../src/character/character.ts'
 import { attributesOf } from '../../src/character/perks.ts'
 import { type WorldEvent } from '../../src/game/blight.ts'

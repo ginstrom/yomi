@@ -1,4 +1,4 @@
-/** The careful party's rune errands: exchanging runes for sockets, buying, fusing and embedding. */
+// The careful party's rune errands: exchanging runes for sockets, buying, fusing and embedding.
 import { craftTier } from '../../src/game/crafting.ts'
 import { type Expedition } from '../../src/game/expedition.ts'
 import { type GameState } from '../../src/game/gameState.ts'
