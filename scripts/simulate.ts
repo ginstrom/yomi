@@ -31,49 +31,31 @@ import { SKILL_IDS, type SkillId } from '../src/character/skills.ts'
 import { ABILITY_IDS, MONSTER_ABILITY_IDS, type AbilityId } from '../src/combat/abilities.ts'
 import { ENCOUNTERS, heroId, xpReward, type EncounterId } from '../src/game/encounters.ts'
 import { autoHeal, partyFighters, rewardVictory, type Party } from '../src/game/party.ts'
-import { blightAt, blightedShare, boardIndex, monsterStrength, seedBlight, type WorldEvent } from '../src/game/blight.ts'
+import { blightedShare, monsterStrength, seedBlight, type WorldEvent } from '../src/game/blight.ts'
 import { seedSight } from '../src/game/vision.ts'
-import {
-  IMPROVEMENT_COSTS,
-  IMPROVEMENT_LODGE,
-  LODGE_COSTS,
-  MAX_LODGE_LEVEL,
-  ROAD_LODGE_LEVEL,
-  SHRINE_COSTS,
-  TOWER_COST,
-  canAfford,
-  canBuildTower,
-  improveRefusal,
-  lodgeCost,
-  nextImprovement,
-  raiseLodge,
-  raiseShrine,
-  shrineCost,
-  towerHexRefusal,
-} from '../src/game/buildings.ts'
-import { ABANDON_AFTER, GUARD_RADIUS, ROUTE_TIMBER, isContacted, openRoute, openRouteRefusal, partners, raiders, roadTo, routeLimit, routeOf } from '../src/game/trade.ts'
-import { FORGE_LEVEL, WORKSHOP_COSTS, craftTier, upgradeWorkshop, workshopCost } from '../src/game/crafting.ts'
+import { canBuildTower, improveRefusal } from '../src/game/buildings.ts'
+import { ABANDON_AFTER, isContacted } from '../src/game/trade.ts'
+import { FORGE_LEVEL, craftTier } from '../src/game/crafting.ts'
 import { MAX_PARTIES, presenceOf, type DayAction, type Expedition } from '../src/game/expedition.ts'
 import { newGame, partyById, type GameState } from '../src/game/gameState.ts'
-import { GUILD_HALL_LEVELS, atGuildHall, partyLimit } from '../src/game/guildHall.ts'
+import { atGuildHall, partyLimit } from '../src/game/guildHall.ts'
 import { canCamp, partyWounded } from '../src/game/camp.ts'
 import { advance, exchange, orderAction, passDay, setOrder, startTravel, wipeParty, type DayReport, type ExchangeMove, type OrderRequest } from '../src/game/company.ts'
-import { INFIRMARY_COSTS, infirmaryCost, raiseInfirmary } from '../src/game/infirmary.ts'
-import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, buy, buyPrice, raiseTradingPost, salePrice, sell, sellMaterial, tradingPostCost, wares } from '../src/game/tradingPost.ts'
-import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites, type Material, type Stock } from '../src/game/territory.ts'
-import { ENCAMPMENT_ID, PARTNERS, SOURCE_THREAT, clearLocation, encampment, monstersHere, newWorld, worldActive, type MonsterLocation, type PartnerLocation, type QuietLocation, type WorldState } from '../src/game/worldMap.ts'
-import { HexBoard, hexDistance, hexEquals, type Hex } from '../src/grid/hex.ts'
+import { MATERIALS_PER_GOLD, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL } from '../src/game/tradingPost.ts'
+import { YIELD_DAYS, daysToFall, initialHeld, siteImprovement, sites } from '../src/game/territory.ts'
+import { ENCAMPMENT_ID, PARTNERS, SOURCE_THREAT, clearLocation, encampment, monstersHere, newWorld, worldActive, type MonsterLocation, type QuietLocation, type WorldState } from '../src/game/worldMap.ts'
+import { hexDistance, hexEquals, type Hex } from '../src/grid/hex.ts'
 import { GRADE_DEFS } from '../src/inventory/grades.ts'
-import { baseItem, craftedItem, itemById, type Item } from '../src/inventory/inventory.ts'
+import { itemById, type Item } from '../src/inventory/inventory.ts'
 import { parseRuneKey } from '../src/inventory/runes.ts'
 import { deriveCombatStats } from '../src/character/character.ts'
 import { hasCaster, takeRunes, takeTrophies } from '../src/game/loot.ts'
-import { type Trade, buyAndRaise } from './campaign/buying.ts'
 import { hallCap, FILL_BEFORE_THREAT, hallErrand, GUARD_MIN_SIZE, canHire, visitGuildHall, formGuard } from './campaign/hall.ts'
 import { type CliArgs, playerPlan, type LoggedEvent, startingParty, fight, raisedParty, encounterLeadResistance } from './campaign/battle.ts'
 import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, SOURCE_READY_LEVEL, NEAR_SOURCE, type CampaignOutcome, type CampaignRecord, type Role, LEVEL_MARKS, type LevelMark, type KitRole, KIT_ROLES, expectedKit, kitNote, noteMarks, type Campaign, lowestLevel, socketsFilled } from './campaign/record.ts'
-import { GEAR_SLOTS, leadFoeResistance, expectedGear, forgeErrand, wear, tierUpGear, forgeGear, temperGear, craftGear, fieldCraft } from './campaign/gear.ts'
-import { runecraftGear } from './campaign/runes.ts'
+import { heldThreatened, improveErrand, contactErrand, routeRaiders, towerErrand, nextTarget } from './campaign/targets.ts'
+import { visitFacilities } from './campaign/facilities.ts'
+import { leadFoeResistance, expectedGear, forgeErrand, craftGear, fieldCraft } from './campaign/gear.ts'
 
 function parsePlans(flag: string, raw: string): CliArgs['plans'] {
   const plans: CliArgs['plans'] = {}
@@ -289,320 +271,6 @@ export function kittedFighterRow(level: number): [number, number, number, number
   const onHit = (stats.onHit ?? []).reduce((sum, entry) => sum + (entry.bane ? 0 : entry.damage), 0)
   const hit = (stats.damage.count * (stats.damage.sides + 1)) / 2 + stats.damage.bonus + onHit
   return [level, stats.toHit, stats.maxHp, Math.floor(stats.actionPoints / stats.attackApCost) * hit]
-}
-
-/**
- * What the stock should keep of each material for what the careful party
- * still means to buy: every level left of every building (the Builders' Lodge
- * up to `lodgeCap`), a watchtower, one of each improvement level the Lodge
- * allows now, a craft for each place in the party, and while a contacted
- * partner has no route, a route's timber for each free route slot.
- */
-export function materialNeeds(game: GameState, parties = 1): Stock {
-  const { world } = game
-  const needs: Stock = {}
-  const add = (cost: Stock) => {
-    for (const [material, amount] of Object.entries(cost)) needs[material as Material] = (needs[material as Material] ?? 0) + (amount ?? 0)
-  }
-  GUILD_HALL_LEVELS.slice(world.guildHall, hallCap(parties)).forEach(({ cost }) => add(cost))
-  SHRINE_COSTS.slice(world.shrine).forEach(add)
-  TRADING_POST_COSTS.slice(world.tradingPost).forEach(add)
-  WORKSHOP_COSTS.slice(world.workshop).forEach(add)
-  INFIRMARY_COSTS.slice(world.infirmary).forEach(add)
-  LODGE_COSTS.slice(world.lodge, lodgeCap(world)).forEach(add)
-  add(TOWER_COST)
-  IMPROVEMENT_COSTS.forEach((cost, i) => {
-    if (world.lodge >= IMPROVEMENT_LODGE[i]) add(cost)
-  })
-  for (const material of ['iron', 'timber', 'copper', 'crystal'] as const) add({ [material]: 5 * partyLimit(world) })
-  const free = Math.max(0, routeLimit(world) - world.routes.length)
-  if (world.contacted.some((id) => !routeOf(world, id))) add({ timber: ROUTE_TIMBER * free })
-  return needs
-}
-
-/**
- * The partners the careful party would open routes to at home now: the
- * contacted ones whose route `openRouteRefusal` allows, the shortest road
- * first, ties in contact order. Each is checked again as it is opened.
- */
-export function routeChoices(game: GameState, party: Expedition): string[] {
-  const { world } = game
-  return world.contacted
-    .filter((id) => openRouteRefusal(game, party, id) === null)
-    .map((id) => ({ id, length: roadTo(world, id)!.length }))
-    .sort((a, b) => a.length - b.length)
-    .map(({ id }) => id)
-}
-
-/** The level the careful party raises the Builders' Lodge to: the level below roads, and `MAX_LODGE_LEVEL` once a route is open (stage 8 decision 12). */
-export function lodgeCap(world: WorldState): number {
-  return world.routes.length > 0 ? MAX_LODGE_LEVEL : ROAD_LODGE_LEVEL - 1
-}
-
-/** Stock the careful party never sells as surplus: the ores and woods of tiers 3 to 5, and the trophies, which forging, tempering and the workshop's levels spend. */
-export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
-  'mithril', 'adamant', 'starmetal', 'elderwood', 'wyrmwood', 'heartwood', 'wolfhide', 'wyvern_hide', 'basilisk_scale', 'drake_scale',
-])
-
-/**
- * At the encampment, after the guild hall. The home visit is one ordered list (stage 12 step 04, contract C4),
- * whichever party makes it (`carryOut`'s 'hall'); a party goes home for the hall errand (`hallErrand`) or, the
- * vanguard, the forge errand (`forgeErrand`). From stage 13 the buildings buy at the post the home materials the stock lacks (`buyAndRaise`,
- * `purchasable`): those of 1 and 8 (trial A), the post up to `TIER_TWO_LEVEL` in 5, and the rest in 7b (trial B):
- * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
- * 2. guards formed where the hall allows them (`formGuard`);
- * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
- *    `materialNeeds` (never those of `NEVER_SOLD`);
- * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
- *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
- * 5. the trading post raised to `TIER_TWO_LEVEL`, its materials bought where short; once the post sells tier 2, each
- *    member's tier up (`tierUpGear`: every main hand, then armour, then shields, the cheapest higher tier of the worn
- *    family); then the workshop, the post and the infirmary raised from the stock alone (stage 14 W1: the workshop
- *    first); routes opened to the contacted partners (`routeChoices`); the Builders' Lodge raised (to `lodgeCap`) from
- *    the stock alone;
- * 6. forging again (`forgeGear`): it runs at any workshop of level 4 or more, but finds work only when the
- *    workshop reached level 4 in 5 (else 4 has forged all the stock pays for);
- * 7. each member bought the best it can of its weapon, shield and armour of tiers 1 and 2 (of the worn family the post
- *    sells, the highest tier, then the dearest grade), the old one sold (its runes taken out first where the workshop
- *    can, else sold with it);
- * 7b. the workshop, the post, the infirmary and the Lodge raised as far as the gold left allows, their materials bought
- *    where short (stage 13 trial B: the gear first);
- * 8. what was replaced sold; the tier-3+ gear tempered (`temperGear`); runes exchanged for empty sockets, then fused,
- *    bought and embedded (`runecraftGear`); the best crafts made on the gear (`craftGear`); the shrine raised with what is left, its silver
- *    bought where short.
- * This function is 3 to 8. Below a level 4 workshop (the early campaign never reaches one) 4 and 6 do nothing, and
- * the order is the one stages 4 to 11 measured. `target` is the party's next target, read for the fighter's war hammer.
- */
-export function visitFacilities(game: GameState, party: Expedition, parties = 1, target: () => MonsterLocation | null = () => nextTarget(game.world, party)): Trade {
-  const { world } = game
-  const trade: Trade = {
-    goldOnGear: 0, goldFromSales: 0, crafted: 0, tierTwoBought: 0, runesBought: 0, runesFused: 0, runesEmbedded: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, events: [],
-  }
-  const gold = () => world.stock.gold ?? 0
-  const sellAll = () => {
-    while (party.baggage.length > 0) {
-      trade.goldFromSales += salePrice(party.baggage[0])
-      sell(game, { from: 'baggage', party: party.id, index: 0, itemId: party.baggage[0].id })
-    }
-  }
-  sellAll()
-  const needs = materialNeeds(game, parties)
-  for (const [material, amount] of Object.entries(world.stock) as [Material, number][]) {
-    const surplus = amount - (needs[material] ?? 0)
-    const lots = surplus - (surplus % 2)
-    if (material !== 'gold' && !NEVER_SOLD.has(material) && lots >= 2 && sellMaterial(game, party, material, lots) === null) trade.goldFromSales += lots / 2
-  }
-  // From a workshop that forges, the forge before the other buildings: the workshop raised as far as the stock allows, then tiers 3 to 5.
-  const forge = () => {
-    const forged = forgeGear(game, party, () => leadFoeResistance(party, target()))
-    trade.goldOnForging += forged.gold
-    trade.goldOnRunes += forged.runeGold
-  }
-  if (world.workshop >= FORGE_LEVEL[3]) {
-    while (upgradeWorkshop(game, party) === null);
-    forge()
-  }
-  // Stage 13 trial B: the post raised to tier 2 (`TIER_TWO_LEVEL`), its materials bought where short; the rest from the
-  // stock alone here, and with buying in 7b, after the gear.
-  while (world.tradingPost < TIER_TWO_LEVEL && buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
-  // Stage 14 G1: once the post sells tier 2, every member's tier up before any other building (below it, as before).
-  if (world.tradingPost >= TIER_TWO_LEVEL) tierUpGear(game, party, trade)
-  // Stage 14 W1: the workshop before the post.
-  while (upgradeWorkshop(game, party) === null);
-  while (raiseTradingPost(game, party) === null);
-  while (raiseInfirmary(game, party) === null);
-  // Routes to the contacted partners, the shortest road first; each opened changes the stock and the slots left.
-  for (const id of routeChoices(game, party)) {
-    if (openRouteRefusal(game, party, id) === null) trade.events.push(openRoute(game, party, id))
-  }
-  // Last of the buildings for the gold; to 2, and to 3 (its roads) once a route is open.
-  while (game.world.lodge < lodgeCap(world) && raiseLodge(game, party) === null);
-  // Tiers 3 to 5 before the post's tiers 1 and 2, by role (decision 12: from tier 3 only); here for a workshop that reached level 4 above.
-  forge()
-  for (const [member, hero] of party.members.entries()) {
-    for (const slot of GEAR_SLOTS) {
-      const worn = hero.equipment[slot]
-      const base = worn && baseItem(worn)
-      if (!worn || !base) continue
-      if (!worn.family) continue
-      // The post sells tiers 1 and 2 only: a forged item has no price there, and nothing it sells is better.
-      const wornPrice = buyPrice(craftedItem(base, worn.grade ?? 1))
-      if (wornPrice === null) continue
-      // The highest tier of the family the post sells, at least the worn one's, then its dearest grade, costing more than
-      // the worn one where the tier is the same (modifier aside); a tie goes to the later. Stage 12 step 06: before, the
-      // dearest won, and tier 1 grade 3 (8 times the price) outpriced tier 2 at grades 1 and 2 (2.5 and 7.5).
-      const wornTier = base.tier ?? 1
-      let bought: Item | undefined
-      for (const candidate of wares(world, { family: worn.family })) {
-        const price = buyPrice(candidate)!
-        const tier = candidate.tier ?? 1
-        const better = tier > wornTier || (tier === wornTier && price > wornPrice)
-        const beats = !bought || tier > (bought.tier ?? 1) || (tier === (bought.tier ?? 1) && price >= buyPrice(bought)!)
-        if (better && price <= gold() && beats) bought = candidate
-      }
-      if (!bought || buy(game, party, bought.id) !== null) continue
-      trade.goldOnGear += buyPrice(bought)!
-      if (bought.tier === 2) trade.tierTwoBought += 1
-      party.baggage.pop()
-      // The old item's runes come back to the pouch where the workshop can take them out; any left are sold with it.
-      trade.goldOnRunes += wear(game, party, member, slot, bought)
-    }
-  }
-  // 7b (stage 13 trial B): what the gold leaves after the gear raises the buildings, their materials bought where short.
-  while (buyAndRaise(game, party, workshopCost(world), () => upgradeWorkshop(game, party), trade) === null);
-  while (buyAndRaise(game, party, tradingPostCost(world), () => raiseTradingPost(game, party), trade) === null);
-  while (buyAndRaise(game, party, infirmaryCost(world), () => raiseInfirmary(game, party), trade) === null);
-  while (game.world.lodge < lodgeCap(world) && buyAndRaise(game, party, lodgeCost(world), () => raiseLodge(game, party), trade) === null);
-  // What was replaced is sold before the tempering, the runes and the crafts, which the gold may pay for.
-  sellAll()
-  trade.goldOnForging += temperGear(game, party)
-  const runes = runecraftGear(game, party)
-  trade.runesBought += runes.bought
-  trade.runesFused += runes.fused
-  trade.runesEmbedded += runes.embedded
-  trade.runesExchanged += runes.exchanged
-  trade.goldOnRunes += runes.gold
-  // Without a workshop, crafting here would be the field's, a day each: that waits for the road.
-  if (craftTier(world, party) !== 'field') trade.crafted += craftGear(game, party).crafted
-  while (buyAndRaise(game, party, shrineCost(world), () => raiseShrine(world, party), trade) === null);
-  return trade
-}
-
-/** How far the careful party goes out of its way, after a win, to improve a held site. */
-export const IMPROVE_ERRAND_RADIUS = 6
-/** A site under this many days to fall gets its fort before any nearer improvement. */
-export const FORT_FIRST_DAYS = 30
-
-/**
- * The held resource the careful party should raise a level after a win: of
- * those within `IMPROVE_ERRAND_RADIUS` whose next level the Lodge allows and
- * the stock affords, the nearest whose next level is a fort and which falls in
- * under `FORT_FIRST_DAYS` (with the party where it stands), else the nearest.
- * The encampment has its shrine instead. A tie goes to the first in `sites`.
- */
-export function improveErrand(world: WorldState, party: Expedition): QuietLocation | null {
-  const candidates = sites(world).filter((site) => {
-    if (site.id === ENCAMPMENT_ID || !world.held.includes(site.id)) return false
-    if (hexDistance(site.position, party.position) > IMPROVE_ERRAND_RADIUS) return false
-    const next = nextImprovement(world, site)
-    return next !== null && world.lodge >= next.lodge && canAfford(world.stock, next.cost)
-  })
-  const nearest = (among: QuietLocation[]) =>
-    among.length === 0 ? null : among.reduce((a, b) => (hexDistance(party.position, b.position) < hexDistance(party.position, a.position) ? b : a))
-  const presence = [presenceOf(party)]
-  const forts = candidates.filter((site) => {
-    if (nextImprovement(world, site)!.level !== 3) return false
-    const days = daysToFall(world, presence, site)
-    return days !== null && days < FORT_FIRST_DAYS
-  })
-  return nearest(forts) ?? nearest(candidates)
-}
-
-/** Whether some held site is threatened (a threatened watchtower does not count). */
-function heldThreatened(world: WorldState): boolean {
-  return sites(world).some((site) => world.held.includes(site.id) && world.threatened.includes(site.id))
-}
-
-/** How far from the vanguard (or a lone party) an uncontacted trade partner may be for it to walk there first. */
-export const CONTACT_DETOUR = 8
-
-/**
- * The trade partner the vanguard walks to before its next nest: the nearest
- * uncontacted one within `CONTACT_DETOUR` of the party (ties in locations
- * order), none of `skip` (those it has walked to or given up on already);
- * none until the trading post allows routes (`routeLimit`, from level 4:
- * before that a contact is of no use, and the walks only move the early game),
- * and none while a held site is threatened.
- */
-export function contactErrand(world: WorldState, party: Expedition, skip: ReadonlySet<string> = new Set()): PartnerLocation | null {
-  if (routeLimit(world) === 0) return null
-  if (heldThreatened(world)) return null
-  const distance = (p: PartnerLocation) => hexDistance(party.position, p.position)
-  const near = partners(world).filter((p) => !isContacted(world, p.id) && !skip.has(p.id) && distance(p) <= CONTACT_DETOUR)
-  return near.length === 0 ? null : near.reduce((a, b) => (distance(b) < distance(a) ? b : a))
-}
-
-/** The nests raiding the open routes: `raiders` of each route, once each, in route order. */
-export function routeRaiders(world: WorldState): MonsterLocation[] {
-  const all: MonsterLocation[] = []
-  for (const route of world.routes) for (const nest of raiders(world, route.road)) if (!all.includes(nest)) all.push(nest)
-  return all
-}
-
-/** How far from where it won the careful party walks to raise a watchtower guarding a road. */
-export const TOWER_ERRAND_RADIUS = 6
-
-/**
- * Where the careful party raises a watchtower guarding a road, if the stock
- * affords one: the nearest hex within `TOWER_ERRAND_RADIUS` of the party that
- * takes a tower (`towerHexRefusal`) and lies within `GUARD_RADIUS` of a hex of
- * an open road that is tainted or blighted with no watchtower within
- * `GUARD_RADIUS` (parties leave, so they do not count); ties by board index.
- */
-export function towerErrand(world: WorldState, party: Expedition): Hex | null {
-  if (world.routes.length === 0 || !canAfford(world.stock, TOWER_COST)) return null
-  const unguarded = world.routes.flatMap((route) => route.road).filter((at) => {
-    const level = blightAt(world, at)
-    return level >= 1 && level <= 2 && !world.towers.some((tower) => hexDistance(tower.position, at) <= GUARD_RADIUS)
-  })
-  if (unguarded.length === 0) return null
-  const board = new HexBoard(world.board)
-  const { q, r } = party.position
-  let best: Hex | null = null
-  const better = (h: Hex, than: Hex) => {
-    const a = hexDistance(party.position, h)
-    const b = hexDistance(party.position, than)
-    return a < b || (a === b && boardIndex(world.board, h) < boardIndex(world.board, than))
-  }
-  for (let dq = -TOWER_ERRAND_RADIUS; dq <= TOWER_ERRAND_RADIUS; dq++) {
-    for (let dr = Math.max(-TOWER_ERRAND_RADIUS, -dq - TOWER_ERRAND_RADIUS); dr <= Math.min(TOWER_ERRAND_RADIUS, -dq + TOWER_ERRAND_RADIUS); dr++) {
-      const h = { q: q + dq, r: r + dr }
-      if (!board.contains(h) || (best && !better(h, best))) continue
-      if (!unguarded.some((at) => hexDistance(at, h) <= GUARD_RADIUS) || towerHexRefusal(world, h) !== null) continue
-      best = h
-    }
-  }
-  return best
-}
-
-/**
- * Where a careful party goes next. First the nest pushing hardest on the held
- * site nearest to falling, if the party is up to its threat; then the nearest
- * nest raiding an open route (`routeRaiders`) that it is up to; then the
- * nearest nest it is up to (a threat no higher than its lowest level); if none,
- * with the Source far (above `NEAR_SOURCE`'s threat) the nearest of the lowest
- * threat left (stage 12 step 07), with it near the nearest of all; and the Source once every member has `readyLevel`
- * (`SOURCE_READY_LEVEL` unless told otherwise) or nothing else is left.
- */
-export function nextTarget(world: WorldState, party: Expedition, readyLevel = SOURCE_READY_LEVEL, taken: ReadonlySet<string> = new Set()): MonsterLocation | null {
-  const members = party.members
-  const all = world.locations.filter((l): l is MonsterLocation => l.kind === 'monsters')
-  const source = all.find((l) => l.source) ?? null
-  const every = all.filter((l) => !l.source)
-  if (source && (every.length === 0 || lowestLevel(members) >= readyLevel)) return source
-  // The nests a guard is after are left to it, unless they are all that is left.
-  const free = every.filter((l) => !taken.has(l.id))
-  const nests = free.length > 0 ? free : every
-  const upTo = nests.filter((l) => l.threat <= Math.max(1, lowestLevel(members)))
-  const threatened = sites(world)
-    .filter((site) => world.threatened.includes(site.id))
-    .map((site) => ({ site, days: daysToFall(world, [presenceOf(party)], site) ?? Infinity }))
-    .sort((a, b) => a.days - b.days)
-  for (const { site } of threatened) {
-    const push = (l: MonsterLocation) => monsterStrength(l) - hexDistance(l.position, site.position)
-    const pushing = upTo.filter((l) => push(l) > 0)
-    if (pushing.length > 0) return pushing.reduce((a, b) => (push(b) > push(a) ? b : a))
-  }
-  const near = (a: MonsterLocation, b: MonsterLocation) => (hexDistance(party.position, b.position) < hexDistance(party.position, a.position) ? b : a)
-  const raiding = routeRaiders(world).filter((l) => upTo.includes(l))
-  if (raiding.length > 0) return raiding.reduce(near)
-  // None at its level: with the Source far (above `NEAR_SOURCE`'s threat), the lowest threat left, so a party of
-  // recruits clears ring 7 before ring 9 (stage 12 step 07); with it near, the nearest, as before.
-  const far = source !== null && source.threat > NEAR_SOURCE.threat
-  const lowest = Math.min(...nests.map((l) => l.threat))
-  const pool = upTo.length > 0 ? upTo : far ? nests.filter((l) => l.threat === lowest) : nests
-  if (pool.length === 0) return null
-  return pool.reduce(near)
 }
 
 /**

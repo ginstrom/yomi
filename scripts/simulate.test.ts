@@ -49,11 +49,7 @@ import {
   materialsLines,
   walkingLine,
   sourceLevelLine,
-  FORT_FIRST_DAYS,
-  IMPROVE_ERRAND_RADIUS,
   canReinforce,
-  nextTarget,
-  improveErrand,
   parseArgs,
   runBattle,
   runCampaign,
@@ -64,8 +60,6 @@ import {
   waitingIncome,
   yieldValue,
   vanguardTallies,
-  materialNeeds,
-  visitFacilities,
   kitLabel,
   kittedFighterRow,
   kitLines,
@@ -87,16 +81,11 @@ import {
   guardChoice,
   needsDecision,
   playRound,
-  lodgeCap,
   strongestParty,
   takenTargets,
-  CONTACT_DETOUR,
-  TOWER_ERRAND_RADIUS,
-  contactErrand,
-  routeChoices,
-  routeRaiders,
-  towerErrand,
 } from './simulate.ts'
+import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
+import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
 import { exchangeForSockets, UNUSED_RUNES, RUNE_ORDER, runecraftGear } from './campaign/runes.ts'
 import { purchasable, buyAndRaise, type Trade } from './campaign/buying.ts'

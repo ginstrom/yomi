@@ -80,3 +80,8 @@ No simulator campaign runs; never run two simulations at once.
 - [ ] Execution record below filled in.
 
 ## 7. Execution record
+
+- `npm run typecheck` clean. Moved-code check against b240c90: `ok: 172 declarations unchanged across 9 files`.
+- `npx vitest run scripts/simulate.test.ts`: 276 passed, runlog #869 (guard hash and records untouched). `npm test`: 115 files, 3210 tests passed, runlog #870.
+- Graph: `targets.ts` imports only `record.ts` and `src/`; `facilities.ts` imports `hall`, `buying`, `gear`, `runes`, `targets`; neither imports `simulate.ts`.
+- `heldThreatened` was a non-exported function; `export` added. `materialNeeds` to `visitFacilities` and the targets block were each contiguous in `simulate.ts`, so they moved as two blocks. Deviations: none.
