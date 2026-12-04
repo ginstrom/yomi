@@ -10,7 +10,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 01 | `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1` | identical (runlog #898, commit `e039c21`); refactor guard unedited |
 | 02 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | **new reference**, B1 kept (`f3fdd0d`): 21 of 50 at 257 days (from 19 of 50); refactor guard's events hash re-recorded (`f8660f95…` to `d2a8ea2f…`), records unchanged |
 | 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); the count kept, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
-| 05 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-05`); the count reverted, the reference stands; refactor guard unedited |
+| 05 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-05`) and on the kept tree (runlog #944); the count kept after the user's seed 2 check, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
 
 ## Trials
 
@@ -19,7 +19,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | baseline (step 01) | `e039c21` | 10 of 100 (0 out of days) | 0.96; 0.90; 0.33 | 0.17; 0.20 | not read | 1026 days; 5.8 heroes dead | cited: `one` 228, 262 days, 1.1 dead; `company` 227; `rl10` 359 (stage 15 step 07; hash identical) | — | baseline |
 | B1, the damage line (step 02) | `f3fdd0d` | 19 of 100 (2 out of days) | 0.97; 0.91; 0.65 | 0.14; 0.15 | 1.66 (`long`); 1.40 (`rl10`) | 1031 days; 5.5 heroes dead | `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 373 (425 days) | SG10 1; BCO9K 499; FH15K 463 | **kept** (K1 met) |
 | B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
-| B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05) | reverted (patch `logs/s16-05/wp9.patch`) | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **reverted** (K2 failed: the cost line at 9 rose 0.03) |
+| B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05; seed 1, seed 2 below) | see step 05's keeping commit | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **kept** (seed 1: the cost line at 9 rose 0.03, reverted; the user's seed 2 check: 0.14 to 0.15, kept) |
 
 ## Steps
 
@@ -158,4 +158,24 @@ First vanguard's cost: threat 7 0.13 of battles won with a hero dead, 0.21 heroe
 7. WP9 at most 475: 498, above; reported, not a stop (the user's rule of 2026-12-04), and moot after clause 3.
 
 Outcome: **reverted**. The trial is saved as `logs/s16-05/wp9.patch`; `git diff 5c7bcb6 -- src/game/encounters.ts` is empty and `git diff c8c84e3 -- src/game/encounters.ts` shows no Wolf Pack change. The hash never moved, so no re-check. Guard, snapshot and fixture unedited.
+
+**The user's decision (2026-12-04, through the orchestrator, `5f1eec3`):** check seed 2 first; keep the trial if the first vanguard's cost line at 9 rises by 0.01 or less on seed 2, else revert again. The other K2 clauses stand as measured on seed 1 (all met). `long` (100, `--seed 2`, `--log none`), one at a time: the kept state (step 04) #942, 2m20s, `logs/s16-05-seed2-base.txt`; the trial re-applied from `logs/s16-05/wp9.patch` #943, 2m52s, `logs/s16-05-seed2-trial.txt`.
+
+| Reading (seed 2) | Kept state (step 04) | Trial |
+| --- | --- | --- |
+| The Source of 100 | 20 (4 out of days) | 25 (**6 out of days**: above 5, flagged, not a stop) |
+| First vanguard at 9 | 0.92 (436) | 0.94 (498) |
+| Cost line at 9 | 0.14 | **0.15** (+0.01) |
+| Cost line at 7 | 0.12 | 0.12 |
+| `At the Source at 20` | 34, 34 | 42, 42 |
+| A campaign | 1108 days; 6.0 heroes dead; 23.2 recruits | 1326 days; 6.8; 31.3 |
+
+Verbatim (seed 2, trial):
+
+```
+First vanguard: threat 7 0.96 (667), 9 0.94 (498), 12 1.00 (396), 15 0.99 (283), 18 1.00 (4), 20 0.58 (33); later vanguards: threat 7 0.96 (25), 9 0.70 (138), 12 1.00 (152), 15 0.77 (251), 18 0.05 (238), 20 0.35 (17); guards: threat 7 0.93 (85), 9 0.71 (153), 12 0.88 (169), 15 0.76 (169), 18 0.25 (4)
+First vanguard's cost: threat 7 0.12 of battles won with a hero dead, 0.21 heroes a won battle; 9 0.15, 0.24; 12 0.03, 0.03; 15 0.09, 0.11; 18 0.50, 0.75; 20 0.33, 1.16
+```
+
+Outcome: the cost line at 9 rose 0.01 on seed 2, so by the user's rule the count is **kept**. The 50-campaign hash is identical on the kept tree (#944). The policy snapshot failed on the `wolf_pack` 9 lines only (171 to 172; both trees' lines dumped with a temporary write, removed, and identical in order without them) and was re-recorded as decision 10 allows: `wolf_pack: [9, 9]` joins `MOVED`, the boundaries after ring 7 rise by 1, 21,921 lines, `f76d06e1…b483`.
 

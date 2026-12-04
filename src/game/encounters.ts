@@ -551,9 +551,11 @@ const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { mi
 /**
  * Ring 7's encounters (long-campaign stage 11 step 08), their counts tuned against the ring's cells (a party of the
  * threat's level in the expected kit, 300 to 475 wins of 500 at both ends of the band; the plan's log has the trials).
- * The Wolf Pack, threats 6 to 9: four wolves, and all five at 9 (three at threat 6 were won 497 times in 500; four, 418).
+ * The Wolf Pack, threats 6 to 9: four wolves at every threat (three at threat 6 were won 497 times in 500; four, 418).
+ * Five at 9 became four in long-campaign stage 16 (WP9 358 to 498 of 500): the first vanguard's second worst battle
+ * of ring 9, kept by the user's seed 2 check of its cost (the plan's log).
  */
-const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 5] }
+const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 4] }
 /**
  * The Worg Riders, threats 7 to 9 (the rider is native to 7): three at 7 and 8, four at 9. At 7 the three are riders
  * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326. Five at 9
@@ -710,7 +712,7 @@ export function freebooterHost(party: readonly Fighter[], threat = 14): Encounte
 }
 
 /**
- * A pack of wolves, four of them and five at threat 9, fought at threats 6
+ * A pack of wolves, four of them, fought at threats 6
  * to 9: fast, so they are round the front rank and on the archer and the
  * mage in their first turn, each biting once a turn through some of any
  * armour.

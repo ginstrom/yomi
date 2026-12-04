@@ -80,7 +80,7 @@ const party = () => partyFighters([...readyMadeParty(), createWarrior()])
 /** The home rings' threats, today's encounters' band (1 to 5). */
 const HOME_THREATS = 5
 /** Ring 7's counts, from each band's first threat up (stage 11 step 08; the cells' tuning is in the plan's log). */
-const WOLF_PACK_COUNTS = [4, 4, 4, 5]
+const WOLF_PACK_COUNTS = [4, 4, 4, 4]
 const WORG_RIDERS_COUNTS = [3, 3, 4]
 const OGRE_CAMP_COUNTS = [3, 3, 4, 4]
 /** Ring 9's counts (stage 11 step 09; the cells' tuning is in the plan's log). */
