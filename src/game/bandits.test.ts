@@ -61,6 +61,14 @@ describe('banditStats', () => {
     }
   })
 
+  it('grows a level 9 bandit\'s weapon damage by the damage line: 1 more than the same bandit derived without it', () => {
+    const T3 = { tier: 3, grade: 2 } as const
+    for (const role of ROLES) {
+      const withoutLine = { ...heroLike(role, 9, T3.tier, T3.grade), level: 8 }
+      expect(banditStats(role, 9, T3).damage.bonus, role).toBe(deriveCombatStats(withoutLine).damage.bonus + 1)
+    }
+  })
+
   it('gives the same stats for the same arguments', () => {
     for (const role of ROLES) expect(banditStats(role, 4, G2)).toEqual(banditStats(role, 4, G2))
   })

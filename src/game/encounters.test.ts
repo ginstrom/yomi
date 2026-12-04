@@ -979,7 +979,9 @@ describe('the foe yardstick', () => {
   /**
    * The fields a kind is meant to sit outside the yardstick on, and why. Every kind is held to the yardstick of the
    * expected kit (`foeYardstick(level, 'expected')`, long-campaign stage 12, S12-R1). A kind fought at threats 1 to 5
-   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned.
+   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned. The damage
+   * line (stage 16) raised the expected kit's damage from level 9, and with it the hit points asked: the Wyvern fell
+   * below them (named), and the Elder Wyrm's 185 came inside (6 blows of 33.5 is 201), so its exception was dropped.
    */
   const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
     { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a bare hero at level 1 has 32 hit points (35 in the expected kit)' },
@@ -1004,8 +1006,8 @@ describe('the foe yardstick', () => {
     { kind: 'giant_spider', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
     { kind: 'giant_spider', field: 'meanDamage', reason: 'tuned to the user\'s early bands: its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
     { kind: 'salamander', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
+    { kind: 'wyvern', field: 'maxHp', reason: 'the damage line (stage 16): 56 hit points, below the expected kit\'s 58.5 (3 blows of 19.5) once a level 9 hero\'s blows grew by 1; its block is not retuned' },
     { kind: 'elder_wyrm', field: 'toHit', reason: 'the top threat hits as a Young Dragon raised to 18 does (115): at 100 it was the weaker of the two in its own lair' },
-    { kind: 'elder_wyrm', field: 'maxHp', reason: 'the top threat, a boss: 185 hit points, and two foes in its lair at every threat (a third, a young dragon raised to 20, made the lair a rout)' },
     { kind: 'source_horror', field: 'toHit', reason: 'the final boss hits as the Elder Wyrm and the Young Dragon raised to 20 do (125): at 100 it hit the expected kit\'s armour class 73 about one time in four, and a party of 20 won 495 of 500' },
   ]
 

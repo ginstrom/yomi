@@ -191,3 +191,22 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 02 shows `done` (or `blocked`) with the commits.
 
 ## Execution record
+
+**Outcome:** K1 met on every clause; B1 kept. Figures and K1's working: [`log.md`](log.md) "Step 02".
+
+Behaviours, test-first (red seen for each: `levelDamage` undefined, the level 11 hero +0, the level 9 bandit 5 against 6):
+1. `levelDamage`, `DAMAGE_LINE_FROM` 7, `DAMAGE_LINE_STEP` 2 (`src/character/character.ts`), added to `damageBonus` in `deriveCombatStats`. Tests (S16-A2): `src/character/character.test.ts` "the damage line" (the values; level 11 against 8 with a sword, a bow, a wand and bare hands, +2 each; a Goblin's block at 11 is `foeAtLevel`'s own); `src/game/bandits.test.ts` (every role at 9, tier 3, is 1 above the same bandit derived at level 8).
+2. `KITTED_FIGHTER_GROWTH` re-recorded by `kittedFighterRow`: the damage column from 9 (19.5 at 9 and 10 … 34.5 at 19 and 20). The interpolation test needed rows at 11, 14, 18 and 19 (the line steps at odd levels inside a tier); added, the level list updated, the tolerance unchanged.
+
+Moved by the rule, each re-recorded with its reason:
+- `src/game/encounters.test.ts` `EXCEPTIONS`: the Wyvern's `maxHp` (56 against 58.5 at 9) named, "the damage line (stage 16)". **Deviation:** the Elder Wyrm's `maxHp` exception was dropped, as its 185 now sits inside the range (100.5 to 201); the test asks for exactly the named fields.
+- `src/combat/combat.test.ts` "gives the same bands from the kitted fighter": the `maxHp` ranges at 10, 18 and 20 (18 is a row now).
+- `src/engine/policies.test.ts` snapshot: **every** line at threat 9 or more moved, not only the bandits' (decision 10 named bandits): the party here is of the threat's level, so every encounter at 9+ fights heroes with the line. Checked: the 8,762 lines below threat 9 are identical to the old snapshot's (asserted, `8c018f6d…`); 60 slices moved, all at 9 to 20. The title and comments say so; every later figure names its old value.
+- `src/game/forecast.test.ts`: exactly the nine entries decision 8 lists failed and were re-recorded (logs; tallies of `bandit_company` 12, `freebooter_host` 15 and its 6-steps-in entry). No entry below level 9 moved.
+- Refactor guard: the records unchanged, the events hash `f8660f95…` to `d2a8ea2f…`, with figures in the doc comment.
+
+Docs: the manual's §7 sentence; `docs/reference/characters.md` "What a level brings"; `docs/reference/simulator.md` (stage 16's figures, and the stage 13 untuned constants moved there from `levers.md`); `levers.md` one line (7,976 to 7,971 bytes); `src/character/CLAUDE.md` names `levelDamage`. Screenshots: none retaken. No shot shows a hero's damage at level 9 or more (`panel-character` is a new game's; `battle-dragon`, at level 15, shows a foe's hover).
+
+Versions unchanged (`SAVE_VERSION` 37, `LOG_SCHEMA_VERSION` 27); no draw added.
+
+Runs: baseline six files #902 green; after the rule #904 (13 expected failures); `npm test` #906 (2 failures: the yardstick figure test, fixed, and a load timeout), #907 (8 load timeouts, a worker failed to start), the timed-out files #909 (7 different timeouts) and one file at a time #910 (all pass but the policy snapshot, 182 s under load against its 60 s; alone #911, 52 s, green); `npm test` #912, 3,215 of 3,217, the two failures 5 s timeouts in `company.test.ts` and `partyList.test.ts`, which pass alone (#913). `npm run build` #908 green. The policy snapshot takes 52 s of its 60 s alone on this machine; a loaded full run can time it out (not this step's doing: it now plays 109 lines fewer). The session was lost once mid-step (#903 died); the work resumed from the tree.

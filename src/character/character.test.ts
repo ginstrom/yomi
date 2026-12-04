@@ -17,6 +17,8 @@ import {
   type Item,
 } from '../inventory/inventory.ts'
 import {
+  DAMAGE_LINE_FROM,
+  DAMAGE_LINE_STEP,
   createCharacter,
   createWarrior,
   deriveCombatStats,
@@ -25,6 +27,7 @@ import {
   clampHp,
   equipFromBackpack,
   gearChanges,
+  levelDamage,
   maxHp,
   maxMana,
   pickUp,
@@ -37,6 +40,7 @@ import { PERKS, attributeLevel, type Perk, type PerkId } from './perks.ts'
 import { levelUp, takePerk } from './progression.ts'
 import { PREROLLS } from '../game/party.ts'
 import { skillLevel } from './skills.ts'
+import { GOBLIN_STATS, foeAtLevel } from '../combat/combat.ts'
 
 describe('createWarrior', () => {
   it('starts at full HP with armor, sword and shield equipped and the other weapons in the backpack', () => {
@@ -130,6 +134,30 @@ describe('deriveCombatStats', () => {
     const ring: Item = { ...IRON_BREASTPLATE, id: 'ring', slot: 'ring1', stats: { toHit: 5, acBonus: 5 } }
     warrior.equipment.ring1 = ring
     expect(deriveCombatStats(warrior)).toMatchObject({ ac: 21, toHit: 38 })
+  })
+})
+
+describe('the damage line', () => {
+  it('adds nothing to level 8, then 1 every second level from 9: 1 at 9 and 10, 2 at 11, 5 at 18, 6 at 20', () => {
+    expect([DAMAGE_LINE_FROM, DAMAGE_LINE_STEP]).toEqual([7, 2])
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map(levelDamage)).toEqual([0, 0, 0, 0, 0, 0, 0, 0])
+    expect([9, 10, 11, 12, 17, 18, 19, 20].map(levelDamage)).toEqual([1, 1, 2, 2, 5, 5, 6, 6])
+  })
+
+  it('gives a level 11 hero 2 more weapon damage than the same hero at level 8, in melee, at range, with a wand and bare-handed', () => {
+    const bonusAt = (level: number, mainHand?: Item) => {
+      const warrior = createWarrior()
+      if (mainHand) warrior.equipment.mainHand = mainHand
+      else delete warrior.equipment.mainHand
+      return deriveCombatStats({ ...warrior, level }).damage.bonus
+    }
+    for (const weapon of [IRON_SWORD, YEW_BOW, SPARK_WAND, undefined]) {
+      expect(bonusAt(11, weapon) - bonusAt(8, weapon), weapon?.name ?? 'bare hands').toBe(2)
+    }
+  })
+
+  it('leaves a monster\'s block as its own growth makes it', () => {
+    expect(foeAtLevel(GOBLIN_STATS, 11).damage).toEqual({ ...GOBLIN_STATS.damage, bonus: GOBLIN_STATS.damage.bonus + 5 })
   })
 })
 
