@@ -54,8 +54,6 @@ import {
   canReinforce,
   nextTarget,
   improveErrand,
-  exchangeForSockets,
-  UNUSED_RUNES,
   parseArgs,
   runBattle,
   runCampaign,
@@ -66,15 +64,8 @@ import {
   waitingIncome,
   yieldValue,
   vanguardTallies,
-  craftGear,
   materialNeeds,
   visitFacilities,
-  TIER_UP_SLOTS,
-  tierUpGear,
-  PREFERRED_MODIFIERS,
-  RUNE_ORDER,
-  runecraftGear,
-  expectedGear,
   kitLabel,
   kittedFighterRow,
   kitLines,
@@ -82,17 +73,8 @@ import {
   countGeneration,
   generationLines,
   kitMeanLine,
-  armourScore,
-  forgeChoice,
-  forgeGear,
-  forgeErrand,
-  FORGE_SLOTS,
-  HAMMER_RESISTANCE,
-  leadFoeResistance,
-  wantsFamily,
   carryOut,
   decide,
-  fieldCraft,
   takeDays,
   planOf,
   roleOf,
@@ -115,6 +97,8 @@ import {
   routeRaiders,
   towerErrand,
 } from './simulate.ts'
+import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
+import { exchangeForSockets, UNUSED_RUNES, RUNE_ORDER, runecraftGear } from './campaign/runes.ts'
 import { purchasable, buyAndRaise, type Trade } from './campaign/buying.ts'
 import { HALL_FOR_PARTIES, hallErrand, FILL_BEFORE_THREAT, visitGuildHall, GUARD_MIN_SIZE, formGuard } from './campaign/hall.ts'
 import { playerPlan, raisedParty, encounterLeadResistance, type LoggedEvent } from './campaign/battle.ts'

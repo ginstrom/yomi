@@ -75,3 +75,10 @@ Exclusions: no rename, no reformat, no comment edits inside moved code, no re-ex
 - [ ] Handoff for step 08: `GEAR_SLOTS`, `wear`, `leadFoeResistance`, `tierUpGear`, `forgeGear`, `temperGear`, `craftGear` exported from `gear.ts`, `runecraftGear` from `runes.ts` (used by `facilities.ts`); `forgeErrand`, `leadFoeResistance` (for `decide.ts`); `craftGear`, `fieldCraft` (for `run.ts`).
 
 ## 7. Execution record
+
+- `npm run typecheck` (tsc): clean.
+- Moved-code check against b240c90: `ok: 172 declarations unchanged across 7 files`.
+- `npx vitest run scripts/simulate.test.ts`: runlog #867, 276 passed, guard hash and records unchanged.
+- `npm test`: runlog #868, 3210 passed.
+- `gear.ts` imports battle, record, buying only; `runes.ts` imports `gear.ts` only; `simulate.ts` keeps `kittedFighterRow` and `meanLevel`.
+- Deviations: none.
