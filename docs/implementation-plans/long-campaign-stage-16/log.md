@@ -118,3 +118,4 @@ Outcome: **stopped**. The trial is saved as `logs/s16-04/wr9.patch` and reverted
 
 **The user's decision (2026-12-04, through the orchestrator, `b749541`):** WR9 497 is accepted and the count kept (the step's option a). Clause 7 is so met by the user's acceptance, and K2 is **met: kept**. The patch was re-applied unchanged (`830a64d`); the refactor guard and the hash needed nothing (hash identical). The policy snapshot failed on the `worg_riders` 9 lines only (176 to 172; every other line the same, in order, checked by dumping both trees' lines) and was re-recorded as decision 10 allows: `worg_riders: [9, 9]` joins `MOVED`, the boundaries after ring 7 fall by 4, 21,920 lines, `80bbc17a…a81a`. From step 05 a ring cell above 475 is reported, not a stop, when every other K2 clause is met.
 
+Step 04 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; kept (`830a64d`, WR9 497 accepted by the user); `npm test` #938 at `8374543`.

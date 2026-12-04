@@ -20,9 +20,9 @@ When the orchestrator directs it, hold a band that step 02, 04, 05 or 06 pushed,
 | `one` or `company` by B1 | `DAMAGE_LINE_FROM` 8 (the line from level 10), then revert and ask. |
 | `rl10` below 357 by B2 | Revert the last count kept, then ask. |
 | `rl10` above 420 by B1 | `DAMAGE_LINE_STEP` 3 (from level 10 every third level), then ask. |
-| A ring cell above 475 by B2 | Report; the user decides (Q2). |
+| A ring cell above 475 by B2 | Report. Step 04's WR9 went to the user (Q2; kept at 497); under steps 05 and 06 such a cell is reported, not a stop, when every other K2 clause is met (the user, 2026-12-04), and is no case for this step. |
 
-- **The orchestrator's direction names the case and the offset.** Apply only that. If the offset does not bring the band back, revert it and stop; the user decides. A ring cell above 475 is never offset here; it goes to the user.
+- **The orchestrator's direction names the case and the offset.** Apply only that. If the offset does not bring the band back, revert it and stop; the user decides. A ring cell above 475 is never offset here; under steps 05 and 06 it is reported, not sent to the user (the user, 2026-12-04).
 - **Where the stopped step left things:** its change uncommitted, the patch under `logs/s16-NN/`, the tree clean, its figures in `log.md`.
 
 ### Contracts that an offset may change
@@ -59,7 +59,7 @@ An offset that changes `DAMAGE_LINE_FROM` or `DAMAGE_LINE_STEP` must, once kept:
 | Change | Measured on | Kept when |
 | --- | --- | --- |
 | B1 (K1) | step 01's baseline | the Source rises by **at least 5** (from 10); the first vanguard at 7 and at 9 holds; the cost line at 7 and 9 does not rise; `one` (215 to 250), `company` (220 to 260), the days (243 to 297) and the heroes dead (at most 2.0) in band; `rl10` at least 357 and at most 420. Any failure is a stop (decision 3) |
-| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (above it is a stop for the user) |
+| B2, each count (K2) | the kept state before it | the first vanguard at its threat rises by **at least 0.01**; the Source does not fall; the cost line at its threat does not rise; `company` in band; the days hold (`one`'s, cited when the hash is identical); `rl10` at least 357; its cell at most 475 (step 04: above it a stop for the user; steps 05 and 06: above it reported, not a stop, when every other clause is met) |
 
 An offset is kept only when the step's keep rule is then met in full and the orchestrator agrees.
 
@@ -110,7 +110,7 @@ A kept B1 offset re-records the guard and sets a new reference, as step 02 would
 - when a run fails or exceeds twice its time;
 - when the offset does not hold the band;
 - when another band moves out;
-- when a ring cell passes 475 (the user's);
+- when a ring cell passes 475 under an offset here (the user's); a B2 cell above 475 from steps 05 and 06 is reported only (the user, 2026-12-04);
 - when a version would need raising.
 
 ## Verification

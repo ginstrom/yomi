@@ -28,7 +28,7 @@ Then update `bands.md` "Now" and write the figures to `log.md`.
   - B1 reaches none of the band cells' levels (3 to 5) but SG10, whose party is level 10 (accepted at 0); it may rise;
   - B2 and B3 cannot move BC3 to BC5, SN5, SP5, GR3 or SG7;
   - any other band cell that moved is a stop.
-- **The ring cells** (report only, the reading 300 to 475; index decision 11): B1 moves every cell at levels 9 and up, and B2's counts move WR9, WP9 and BC7K. `sweep` refreshes them for `bands.md` "Now". A cell above 475 here is reported, not a stop; the steps that kept B2 already brought theirs to the user.
+- **The ring cells** (report only, the reading 300 to 475; index decision 11): B1 moves every cell at levels 9 and up, and B2's counts move WR9, WP9 and BC7K. `sweep` refreshes them for `bands.md` "Now". A cell above 475 here is reported, not a stop; step 04 brought WR9 to the user (kept at 497), and steps 05 and 06 report theirs (the user, 2026-12-04).
 - **The waiting check:** income a day campaigning stays above the waiting twin's (stage 15: 2.2 against 0.9).
 - **Q4, the kit:** `Kit at 10` and `Kit at 15` are reported (the design's prototype: 1.59 to 1.66), not targets. Note the fall against stage 15's 1.71 for the kit's own design.
 - **Q6, the headline:** the Source of 100 and of 500 are reported against the vision (two in three); no target is set.

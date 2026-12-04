@@ -172,4 +172,4 @@ shasum -a 256 logs/guard-50.jsonl
   - The policy snapshot failed on `worg_riders` 9 only (176 lines to 172); both trees' lines were dumped with a throwaway test (deleted) and match exactly without those lines. Re-recorded under decision 10, saying why in the title and comments.
   - The stop rule amended in the index (Q2, K2, the stop rules) and in the task files of steps 05 and 06.
   - Runs: `npm test` #934 (under heavy outside load, 38 min): 4 failures, `policies.test.ts` (fixed as above), two `simulate.test.ts` timeouts (load), and `scripts/records.test.ts` on the orchestrator's feature record (State section 3000 bytes, at the cap), which this step may not edit. The files rerun alone: #936, only the records failure left. `npm run build` #935 passed.
-
+- **Review:** clean, round 1 (opus); `npm test` #938 at `8374543` (3,219 passed; the feature record's State trimmed by the orchestrator). Steps 07 and 10 amended for the user's new rule on ring cells above 475.
