@@ -694,6 +694,7 @@ export class InventoryScene extends Phaser.Scene {
   private buildDamageHover(lines: string[], spacing: number): void {
     const block = this.statBlock
     const row = lines.findIndex((line) => line.startsWith('Damage:'))
+    this.damageZone = null
     if (!block || row < 0) return
     // The text's lines are as tall as its font and `spacing` apart; read the pitch off what was drawn.
     const pitch = (block.height + spacing) / lines.length

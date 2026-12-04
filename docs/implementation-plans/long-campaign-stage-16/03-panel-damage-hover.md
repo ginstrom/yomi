@@ -116,3 +116,4 @@ Engineer (sonnet), a1ced3e base.
 - Checked by screenshot (level 13 hero, 1280x800): tooltip sits on the Damage line and covers the lines above it. Not checked with wards or on-hit lines shown (the sword with runes would not equip through the console); the pitch is computed from the drawn text, not assumed.
 - Runs: `npm test` #919 (3219 passed), `npm run build` #920, new e2e #918, full browser #921 (21 failed, all "execution context destroyed / timeout" across every file, while docs were edited under the dev server), then reruns clean: character #922 (18), audio+battle #923 (37), debug, encampment, exchange, menu, overlayScale, party, world #924 (132).
 - Screenshots: none retaken (`panel-character` is level 1, unchanged).
+- Review: clean, round 1 (opus); browser #925, npm test #926 at afc136c.
