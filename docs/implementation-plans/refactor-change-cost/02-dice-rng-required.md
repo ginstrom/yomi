@@ -44,3 +44,8 @@ Exclusions: no other change to the functions' order of draws or signatures; no o
 - [ ] Index row 02 set to `done` with the commit hash.
 
 ## Execution record
+
+- Removed `= Math.random` from the `rng` parameter of the five dice functions in `src/combat/combat.ts`. `npm run typecheck` clean: no caller edits needed. `grep Math.random src/combat/combat.ts` empty. `rng?: RNG` grep shows only `BattleOptions.rng` (`src/engine/battleEngine.ts:641`), as expected.
+- Guard `npx vitest run scripts/simulate.test.ts` on the change: runlog #846, 276 passed, hash and records untouched (#845 is the same run on the unchanged baseline; the first edit attempt had failed).
+- `npm test`: runlog #847, 113 files, 3208 tests passed.
+- Deviations: none.

@@ -242,11 +242,11 @@ export interface AttackResult {
 
 export type RNG = () => number
 
-export function rollDie(sides: number, rng: RNG = Math.random): number {
+export function rollDie(sides: number, rng: RNG): number {
   return Math.floor(rng() * sides) + 1
 }
 
-export function rollDamage(roll: DamageRoll, rng: RNG = Math.random): number {
+export function rollDamage(roll: DamageRoll, rng: RNG): number {
   let total = roll.bonus
   for (let i = 0; i < roll.count; i++) {
     total += rollDie(roll.sides, rng)
@@ -302,7 +302,7 @@ export function damageThrough(rolled: number, resistance: number): number {
 export function resolveAttack(
   attacker: CombatantStats,
   defenderAc: number,
-  rng: RNG = Math.random,
+  rng: RNG,
   situationalBonus = 0,
   defenderResistance = 0,
 ): AttackResult {
@@ -320,7 +320,7 @@ export function resolveAttack(
 export function rollToHit(
   attacker: CombatantStats,
   defenderAc: number,
-  rng: RNG = Math.random,
+  rng: RNG,
   situationalBonus = 0,
 ): Omit<AttackResult, 'damage'> {
   const attackRoll = 101 - rollDie(100, rng)
@@ -336,7 +336,7 @@ export function rollToHit(
  * multiplying the dice's count by `critMultiplier` (2, or 3 for Deadeye's
  * shots); never below 0, as a modifier may lower a weapon's bonus.
  */
-export function rollHitDamage(dice: DamageRoll, critical: boolean, rng: RNG = Math.random, critMultiplier = 2): number {
+export function rollHitDamage(dice: DamageRoll, critical: boolean, rng: RNG, critMultiplier = 2): number {
   return Math.max(0, rollDamage(critical ? { ...dice, count: dice.count * critMultiplier } : dice, rng))
 }
 
