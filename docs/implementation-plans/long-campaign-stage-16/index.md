@@ -265,7 +265,7 @@ Steps 02, 04, 05, 06 and 08 each end by handing their table to the orchestrator,
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Expected | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [The baseline and the cost in the record](01-baseline-and-cost.md) | B0 (S16-R1, A1); hash identical; `long` baseline with the cost line | — | sonnet / opus | 1.5 to 2 h | done (`e039c21`) |
-| 02 | [The damage line](02-damage-line.md) | B1 (S16-R2, A2), the yardstick rows, the guard, the fixture, §7 of the manual; the B1 brief; K1 | 01 | opus / opus | 3 to 4 h | done (K1 met; see `log.md` Step 02) |
+| 02 | [The damage line](02-damage-line.md) | B1 (S16-R2, A2), the yardstick rows, the guard, the fixture, §7 of the manual; the B1 brief; K1 | 01 | opus / opus | 3 to 4 h | done (`f3fdd0d`; K1 met) |
 | 03 | [The damage line on the character panel](03-panel-damage-hover.md) | B1-P (S16-R3, A3), the manual's §4; browser tests | 02 (B1 kept) | sonnet / opus | 2 to 3 h | pending |
 | 04 | [Trial: the Worg Riders at 9](04-trial-worg-riders.md) | B2's first count (S16-R4, A4); the trial brief; K2 | 02 (03 if run first) | opus / opus | 1.5 to 2 h | pending |
 | 05 | [Trial: the Wolf Pack at 9](05-trial-wolf-pack.md) | B2's second count; the trial brief; K2 | 04 | opus / opus | 1.5 to 2 h | pending |
