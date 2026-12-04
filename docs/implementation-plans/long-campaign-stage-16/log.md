@@ -11,6 +11,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | 02 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | **new reference**, B1 kept (`f3fdd0d`): 21 of 50 at 257 days (from 19 of 50); refactor guard's events hash re-recorded (`f8660f95…` to `d2a8ea2f…`), records unchanged |
 | 04 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (runlog #928); the count kept, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
 | 05 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-05`) and on the kept tree (runlog #944); the count kept after the user's seed 2 check, the reference stands (the near-source campaigns never reach threat 9); refactor guard unedited |
+| 06 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical under the trial (`yomi-measure`, label `s16-06`; 21 of 50, 257 days); the count kept, the reference stands (the near-source campaigns' Bandit Camps at 7 do not move it); refactor guard unedited |
 
 ## Trials
 
@@ -20,6 +21,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | B1, the damage line (step 02) | `f3fdd0d` | 19 of 100 (2 out of days) | 0.97; 0.91; 0.65 | 0.14; 0.15 | 1.66 (`long`); 1.40 (`rl10`) | 1031 days; 5.5 heroes dead | `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 373 (425 days) | SG10 1; BCO9K 499; FH15K 463 | **kept** (K1 met) |
 | B2, the Worg Riders at 9 `[3, 3, 4]` (step 04) | `830a64d` | 26 of 100 (2 out of days) | 0.97; 0.95; 0.67 | 0.13; 0.13 | 1.67 (`long`); 1.40 (`rl10`) | 988 days; 5.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 381 (427 days) | **WR9 497** (above 475; accepted by the user) | **kept** (K2 met, WR9 497 accepted by the user, 2026-12-04) |
 | B2, the Wolf Pack at 9 `[4, 4, 4, 4]` (step 05; seed 1, seed 2 below) | `07dce4d` | 33 of 100 (4 out of days) | 0.97; 0.96; 0.64 | 0.13; 0.16 | 1.68 (`long`); 1.40 (`rl10`) | 1231 days; 6.9 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 387 (429 days) | **WP9 498** (above 475; reported) | **kept** (seed 1: the cost line at 9 rose 0.03, reverted; the user's seed 2 check: 0.14 to 0.15, kept) |
+| B2, the Bandit Camp at 7 `[2, 2, 2, 4, 3]` (step 06) | `fcd1162` | 33 of 100 (2 out of days) | 0.99; 0.96; 0.63 | 0.10; 0.13 | 1.65 (`long`); 1.40 (`rl10`) | 1245 days; 7.0 heroes dead | `one` not run (hash identical; cited 234, 262 days, 1.0 dead); `company` 234; `rl10` 382 (425 days) | **BC7K 482** (above 475; reported) | **kept** (K2 met) |
 
 ## Steps
 
@@ -180,3 +182,43 @@ First vanguard's cost: threat 7 0.12 of battles won with a hero dead, 0.21 heroe
 Outcome: the cost line at 9 rose 0.01 on seed 2, so by the user's rule the count is **kept**. The 50-campaign hash is identical on the kept tree (#944). The policy snapshot failed on the `wolf_pack` 9 lines only (171 to 172; both trees' lines dumped with a temporary write, removed, and identical in order without them) and was re-recorded as decision 10 allows: `wolf_pack: [9, 9]` joins `MOVED`, the boundaries after ring 7 rise by 1, 21,921 lines, `f76d06e1…b483`. The kept count makes the long campaigns longer: seed 1 988 to 1,231 days and 5.9 to 6.9 heroes dead, seed 2 1,108 to 1,326 days and 23.2 to 31.3 recruits; seed 2's trial ends 6 campaigns out of days, above the flag of 5 (a flag, not a stop).
 
 Step 05 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; kept (`07dce4d`, after the user's seed 2 check; seed 1's revert record `fe424dc`; WP9 498 reported); `npm test` #947 and build #948 at `95ee1b3`.
+
+### Step 06
+
+The Bandit Camp at 7 fielding 3 (`[2, 2, 2, 4, 3]`), measured uncommitted on `313fb20` by `yomi-measure` (label `s16-06`, seed 1), one run at a time: the 50-campaign check 14 s, `long` (100) 166 s, `company` 165 s, `rl10` 353 s, `bc7k` (party level 7, expected kit) 12 s; about 12 min in all. Logs `logs/s16-06-*.txt`, `logs/guard-50.txt`. `one` not run: the hash is identical (decision 9).
+
+| Reading | Kept state (step 05) | Trial | Rule |
+| --- | --- | --- | --- |
+| The Source of 100 | 33 (4 out of days) | **33** (2 out of days) | K2: does not fall |
+| First vanguard at 7 | 0.97 (661) | **0.99** (743) | K2: +0.01 at least |
+| Cost line at 7 | 0.13 | **0.10** | K2: does not rise |
+| First vanguard at 9; cost line at 9 | 0.96 (513); 0.16 | 0.96 (605); 0.13 | report only |
+| A campaign (`long`) | 1231 days; 6.9 heroes dead | 1245 days; 7.0 (26.1 recruits) | report only |
+| `Kit at 10` mean | 1.68 (`long`); 1.40 (`rl10`) | 1.65 (65 campaigns); 1.40 (382; fighter 1.3, archer 1.5, mage 1.3) | report only |
+| `company` | 234 (262 days) | **234** (262 days, 1.1 dead, 0 out of days) | 220 to 260 |
+| `one` | 234, 262 days, 1.0 dead | not run (hash identical): cited | 215 to 250; days 243 to 297 |
+| `rl10` | 387 (429 days) | **382** (425 days, 1.2 dead, 0 out of days) | at least 357 (K2); 370 to 420 |
+| BC7K | 225 (stage 12) | **482** | reading 300 to 475 (above: reported, the user's rule of 2026-12-04) |
+| 50-campaign check | `459aaf71…a913` (21 of 50, 257 days) | **identical** (21 of 50, 257 days) | may move |
+
+Verbatim (`long`, trial):
+
+```
+First vanguard: threat 7 0.99 (743), 9 0.96 (605), 12 0.99 (449), 15 1.00 (356), 18 0.00 (1), 20 0.63 (40); later vanguards: threat 7 1.00 (8), 9 0.44 (99), 12 0.93 (82), 15 0.95 (147), 18 0.06 (159), 20 0.89 (9); guards: threat 7 0.88 (75), 9 0.70 (149), 12 0.88 (251), 15 0.71 (157), 18 0.20 (5)
+First vanguard's cost: threat 7 0.10 of battles won with a hero dead, 0.15 heroes a won battle; 9 0.13, 0.21; 12 0.05, 0.06; 15 0.07, 0.09; 18 0.00, —; 20 0.33, 0.96
+```
+
+**K2's working**, clause by clause:
+
+1. The first vanguard at 7 rises by at least 0.01: 0.97 to 0.99, +0.02. Met.
+2. The Source does not fall: 33 to 33. Met (held; out of days 4 to 2).
+3. The cost line at 7 does not rise: 0.13 to 0.10. Met.
+4. `company` in band (220 to 260): 234. Met.
+5. The days hold: `one`'s cited (hash identical), 262; `company` 262. Met.
+6. `rl10` at least 357: 382 (in 370 to 420; 387 before). Met.
+7. BC7K at most 475: **482, above; reported, not a stop** (the user's rule of 2026-12-04), every other clause being met.
+
+Outcome: **kept** (`fcd1162`). The refactor guard and the hash needed nothing (hash identical). The policy snapshot failed on the `bandit_camp` 7 lines only (176 to 228; both trees' lines dumped with a temporary write, removed: the other 21,745 identical in order) and was re-recorded as decision 10 allows: `bandit_camp: [7, 7]` joins `MOVED` (18,581 lines without the moved, `af38e1c6…6656`), the below-9 hash `8c018f6d…2ae8` (8,762 lines) becomes `fb3b35a6…02e8` (8,814), the boundaries from `EARLIER` rise by 52, 21,973 lines, `8e642b71…9e51`. NEAR, AT_20 and the Young Dragon's lair unchanged. One test outside the plan moved: `scripts/simulate.test.ts` "a campaign" (one party, the long campaign, campaign 3) now reaches the level-20 mark at battle 67, so its `battlesToLevel[20]` check, which was "never", mirrors the level-5 one (reached only when the party's lowest level got there, after 15, within the battles). The encounter test's `FALLS` entry is `{ 6: 2, 7: -1 }`, not the plan's `{ 7: -1 }`: the band check compares every threat's count with the one before, so the rise from 2 to 4 at 6 must be named too (as the Blight Cult's `17: 1`). The slot test ("fields the Captain …") moved too: three at 7, without the Crossbowman. `levers.md`'s "the one encounter whose counts fall" line now names the Bandit Camp too (10 bytes shorter). `npm test` #951, build #952.
+
+**For step 08:** B2's kept state is all three counts (the Worg Riders at 9 `[3, 3, 4]`, the Wolf Pack at 9 `[4, 4, 4, 4]`, the Bandit Camp at 7 `[2, 2, 2, 4, 3]`), at `fcd1162`; its `long` row (seed 1) is this step's: the Source 33 of 100 (2 out of days), first vanguard at 7 0.99, at 9 0.96, at 20 0.63 (40), cost line at 7 0.10, at 9 0.13, 1245 days, 7.0 heroes dead, `Kit at 10` 1.65 (`logs/s16-06-long.txt`).
+

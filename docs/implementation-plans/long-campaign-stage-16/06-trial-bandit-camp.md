@@ -172,3 +172,10 @@ shasum -a 256 logs/guard-50.jsonl
 - [ ] The index's row 06 shows `done (kept)`, `done (reverted)` or `blocked (…)`, with the commits.
 
 ## Execution record
+
+- Trial applied uncommitted on `313fb20`: `BANDIT_CAMP` `[2, 2, 2, 4, 3]`; the encounter test's registration and slot tests, `bandit_camp` in `falls` and `FALLS` with its doc line. `npx vitest run src/game/encounters.test.ts`: 275 passed.
+- Measured by `yomi-measure` (label `s16-06`), about 12 min: hash identical, so `one` not run. Figures, K2's working and the line for step 08 in `log.md` "Step 06". K2 met; BC7K 482 reported (above 475, the user's rule). **Kept**, `fcd1162`.
+- Runlog #950 (`encounters`, `simulate`, `policies` tests on the trial): 2 failed, the policy snapshot (bandit_camp 7 only, re-recorded as decision 10 allows, checked by dumping both trees' lines) and `simulate.test.ts` "records the levels …" (campaign 3 of the long one-party campaign now reaches the level-20 mark; the check mirrors the level-5 one). `npm test` #951: 3,219 passed; `npm run build` #952: built.
+- Deviations: `FALLS` is `{ 6: 2, 7: -1 }`, not `{ 7: -1 }` (the band check compares each threat with the one before, so the rise at 6 is named, as the Blight Cult's `17: 1`); the `simulate.test.ts` level-20 check and the Bandit Camp slot test changed, neither named in the plan; `levers.md`'s falling-count line names the Bandit Camp (no byte growth).
+- Guard and estimate fixture unedited; `SAVE_VERSION` 37, `LOG_SCHEMA_VERSION` 27 unchanged.
+
