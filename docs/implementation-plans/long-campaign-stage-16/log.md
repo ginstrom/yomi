@@ -73,3 +73,5 @@ First vanguard's cost: threat 7 0.14 of battles won with a hero dead, 0.22 heroe
 10. `rl10` at least 357 and at most 420: 373. Met.
 
 `one` and `company` give the same Source and days (234; 262 days, 19.4 battles) with different heroes dead (1.0, 1.1): two runs, the second party rarely forming in the early campaign (stage 15: 228 and 227).
+
+Step 02 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; `npm test` #915 at `41eb612`.

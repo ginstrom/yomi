@@ -1183,8 +1183,8 @@ describe('policies', () => {
       const AT_20 = NEAR + 2151
       expect(lines.slice(NEAR, AT_20).every(far)).toBe(true)
       expect(sha(lines.slice(NEAR, AT_20))).toBe('32dcecd727929672b15f405f8ca95a681bd8af47e6783958802a7a0c89b9b699')
-      // After them, every other encounter (15,529 lines as step 12 had them, 15,598 now), the rings in `ENCOUNTERS` order: the
-      // boundaries of steps 08 to 12 (14,242, 16,403, 17,051, 19,649, 20,573, 22,394), each 2,085 lines earlier now.
+      // After them, every other encounter (15,529 lines as step 12 had them, 15,550 now), the rings in `ENCOUNTERS` order: the
+      // boundaries of steps 08 to 12 were 14,242, 16,403, 17,051, 19,649, 20,573 and 22,394; today's are below.
       expect(lines.slice(AT_20).some(far)).toBe(false)
       // `79c8b125…65b8` until stage 16.
       expect(sha(lines.slice(AT_20))).toBe('f187b0e6e7f9e167a695593b52c0162fe1fcdbd4232de7d522b6b12ed2c48982')
