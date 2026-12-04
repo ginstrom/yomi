@@ -31,7 +31,7 @@ Check the map against the files as they are (`ls scripts/campaign/`, `grep -n "^
 ## 3. Dependencies and prerequisites
 
 - Step 09 done: every module above exists and `scripts/simulate.ts` holds only what the last row says.
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
 - Skills: none needed beyond this file; the CLAUDE.md placement rules are in the root `CLAUDE.md`, "Keeping these files current".
 
 ## 4. Scope and implementation guidance

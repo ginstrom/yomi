@@ -32,7 +32,7 @@ Exclusions: no change to `inventory.ts`, `worldMap.ts` or any rule; no new item.
 
 ## Shared constraints (from the index)
 
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
 - Commands with `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; long commands through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 01 <role>" --timeout <s> -- <cmd>`).
 - Behaviour-preserving: the refactor guard's hash and records in `scripts/simulate.test.ts` never change; never edit `GUARD_EVENTS_SHA256` or the fixture. No simulator runs.
 - R6: new comments state the rule, never a plan step.

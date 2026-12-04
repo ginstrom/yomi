@@ -16,7 +16,7 @@
 ## Dependencies and prerequisites
 
 - None (independent of steps 01, 03 and 04; run in index order, after 01).
-- Shared constraints (from the index): worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`; if `ls node_modules` fails, `ln -s /Users/ryan/personal/yomi/node_modules node_modules`. Commands use `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; long commands through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 02 engineer" --timeout <s> -- <cmd>`). Never edit `GUARD_EVENTS_SHA256` or the guard's fixture records. No simulator runs. New or rewritten comments state the rule, never the plan step. `tsc` is the lint.
+- Shared constraints (from the index): worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`; if `ls node_modules` fails, `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules`. Commands use `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; long commands through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 02 engineer" --timeout <s> -- <cmd>`). Never edit `GUARD_EVENTS_SHA256` or the guard's fixture records. No simulator runs. New or rewritten comments state the rule, never the plan step. `tsc` is the lint.
 
 ## Scope and implementation guidance
 

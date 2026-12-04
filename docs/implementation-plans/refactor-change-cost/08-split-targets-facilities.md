@@ -43,7 +43,7 @@ Specific to this step:
 
 - Step 07 done and committed: `scripts/campaign/battle.ts`, `record.ts`, `buying.ts`, `hall.ts`, `gear.ts`, `runes.ts` exist with the declarations and exports in the rows above.
 - Step 04's commit hash (from the index table): the base for the moved-code check, the same base every split step uses.
-- `node_modules` in the worktree: if `ls node_modules` fails, `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored; the lockfiles match).
+- `node_modules` in the worktree: if `ls node_modules` fails, `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored; the lockfiles match).
 - No blockers.
 
 ## 4. Scope and implementation guidance

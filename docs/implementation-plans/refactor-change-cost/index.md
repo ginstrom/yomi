@@ -6,7 +6,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 
 ## Shared constraints (every step)
 
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. It has no `node_modules` of its own: if `ls node_modules` fails, `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored; the lockfiles match).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. It has an APFS clone of the main repo's `node_modules` (gitignored). Keep it; a symlink breaks the jsdom scene tests (`vitest-canvas-mock`). If missing: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules`.
 - Commands use the Node 26 prefix `PATH=/opt/homebrew/opt/node@26/bin:$PATH`. Run long commands through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "<step> <role>" --timeout <s> -- <cmd>`).
 - Verification, in this order, every step: `npx vitest run scripts/simulate.test.ts` (about 1.5 min; `--timeout 600`) passes with the guard's hash and records unchanged, then `npm test` (`tsc && vitest run`, about 2 min; `--timeout 600`) green. Never edit `GUARD_EVENTS_SHA256` or the fixture records.
 - No simulator campaign runs are needed (nothing moves play). Never run two simulations at once.
@@ -18,7 +18,7 @@ Six maintainability fixes (R1 to R6), every one **behaviour-preserving**: no cam
 
 | Step | File | Outcome | Depends on | Tier, wall time | Status |
 | --- | --- | --- | --- | --- | --- |
-| 01 | [01-magic-items-test.md](01-magic-items-test.md) | R3: a test fails when an item a reward, the starting kit or a bandit role uses does not resolve by its id | — | sonnet, 20 min | done (see commit "step 01") |
+| 01 | [01-magic-items-test.md](01-magic-items-test.md) | R3: a test fails when an item a reward, the starting kit or a bandit role uses does not resolve by its id | — | sonnet, 20 min | done 5002702 |
 | 02 | [02-dice-rng-required.md](02-dice-rng-required.md) | R5: the five dice functions take a required `rng` | — | sonnet, 10 min | pending |
 | 03 | [03-schema-shape-tests.md](03-schema-shape-tests.md) | R2: `tsc` fails when an event's or save type's top-level keys change without the listed keys (beside the version) changing | — | sonnet, 40 min | pending |
 | 04 | [04-one-material-price.md](04-one-material-price.md) | R4 (+R6 for its comments): `unitPrice` in `tradingPost.ts`, used by the buy functions, the Goods view and the simulator, which records the stock's real drop in gold | — | sonnet, 35 min | pending |

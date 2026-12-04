@@ -21,7 +21,7 @@
 
 ## Shared constraints (from the index)
 
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails, `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails, `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
 - Commands use `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; long ones through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 03 <role>" --timeout <s> -- <cmd>`).
 - Verify in order: `npx vitest run scripts/simulate.test.ts` (about 1.5 min, `--timeout 600`) passes with the guard's hash and records unchanged; then `npm test` (about 2 min, `--timeout 600`) green. Never edit `GUARD_EVENTS_SHA256` or the fixture.
 - No simulator runs. One commit: `Refactor change cost step 03: event and save shape tests`, no attribution lines, files staged by path. Do not push.

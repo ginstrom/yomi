@@ -33,7 +33,7 @@ Every declaration moves **byte-identical** from `scripts/simulate.ts` (its JSDoc
 
 ### Shared constraints (restated)
 
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
 - Commands use the prefix `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; long ones go through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 07 engineer" --timeout <s> -- <cmd>`).
 - `tsc` is the lint: `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` (`import type` for types), explicit `.ts` extensions on imports.
 - No simulator campaign runs; never two simulations at once.

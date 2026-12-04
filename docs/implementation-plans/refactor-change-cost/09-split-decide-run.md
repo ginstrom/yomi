@@ -37,7 +37,7 @@ Rules that keep the graph acyclic and load-safe (copied from the index):
 
 Shared constraints, restated:
 
-- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
+- Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored).
 - Node 26 prefix on every command: `PATH=/opt/homebrew/opt/node@26/bin:$PATH`. Long commands through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 09 engineer" --timeout <s> -- <cmd>`).
 - Never edit `GUARD_EVENTS_SHA256` or the fixture records in `scripts/simulate.test.ts`; nothing moves play. No campaign simulations beyond the one-campaign smoke run below; never two simulations at once.
 - `tsc` is the lint: `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` (`import type` for types), explicit `.ts` extensions on imports.

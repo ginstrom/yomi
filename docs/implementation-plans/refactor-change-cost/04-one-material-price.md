@@ -34,7 +34,7 @@ One price per material means a partner's good that the post also sells (Millbroo
 
 - No step dependency (01 to 03 touch other files). Must land before step 05, which starts moving `scripts/simulate.ts`.
 - Shared constraints (from the index):
-  - Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `ln -s /Users/ryan/personal/yomi/node_modules node_modules` (gitignored; lockfiles match).
+  - Worktree `/Users/ryan/personal/yomi-refactor`, branch `refactor-change-cost`. If `ls node_modules` fails: `cp -Rc /Users/ryan/personal/yomi/node_modules node_modules` (gitignored; lockfiles match).
   - Commands use the prefix `PATH=/opt/homebrew/opt/node@26/bin:$PATH`; run long ones through `runlog` (`/Users/ryan/.claude/skills/orchestrator/scripts/runlog run --label "step 04 <role>" --timeout <s> -- <cmd>`).
   - `tsc` is the lint (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`: `import type` for types; imports carry `.ts` extensions). No `strict` in tsconfig.
   - Never run two simulations at once; none is needed here.
