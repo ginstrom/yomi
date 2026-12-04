@@ -165,3 +165,10 @@ Exclusions: no change to `battleEngine.ts`, `save.ts` or any type; no version bu
 - [ ] Guard run and `npm test` green, runlog IDs recorded; committed; index row 03 set to done with the hash.
 
 ## Execution record
+
+### Engineer record
+
+- New `src/engine/logSchema.test.ts` and `src/game/saveSchema.test.ts` (lists as given; `tsc` accepted them unchanged). Five version pins removed; the stamping check kept against `LOG_SCHEMA_VERSION`.
+- Negative checks (all reverted, `git status` clean of them): `extra?: number` on `UnitDownEvent` failed typecheck, runlog #848 (`Type 'true' is not assignable to type '"unit_down"'`); on `GameState`, #849 (`'"GameState"'`); `version: 26`, #850 (`'26' is not assignable to type '27'`).
+- Guard `scripts/simulate.test.ts`: #851 green (276 tests, hash and fixture untouched). `npm test`: #853 green (3206 tests); the first run (#852) failed only `claudeMd.test.ts` because `src/game/CLAUDE.md` reached 8054 bytes (cap 8000).
+- Deviation: no pointer added to `src/game/CLAUDE.md` (size cap); the `Saves` bullet there is unchanged. Pointers went to `src/engine/CLAUDE.md`, `docs/reference/battle.md`, `docs/reference/game.md` and `battle-event.md`. `trait.md` needed no change.

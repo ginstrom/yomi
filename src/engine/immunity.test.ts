@@ -5,7 +5,6 @@ import { STATUSES, STATUS_IDS, refusesStatus, type SpellId } from '../combat/spe
 import { hex, type Hex } from '../grid/hex.ts'
 import {
   BattleEngine,
-  LOG_SCHEMA_VERSION,
   formatEvent,
   type AbilityEvent,
   type Action,
@@ -155,10 +154,6 @@ describe('refusesStatus', () => {
 })
 
 describe('an immune unit', () => {
-  it('is logged under schema version 27 (stage 11 step 03, `immune` on attack events and outcomes)', () => {
-    expect(LOG_SCHEMA_VERSION).toBe(27)
-  })
-
   describe('is never laid a ticking status, the draws unchanged', () => {
     it('by a hostile spell with damage (Acid Arrow)', () => {
       const { plain, immune } = both({ hero: { magic: { maxMana: 60, skill: 76, spells: ['acid_arrow'] } }, action: cast('acid_arrow', { target: 'golem' }) })

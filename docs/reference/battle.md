@@ -88,7 +88,7 @@ Each unit's `recharging` (on `UnitRecord` and `UnitSnapshot`, so in snapshots an
 
 ### Events and the log
 
-Events are the engine's only output and the log format; bump `LOG_SCHEMA_VERSION` whenever an event's shape changes. Events record more than the player is shown (AP spent and left, the numbers behind each roll, the items behind a gear change); `formatEvent` renders the short on-screen line. `battle_start` records the seed and policies so that any battle can be replayed. `snapshot()` and `BattleEngine.restore` save and resume a battle without changing the events.
+Events are the engine's only output and the log format; bump `LOG_SCHEMA_VERSION` whenever an event's shape changes (`src/engine/logSchema.test.ts` lists each event's top-level keys beside it and fails `tsc` when they differ). Events record more than the player is shown (AP spent and left, the numbers behind each roll, the items behind a gear change); `formatEvent` renders the short on-screen line. `battle_start` records the seed and policies so that any battle can be replayed. `snapshot()` and `BattleEngine.restore` save and resume a battle without changing the events.
 
 An `AttackEvent`'s `melee` says whether the blow was struck with a melee weapon, reach included (`isMelee`), which is how the battle screen tells a swing from a shot.
 
