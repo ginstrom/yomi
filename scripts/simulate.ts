@@ -560,7 +560,7 @@ export interface CampaignRecord {
   workshopAtLevel?: Partial<Record<LevelMark, number>>
   /** Stage 15, report only: by threat of 7 or more, each group's battles as `[fought, won]`: the first vanguard (none wiped yet), later vanguards, guards; absent until a battle at 7 or more. */
   byGeneration?: Record<number, { first: [number, number]; later: [number, number]; guard: [number, number] }>
-  /** Stage 15, report only: the first vanguard's battles at threat 7 or more fought below the party limit, as `[fought, won]`; absent until a battle at 7 or more. */
+  /** Stage 15, report only: the first vanguard's battles at threat 7 or more fought below the party limit, as `[fought, won]`; absent until the first vanguard fights short-handed at threat 7 or more. */
   shortHanded?: [number, number]
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
