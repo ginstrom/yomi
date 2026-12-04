@@ -66,7 +66,7 @@ interface Facility {
 }
 
 /** The grade each level of the trading post adds to what it sells, by level - 1 (steel comes at `TIER_TWO_LEVEL`). */
-const TRADING_POST_GEAR: readonly (string | undefined)[] = ['plain gear', 'Fine gear', 'Masterwork gear']
+const TRADING_POST_GRADES: readonly (string | undefined)[] = ['plain', 'Fine', 'Masterwork']
 
 const FACILITIES: readonly Facility[] = [
   {
@@ -115,12 +115,14 @@ const FACILITIES: readonly Facility[] = [
       return `Sells ${gear}${level >= GOODS_LEVEL ? `, runes of the first two ranks and ${PARTNER_GOODS}` : runes}${market}.${ahead}`
     },
     next: (_, level) => {
-      if (level === 1) return `Sells ${TRADING_POST_GEAR[0]}.`
+      if (level === 1) return `Sells ${TRADING_POST_GRADES[0]} gear.`
       const income = MARKET_INCOME[level - 1] ?? 0
       const before = MARKET_INCOME[level - 2] ?? 0
       // The Next line shares a row with the cost: where it adds the goods it says nothing of the old income, which the effect states.
       if (before > 0) return level === GOODS_LEVEL ? `Adds ${PARTNER_GOODS} and ${income} gold every ${YIELD_DAYS} days.` : `Brings ${income} gold every ${YIELD_DAYS} days, up from ${before}.`
-      const added = [TRADING_POST_GEAR[level - 1]]
+      // A level adds its grade in iron and steel, or in iron alone once steel already sells at every grade (from TIER_TWO_LEVEL).
+      const grade = TRADING_POST_GRADES[level - 1]
+      const added = [grade && `${grade}${TIER_TWO_LEVEL < level ? ' iron' : ''} gear`]
       if (RUNE_RANK_LEVELS[1] === level) added.push('Lesser runes')
       if (RUNE_RANK_LEVELS[2] === level) added.push('runes of the second rank')
       if (TIER_TWO_LEVEL === level) added.push('steel gear')

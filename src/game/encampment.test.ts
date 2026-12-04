@@ -182,7 +182,7 @@ describe('the trading post as a market', () => {
     expect([0, 1, 2, 3, 4, 5].map(next)).toEqual([
       'Sells plain gear.',
       'Adds Fine gear, Lesser runes and steel gear.',
-      'Adds Masterwork gear.',
+      'Adds Masterwork iron gear.',
       'Adds runes of the second rank and 2 gold every 5 days.',
       "Adds partners' goods and 3 gold every 5 days.",
       'Brings 5 gold every 5 days, up from 3.',

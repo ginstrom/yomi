@@ -77,7 +77,7 @@ It proposes, safest first (§5):
 | S15-A3 | With the hall at 3 and a level 12 hero in the company, a recruit joins at level 3. With the hall at 4 it joins at 10; at 5, with the company's best at 6, at 5. Reserves count toward `highest`; the recruit itself does not. The recruit's points of those levels are unspent. | R3 |
 | S15-A4 | The guild hall's effect line at level 4 with a level 12 hero reads "recruits join at level 10". The manual's guild hall section states the rule. | R4 |
 | S15-A5 | C4 and C5 each have a unit test of the rule (C4: true at the gold for hall 4 plus three recruits and false a gold less; false with a guard fielded, with the next target at 7, or with a held site threatened). A reverted trial leaves no code. Each trial's `long` figures and its keep or revert are in the plan's log. | R5, R6 |
-| S15-A6 | `one`, `company`, the days and the heroes dead are inside their bands. `rl10` is at least 357. The 50-campaign hash is `5fc4a8f3…db7533`, and the refactor guard passes unedited. | R7 |
+| S15-A6 | `one`, `company`, the days and the heroes dead are inside their bands. `rl10` is at least 357. The 50-campaign hash is the last reference in the plan's `log.md` (`122e7d56…a0e1`, since T was kept), and the refactor guard passes unedited. | R7 |
 
 ## 4. Current system and diagnosis (inspected and measured)
 
@@ -309,7 +309,7 @@ At the level 10 mark (40 of 100 campaigns, median day 605):
 | Heroes dead | ≤ 2.0 | 1.1 | in band |
 | Cells | as `bands.md` | — | unchanged (no battle rule changes) |
 | Waiting check | campaign > waiting | 1.8 vs 0.9 | holds (report) |
-| Refactor guard; 50-campaign hash | — | `5fc4a8f3…db7533` | unchanged by construction for C1 to C4 (both run `--parties 1`). C5 moved it in stage 14 (`122e7d56…`). |
+| Refactor guard; 50-campaign hash | — | `5fc4a8f3…db7533` | unchanged by construction for C1 to C4 (both run `--parties 1`). C5 moved it in stage 14 (`122e7d56…`). The requirement is the last reference in the plan's `log.md`: `122e7d56…a0e1`, since T was kept. |
 
 **Levers that would hold them if a band is pushed** (each one change, recorded):
 

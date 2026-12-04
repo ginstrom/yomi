@@ -125,14 +125,12 @@ describe('the price list', () => {
   // Stage 15 (trial T): tier 2 from level 2 (`TIER_TWO_LEVEL`; 3 in stages 13 and 14), so tier 1 alone at level 1.
   it('lists tier 1 only at level 1 (below level 2 since stage 15), every family, at grade 1', () => {
     const game = home()
-    for (const level of [1]) {
-      game.world.tradingPost = level
-      const listed = wares(game.world)
-      expect(listed.every((item) => item.tier === 1)).toBe(true)
-      expect(new Set(listed.map((item) => item.family)).size).toBe(28)
-      expect(Math.max(...listed.map((item) => item.grade ?? 1))).toBe(level)
-      expect(listed).toHaveLength(28 * level)
-    }
+    game.world.tradingPost = 1
+    const listed = wares(game.world)
+    expect(listed.every((item) => item.tier === 1)).toBe(true)
+    expect(new Set(listed.map((item) => item.family)).size).toBe(28)
+    expect(Math.max(...listed.map((item) => item.grade ?? 1))).toBe(1)
+    expect(listed).toHaveLength(28)
   })
 
   it('refuses a tier-2 item below level 2 (3 before stage 15) and a grade above the level, naming the level', () => {
