@@ -14,3 +14,4 @@ What the plan accumulates as steps finish: runs, measurements, review summaries.
 
 - 01 (5002702): sonnet / sonnet, clean in 1 round. Guard #839, npm test #841 (3208 pass); SHADOW_CLOAK removal fails the new test (#843). Worktree now uses an APFS clone of node_modules (symlink broke jsdom scene tests).
 - 02 (97e5aaa, e113f45): sonnet engineer; five-line signature diff reviewed by the orchestrator (no reviewer spawned), clean. Guard #846, npm test #847 (3208 pass).
+- 03 (f293e24): sonnet / sonnet, clean in 1 round. Guard #851, npm test #853 (3206 = 3208 - 4 pins + 2); negatives fail tsc both ways (#848-850, #855-857). Orchestrator split a merged bullet in battle-event.md.
