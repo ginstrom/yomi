@@ -222,3 +222,5 @@ Outcome: **kept** (`fcd1162`). The refactor guard and the hash needed nothing (h
 
 **For step 08:** B2's kept state is all three counts (the Worg Riders at 9 `[3, 3, 4]`, the Wolf Pack at 9 `[4, 4, 4, 4]`, the Bandit Camp at 7 `[2, 2, 2, 4, 3]`), at `fcd1162`; its `long` row (seed 1) is this step's: the Source 33 of 100 (2 out of days), first vanguard at 7 0.99, at 9 0.96, at 20 0.63 (40), cost line at 7 0.10, at 9 0.13, 1245 days, 7.0 heroes dead, `Kit at 10` 1.65 (`logs/s16-06-long.txt`).
 
+
+Step 06 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; kept (`fcd1162`; BC7K 482 reported); `npm test` #954 at `66841f3`; the manual's bandit and Wolf Pack counts and the level-20 check's `starts` lines at the close (#955).

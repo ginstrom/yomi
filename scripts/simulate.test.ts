@@ -848,6 +848,10 @@ describe('a campaign', () => {
     if (lowestEver >= 20) {
       expect(record.battlesToLevel[20]).toBeGreaterThanOrEqual(record.battlesToLevel[15]!)
       expect(record.battlesToLevel[20]).toBeLessThanOrEqual(record.battles)
+      // The party's lowest level was below 20 when the battle that brought it there began.
+      const at = record.battlesToLevel[20]!
+      expect(Math.min(...(starts[at - 1].meta.partyLevels as number[]))).toBeLessThan(20)
+      if (at < starts.length) expect(Math.min(...(starts[at].meta.partyLevels as number[]))).toBeGreaterThanOrEqual(20)
     } else expect(record.battlesToLevel[20]).toBeUndefined()
   })
 })
