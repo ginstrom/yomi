@@ -208,7 +208,7 @@ describe('the encampment', () => {
     await richAtHome(game, { gold: 100 }, 5, plant)
     await game.resize(840, 560)
     let camp = await enter(game)
-    const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 528)
+    const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 524)
     for (const id of ['guild_hall', 'shrine', 'trading_post', 'workshop', 'infirmary', 'builders_lodge']) {
       await game.click(facility(camp, id))
       camp = await game.settled('Encampment', (c) => c.selected === id)
@@ -237,9 +237,9 @@ describe('the encampment', () => {
       await game.resize(840, 560)
       const camp = await enter(game)
       expect(camp.facilities).toHaveLength(6)
-      // The frame is 720 by 528, scaled down to fit and centred; the probe's boxes are on screen.
-      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 528)
-      const frame = { x: 420, y: 280, width: 720 * scale, height: 528 * scale }
+      // The frame is 720 by 524, scaled down to fit and centred; the probe's boxes are on screen.
+      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 524)
+      const frame = { x: 420, y: 280, width: 720 * scale, height: 524 * scale }
       const boxes = camp.facilities.flatMap((f) => [
         { what: `${f.id} building`, box: f.building, of: f.id },
         { what: `${f.id} label`, box: f.label, of: f.id },

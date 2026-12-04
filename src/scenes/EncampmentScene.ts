@@ -30,10 +30,10 @@ interface EncampmentData {
 
 /**
  * Drawn in a frame of this size, centred over the map and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`).
- * 528 high is the most that still draws at 1x at the game's least size (560 less the margin), room for a two-line refusal under the details.
+ * 524 high leaves room for a two-line refusal under the details, and is the most that still draws at 2x at 1920 by 1080 ((1080 - 32) / 2).
  */
 const FRAME_W = 720
-const FRAME_H = 528
+const FRAME_H = 524
 const CENTRE_X = FRAME_W / 2
 const TITLE_Y = 34
 /** The picture of the encampment: grass, a clearing, a palisade behind and the facilities on their plots. */
