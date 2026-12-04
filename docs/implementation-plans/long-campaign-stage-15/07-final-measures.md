@@ -106,3 +106,7 @@ The refactor guard is unedited and green. The 50-campaign hash is **identical** 
 - [ ] Commit `Stage 15 step 07: the final measures`. The index's row 07 shows `done` with the commit.
 
 ## Execution record
+
+### Execution record (engineer, sonnet; measuring by `yomi-measure`)
+
+Final brief run in order on `e43f06a`, clean tree, 16 runs, runlog #771 to #786 (label `s15-07`), logs `logs/s15-07-*`. All exit 0, none near its timeout (about 1 h 15 min in all). Hash identical to the last reference `122e7d56…a0e1`. Tables, C1's lines, the long Source, the waiting check and the Q4 check are in `log.md` "Step 07". Target Q3: `Kit at 10` mean 1.71 **missed** (2.0); workshop 2.1 at the end **met**. No code changed; `bands.md` "Now" updated (7,936 of 8,000 bytes). Q4: no flag.

@@ -302,3 +302,67 @@ First vanguard short-handed at threat 7+: 35 battles, 22 won
 
 Step 06 outcome: engineer opus, reviewer opus; verdict clean; 1 review round (F1 to F3 fixed, F4 fixed by its comment option since the visit fills no empty slot; `c1a6f99`; `npm test` #768 with one failure outside the step, the feature record's State over its cap; build #769; browser #770). T kept on the user's decision (2026-12-04), the workshop at level 10 accepted at 1.1.
 
+
+## Step 07
+
+Final measures on `e43f06a` (clean tree), `logs/s15-07-*.txt` and `.runlog`; one run at a time, each under runlog (label `s15-07`, timeouts 3x expected), by `yomi-measure`. Step 08 did not run beside it. All exit 0; no run near its timeout.
+
+**Hash:** 50-campaign `122e7d562daf7a53f71ce88515f1540ae8ab5c498fb528cfad46c64a5a1fa0e1`, **identical** to the last reference (19 of 50, 257 days; 18.5 s, runlog #771). The refactor guard is unedited (no code changed).
+
+| Measure | Figure | Band | In band | Previous | Wall (expected) | Runlog |
+| --- | --- | --- | --- | --- | --- | --- |
+| `one` | 228 (262 days, 19.4 battles, 1.1 dead, 0 out of days) | 215 to 250 | yes | 224 (263 days) | 3m18s (8 min) | #772 |
+| Days a campaign | 262 | 243 to 297 | yes | 263 | | |
+| Heroes dead (`one`) | 1.1 | at most 2.0 | yes | 1.1 | | |
+| `company` | 227 (0 out of days) | 220 to 260 | yes | 227 | 3m11s | #773 |
+| `rl10` | 359 (427 days, 33.9 battles, 1.2 dead, 0 out of days) | 370 to 420; floor 357 accepted by the user | below 370, above the accepted floor 357 | 358 | 9m14s (10 min) | #774 |
+| `rl10` Kit at 10 mean; workshop at 10 | 1.42 (1.35, 1.53, 1.36; 359); 0.8 | report | | 1.23; 1.0 | | |
+| GR3 | 500 | at least 470 | yes | 500 | 32s | #775 |
+| BC3 | 455 | 400 to 470 | yes | 455 | 33s | #776 |
+| BC4 | 454 | 430 to 490 | yes | 454 | 32s | #777 |
+| BC5 | 494 | 420 to 490 | out by 4, accepted by the user (stage 13 step 08) | 494 | 43s | #778 |
+| SN5 | 451 | 410 to 480 | yes | 451 | 41s | #779 |
+| SP5 | 475 | 410 to 480 | yes | 475 | 45s | #780 |
+| SG7 | 0 | 0 within 40 | yes | 0 | 51s | #781 |
+| SG10 | 0 | above 2 | out, accepted by the user (stage 12 step 06) | 0 | 60s | #782 |
+
+The cells are unchanged (all eight equal the stage 14 figures). No `out of days` in `one`, `company` or `rl10`.
+
+**R's table** (`long` 100, seed 1; 5m17s, runlog #783; identical to step 06's T `long` run, as the code is the same):
+
+| Reading | Stage 14 final | Final | Kind |
+| --- | --- | --- | --- |
+| Source of 100 (out of days); `At the Source at 20` | 1 (0); 3 | 10 (0); 25, all at 18 or more | report |
+| First vanguard at 7, 9, 12 | 0.95 (616), 0.85 (256), 0.90 (78) | 0.96 (634), 0.90 (355), 0.98 (232) | report |
+| Later vanguards at 9; guards at 9 | 0.04 (138); — | 0.52 (82); 0.52 (95) | report |
+| Short-handed line | 71 battles, 36 won | 35 battles, 22 won | report |
+| `Kit at 10` main-hand mean (fighter, archer, mage) | 1.53 (1.5, 1.6, 1.5) | **1.71** (1.67, 1.79, 1.66; 48) | target at least 2.0: **MISSED** by 0.29 |
+| Workshop at the end; at level 10 | 1.5; 1.5 | 2.1; **1.1** (level 2 by day 829, level 4 by 955) | target at least 2 at either: **MET at the end** (2.1); 1.1 at level 10 |
+| Threat 9 win rate, all | 0.566 | 0.776 (413 of 532) | report |
+| Recruits; heroes dead; wiped, promotions | 12.5; 3.3; 2.6, 0.0 | 21.5; 5.8; 3.9, 0.3 | report |
+| Days; walking home | 708; 159 | 1026; 250.8 | report (Q4) |
+| Post at the end; `Kit at 15` | 2.6; 2.3 / 2.3 / 2.0 (8) | 2.7; 2.9 / 2.7 / 2.7 (27) | report |
+
+C1's lines, verbatim (`long` 100):
+
+```
+Kit at 10, main-hand mean: 1.71 (fighter 1.67, archer 1.79, mage 1.66; 48 campaigns)
+First vanguard: threat 7 0.96 (634), 9 0.90 (355), 12 0.98 (232), 15 0.99 (170), 18 0.00 (1), 20 0.33 (18); later vanguards: threat 7 1.00 (26), 9 0.52 (82), 12 0.79 (131), 15 0.76 (138), 18 0.05 (98), 20 0.50 (8); guards: threat 7 0.89 (44), 9 0.52 (95), 12 0.80 (123), 15 0.63 (65), 18 0.00 (3)
+First vanguard short-handed at threat 7+: 35 battles, 22 won
+```
+
+**The long Source:**
+
+| Run | Beat the Source | Out of days | `At the Source at 20` (fought, ready) | Wall (expected) | Runlog |
+| --- | --- | --- | --- | --- | --- |
+| `long` 100, seed 1 | 10 of 100 | 0 | 25, 25 | 5m17s | #783 |
+| `long` 500, seed 1 | 60 (12.0%) | 12 | 110, 110 | 18m16s (30 to 35) | #784 |
+| `long` 500, seed 2 | 48 (9.6%) | 13 | 93, 93 | 15m37s | #785 |
+
+Stage 14 final: 6 and 2 beat the Source, 18 and 15 ready.
+
+**The waiting check** (`long --waiting`, 100; 6m14s, runlog #786): income 2.2 a day campaigning, 0.9 waiting at home: waiting earns less (stage 14: 1.8 against 0.9). Holds.
+
+**Q4:** no flag. `long` 100: 0 of 100 out of days; `long` 500: 12 and 13 of 500 (2.4%, 2.6%); no `long` 500 run past 40 minutes (18 and 16).
+
+**Note for step 09:** `bands.md` "Now" is updated to these figures (7,936 of 8,000 bytes); the history goes to `game.md` "Scaling". Out of band and not accepted by a user decision recorded here: `rl10` 359 is below the 370 to 420 band but above the accepted floor 357 (accepted in stage 13 step 07, so read against it); nothing else new.
