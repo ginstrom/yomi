@@ -65,4 +65,4 @@ The working (rule K, V1a against the start):
 6. Encampment lost at most 2: 0. Pass.
 7. The 50-campaign hash identical and the refactor guard unedited: identical (#1288); `scripts/simulate.test.ts`'s guard fixture untouched and green (#1284). Pass.
 
-**Kept.** Reported: the first vanguard at 20 fell 0.87 → 0.83 (Q3, report only); campaigns 300 days longer (1,427); 9 of the first wipes still at ring 9 (24 of 45 wipes).
+**Kept.** Reported: the first vanguard at 20 fell 0.87 → 0.83 (Q3, report only); campaigns 300 days longer (1,427); 24 of the 45 first wipes still at ring 9.
