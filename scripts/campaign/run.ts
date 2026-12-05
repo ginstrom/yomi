@@ -188,8 +188,7 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   // A player's party takes a beaten nest's loot (BattleScene); the careful company does too in the long campaign,
   // and sells it at its next home visit. The early measures (--near-source) leave it: their bands were tuned without it.
   if (!run.args.nearSource) {
-    const found = takeLoot(party, target)
-    if (found.length > 0) countLoot(record, found)
+    countLoot(record, takeLoot(party, target))
   }
   clearLocation(game, target.id)
   return 'won'
