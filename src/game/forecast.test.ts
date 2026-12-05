@@ -348,13 +348,13 @@ describe('words', () => {
   it('forecastHint', () => {
     expect(forecastHint(null)).toBe('Estimating how auto-resolve would go…')
     expect(forecastHint(f(36, 6))).toBe(
-      'Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in about 15%. Your own play may do better.',
+      'Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in about 15% (all in battles lost). Your own play may do better.',
     )
     expect(forecastHint(f(40, 0))).toBe(
       'Estimate from 40 trial battles with the AI playing your side: it wins over 95% of them, and a hero dies in under 5%. Your own play may do better.',
     )
     expect(forecastHint(f(30, 12, 3))).toBe(
-      'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 30%; 3 of 40 drag on past 50 rounds. Your own play may do better.',
+      'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 30% (all in battles lost); 3 of 40 drag on past 50 rounds. Your own play may do better.',
     )
   })
 
@@ -367,15 +367,15 @@ describe('words', () => {
       )
     })
 
-    it('is as before when every death was in a lost trial', () => {
+    it('says all in battles lost when every death was in a lost trial', () => {
       expect(forecastHint(f(30, 10, 0, [10, 0, 0], 0), NAMES)).toBe(
-        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25%: Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25% (all in battles lost): Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
       )
     })
 
-    it('is as before when every death was in a won trial', () => {
+    it('says all in battles won when every death was in a won trial', () => {
       expect(forecastHint(f(30, 10, 0, [10, 0, 0], 10), NAMES)).toBe(
-        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25%: Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25% (all in battles won): Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
       )
     })
 
@@ -416,7 +416,7 @@ describe('words', () => {
 
   describe('forecastHint names who is at risk', () => {
     const NAMES = ['Aldric', 'Brenna', 'Corin']
-    const head = 'Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in about 25%'
+    const head = 'Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in about 25% (all in battles lost)'
 
     it('names the heroes by their chance and gives the average lost', () => {
       expect(forecastHint(f(36, 10, 0, [10, 6, 0]), NAMES)).toBe(`${head}: Aldric about 25%, Brenna about 15%; 0.4 heroes lost on average. Your own play may do better.`)

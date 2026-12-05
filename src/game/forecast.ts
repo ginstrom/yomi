@@ -204,7 +204,9 @@ export function forecastHint(forecast: Forecast | null, names: readonly string[]
   let split = ''
   if (f.heroLost > 0) {
     const lostOnly = f.heroLost - f.wonLost
-    if (lostOnly > 0 && f.wonLost > 0) split = ` (the ${forecastFigure(lostOnly, f.samples)} lost, and ${forecastFigure(f.wonLost, f.samples)} won with a hero dead)`
+    if (lostOnly === 0 && f.wonLost > 0) split = ' (all in battles won)'
+    else if (f.wonLost === 0 && lostOnly > 0) split = ' (all in battles lost)'
+    else if (lostOnly > 0 && f.wonLost > 0) split = ` (the ${forecastFigure(lostOnly, f.samples)} lost, and ${forecastFigure(f.wonLost, f.samples)} won with a hero dead)`
     const named = f.fallen
       .map((count, i) => ({ count, i }))
       .filter((h) => h.count > 0)

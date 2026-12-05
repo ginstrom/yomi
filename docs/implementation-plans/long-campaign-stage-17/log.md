@@ -177,3 +177,4 @@ Process: the dev server and Chromium stopped at the end (ports 5197 and 9197 fre
 ## Verification
 
 - Overall review: opus, clean; gates `npm test` #1180, build #1182, browser #1183 (10 load timeouts while QA ran) and its rerun #1192 (10 passed); the three non-blocking nits (the manual's "every battle lost" wording, the design's `selectParty` follow-up note on the S17-A8 e2e test, the `forecast.test.ts` wonLost test asserting a non-zero count on both paths) fixed in the stage-17 nits commit.
+- U2 follow-up, the user's decision after the simulated user read "win >95%, a hero dies 80%" as contradictory: `forecastHint` now shows a one-sided split too, " (all in battles won)" or " (all in battles lost)"; the label and the two-sided bracket are unchanged. The manual, `docs/reference/game.md` and the design's notes follow. The 50-campaign hash is view-only and was not run.
