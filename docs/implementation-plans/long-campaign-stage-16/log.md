@@ -384,7 +384,7 @@ It is cruder than stage 15's hand-steered player. It bought the same item six ti
 | 1 | 5 | 2, 2, 2 |
 | 2 | 26 | 3, 3, 3; Garrick hired at hall 2 on day 151 (joined at 2) |
 | 3 | 203 | 5, 5, 5, 4 |
-| 4 | 366 | 6 (Durgan, hired at hall 3 on day 326, at 5) |
+| 4 | 366 | 6 (Durgan, hired at 3 on day 326; 5 after) |
 | 5 | 379 | 6, then 7 on day 384 |
 | **7** | **438** (Wildland Bandits, `bandit_camp`); a second on day 573 (Greyfang Pack, `wolf_pack`) | 7, then 8 |
 | 9 | 601 (Ironhold Company), 630 (Cinder Roost), 639 (Ogre Camp, a spawned nest) | 9, then 10 |
@@ -404,7 +404,7 @@ Below threat 7 one hover named a hero **(observed)**: day 203, Bandit Camp at 3,
 **The section's figures (observed):**
 - Ring 7 was reached on **day 438**, and two threat-7 battles were won there with no hero lost, at forecasts over 95% that named no one.
 - The first hero lost was Garrick, on **day 639**, at a threat-9 Ogre Camp. The hover had named him first ("about 45%") and put 1.4 heroes lost on average. The hall stood at **3**. Maren was hired to replace him on day 709 and joined at **3**, the hall's level.
-- The section stopped on **day 762** at home (Oakvale, threat 1): Aldric, Brenna, Delwyn and Durgan at 10, Maren at 3, all at full health. The stock was 507 gold, 259 iron, 120 mithril and 114 crystal; the guild hall stood at 3 and the trading post at 1.
+- The section stopped on **day 762**, out exploring near home (threat 1): Aldric, Brenna, Delwyn and Durgan at 10, Maren at 3, all at full health. The stock was 507 gold, 259 iron, 120 mithril and 114 crystal; the guild hall stood at 3 and the trading post at 1.
 
 **Inferred:**
 - Wherever someone fell (section 2's bandits, the day-639 ogres), the fallen were among the named and led the list. Where nobody fell, the names were the heroes who took the most damage, Garrick and Durgan in front, with one exception: at the Cinder Roost Aldric took the most (46) but was not named. The hover told a careful player who was at risk before the one death of the stretch. My player's 80% rule ignored it.
@@ -435,3 +435,5 @@ Below threat 7 one hover named a hero **(observed)**: day 203, Bandit Camp at 3,
   - section 5: `s5-day*-{hover,result}.png`, `s5-state.json`.
 - About 1 h 40 min of wall time. The long play runs went through runlog (label `s16-11`).
 - The server and its Chromium were stopped; nothing listened on 5186 or 9186 afterwards. No simulation was run, and no code, test, doc or manual was changed.
+
+Step 11 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; notes `86d43f8`, record `1dd8682`; `npm test` #1060; review #1061.

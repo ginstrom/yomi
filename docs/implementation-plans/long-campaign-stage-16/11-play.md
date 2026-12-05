@@ -78,7 +78,7 @@ Walk design §7's five play-script sections in the dev build and note what was s
   - ring 7 was first fought on day 438 (rings 1 to 5 on days 5, 26, 203, 366, 379; ring 9 on day 601);
   - two threat-7 wins at over 95%, which named no one and lost no one;
   - the first hero lost was Garrick on day 639 (threat 9), named first in the hover at 45%;
-  - the section stopped on day 762, at home, with four heroes at 10 and a recruit at 3.
+  - the section stopped on day 762, out exploring near home (threat 1), with four heroes at 10 and a recruit at 3.
 - **Defects:** none in stage 16's changes.
 
 **Deviations.**
@@ -89,3 +89,5 @@ Walk design §7's five play-script sections in the dev build and note what was s
 **Checks.**
 - The server and Chromium were stopped. Ports 5186 and 9186 were free afterwards, and no process of this step was left.
 - No simulation was run, and no code changed.
+
+**Review:** clean, round 1 (opus); #1061.
