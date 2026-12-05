@@ -16,6 +16,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | start (stage 17 step 08) | `6bb4d464` | 50 (1; 0) | 0.99; 0.97; 0.87 | 1.97 | — (trace #1209, 200: never 85; 3: 20, 7: 16, 9: 50, 20: 11) | 1,127; 6.7 | 43 (stage 17 step 01) | baseline |
 | V1a: margin 1 (step 02) | step 02 commit | 64 (1; 0) | 0.99; 0.97; 0.83 | 1.96 | never 55; 3: 2, 4: 1, 7: 5, 9: 24, 12: 1, 15: 1, 20: 11 | 1,427; 6.3 | not read (rise 14) | **kept** |
+| V1b: margin 2 from threat 9 (step 03) | step 03 commit | 70 (0; 0) | 1.00; 0.97; 0.90 | 1.96 | never 62; 3: 2, 4: 1, 7: 5, 9: 22, 12: 1, 20: 7 | 1,367; 6.3 | not read (rise 6) | **kept** |
 
 ## Steps
 
@@ -68,3 +69,41 @@ The working (rule K, V1a against the start):
 **Kept.** Reported: the first vanguard at 20 fell 0.87 → 0.83 (Q3, report only); campaigns 300 days longer (1,427); 24 of the 45 first wipes still at ring 9.
 
 Step 02 outcome: engineer opus, reviewer opus, verdict clean, 1 review round; runs: `long` 100 seed 1 #1289, 50-campaign #1288 (hash identical), `npm test` #1301 (load timeouts, passing alone #1304). Commits `9f612614`, `69e5f91a`; review follow-up: the raided-route test and a doc comment (tsc + `scripts/simulate.test.ts` #1306, 294 passed).
+
+### Step 03
+
+V1b, `CAREFUL_MARGIN_FAR` 2 (margin 2 from threat 9). Tests: `describe('the stage 18 careful margin')` (margins 1, 1, 2, 2 at threats 3, 8, 9, 12; level 10 takes the 7 over the 9, level 11 the 9; threat 12 at 13 not careful while a lower careful nest is left, taken when none, and at 14). Runs: `scripts/simulate.test.ts` #1315 (295 passed, guard unedited); 50-campaign #1316 (hash `459aaf71...a913`, identical); `long` 100 seed 1 #1317 (7m14s, `logs/s18-03-long.txt`); `npm test` #1318 (3257 passed). Measured by the engineer through `runlog`.
+
+| Reading | V1a | V1b |
+| --- | --- | --- |
+| The Source of 100 (out of days; encampment lost) | 64 (1; 0) | **70** (0; 0) |
+| First vanguard at 7, 9, 20 | 0.99, 0.97, 0.83 | 1.00 (1,026), 0.97 (873), 0.90 (69) |
+| `Kit at 10` mean | 1.96 | 1.96 (1.98, 1.93, 1.96; 90) |
+| `At the Source at 20` | 71, 70 | 75, 74 |
+| Cost line at 7, 9 | 0.04, 0.09 | 0.04, 0.10 |
+| Days; heroes dead; recruits | 1,427; 6.3; 28.6 | 1,367; 6.3; 22.1 |
+| Workshop at 10; loot | 0.7; 100.1 items, 1,489 gold | 0.7; 104.9 items, 1,530 gold |
+
+Verbatim:
+
+```
+Beat the Source: 70 of 100 (70.0%); party fell: 30 (30.0%); encampment lost: 0 (0.0%); out of days: 0
+First vanguard: threat 7 1.00 (1026), 9 0.97 (873), 12 1.00 (778), 15 1.00 (411), 18 1.00 (1), 20 0.90 (69); later vanguards: threat 7 1.00 (11), 9 0.52 (111), 12 1.00 (108), 15 0.73 (122), 18 0.88 (17), 20 0.80 (10); guards: threat 7 0.92 (108), 9 0.66 (224), 12 0.86 (306), 15 0.71 (70), 18 0.00 (1)
+First vanguard's cost: threat 7 0.04 of battles won with a hero dead, 0.05 heroes a won battle; 9 0.10, 0.15; 12 0.02, 0.02; 15 0.04, 0.04; 18 1.00, 4.00; 20 0.36, 0.87
+First vanguard wiped: threat 3 2, 4 1, 7 5, 9 22, 12 1, 20 7; never 62
+Kit at 10, main-hand mean: 1.96 (fighter 1.98, archer 1.93, mage 1.96; 90 campaigns)
+```
+
+The working (rule K, V1b against V1a):
+
+1. The Source rises by 4 or more: 70 - 64 = +6. Pass (decision 5 does not apply; seed 2 not read).
+2. First vanguard at 7 no more than 0.02 below 0.99 and at least 0.97: 1.00. Pass.
+3. First vanguard at 9 no more than 0.02 below 0.97 and at least 0.95: 0.97. Pass.
+4. `Kit at 10` at least 1.90: 1.96. Pass.
+5. Out of days at most 5: 0. Pass.
+6. Encampment lost at most 2: 0. Pass.
+7. Hash identical (#1316); refactor guard unedited, green. Pass.
+
+**Kept.** Reported: first vanguard at 20 0.83 to 0.90; first wipes at 9 24 to 22; days 1,427 to 1,367.
+
+Step 03 outcome: engineer sonnet, kept; review pending.

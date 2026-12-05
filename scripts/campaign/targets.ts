@@ -109,8 +109,8 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
 export const CAREFUL_FREE_THREAT = 2
 /** With the Source far, the levels the careful party keeps above a nest's threat while such a nest is left (stage 18). */
 export const CAREFUL_MARGIN = 1
-/** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on. */
-export const CAREFUL_MARGIN_FAR = 1
+/** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on (stage 18 V1b). */
+export const CAREFUL_MARGIN_FAR = 2
 export const CAREFUL_FAR_FROM = 9
 export const carefulMargin = (threat: number): number => (threat >= CAREFUL_FAR_FROM ? CAREFUL_MARGIN_FAR : CAREFUL_MARGIN)
 

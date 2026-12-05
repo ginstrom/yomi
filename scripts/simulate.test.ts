@@ -978,15 +978,20 @@ describe('the stage 18 careful margin', () => {
   const far = () => newGame(readyMadeParty(), null, 1)
   const drop = (world: GameState['world'], id: string) => (world.locations = world.locations.filter((l) => l.id !== id))
 
-  it('keeps a margin of 1 at threats 3, 9 and 12 (V1a)', () => {
-    expect([3, 9, 12].map(carefulMargin)).toEqual([1, 1, 1])
+  it('keeps a margin of 1 at threat 3 and 2 from threat 9 on', () => {
+    expect([3, 8, 9, 12].map(carefulMargin)).toEqual([1, 1, 2, 2])
     expect(CAREFUL_FREE_THREAT).toBe(2)
   })
 
   it('with the Source far, takes a farther nest it has a margin over before one at its level, and the one at its level when none is left', () => {
-    const { world, party } = withNests(far(), 9, [[9, 2], [7, 9]])
+    const { world, party } = withNests(far(), 10, [[9, 2], [7, 9]])
     expect(nextTarget(world, party)?.id).toBe('nest_7')
     drop(world, 'nest_7')
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+  })
+
+  it('takes a threat 9 nest at lowest level 11, not 10', () => {
+    const { world, party } = withNests(far(), 11, [[9, 2], [7, 9]])
     expect(nextTarget(world, party)?.id).toBe('nest_9')
   })
 
@@ -997,9 +1002,13 @@ describe('the stage 18 careful margin', () => {
     expect(nextTarget(world, party)?.id).toBe('nest_3')
   })
 
-  it('takes a threat 12 nest at level 13, choosing among careful nests by distance as before', () => {
+  it('does not take a threat 12 nest at level 13 while a careful one is left, but at 14 or when none is', () => {
     const { world, party } = withNests(far(), 13, [[12, 2], [9, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+    drop(world, 'nest_9')
     expect(nextTarget(world, party)?.id).toBe('nest_12')
+    const { world: w2, party: p2 } = withNests(far(), 14, [[12, 2], [9, 9]])
+    expect(nextTarget(w2, p2)?.id).toBe('nest_12')
   })
 
   it('answers a threatened site only with a careful nest while one is left', () => {

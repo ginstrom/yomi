@@ -126,9 +126,12 @@ One `yomi-measure` brief, label `s18-03`, one run at a time:
 
 ## Completion criteria
 
-- [ ] V1b measured; the working and the "Trials" row in `log.md`.
-- [ ] Kept (constant 2), or reverted to V1a (constant 1, comment says why), or stopped (b) with the tree at step 02's state.
-- [ ] Tests and doc lines match the kept margin; hash identical, guard unedited.
-- [ ] The index's row 03 shows the outcome with the commits.
+- [x] V1b measured; the working and the "Trials" row in `log.md`.
+- [x] Kept (constant 2), or reverted to V1a (constant 1, comment says why), or stopped (b) with the tree at step 02's state.
+- [x] Tests and doc lines match the kept margin; hash identical, guard unedited.
+- [x] The index's row 03 shows the outcome with the commits.
 
 ## Execution record
+
+- Tests first (3 red), then `CAREFUL_MARGIN_FAR` 2, its doc comment and `scripts/CLAUDE.md`. `scripts/simulate.test.ts` #1315 (295 passed), 50-campaign #1316 (hash identical), `long` 100 seed 1 #1317: the Source 70 (+6 over V1a), first vanguard 1.00 and 0.97, kit 1.96, out of days 0, encampment 0. Every clause passes: **kept**. `npm test` #1318, 3257 passed. Working in `log.md` "Step 03".
+- Departures: measured by the engineer through `runlog`, not `yomi-measure`; seed 2 not run (rise 6, decision 5 not triggered). `docs/reference/simulator.md` has no margin text yet (left for step 06).
