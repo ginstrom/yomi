@@ -3,11 +3,11 @@
 ## State
 
 - Request (2026-12-05, condensed): 1. Kit at 10 main-hand mean 1.65 against 2.0: close it with economy levers, not battle strength, keeping stage 16's figures (Source 43/100; first vanguard 0.99/0.96/0.85 at 7/9/Source; every band). 2. Fix the world map's button row re-centring when the estimate arrives. 3. Report only after the kit moves: FH18 246, BC12 231, ten ring cells > 475, SG10 1, 1,083 days, 6.5 dead, Source ~2 in 5. 4. Cheap UX: foe hover armour class; "win 75%, a hero dies 95%"; estimate hover over the "points to spend" hint.
-- Slug `long-campaign-stage-17` · Phase: implementation. Design `docs/designs/long-campaign/stage-17-kit-and-economy.md` (approved; diagnosis: the simulated player never took loot). Plan `docs/implementation-plans/long-campaign-stage-17/index.md` (aa5a792); per-step history in its `log.md`. Done: 01 K1 kept (kit 1.97, Source 50; review #1108); 02 skipped (kit ≥ 1.90); 03 skipped (Q3 a); 04 M1 (#1118–#1120); 05 U1, current figures (#1131–#1135). 06 U2 built (f4605c5, hash identical #1138); review next.
+- Slug `long-campaign-stage-17` · Phase: implementation. Design `docs/designs/long-campaign/stage-17-kit-and-economy.md` (approved; diagnosis: the simulated player never took loot). Plan `docs/implementation-plans/long-campaign-stage-17/index.md` (aa5a792); per-step history in its `log.md`. Done: 01 K1 kept (kit 1.97, Source 50; review #1108); 02 skipped (kit ≥ 1.90); 03 skipped (Q3 a); 04 M1 (#1118–#1120); 05 U1, current figures (#1131–#1135). 06 U2 built (f4605c5, 4751d61; hash identical #1138); round 3 on the 4-line hint overflow (opus).
 - Branch `long-campaign-stage-17` off main 919e99f, worktree `/Users/ryan/personal/yomi-stage-17` (one branch per stage). Simulator runs only in this worktree, one at a time.
 - Links: previous stage `docs/features/long-campaign-stage-16.md`; status message C0CMCLX2G8G, ts "1796440770.542149", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796440770542149
 - Open questions: none (Q1–Q5 answered).
-- Tiers (engineer / reviewer): designer opus; planner opus; 01, 02, 03, 09 opus / opus; 04–08, 10 sonnet / opus. Escalations: none.
+- Tiers (engineer / reviewer): designer opus; planner opus; 01, 02, 03, 09 opus / opus; 04–08, 10 sonnet / opus. Escalations: 06 engineer sonnet → opus after round 2 (−5 line spacing illegible).
 - Notes: 3x wall-time factor in briefs; node@26 PATH prefix (`/opt/homebrew/opt/node@26/bin`) for npm; lid-closed sleep pauses runs; full `npm test` may time out under outside load (rerun failing files alone); runlog `--timeout` bounds runs.
 
 ## Decision log
