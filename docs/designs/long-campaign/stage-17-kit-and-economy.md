@@ -45,7 +45,7 @@ It proposes:
 - **Stage 16's figures hold or rise in the prototype.** One reading rises: the first vanguard's won battles with a hero dead at threat 9, 0.13 → 0.16 (§4.7), which the keep rule sends to a seed 2 check, as stage 16's Wolf Pack was.
 - **Item 3's figures:** the ring cells, FH18K, BCO12K and SG10 are fought in a fixed kit and cannot move by anything here (§6.4). The Source of 500, the days, the heroes dead and the share reaching the Source are re-read at the end.
 
-**Status:** approved by the user 2026-12-05, ready for planning. Answers: Q1 (d), K1 then E1 as a trial only if the kit at 10 stays below 1.90; Q2 a follow-up for a later stage; Q3 (a), accept and report (K2 a trial only if the user asks); Q4 (a), the hover's split; Q5 keep 2.0 at level 10.
+**Status:** done (see [Implementation notes](#implementation-notes)); approved by the user 2026-12-05. Answers: Q1 (d), K1 then E1 as a trial only if the kit at 10 stays below 1.90; Q2 a follow-up for a later stage; Q3 (a), accept and report (K2 a trial only if the user asks); Q4 (a), the hover's split; Q5 keep 2.0 at level 10.
 
 ## 2. Scope
 
@@ -444,3 +444,54 @@ The cells are re-run only if a battle rule or `expectedGear` changes, which this
 - `trace.ts`, `trace.jsonl` (runlog #1094): stage 16's `long` 100 traced visit by visit; `an.py` (its analysis). `trace2.ts`, `trace2.jsonl` (#1095): the loot on each fought location, 40 campaigns.
 - `proto/`: the scratch copy, `P_LOOT` in `scripts/campaign/run.ts`. `p-loot1-long.txt` (#1096): `long` 100 with the loot; `p-loot1-one.txt` (#1097): `one` 500 with the loot; `trace-loot.jsonl` (#1098): the loot prototype traced.
 - Stage 16's final `long`: `/Users/ryan/personal/yomi-stage-16/logs/s16-10-long.txt` (step 10).
+
+## Implementation notes
+
+Built as ten steps (`docs/implementation-plans/long-campaign-stage-17/`; every figure is in its `log.md`, seed 1, `long` of 100 campaigns unless marked, one simulation at a time; the decisions are in `docs/features/long-campaign-stage-17.md`). The rules are in `docs/reference/game.md` ("Scaling", "The auto-resolve estimate"), `docs/reference/scenes.md` and `docs/reference/simulator.md` ("Campaigns"). `SAVE_VERSION` and `LOG_SCHEMA_VERSION` did not move.
+
+**What was built and kept.**
+- **K1, the loot:** the long campaign's company calls `takeLoot` after each win (after the trophies, before `clearLocation`) and sells the baggage at the next home visit; `--near-source` leaves it. `CampaignRecord` gained `lootTaken` and `lootGold` (`countLoot`) and the summary the `Loot taken:` line (`lootLine`), report only.
+- **M1, the button row:** the monster row is laid out for the widest Auto-resolve label (`AUTO_ROW_W`), so Attack, Scout and Wait stay where they are when the estimate arrives. Step 09 saw no button move in any sampled frame, and a click on Attack as the estimate arrived always began a battle.
+- **U1, the foe hover's armour class:** the first line gives the foe's current armour class and resistance as `statsIn` has them (statuses and auras counted), so every foe has a panel.
+- **U2, the death split:** `Forecast.wonLost`, and the hint's bracket "(the N% lost, and M% won with a hero dead)" when both are above 0 (the lost share is `heroLost - wonLost`). The battle hint falls back to 12px (`fitHint`, `HINT_STYLES` in `headerLines.ts`) when four lines at 13px would overrun the header at 840 x 560.
+- **U3, the hover above the message line:** the estimate's hover is lifted to clear the message line (`messageRect` in the world's probe), on the two-party path too. **D1** (found in step 09): at 840 x 560 it ran under the party list; it is now kept inside the map's view, between the party columns, and re-placed after a resize.
+- **Not run:** E1 (tier 2 at 2 times and the post's level 2 at 40 gold) and K2 (the replaced gear sold before 7b): their keep rules asked for them only if `Kit at 10` stayed below 1.90 (E1) or the user asked (K2, Q3 (a)).
+
+**The trials.**
+
+| Change | The Source of 100 (out of days) | First vanguard at 7; 9; 20 | Cost line at 7; 9 | `Kit at 10` mean | Workshop at 10; end | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Start (stage 16 final) | 43 (0) | 0.99; 0.96; 0.85 | 0.10; 0.13 | 1.65 | 1.2; 2.7 | |
+| K1, the loot | 50 (1) | 0.99; 0.97; 0.87 | 0.07; 0.16 (seed 2: 0.15 to 0.14) | 1.97 | 0.8; 3.0 | kept: all six clauses met (the cost line at 9 on seed 2) |
+
+K1's working: `Kit at 10` up by at least 0.15 (+0.32), the Source at least 40 (50), the first vanguard no more than 0.02 below stage 16's at 7, 9 and 20, the cost line no more than 0.02 up at 7 and 9 (at 9 +0.03 on seed 1, so seed 2 decided it: -0.01), out of days at most 5 of 100 (1), the 50-campaign hash identical.
+
+**The guard references.** The 50-campaign hash stayed `459aaf71…a913` (21 of 50, 257 days) through every step, so the early campaigns were not re-run (`one` 234, `company` 234, `rl10` 382 and the cells cited from stage 16 step 10); the refactor guard and the policy snapshot were not re-recorded.
+
+**The final figures** (step 08, against stage 16's):
+
+| Reading | Stage 16 | Stage 17 |
+| --- | --- | --- |
+| The Source of 100 (out of days); at 20, ready | 43 (0); 45, 44 | **50** (1); 53, 52 |
+| `Kit at 10` mean (F, A, M); `Kit at 15` | 1.65 (1.60, 1.71, 1.62); 2.5, 2.3, 2.3 | **1.97** (1.99, 1.95, 1.97); 2.6, 2.5, 2.4 |
+| First vanguard at 7; 9; 20 | 0.99; 0.96; 0.85 | 0.99; 0.97; 0.87 |
+| Cost line at 7; 9 | 0.10; 0.13 | 0.07; 0.16 |
+| Workshop at 10; at the end; the post at the end | 1.2; 2.7; 3.1 | 0.8; 3.0; 3.9 |
+| Days; heroes dead; recruits | 1,083; 6.5; 20.2 | 1,127; 6.7; 21.8 |
+| The waiting check (campaigning; waiting) | 2.5; 0.8 | 2.9; 0.8 |
+| Loot taken a campaign | none | 97.6 items, 1,344 gold |
+
+The workshop at level 10 fell below the 1.1 the user accepted in stage 15 (Q3 (a): accepted and reported); runes worn at 10 fell to about 0, as the gold went to tier 2 hands first.
+
+**Item 3, stated plainly.** The Source of 500: 264 (53%) from seed 1 and 256 (51%) from seed 2, against stage 16's 189 and 199 (38% and 40%), with 6 and 3 out of days (12 and 6). That is up by about a third, and **still short of the vision's two in three**. 280 of 500 fight the Source at 20 (56%, from 44% and 48%), 279 ready; 264 of those 280 win, so what remains is the campaigns that do not get there.
+
+**Step 09, the play script** (the dev build, `?seed=42`; every note observed or inferred in the log): no defect in K1 or the interface changes but D1, fixed in `8d75cb24` and `269b2699`. The monster row held still in every sampled frame; the split read on the Goblin Reavers (18 of 40 won, all with a death: "the 55% lost, and 45% won with a hero dead") and showed nowhere that no trial was won, as designed; the Horror's hover read "Armour class 70, resistance 3"; and the loot a careful player carried home sold for 20, 35 and 45 gold at the first three visits against the 85 the post's level 2 asks, so the loot is an addition to the gold and not what opens it.
+
+**Out of days.** 1 of 100 on `long`; 6 and 3 of 500 on seeds 1 and 2, below 40 minutes a run (27 and about 18 minutes).
+
+**Follow-ups.**
+- **Q2, the early bands with the loot:** `one` reads 156 with it (prototype), so the early measures keep their player; a later stage would trace the mechanism (the hall's level 3 later) and retune the bands.
+- **The workshop at 10** (0.8) if the user wants 1.1 back: K2 as a trial.
+- **`selectParty` keeps the other party's "points to spend" line** when the player switches parties (older than this stage).
+- **The trading post's level 2 was held back by stone, not gold,** in the play script (the loot alone reaches 85 only from the threat 3 to 5 nests); a stone source or a cheaper level 2 is the economy's lever, E1's neighbour.
+- **Two in three** is still out of reach (above).
