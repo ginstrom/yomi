@@ -1368,7 +1368,7 @@ describe('the party’s column in town', () => {
       expect(camp.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
       for (const portrait of camp.party) expect(portrait.x).toBeLessThan(camp.frameRect.x)
       expect(camp.frameRect.x + camp.frameRect.width).toBeLessThanOrEqual(width)
-      // The frame reaches into the map's header at both sizes, so the whole band is covered and no header line shows beside it.
+      // The whole header band is covered at every size, so no header line shows beside the frame.
       expect(camp.headerCover).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
       const post = await enterPost(game, camp)
       expect(post.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)

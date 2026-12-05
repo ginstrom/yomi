@@ -102,7 +102,7 @@ describe('the trading post’s party column', () => {
     expect(post.party.every((portrait) => !portrait.active)).toBe(true)
     // The free width right of the column (760) holds the 720 frame at 1x, centred: x 100.
     expect(post.frameRect).toEqual({ x: 100, y: 20, width: 720, height: 520 })
-    // The frame reaches into the map's header, so the whole band is covered.
+    // The whole header band is covered.
     expect(post.headerCover).toEqual({ x: 0, y: 0, width: 840, height: 64 })
     for (const portrait of post.party) expect(portrait.x).toBeLessThan(post.frameRect.x)
   })

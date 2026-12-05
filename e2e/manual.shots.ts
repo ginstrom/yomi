@@ -574,19 +574,15 @@ describe('the manual’s screenshots', () => {
     await game.hover({ x: 0, y: 0 })
     await shot(game, 'trading-post-goods-level-1')
 
-    // The Sell tab: one worn item and one carried item queued, Sell all pressed, the confirmation showing.
+    // The Sell tab: one worn item and one carried item queued, the queue with its total and Sell all showing.
     await game.click((await game.settled('TradingPost')).buttons.sellTab)
     let selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
     await game.click(selling.rows.find((r) => r.visible && r.kind === 'item' && r.worn !== null)!)
     selling = await game.settled('TradingPost', (p) => p.queue.length === 1)
     await game.click(selling.rows.find((r) => r.visible && r.kind === 'item' && r.worn === null)!)
     selling = await game.settled('TradingPost', (p) => p.queue.length === 2)
-    await game.click(selling.buttons.sellQueue)
-    await game.settled('TradingPost', (p) => p.saleWarning !== null)
     await game.hover({ x: 0, y: 0 })
     await shot(game, 'trading-post-sell')
-    await game.click((await game.settled('TradingPost')).buttons.saleBack)
-    selling = await game.settled('TradingPost', (p) => p.saleWarning === null)
     while (selling.queue.length > 0) {
       const left = selling.queue.length
       await game.click(selling.queue[0])

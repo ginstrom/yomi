@@ -57,3 +57,9 @@ With the Node 26 prefix and runlog (`--label "step 06 engineer"`):
 - Screenshots retaken on the host, not in podman: the container's fonts differ from the existing images (every image changed there). On the host, six unrelated images (`crafting`, `crafting-runes`, `guild-hall`, `world-blight`, `world-outer-rings`, `world-road`) still differed byte-wise with no visible change (rendering noise); reverted. Kept: `encampment`, the seven `trading-post*`, and the new `trading-post-sell`.
 - The sell shot's confirmation replaces the queue column, so the queued lines are not visible in it, only the warning and the list.
 - Docs sweep: the greps for the stale phrases found nothing left to fix.
+
+### Round 2 (coordinator)
+
+- `townHeaderCover(width)` now covers the whole header band at every size; tests and `docs/reference/scenes.md` updated.
+- `trading-post-sell.png` shows the queue (worn breastplate and a carried dagger, total, Sell all); the confirmation is not pictured. All trading-post images and `encampment.png` retaken on the host.
+- Runs: `npm test` #1348 (3287 passed), `e2e/encampment.test.ts` #1349 (52 passed).

@@ -94,7 +94,7 @@ export class EncampmentScene extends Phaser.Scene {
   private bg!: Phaser.GameObjects.Rectangle
   private frame!: Phaser.GameObjects.Container
   private column!: PartyColumn
-  /** Opaque over the map's header: above the column, and the whole band while the frame reaches into it (`townHeaderCover`). */
+  /** Opaque over the map's whole header band (`townHeaderCover`). */
   private headerCover!: Phaser.GameObjects.Rectangle
   /** The member the character panel last showed, whom C opens it on. */
   private panelMember = 0
@@ -376,7 +376,7 @@ export class EncampmentScene extends Phaser.Scene {
     const free = width - PARTY_PANEL_W
     const scale = overlayScale(free, height, FRAME_W, FRAME_H)
     this.frame.setScale(scale).setPosition(PARTY_PANEL_W + (free - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
-    const cover = townHeaderCover(width, this.frame.y)
+    const cover = townHeaderCover(width)
     this.headerCover.setPosition(cover.x, cover.y).setSize(cover.width, cover.height)
   }
 

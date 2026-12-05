@@ -34,12 +34,11 @@ export const FRAME_HOVER_COLOR = 0xd8c9a3
 export const FRAME_ACTIVE_COLOR = 0xe8c766
 
 /**
- * What the encampment and the trading post lay opaque over the map's header (in `COLUMN_COLOR`), under their frame: the strip
- * above the column, so the column runs to the top; and the whole band while the frame, at `frameTop` on a window `width` wide,
- * reaches into the header, whose lines would otherwise show cut off beside it. A frame clear of it leaves the header (the stock) in view.
+ * What the encampment and the trading post lay opaque over the map's header (in `COLUMN_COLOR`), under their frame: the whole band
+ * at every size, so no header line shows cut off beside the frame or the column.
  */
-export function townHeaderCover(width: number, frameTop: number): Rect {
-  return { x: 0, y: 0, width: frameTop < HEADER_BOTTOM ? width : PARTY_PANEL_W, height: HEADER_BOTTOM }
+export function townHeaderCover(width: number): Rect {
+  return { x: 0, y: 0, width, height: HEADER_BOTTOM }
 }
 
 /** A hit point bar's fill for the share `ratio` left: green above half, orange above a fifth, else red. */
