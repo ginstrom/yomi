@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-05): "Please work through the open github issues". This record covers #28 (selecting a party keeps the other party's "points to spend" message) and #25 (reveal fog of war after each step of travel).
-- Slug `world-map-fixes` · Size: small (no architecture; #28 a one-step fix, #25 a short design then steps). Phase: verification (review clean at 9c95916f after 3 rounds; QA visual check of the reveal next).
+- Slug `world-map-fixes` · Size: small (no architecture; #28 a one-step fix, #25 a short design then steps). Phase: verified; waiting on the user's go-ahead for a PR.
 - Branch `world-map-fixes` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/world-map-fixes`. PR per group; ask before pushing.
 - Sibling records: `town-party-shop` (#22–#24), `long-campaign-stage-18` (#27), each in its own worktree. Status thread shared by the batch (see below).
 - Status thread (shared by the batch): C0CMCLX2G8G, ts "1796477936.079229", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796477936079229
@@ -11,7 +11,8 @@
 - Known limitation (#25): during a walk the other parties' sight is drawn from their end positions, not where they stood; cosmetic, left.
 - Open questions: none.
 - Tiers: engineer sonnet / reviewer opus. Escalation: engineer sonnet → opus after 2 review rounds (round 2 weakened a test).
-- Gates: review clean round 3 (#1283 npm test 3251 passed; #1286 world+saves e2e 80 passed, at 9c95916f).
+- Gates: review clean round 3 (#1283 npm test 3251 passed; #1286 world+saves e2e 80 passed, at 9c95916f). QA in browser pass at 28296dd6 (fog lifts per step, hover mid-walk Unexplored, message line per party, Esc→load fog correct); screenshots in `.git/pr-review/world-map-fixes/evidence/`.
+- Follow-up candidate (QA observation, likely pre-existing): after loading a save made mid-walk the party list reads "Travelling" though the party stands still.
 - Notes: node@26 PATH prefix (`/opt/homebrew/opt/node@26/bin`); run e2e after scene changes.
 
 ## Decision log
