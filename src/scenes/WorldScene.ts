@@ -1018,6 +1018,9 @@ export class WorldScene extends Phaser.Scene {
     return Math.max(MIN_FOOTER_BUTTON_W, label.length * LABEL_CHAR_W + LABEL_PAD)
   }
 
+  /** The width of the widest Auto-resolve label: the monster row is laid out for it, so the buttons before it never move as the estimate arrives. */
+  private static readonly AUTO_ROW_W = WorldScene.footerWidth(forecastLabel({ samples: 1, wins: 1, heroLost: 1, stalled: 0, fallen: [1] }, false))
+
   private createButton(label: string, onClick: () => void, width = WorldScene.footerWidth(label)): Phaser.GameObjects.Container {
     const bg = this.add
       .rectangle(0, 0, width, BUTTON_H, 0x2b6cb0)
@@ -1057,10 +1060,12 @@ export class WorldScene extends Phaser.Scene {
     for (const [all, y] of rows) {
       const row = all.filter((button) => button.visible)
       // A row centred under the map, its buttons FOOTER_GAP apart.
-      let x = centreX - (row.reduce((sum, button) => sum + button.width, 0) + (row.length - 1) * FOOTER_GAP) / 2
+      // The monster row is centred as if its Auto-resolve button had its widest label; the button keeps its own width at the slot's left edge.
+      const slotW = (button: Phaser.GameObjects.Container): number => (button === this.buttons[3] ? WorldScene.AUTO_ROW_W : button.width)
+      let x = centreX - (row.reduce((sum, button) => sum + slotW(button), 0) + (row.length - 1) * FOOTER_GAP) / 2
       for (const button of row) {
         button.setPosition(x + button.width / 2, y)
-        x += button.width + FOOTER_GAP
+        x += slotW(button) + FOOTER_GAP
       }
     }
     const messageY = timeY - BUTTON_H / 2 - 26

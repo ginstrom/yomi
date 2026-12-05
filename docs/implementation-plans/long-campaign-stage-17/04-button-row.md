@@ -84,3 +84,12 @@ Refactor guard unedited, green; 50-campaign hash identical (no check needed: sce
 - [ ] Commit `Stage 17 step 04: the monster row keeps its place`; the index's row 04 shows `done` with the commit.
 
 ## Execution record
+
+### Execution record (engineer, sonnet tier)
+
+- M1 as the contract: `WorldScene.AUTO_ROW_W` (a `private static readonly` placed just before `createButton`; `footerWidth` is a static method, so it exists when the initialiser runs), and `layout` centres a row as if `this.buttons[3]` were `AUTO_ROW_W` wide (`slotW`); the button keeps its own width at the slot's left edge. Other rows unchanged.
+- Scene smoke test: not added. The `scenes` harness (`WorldScene.test.ts`) only constructs the scene (no running game, no layout); covered in e2e.
+- e2e: `e2e/debug.test.ts`, "keeps Scout, Wait and Attack where they are as the estimate grows to its widest label (S17-A5)" (it needs the console's `hp 1 all` to reach the widest label). Red without the `WorldScene.ts` change (Attack x differed: 134 vs 219), green with it. A first attempt that waited for the "(…)" label in `world.test.ts` passed without the change (the labels' widths coincide), so it was dropped.
+- `docs/reference/scenes.md`: one clause on the centring.
+- Runs: `npm test` #1113 (3230 passed), `npm run build` #1114, `test:browser` world and debug files #1115 (3 timeouts under load at 60 s), reruns alone: debug.test.ts #1116 (12 passed), "drags to the far east" #1117 (passed).
+- Screenshots that move: `docs/manual/images/world-confront.png` (among monsters); step 10 retakes it.

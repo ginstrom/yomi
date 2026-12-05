@@ -122,6 +122,23 @@ describe('the debug console', () => {
     expect(auto.x + auto.width! / 2).toBeLessThanOrEqual(840)
   })
 
+  it('keeps Scout, Wait and Attack where they are as the estimate grows to its widest label (S17-A5)', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    await game.newGame()
+    await game.travelTo(RAIDERS.position)
+    const ready = await game.waitFor('World', (w) => w.forecast !== null)
+    expect(ready.autoLabel).not.toContain('dies')
+    await game.press('Shift+Backquote')
+    await command(game, 'hp 1 all')
+    await game.press('Escape')
+    const deadly = await game.waitFor('World', (w) => w.forecast !== null && w.autoLabel.includes('dies'))
+    expect(deadly.buttons.autoResolve.width!).toBeGreaterThan(ready.buttons.autoResolve.width!)
+    for (const name of ['scout', 'wait', 'attack'] as const) expect(deadly.buttons[name].x).toBe(ready.buttons[name].x)
+    expect(ready.buttons.scout.x - ready.buttons.scout.width! / 2).toBeGreaterThanOrEqual(80)
+    expect(deadly.buttons.autoResolve.x + deadly.buttons.autoResolve.width! / 2).toBeLessThanOrEqual(840)
+  })
+
   it('keeps the world Auto-resolve button clear of its neighbours and inside the window at the least size, even with the longest label (R6)', async () => {
     const game = await games.open()
     await game.resize(840, 560)
