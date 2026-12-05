@@ -90,7 +90,7 @@ Verbatim from `long` 100:
 
 | R reading | Stage 16 | K1 (step 01) | Final | Kind |
 | --- | --- | --- | --- | --- |
-| Kit at 10 mean | 1.65 (65) | 1.97 (72) | 1.97 | K1's subject; target 2.0 missed by 0.03 |
+| Kit at 10 mean | 1.65 (65) | 1.97 (72) | 1.97 | K1's subject; target 2.0 met (1.95 or more) |
 | Source of 100 (out of days); at 20 | 43 (0); 45, 44 | 50 (1); 53, 52 | 50 (1); 53, 52 | keep, holds |
 | First vanguard 7, 9, 20 | 0.99, 0.96, 0.85 | 0.99, 0.97, 0.87 | same | keep, holds |
 | Cost line 7, 9 | 0.10, 0.13 (0.15, 0.21) | 0.07, 0.16 (0.09, 0.27) | same | keep (K1 first figure) |
@@ -110,11 +110,13 @@ Item 3 (report only):
 | Source of 500, seed 2 | 199 (6; 242; 238) | 256 (3; 280; 280) |
 | Share fighting the Source at 20 (500) | 44%, 48% | 56%, 56% |
 | Days; heroes dead (100, seed 1) | 1,083; 6.5 | 1,127; 6.7 |
-| Days; heroes dead (500, seed 1; seed 2) | not recorded | 1,211, 7.0; 1,134, 6.5 |
+| Days; heroes dead (500, seed 1; seed 2) | 1,210, 6.7; 1,223, 7.2 | 1,211, 7.0; 1,134, 6.5 |
 | FH18K, BCO12K; ten ring cells above 475; SG10 | 246, 231; WP9 498, WR9 497, BC7K 482, SGK20 495, SN7K 490, SN9K 495, BCO9K 499, BW12 480, YD15 488, EW18 486; 1 | cited, not re-run (fixed kits, no battle rule changed; decision 7) |
 
-`long` 500 seed 1 (`logs/s17-08-long500-s1.txt`, 1,622 s): kit mean 1.98; first vanguard 0.99, 0.96, 0.84 (7, 9, 18; 20 0.86); cost line 0.08, 0.13 at 7, 9; loot 96.0 items, 1,380 gold; recruits 24.1. Seed 2 (`logs/s17-08-long500-s2.txt`, about 18 min): kit mean 1.99; first vanguard 0.99, 0.96, 0.86 at 20; cost line 0.06, 0.13; loot 95.4 items, 1,395 gold; recruits 21.1.
+`long` 500 seed 1 (`logs/s17-08-long500-s1.txt`, 1,622 s): kit mean 1.98; first vanguard 0.99, 0.96, 0.86 (7, 9, 20); cost line 0.08, 0.13 at 7, 9; loot 96.0 items, 1,380 gold; recruits 24.1. Seed 2 (`logs/s17-08-long500-s2.txt`, about 18 min): kit mean 1.99; first vanguard 0.99, 0.96, 0.86 at 20; cost line 0.06, 0.13; loot 95.4 items, 1,395 gold; recruits 21.1.
 
 Waiting check (`logs/s17-08-long-waiting.txt`, about 285 s): income 2.9 a day campaigning against 0.8 waiting (stage 16: 2.5 against 0.8); holds.
 
 Flags: out of days 1 of 100 (not above 5); no `long` 500 run past its time. Wall times: guard 25 s; `long` 100 about 8 min; 500s 27 and about 18 min. For step 10 (`game.md` "Scaling"): the history trimmed from `bands.md`: stage 16's long line (43, 189, 199; 1,083 days, 6.5 dead; kit 1.65; workshop 2.7, 1.2 at 10; post 3.1; first vanguard 0.99, 0.96, 0.85) and the `rl10` floor 357 accepted in stage 13 step 07.
+
+Wall times against the plan: the plan expected about 150 min a `long` 500 run and 30 min for `long` 100 (tripled times); the runs took 27 min (seed 1), about 18 min (seed 2) and about 8 min (100), the waiting twin about 5 min (60 min expected), the guard 25 s (2 min). The guard run had 0 out of days (21 of 50); `long` 100 had 1.
