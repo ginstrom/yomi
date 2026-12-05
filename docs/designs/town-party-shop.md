@@ -24,7 +24,7 @@ This design does three things:
 | --- | --- | --- |
 | R1 | The encampment and the trading post show the acting party's portraits in a column at the left, as the map does. | #22 |
 | R2 | A click on a portrait, or the C key, opens the character panel (`Inventory`) on that member, over the screen it was opened from. Gear, skills and nodes can be changed there as on the map, with the baggage as the ground. | #22 |
-| R3 | Closing the panel returns to the same screen in the same state: the encampment's selected facility; the post's tab, filter, page, sale queue and recipient. Anything the panel changed is shown. | #22 |
+| R3 | Closing the panel returns to the same screen in the same state: the encampment's selected facility; the post's tab, filter, page and sale queue, with gear then bought for the member the panel last showed (A1). Anything the panel changed is shown. | #22 |
 | R4 | The Sell tab lists worn gear as well as carried gear. Each worn line is marked "worn" and names its wearer. | #23 |
 | R5 | A click on a gear line moves it into the sale queue (the right column), and a click on a queued line moves it back. A queued worn item keeps its mark and wearer. | #23 |
 | R6 | The queue shows its total, and one button sells the whole queue. The sale is all or nothing. | #23 |
@@ -87,7 +87,7 @@ This design does three things:
   - The town scene pauses itself; the map stays paused under both.
 - **Closing the panel.** It resumes the town scene with `{ member }`. On resume the town scene refreshes its column (hit point bars, the "+" mark) and redraws.
   - The trading post's redraw drops any queued item whose place is now stale (section 4.2) and the "Equip it" offer if its item has moved (4.3).
-  - Nothing else is reset: the selected facility, tab, filter, page, queue and recipient stay.
+  - Nothing else is reset: the selected facility, tab, filter, page and queue stay. The recipient becomes the member the panel last showed (A1).
 - **Leaving.** Leaving is unchanged: Leave starts `World`, which saves as it opens. Close returns to the encampment.
 
 ### 4.2 Selling from the party (#23)

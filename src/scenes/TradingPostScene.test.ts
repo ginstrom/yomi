@@ -455,6 +455,28 @@ describe('the trading post’s Buy tab for a member', () => {
     expect(back.message).toBe('')
   })
 
+  it('is not moved by a resume that is not the panel’s (a story’s, which carries no member)', async () => {
+    const { scene, probe } = await buying()
+    const brenna = await press(scene, probe.recipients.find((b) => b.id === 1)!)
+    scene.events.emit(Phaser.Scenes.Events.RESUME, scene.sys, undefined)
+    expect(scene.probe().recipient).toBe(brenna.recipient)
+  })
+
+  it('keeps a later message when the offered item moved, clearing only the bought one', async () => {
+    const { scene, game, probe } = await buying((game) => (game.parties[0].members[0].equipment.mainHand = undefined))
+    const bought = await press(scene, probe.buttons.confirm)
+    game.world.stock.gold = 0
+    const refused = await press(scene, bought.buttons.confirm)
+    expect(refused.offer).toBe(bought.offer)
+    const aldric = game.parties[0].members[0]
+    const index = Number(bought.offer!.split(':')[2])
+    aldric.equipment.mainHand = aldric.backpack[index]!
+    aldric.backpack[index] = null
+    const back = resumeFromPanel(scene, 0)
+    expect(back.offer).toBeNull()
+    expect(back.message).toBe(refused.message)
+  })
+
   it('greys Buy for a full pack, and a click says why', async () => {
     const { scene, game, probe } = await buying((game) => game.parties[0].members[0].backpack.fill(STORM_WAND))
     expect(state(probe.buttons.confirm)).toEqual({ visible: true, enabled: false })

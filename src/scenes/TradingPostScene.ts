@@ -217,8 +217,9 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
  * tradingPost.ts; sellQueue.ts words and orders the Sell tab.
  * Closing it goes back to the encampment. The party's portraits stand down the
  * left: a click on one (or C) opens its character panel over the post, which
- * comes back to the same tab, filter, page, selection, recipient and queue,
- * less any queued item, or Equip offer, whose item moved there.
+ * comes back to the same tab, filter, page, selection and queue, less any
+ * queued item, or Equip offer, whose item moved there; gear is then bought for
+ * the member the panel last showed.
  */
 export class TradingPostScene extends Phaser.Scene {
   private gameState!: GameState
@@ -284,6 +285,8 @@ export class TradingPostScene extends Phaser.Scene {
   private recipient: Recipient = 0
   /** The pack place of the last item bought into a pack, which Equip it puts on; ended by another purchase, a new recipient, Equip it, or the item moving (pruned before each render). */
   private offer: ItemPlace | null = null
+  /** What the buy that made the offer said, which goes with it when its item moves (a later message stays). */
+  private offerMessage = ''
   /** The recipient picker as drawn, for the probe. */
   private recipientsAt: Array<{ id: Recipient; at: Rect }> = []
   /** The worn strip as drawn, for the probe; null with none. */
@@ -1343,7 +1346,9 @@ export class TradingPostScene extends Phaser.Scene {
     const index = member ? member.backpack.indexOf(null) : -1
     const refusal = buy(this.gameState, this.expedition, row.id, into)
     if (!refusal) this.offer = member ? { from: 'backpack', party: this.expedition.id, member: into!, index, itemId: row.id } : null
-    this.act(refusal, boughtMessage(row.item!, row.price, member), true)
+    const done = boughtMessage(row.item!, row.price, member)
+    if (!refusal) this.offerMessage = done
+    this.act(refusal, done, true)
   }
 
   /** A new recipient for gear, which ends the Equip offer. */
@@ -1394,12 +1399,12 @@ export class TradingPostScene extends Phaser.Scene {
    * Back from the character panel, which tells the member it last showed: the tab, filter, page, selection and queue
    * are kept, and drawn from the game as the panel left it. Gear is now bought for that member (the picker still
    * chooses), which ends an offer to another; an offer whose item moved ends too, and with it the message that it is
-   * in the pack.
+   * in the pack, should that still be showing.
    */
   private onPanelClosed(member: number): void {
     if (this.offer && !itemAt(this.gameState, this.offer)) {
       this.offer = null
-      this.message = ''
+      if (this.message === this.offerMessage) this.message = ''
     }
     if (this.expedition.members[member]) {
       if (member !== this.recipient) this.offer = null

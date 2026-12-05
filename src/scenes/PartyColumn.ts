@@ -168,8 +168,10 @@ export class TownPanel {
     this.scene = scene
     this.expedition = expedition
     this.resume = resume
+    // Only the panel resumes with `member`; a story told over the encampment resumes it too, and is not a return.
     const back = (_sys: Phaser.Scenes.Systems, data?: { member?: number }) => {
-      this.member = data?.member ?? this.member
+      if (data?.member === undefined) return
+      this.member = data.member
       onBack(this.member)
     }
     scene.events.on(Phaser.Scenes.Events.RESUME, back)
