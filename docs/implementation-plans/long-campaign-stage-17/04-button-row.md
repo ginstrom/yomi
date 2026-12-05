@@ -93,3 +93,7 @@ Refactor guard unedited, green; 50-campaign hash identical (no check needed: sce
 - `docs/reference/scenes.md`: one clause on the centring.
 - Runs: `npm test` #1113 (3230 passed), `npm run build` #1114, `test:browser` world and debug files #1115 (3 timeouts under load at 60 s), reruns alone: debug.test.ts #1116 (12 passed), "drags to the far east" #1117 (passed).
 - Screenshots that move: `docs/manual/images/world-confront.png` (among monsters); step 10 retakes it.
+
+### Review round 1 (reviewer opus): clean
+
+On `9287f8f0`: `npm test` #1118, browser `debug` #1119 (12/12), `world` #1120 (68/68); the three timeouts of #1115 did not reproduce. Non-blocking notes: the test compares against the "win X%" label rather than "Auto-resolve (…)"; the row sits left of centre while the label is short, by design §5.4. Nothing fixed or disputed.

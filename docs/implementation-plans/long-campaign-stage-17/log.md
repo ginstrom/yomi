@@ -67,3 +67,5 @@ K1 seed 1 reproduces the prototype (#1096, `p-loot1-long.txt`) line for line.
 **Kept.** `Kit at 10` is 1.97, not below 1.90, so **step 02 (E1) is skipped** (Q1 d). Reported for the orchestrator: the workshop at level 10 fell to 0.8 (0.5 on seed 2; Q3 accepted 1.1 and the prototype's 0.8), runes worn at 10 fell to about 0 (the gold goes to tier 2 hands, the sockets wait), and seed 2's first vanguard at 9 reads 0.94 (0.95 on its start tree; the clause is read on seed 1).
 
 **Outcome:** step 01 kept; engineer opus, reviewer opus; verdict clean after 1 review round (`npm test` #1108 on `4088e92b`).
+
+**Outcome:** step 04 (M1) done; engineer sonnet, reviewer opus; verdict clean after 1 review round (`npm test` #1118, browser debug #1119, world #1120 on `9287f8f0`).
