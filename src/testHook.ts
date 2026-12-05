@@ -356,8 +356,11 @@ export interface TradingPostProbe {
    * EQUIPMENT_SLOT_ORDER, each cell's centre on screen, the item's id (null for an empty slot) and whether it is the selected item's slot; else null.
    */
   wornStrip: { member: number; cells: Array<{ x: number; y: number; slot: EquipmentSlot; itemId: string | null; marked: boolean }> } | null
-  /** The Buy tab's gear preview (the comparison with what the recipient wears, and the price), top and bottom on screen; null with none drawn. */
-  previewBox: { top: number; bottom: number } | null
+  /**
+   * The Buy tab's gear preview as drawn, top and bottom on screen, and its lines (before wrapping): cut to fit above the refusal, the
+   * other comparison lines go first, then Attack, AP and last Strength; the header and the price always stay. Null with none drawn.
+   */
+  previewBox: { top: number; bottom: number; lines: string[] } | null
   /** One for each slot the post sells for, in the order mainHand, offHand, armor, head, gloves, boots; empty on the Sell tab. */
   slotButtons: Array<ButtonProbe & { slot: EquipmentSlot }>
   /** The Buy tab's Runes filter, after the slot buttons; not visible on the Sell tab. */

@@ -286,7 +286,7 @@ export class TradingPostScene extends Phaser.Scene {
   /** The worn strip as drawn, for the probe; null with none. */
   private wornStripShown: { member: number; cells: Array<{ at: Point; slot: EquipmentSlot; itemId: string | null; marked: boolean }> } | null = null
   /** The gear preview's top and bottom in the frame, for the probe; null with none drawn. */
-  private previewBox: { top: number; bottom: number } | null = null
+  private previewBox: { top: number; bottom: number; lines: string[] } | null = null
 
   constructor() {
     super('TradingPost')
@@ -383,7 +383,7 @@ export class TradingPostScene extends Phaser.Scene {
       wornStrip: this.wornStripShown
         ? { member: this.wornStripShown.member, cells: this.wornStripShown.cells.map(({ at, slot, itemId, marked }) => ({ ...onScreen(at), slot, itemId, marked })) }
         : null,
-      previewBox: this.previewBox ? { top: y + this.previewBox.top * scale, bottom: y + this.previewBox.bottom * scale } : null,
+      previewBox: this.previewBox ? { top: y + this.previewBox.top * scale, bottom: y + this.previewBox.bottom * scale, lines: [...this.previewBox.lines] } : null,
       buttons: {
         buyTab: control('buyTab'),
         sellTab: control('sellTab'),
@@ -797,7 +797,7 @@ export class TradingPostScene extends Phaser.Scene {
     const offered = this.offer?.itemId === row.id
     const topY = offered ? EQUIP_Y : CONFIRM_Y
     this.refusalAbove([refusal], topY)
-    this.drawPreview(this.details(row), pickerBottom + 6, (this.refusalBox?.top ?? topY - GOODS_REFUSAL_GAP) - 4)
+    this.drawPreview(this.details(row), pickerBottom + 4, (this.refusalBox?.top ?? topY - GOODS_REFUSAL_GAP) - 2)
     if (offered) this.button('equip', detailsButton(EQUIP_Y), 'Equip it', () => this.onEquip())
     this.button('confirm', detailsButton(CONFIRM_Y), `Buy for ${row.price} gold`, () => this.onBuy(row), refusal === null)
   }
@@ -814,20 +814,48 @@ export class TradingPostScene extends Phaser.Scene {
     return RECIPIENT_Y + (Math.ceil(list.length / RECIPIENTS_PER_ROW) - 1) * RECIPIENT_ROW_H + RECIPIENT_H / 2
   }
 
-  /** The preview at 11 px from `top`: while it would pass `bottom`, comparison lines are cut from the end, "…" ending the last kept; the price line stays last. */
+  /**
+   * The preview from `top`, kept above `bottom`: while it would pass, comparison lines are cut, the others first and then Attack, AP and
+   * Strength last (what the hero pays to wield it), "…" ending the last line kept before the price; the header and the price
+   * always stay. At 11 px, or at 10 px where 11 would cut a line of what the hero pays.
+   */
   private drawPreview(lines: string[], top: number, bottom: number): void {
+    const [header, ...rest] = lines.slice(0, -1)
     const price = lines.at(-1)!
-    const rest = lines.slice(0, -1)
-    const style = { fontFamily: FONT, fontSize: '11px', color: TEXT, wordWrap: { width: DETAILS_W }, lineSpacing: 2 }
-    let text: Phaser.GameObjects.Text | null = null
-    for (let n = rest.length; n >= 0; n--) {
-      text?.destroy()
-      const kept = n === rest.length ? rest : [...rest.slice(0, n - 1), ...(n > 0 ? [`${rest[n - 1]}…`] : [])]
-      text = this.add.text(DETAILS_X, top, [...kept, price].join('\n'), style)
-      if (top + text.height <= bottom) break
+    const paid = (line: string) => /^(Strength|Attack|AP):/.test(line)
+    // The orders of cutting: every comparison line kept, then fewer, other lines going before those of what the hero pays.
+    const cuts: string[][] = [rest]
+    const others = rest.map((line, i) => (paid(line) ? -1 : i)).filter((i) => i >= 0)
+    const keep = new Set(rest.map((_, i) => i))
+    // What the hero pays goes last: Attack, then AP, then Strength.
+    const payOrder = ['Attack:', 'AP:', 'Strength:']
+    const payCuts = rest.map((_, i) => i).filter((i) => !others.includes(i)).sort((a, b) => payOrder.findIndex((p) => rest[a].startsWith(p)) - payOrder.findIndex((p) => rest[b].startsWith(p)))
+    for (const i of [...others.reverse(), ...payCuts]) {
+      keep.delete(i)
+      cuts.push(rest.filter((_, j) => keep.has(j)))
     }
-    this.frame.add(text!)
-    this.previewBox = { top, bottom: top + text!.height }
+    const draw = (kept: string[], size: number) => {
+      const cut = kept.length < rest.length
+      const shown = [header, ...kept.map((line, i) => (cut && i === kept.length - 1 ? `${line}…` : line)), price]
+      if (cut && kept.length === 0) shown[0] = `${header}…`
+      const text = this.add.text(DETAILS_X, top, shown.join('\n'), { fontFamily: FONT, fontSize: `${size}px`, color: TEXT, wordWrap: { width: DETAILS_W }, lineSpacing: size > 10 ? 2 : 1 })
+      return { text, shown, fits: top + text.height <= bottom, all: rest.filter(paid).every((line) => kept.includes(line)) }
+    }
+    let chosen: ReturnType<typeof draw> | null = null
+    for (const size of [11, 10]) {
+      for (const kept of cuts) {
+        const tried = draw(kept, size)
+        if (tried.fits || kept === cuts.at(-1)) {
+          chosen?.text.destroy()
+          chosen = tried
+          break
+        }
+        tried.text.destroy()
+      }
+      if (chosen!.fits && chosen!.all) break
+    }
+    this.frame.add(chosen!.text)
+    this.previewBox = { top, bottom: top + chosen!.text.height, lines: chosen!.shown }
   }
 
   /** What the recipient wears, under the Buy list: their name, then a cell a slot (the item's icon, or a faint square), the selected item's slot outlined in gold. */

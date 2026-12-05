@@ -1627,6 +1627,17 @@ describe('buying at the trading post for a member', () => {
     post = await game.settled('TradingPost', (p) => p.gold === 76)
     expect(post.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${hero}'s pack.`)
     expect(post.buttons.equip.visible).toBe(true)
+
+    // The pick is kept across a filter and a round trip through the Sell tab.
+    await game.click(post.slotButtons.find((b) => b.slot === 'armor')!)
+    post = await game.settled('TradingPost', (p) => p.filter.slot === 'armor')
+    expect(post.recipient).toBe(1)
+    await game.click(post.buttons.sellTab)
+    post = await game.settled('TradingPost', (p) => p.tab === 'sell')
+    await game.click(post.buttons.buyTab)
+    post = await game.settled('TradingPost', (p) => p.tab === 'buy')
+    expect(post.recipient).toBe(1)
+    expect(post.wornStrip?.member).toBe(1)
   })
 
   it('greys Buy for a full pack, and a click says why', async () => {
@@ -1688,6 +1699,12 @@ describe('buying at the trading post for a member', () => {
       await game.click(post.rows.find((row) => row.id === 'iron_greatsword')!)
       post = await game.settled('TradingPost', (p) => p.selected === 'iron_greatsword')
       expect(post.recipients).toHaveLength(7)
+      // Brenna falls short of the greatsword's strength: that line survives every cut, beside the header and the price.
+      await game.click(post.recipients.find((b) => b.id === 1)!)
+      post = await game.settled('TradingPost', (p) => p.recipient === 1)
+      const shortfall = post.details.find((line) => line.startsWith('Strength:'))!
+      expect(shortfall).toContain('you have')
+      expect(post.previewBox!.lines.some((line) => line.startsWith(shortfall))).toBe(true)
       await game.click(post.buttons.confirm)
       post = await game.settled('TradingPost', (p) => p.offer !== null && p.refusalBox !== null)
       expect(post.buttons.equip.visible).toBe(true)
@@ -1704,6 +1721,9 @@ describe('buying at the trading post for a member', () => {
         expect(button.y - 10 * scale).toBeGreaterThanOrEqual(frame.y)
       }
       expect(post.details.at(-1)).toBe(`Costs ${price} gold.`)
+      expect(post.previewBox!.lines[0]).toBe(post.details[0])
+      expect(post.previewBox!.lines.some((line) => line.startsWith(shortfall))).toBe(true)
+      expect(post.previewBox!.lines.at(-1)).toBe(`Costs ${price} gold.`)
       strip(post)
     })
   }

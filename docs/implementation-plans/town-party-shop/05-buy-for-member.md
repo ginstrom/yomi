@@ -109,3 +109,10 @@ With the Node 26 prefix and runlog (`--label "step 05 engineer"`):
 **Departures.** (1) Recipient row pitch 22 with centres from 238 (the design's "from y 238 … end by y 292" read as centres). (2) The gear name is cut to one line rather than wrapped, so "Into:" can sit at y 215. (3) The worst case keeps only one comparison line at 840×560 (shot `05-buy-offer-refusal.png`), as the cut rule allows.
 
 **Runs** (label "town-party-shop 05 engineer"): smoke #1320 (19 passed); e2e subset #1322 (7 passed); `npm test` #1327 (3288 passed, refactor guard unrecorded, unchanged fixture); full `npm run test:browser` #1328: 221 passed, 3 failed on 60 s timeouts (character tier-2 node, debug fights any encounter, saves deletes the slot; load average ~21), rerun alone #1329: 3 passed. Screenshots (840×560): `.git/pr-review/town-party-shop/evidence/05-buy-picker.png`, `05-buy-offer-refusal.png`, `05-equipped.png` (scratch shot test #1326, deleted).
+
+### Review round 1 (reviewer opus): 2 findings, both fixed
+
+1. (blocking) The preview's cut dropped the strength shortfall. `drawPreview` now cuts the other comparison lines first (from the end), then Attack, AP and last Strength; the header and the price always stay; at 10 px (line spacing 1) when 11 px would cut one of those three; the preview runs from 4 px under the picker to 2 px above the refusal. The probe's `previewBox` gains `lines` (as drawn, before wrapping). Test first: the worst-case layout tests pick Brenna (short of the greatsword's strength) and assert her `Strength:` line is drawn before and after the purchase (red #1332, green #1335).
+2. Recipient kept across a filter change and a Buy→Sell→Buy round trip: asserted in "buys a sword into the second hero’s pack…".
+
+Screenshots retaken (#1336): `05-buy-picker.png` (all lines but Pierces, Strength last kept with "…"), `05-buy-offer-refusal.png` (header, Strength at 10 px, price; refusal, Equip it, greyed Buy).
