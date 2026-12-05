@@ -3,13 +3,14 @@
 ## State
 
 - Request (2026-12-05): "Please work through the open github issues". Issue #27: long campaigns reach the Source 264/500 (seed 1) and 256/500 (seed 2) after stage 17; goal about two in three (~333). Workshop at 10 fell to 0.8 (accepted in stage 17, Q3 a); runes at 10 ~0.
-- Slug `long-campaign-stage-18` · Size: medium (design, no architecture, as stages 15–17). Phase: planning (design approved 2026-12-06).
+- Slug `long-campaign-stage-18` · Size: medium (design, no architecture, as stages 15–17). Phase: implementation. Plan `docs/implementation-plans/long-campaign-stage-18/index.md` (5aaf0e8e), 6 steps in order here; history in its `log.md`.
 - Branch `long-campaign-stage-18` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/long-campaign-stage-18`. Simulator runs only here, one at a time.
 - Gates: user approves the design; only the user changes a band or accepts an out-of-band figure.
 - Previous stage: `docs/features/long-campaign-stage-17.md`.
 - Status thread (shared by the batch): C0CMCLX2G8G, ts "1796477936.079229", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796477936079229
 - Design: `docs/designs/long-campaign/stage-18-the-first-vanguard.md` (approved, 8c885a64). Open questions: none (Q1–Q5 answered).
-- Tiers: designer opus.
+- Tiers (engineer / reviewer): designer, planner opus; 01, 03, 04, 06 sonnet / opus; 02, 05 opus / opus. Escalations: none.
+- Stop points: the orchestrator judges the ends of 02 and 03 against the plan's keep rules; the end of 04 and every 05 trial go to the user, as do stop rules (a)-(e).
 - Notes: 3x wall-time factor in briefs; node@26 PATH prefix; runlog `--timeout` bounds runs.
 
 ## Decision log
@@ -25,3 +26,4 @@
 | 2026-12-06 | Q3: ready level stays 18; 19 only under stop rule (c); Source win rate reported even below 0.87 | user | keep 18 always | Recommended |
 | 2026-12-06 | Q4: two in three met at ≥320 of 500 on both seeds, outright at 333 | user | 333 only | Recommended |
 | 2026-12-06 | Q5: record withdrawn reserve lever (V2, 116/200) in levers.md | user | — | Recommended |
+| 2026-12-06 | Accept the plan's departures (first-wipe line first, gated off `--near-source`; failed V1a stops; seed 2 threshold rise ≥4; play script in docs step; start figures from stage 17) | orchestrator | — | Each follows the design's rules or the refactor guard |
