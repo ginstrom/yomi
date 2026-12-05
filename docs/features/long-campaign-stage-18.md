@@ -27,3 +27,6 @@
 | 2026-12-06 | Q4: two in three met at ≥320 of 500 on both seeds, outright at 333 | user | 333 only | Recommended |
 | 2026-12-06 | Q5: record withdrawn reserve lever (V2, 116/200) in levers.md | user | — | Recommended |
 | 2026-12-06 | Accept the plan's departures (first-wipe line first, gated off `--near-source`; failed V1a stops; seed 2 threshold rise ≥4; play script in docs step; start figures from stage 17) | orchestrator | — | Each follows the design's rules or the refactor guard |
+| 2026-12-06 | Accept step 04: met outright (Source 349 and 360 of 500; every band in); step 05 skipped | user | look first | — |
+| 2026-12-06 | Accept stop rule (e) on timing only (seed 2's long 500 ran 1h05m under machine load, finished normally) | user | rerun | Load, not a fault |
+| 2026-12-06 | Step 06 docs, overall review, pre-PR check, then push and open a PR closing #27 | user | hold | — |
