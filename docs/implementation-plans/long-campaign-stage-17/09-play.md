@@ -59,8 +59,16 @@ Walk design §7's five play-script sections in the dev build and note what was s
 
 ## Completion criteria
 
-- [ ] All five sections walked, notes marked observed or inferred, in `log.md` "Step 09".
-- [ ] Defects listed (or "none") for the orchestrator; section 5's figures listed for step 10's implementation notes.
-- [ ] Commit `Stage 17 step 09: the play script` (`log.md`, this file and the index only); the index's row 09 shows `done` with the commit.
+- [x] All five sections walked, notes marked observed or inferred, in `log.md` "Step 09".
+- [x] Defects listed (or "none") for the orchestrator; section 5's figures listed for step 10's implementation notes.
+- [x] Commit `Stage 17 step 09: the play script` (`log.md`, this file and the index only); the index's row 09 shows `done` with the commit.
 
 ## Execution record
+
+Walked 2026-12-05 on `44801af8` (engineer opus). All five sections walked in the dev build at `?seed=42`; the notes, observed and inferred, are in [`log.md`](log.md) "Step 09", with section 2's label and hover verbatim and section 5's figures.
+
+- Tools: stage 16 step 11's Playwright scripts copied to `logs/s17-09/scripts/` and retargeted (Vite on 5197, CDP on 9197); new `s1.mjs` (a per-frame page-side sampler, and three ways to click Attack: before, as and after the estimate arrives), `s23.mjs`, `s4.mjs`; `play5.mjs` and `page.ts` gained the loot and home-visit accounting. Runs: `play5.mjs` #1161 (to day 308), #1162 (to day 485), #1163 (the third visit); the rest are short scripts, not in runlog.
+- Defects for the orchestrator: **D1**, at 840 × 560 the estimate's hover runs under the right-hand party list (`logs/s17-09/s2-840x560-t2-hover.png`); not fixed. None other.
+- For step 10: section 5's figures (loot carried home sold for 20, 35, 45 at visits 1 to 3 on days 151, 308, 485, against 85; the post held at level 1 by the stone, not the gold).
+- Deviations: section 2 at threat 3 with `hp 1 all` shows the split only at the Goblin Marauders (the Bandit Camp has 0 wins); the Goblin Reavers (threat 2) were added as the clearest case. Section 4's "goblin" was fought in a second new game (`fight goblin_raid 1`), the Source guardians having none.
+- No code, test, doc or manual change. The dev server and Chromium stopped.
