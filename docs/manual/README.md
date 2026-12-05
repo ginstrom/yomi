@@ -196,7 +196,7 @@ When you walk onto a monster lair, the footer offers four actions:
 
 - **Attack** starts a battle.
 - **Auto-resolve** fights the battle for you at once, your heroes played by the same rules as the monsters. The result is final, and heroes who fall are dead, as in any battle. The button carries the AI's chance of winning, and the chance a hero dies when its trial battles saw one, as in "Auto-resolve (win 90%, a hero dies 25%)" (hover it to see which heroes are at risk); see [Auto-resolve](#auto-resolve) in the Battle chapter.
-- **Scout** and **Wait** each pass a turn without fighting. Neither does more yet.
+- **Scout** and **Wait** each pass one day and let you leave the lair. Scout currently gives the same information you had when you arrived.
 
 ![Hovering Auto-resolve shows the estimate](images/world-estimate.png)
 
@@ -242,7 +242,9 @@ When there are no monsters on your hex, the footer offers:
 
 ## 4. The character panel
 
-Press **C**, or click the portrait of the hero marked in gold, to open the character panel. It has four tabs. On the world map you can spend everything in it freely. In battle you can see everything, but you can only change gear, and each change costs an action point.
+Press **C**, or click the portrait of the hero marked in gold, to open the character panel. To open it for another hero, click their portrait once to select them, then click it again or press **C**. On the world map the panel opens to Skills if the hero has points to spend, and to Character otherwise. In battle the panel is for reading and changing gear (see [Changing gear in battle](#changing-gear-in-battle)).
+
+These shortcuts work with the panel open.
 
 | Key | Tab |
 | --- | --- |
@@ -304,10 +306,10 @@ The log at the bottom records every roll. The header tells you whose turn it is.
 
 ### Selecting and moving
 
-Click a hero, or their portrait, to select them. The selected hero is marked in gold. The board then shows where they can go:
+Click the hex at a hero's feet, or their portrait, to select them. The selected hero is marked in gold. The board then shows where they can go:
 
-- **Blue** hexes are in reach. A **fainter** blue hex is in reach but would leave the hero too few AP to attack.
-- An **orange edge** marks hexes inside a foe's zone of control (see below).
+- **Blue** hexes are in reach. **Faint blue** means the move leaves too few AP for the equipped weapon. A cheaper spell or technique may still be available.
+- An **orange edge** marks a destination where the planned path would provoke a free attack (see [Zones of control and free attacks](#zones-of-control-and-free-attacks)).
 
 ![Hovering a hex shows the path](images/battle-move.png)
 
@@ -325,7 +327,7 @@ If the battle has not ended 50 rounds after you press, the log says "The battle 
 
 ![Hovering a foe shows the attack](images/battle-attack.png)
 
-**Click a foe** to attack it. If it is out of reach, the hero first walks into range along the path shown, then strikes. If the walk would leave too few action points for the attack, the crossed swords are faded, the line under the round says "Too few AP to reach and strike" and a click does nothing: walk closer by clicking a hex. The **Attack** button strikes the only foe in reach, or, with several in reach, asks you to click one (it reads **Cancel** while it waits). The weapon decides both the cost and the reach:
+**Click the hex at a foe's feet** to attack it. If it is out of reach, the hero first walks into range along the path shown, then strikes. If the walk would leave too few action points for the attack, the crossed swords are faded, the line under the round says "Too few AP to reach and strike" and a click does nothing: walk closer by clicking a hex. The **Attack** button strikes the only foe in reach, or, with several in reach, asks you to click one (it reads **Cancel** while it waits). The weapon decides both the cost and the reach:
 
 | Weapon | Damage | AP | Reach | Pierces resistance | Strength |
 | --- | --- | --- | --- | --- | --- |
@@ -429,7 +431,7 @@ Press **I** to open the inventory for the selected hero. Equipping, stowing, dro
 
 | Key | Does |
 | --- | --- |
-| Click | Select a hero, move, or attack |
+| Click a hex | Select its hero, move there, or attack its foe |
 | M | Open the Skills list (heroes with spells or techniques) |
 | 1–9 | Pick a spell or technique from the open list |
 | I / C / S | Inventory / Character / Skills panel |
@@ -443,7 +445,7 @@ While aiming, the pointer is crossed swords over a valid target of an attacking 
 
 You win when every foe has fallen. Every surviving hero earns the full experience reward. The lair disappears from the map, the land around it is cleansed, and its loot goes into the baggage. A lair may also yield a **rune**, which goes into the party's rune pouch (a Mind rune only while some hero of the company, in a party or the reserves, knows a spell; a company without one finds the other nine kinds): the victory screen names it, as in "Found: Lesser Ember Rune". Lairs of threat 1 to 3 give a Lesser rune half the time; from threat 4 every win gives one, sometimes of the second rank. Further out the loot grows: from threat 9 a win gives one rune, and a second half the time, of the second or third rank; from threat 14 it gives two, of the second to fourth rank; and the Source gives three, of the third or fourth rank. The Salamander Pool favours Ember runes and the Spider Nest Venom; further out, the Wyvern Roost favours Venom, the Basilisk Lair Rime, the Blight Cult and the Lich Court Storm, and the dragons' lairs Ember.
 
-The victory screen also says what the battle cost the party in hit points, counted before any level-up healed anyone: "The battle cost 23 HP: Aiko 12, Ren 8, Mia 3.". Heroes are listed most lost first, and a hero who fell counts for the hit points they started with. A battle that cost nothing has no such line.
+The victory screen compares each hero's starting and ending hit points, including any healing during the fight. It shows the loss before any level-up healing, as in "The battle cost 23 HP: Aiko 12, Ren 8, Mia 3." Heroes are listed most lost first, and a hero who fell counts for the hit points they started with. A battle that cost nothing has no such line.
 
 An auto-resolved battle's rewards and losses are the same as a played one's: experience, loot, runes, the cleared lair and any heroes who fall. No confirmation is asked.
 
@@ -465,9 +467,9 @@ Spells are one kind of skill. To cast, select the hero and press **Skills** (or 
 
 ![Choosing a spell's target](images/battle-targeting.png)
 
-The spell then asks for a target. Valid targets are outlined, and hovering over one shows your chances. Press **Cancel** or **Esc** to back out.
+The spell then asks for a target. Valid targets are outlined, and hovering over one shows your chances. Move into spell range before casting. Press **Cancel** or **Esc** to back out.
 
-- **Hostile spells** roll to hit like an attack, using the caster's Magic skill. Flanking and facing add nothing, so spells are the reliable strike while blades reward good positioning.
+- **Hostile spells** roll to hit using the caster's spell skill and the target's armour class. Positioning determines whether the target is in reach. Flanking and facing bonuses apply to weapon attacks.
 - **Area spells** touch **everyone** in the area, including your own heroes and the caster. Hovering over the centre of an area outlines it and shows the odds for every unit inside.
 - **Friendly spells** never miss.
 
@@ -531,7 +533,7 @@ Each new level:
 
 From level 9 every hero's weapon blows do 1 more damage, and 1 more every second level after (+6 at levels 19 and 20); bandits grow the same way.
 
-A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it (a party standing among monsters shows its threat line instead); the **+** stays on the portrait until the points are spent. Spend them from the character panel on the world map, since nothing can be spent in battle.
+A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it (a party standing among monsters shows its threat line instead); the **+** stays on the portrait until the points are spent. On the world map, select a hero marked **+**, then click their portrait again or press **C** to open Skills and spend the points.
 
 ![Skill points ready to spend](images/panel-level-up.png)
 

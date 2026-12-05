@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yomi browser playtest</title>
+<style>
+  body { max-width: 45rem; margin: 3rem auto; padding: 0 1.25rem; font: 1rem/1.6 system-ui, sans-serif; }
+  h1, h2 { line-height: 1.2; }
+</style>
+<main>
+<h1>Yomi browser playtest</h1>
+<p>The early-campaign browser pass is complete. The manual now explains how to target units, read movement previews and open Skills after a level-up. The new playtest skill captures the workflow used to find and verify these issues.</p>
+<p>Updated December 5, 2026 at 23:02 JST. No user decision is pending.</p>
+<h2>What the playtest found</h2>
+<ul>
+  <li>Clicking the visible Goblin sprite could move Aldric. One reproduction cost him 4 HP in a free attack. <a href="https://github.com/ginstrom/yomi/issues/31">Issue #31</a></li>
+  <li>Healing and positioning made the first manual battle engaging, but it took five rounds and all six Magic Arrows missed at displayed odds of 33–38%. The Auto estimate showed over 95%. <a href="https://github.com/ginstrom/yomi/issues/33">Issue #33</a></li>
+  <li>The opening tutorial used placeholders, and Scout spent a day without helping the player decide whether to fight. <a href="https://github.com/ginstrom/yomi/issues/29">Issue #29</a> and <a href="https://github.com/ginstrom/yomi/issues/30">issue #30</a></li>
+</ul>
+<h2>Verification</h2>
+<p>Two seeds covered early combat, and the main playthrough continued through a shop purchase, a second victory, camping, field crafting and autosave recovery. The revised manual opened in Chromium with all 50 images loaded. Full-campaign play and audio quality remain unchecked.</p>
+<p>All 3,245 repository tests passed on the two-worker rerun. The playtest record lists all eight issues and the local evidence.</p>
+<p><a href="browser-playtest.md">Playtest record</a></p>
+</main>
