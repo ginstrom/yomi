@@ -916,8 +916,8 @@ describe('the world map', () => {
       it(`keeps the estimate's tooltip above the message line, which follows the selected party, at ${width}×${height} (S17-A8)`, async () => {
         const game = await games.open()
         await game.resize(width, height)
-        // The load opens on party_1 at home with an empty line; party_2 stands among the monsters without having met them.
-        const opened = await company(game, [{ id: 'party_2', name: 'Second Company', at: RAIDERS.position, confronting: null }])
+        // The load opens on party_1 at home with an empty line; party_2, with no points to spend, stands on the road near it.
+        const opened = await company(game, [{ id: 'party_2', name: 'Second Company', at: at(9, 19) }])
         expect(opened.message).toBe('')
         const selectSecond = async (): Promise<WorldProbe> => {
           const now = await game.waitFor('World', (w) => w.parties.length === 2)
@@ -929,17 +929,33 @@ describe('the world map', () => {
           await game.hover(among.buttons.autoResolve)
           return game.waitFor('World', (w) => w.forecastTip !== null)
         }
-        // Among monsters the line tells the threat (the party's own standing, not another party's points prompt): the tooltip sits above it.
-        const prompted = await selectSecond()
-        expect(prompted.message).toMatch(/threat/)
+        const debug = async (line: string) => {
+          await game.press('Shift+Backquote')
+          await game.page.locator('#yomi-debug input').fill(line)
+          await game.press('Enter')
+          await game.press('Escape')
+        }
+        // An empty line: party_2, selected with nothing to say, is put among the monsters with no time passing, so the line stays empty.
+        await game.click(opened.parties[1])
+        expect((await game.waitFor('World', (w) => w.selectedParty === 'party_2')).message).toBe('')
+        await debug(`goto ${RAIDERS.id}`)
+        const among = await game.waitFor('World', (w) => w.buttons.autoResolve.visible)
+        expect(among.message).toBe('')
+        // The tooltip sits its 8 px gap above the button.
+        const BUTTON_HALF_HEIGHT = 22
+        const bare = await hoverTip(among)
+        expect(bare.messageRect).toBeNull()
+        expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - BUTTON_HALF_HEIGHT - 8)
+        expectBetweenColumns(bare)
+        await game.hover({ x: 0, y: 0 })
+        await game.waitFor('World', (w) => w.forecastTip === null)
+
         // Another party's points prompt does not follow a selection: party_1's, said while it is shown, goes when party_2 is selected.
-        await game.click(prompted.parties[0])
+        await game.click(bare.parties[0])
         await game.waitFor('World', (w) => w.selectedParty === 'party_1')
-        await game.press('Shift+Backquote')
-        await game.page.locator('#yomi-debug input').fill('level 3 all')
-        await game.press('Enter')
-        await game.press('Escape')
+        await debug('level 3 all')
         await game.waitFor('World', (w) => /points to spend/.test(w.message))
+        // Among monsters the line tells party_2's threat, not party_1's prompt: the tooltip sits above that line.
         const second = await selectSecond()
         expect(second.message).toMatch(/threat/)
         const hovered = await hoverTip(second)
@@ -950,10 +966,7 @@ describe('the world map', () => {
 
         // The longest label ("win N%, a hero dies >95%": a wide button, so a tip centred far to the right): still clear of the party list.
         await game.hover({ x: 0, y: 0 })
-        await game.press('Shift+Backquote')
-        await game.page.locator('#yomi-debug input').fill('hp 1 all')
-        await game.press('Enter')
-        await game.press('Escape')
+        await debug('hp 1 all')
         const weak = await hoverTip(await game.waitFor('World', (w) => w.autoLabel.includes('a hero dies')))
         expectBetweenColumns(weak)
 
