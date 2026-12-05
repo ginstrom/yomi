@@ -122,3 +122,7 @@ With the Node 26 prefix and runlog (`--label "step 04 engineer"`):
 2. List tags right-aligned at one x before a price column as wide as "+9999g" (`priceColumnW`), the name cut to the rest. Check: `04-sell-queue.png` retaken (runlog #1309): every tag in one column, clear of the prices.
 
 Runs: `npm test` #1310 (3285 passed); `npm run test:browser -- e2e/encampment.test.ts e2e/exchange.test.ts` #1315 (51 passed).
+
+### Review round 2 (reviewer opus): clean
+
+Verified at b2275fb2 against npm test #1310 and e2e #1315. Commits: e1e7e888 (step), 7f6e35e6 (hash record), b2275fb2 (round 1 fixes).
