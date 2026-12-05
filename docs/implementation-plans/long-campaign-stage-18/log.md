@@ -72,7 +72,7 @@ Step 02 outcome: engineer opus, reviewer opus, verdict clean, 1 review round; ru
 
 ### Step 03
 
-V1b, `CAREFUL_MARGIN_FAR` 2 (margin 2 from threat 9). Tests: `describe('the stage 18 careful margin')` (margins 1, 1, 2, 2 at threats 3, 8, 9, 12; level 10 takes the 7 over the 9, level 11 the 9; threat 12 at 13 not careful while a lower careful nest is left, taken when none, and at 14). Runs: `scripts/simulate.test.ts` #1315 (295 passed, guard unedited); 50-campaign #1316 (hash `459aaf71...a913`, identical); `long` 100 seed 1 #1317 (7m14s, `logs/s18-03-long.txt`); `npm test` #1318 (3257 passed). Measured by the engineer through `runlog`.
+V1b, `CAREFUL_MARGIN_FAR` 2 (margin 2 from threat 9). Tests: `describe('the stage 18 careful margin')` (margins 1, 1, 2, 2 at threats 3, 8, 9, 12; level 10 takes the 7 over the 9, level 11 the 9; threat 12 at 13 not careful while a lower careful nest is left, taken when none, and at 14). Runs: `scripts/simulate.test.ts` #1311 (295 passed, guard unedited); 50-campaign #1316 (hash `459aaf71...a913`, identical); `long` 100 seed 1 #1317 (7m14s, `logs/s18-03-long.txt`); `npm test` #1318 (3257 passed). Measured by the engineer through `runlog`.
 
 | Reading | V1a | V1b |
 | --- | --- | --- |
@@ -106,4 +106,4 @@ The working (rule K, V1b against V1a):
 
 **Kept.** Reported: first vanguard at 20 0.83 to 0.90; first wipes at 9 24 to 22; days 1,427 to 1,367.
 
-Step 03 outcome: engineer sonnet, kept; review pending.
+Step 03 outcome: engineer sonnet, reviewer opus, verdict clean, 1 review round; kept; runs: `long` 100 seed 1 #1317, 50-campaign #1316 (hash identical), `scripts/simulate.test.ts` #1311, `npm test` #1318.

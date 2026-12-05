@@ -107,9 +107,9 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
 
 /** With the Source far, nests of this threat or lower need no margin: the ready-made party starts at level 1 among them. */
 export const CAREFUL_FREE_THREAT = 2
-/** With the Source far, the levels the careful party keeps above a nest's threat while such a nest is left (stage 18). */
+/** With the Source far, the levels the careful party keeps above a nest's threat while such a nest is left. */
 export const CAREFUL_MARGIN = 1
-/** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on (stage 18 V1b). */
+/** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on. */
 export const CAREFUL_MARGIN_FAR = 2
 export const CAREFUL_FAR_FROM = 9
 export const carefulMargin = (threat: number): number => (threat >= CAREFUL_FAR_FROM ? CAREFUL_MARGIN_FAR : CAREFUL_MARGIN)
@@ -123,9 +123,10 @@ export const carefulMargin = (threat: number): number => (threat >= CAREFUL_FAR_
  * threat left (stage 12 step 07), with it near the nearest of all; and the Source once every member has `readyLevel`
  * (`SOURCE_READY_LEVEL` unless told otherwise) or nothing else is left.
  * With the Source far, each of the first three choices is made among the nests
- * the party has a margin over (`carefulMargin`: threat at most its lowest level
- * less the margin, or at most `CAREFUL_FREE_THREAT`) while such a nest is left,
- * otherwise among all it is up to (stage 18); never with `--near-source`. It draws nothing.
+ * the party has a margin over (`carefulMargin`: 1 below threat 9, 2 from 9 on;
+ * threat at most its lowest level less the margin, or at most
+ * `CAREFUL_FREE_THREAT`) while such a nest is left, otherwise among all it is
+ * up to; never with `--near-source`. It draws nothing.
  */
 export function nextTarget(world: WorldState, party: Expedition, readyLevel = SOURCE_READY_LEVEL, taken: ReadonlySet<string> = new Set()): MonsterLocation | null {
   const members = party.members
@@ -138,7 +139,7 @@ export function nextTarget(world: WorldState, party: Expedition, readyLevel = SO
   const nests = free.length > 0 ? free : every
   const upTo = nests.filter((l) => l.threat <= Math.max(1, lowestLevel(members)))
   const far = source !== null && source.threat > NEAR_SOURCE.threat
-  // With the Source far, the careful party keeps a margin over a nest's threat while such a nest is left (stage 18).
+  // With the Source far, the careful party keeps a margin over a nest's threat while such a nest is left.
   const careful = far ? upTo.filter((l) => l.threat <= CAREFUL_FREE_THREAT || l.threat <= lowestLevel(members) - carefulMargin(l.threat)) : upTo
   const pick = careful.length > 0 ? careful : upTo
   const threatened = sites(world)
