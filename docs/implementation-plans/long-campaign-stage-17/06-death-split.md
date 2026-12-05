@@ -122,3 +122,10 @@ It must equal the last reference; otherwise stop.
 - [ ] Commit `Stage 17 step 06: the hover splits the death figure`; the index's row 06 shows `done` with the commit.
 
 ## Execution record
+
+Engineer (sonnet), commit f4605c5c.
+- U2 as the contract; hint bracket uses `heroLost - wonLost` (index decision 4). Tests: S17-A7 sentence, no bracket for lost-only, won-only, no death; stalled-without-death in neither share; label unchanged; `wonLost` by both tally paths.
+- Fixture: `wonLost` added only (1002:2, 1005:1, 1006:1, 1010:11, 1012:1, others 0); all samples, tallies and `logs` hashes unchanged. `AUTO_ROW_W` literal gains `wonLost: 1`. Manual §5 paragraph and `docs/reference/game.md` updated; §3 bullet still true.
+- Fit: the battle hint wraps and lifts (`liftHint`), the world hover wraps in `FORECAST_TIP_W`; no overflow work.
+- Runs: `npm run build` #1137 pass; 50-campaign #1138 hash 459aaf71...fa913 (identical); browser world #1139 68 pass, battle #1140 32 pass, debug #1141 12 pass.
+- `npm test` #1136 (run before the commit, tree = this change on 7ebf3a2b): 3239 pass, 1 fail: `scripts/records.test.ts` "State section is 3070 bytes (limit 3000)" in `docs/features/long-campaign-stage-17.md`, which this step may not edit. Not caused by this step; needs the orchestrator to trim that record.
