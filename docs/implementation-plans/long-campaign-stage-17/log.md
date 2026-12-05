@@ -73,3 +73,5 @@ K1 seed 1 reproduces the prototype (#1096, `p-loot1-long.txt`) line for line.
 **Outcome:** step 05 (U1) done; engineer sonnet, reviewer opus; verdict clean after 2 review rounds (orchestrator-directed fix: the hover shows current figures via `statsIn`); `npm test` #1131 and #1135 (on `5c0c74e4`), browser debug #1132, battle #1133, review #1134.
 
 **Outcome:** step 06 (U2) done; engineer sonnet, then opus after round 2; reviewer opus; verdict clean after 3 review rounds (round 1: exact hint tests; rounds 1 and 2: the four-line estimate hint at 840 × 560 now falls back to 12px, `fitHint`, instead of overlapping its lines; screenshots `logs/s17-06/hint-fixed-*.png`). Runs #1136 to #1146; 50-campaign hash identical (#1138); final `npm test` #1145 and browser battle #1146 on `e45b5a6e`.
+
+**Outcome:** step 07 (U3) done; engineer sonnet, reviewer opus; verdict clean after 2 review rounds (round 1: the test now uses two parties so the points prompt shows beside Auto-resolve, plus cleanups); runs #1148 to #1157; final `npm test` #1156 and browser `e2e/world.test.ts` #1157 on `f6d63095`; screenshot `logs/s17-07/prompt-840x560.png`.
