@@ -58,7 +58,7 @@ import { runeSettingNote } from '../game/runecraft.ts'
 import { openRoute, openRouteRefusal, routeLimit } from '../game/trade.ts'
 import { notifyStock } from './stockNotice.ts'
 import { PartyColumn } from './PartyColumn.ts'
-import { PARTY_PANEL_W } from './partyPanel.ts'
+import { COLUMN_COLOR, PARTY_PANEL_W, townHeaderCover } from './partyPanel.ts'
 
 interface TradingPostData {
   game: GameState
@@ -188,6 +188,8 @@ export class TradingPostScene extends Phaser.Scene {
   private bg!: Phaser.GameObjects.Rectangle
   private frame!: Phaser.GameObjects.Container
   private column!: PartyColumn
+  /** Opaque over the map's header: above the column, and the whole band while the frame reaches into it (`townHeaderCover`). */
+  private headerCover!: Phaser.GameObjects.Rectangle
   /** The member the character panel last showed, whom C opens it on. */
   private panelMember = 0
   private controls: Partial<Record<keyof TradingPostProbe['buttons'], { at: Rect; enabled: boolean }>> = {}
@@ -240,6 +242,7 @@ export class TradingPostScene extends Phaser.Scene {
     this.message = ''
     this.panelMember = 0
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
+    this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
     this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
     this.frame = this.add.container(0, 0)
     this.render()
@@ -271,6 +274,7 @@ export class TradingPostScene extends Phaser.Scene {
       actingFor: this.expedition.id,
       party: this.column.probe(),
       frameRect: { x, y, width: FRAME_W * scale, height: FRAME_H * scale },
+      headerCover: (({ x, y, width, height }) => ({ x, y, width, height }))(this.headerCover),
       tab: this.tab,
       gold: this.gameState.world.stock.gold ?? 0,
       message: this.message,
@@ -813,6 +817,8 @@ export class TradingPostScene extends Phaser.Scene {
     const free = width - PARTY_PANEL_W
     const scale = overlayScale(free, height, FRAME_W, FRAME_H)
     this.frame.setScale(scale).setPosition(PARTY_PANEL_W + (free - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
+    const cover = townHeaderCover(width, this.frame.y)
+    this.headerCover.setPosition(cover.x, cover.y).setSize(cover.width, cover.height)
   }
 
   // ---- actions ---------------------------------------------------------------

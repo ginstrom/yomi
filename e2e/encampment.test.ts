@@ -5,7 +5,7 @@ import { hexNeighbors, hexToOffset } from '../src/grid/hex.ts'
 import { roadTo } from '../src/game/trade.ts'
 import { boardIndex } from '../src/game/blight.ts'
 import { UNEXPLORED } from '../src/game/vision.ts'
-import { PARTY_PANEL_W } from '../src/scenes/partyPanel.ts'
+import { HEADER_BOTTOM, PARTY_PANEL_W } from '../src/scenes/partyPanel.ts'
 import { useGames, type Game } from './driver.ts'
 
 /** A new game with gold and iron (or `stock`) planted in its stock, reloaded and continued at the encampment. */
@@ -1357,10 +1357,13 @@ describe('the party’s column in town', () => {
       expect(camp.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
       for (const portrait of camp.party) expect(portrait.x).toBeLessThan(camp.frameRect.x)
       expect(camp.frameRect.x + camp.frameRect.width).toBeLessThanOrEqual(width)
+      // The frame reaches into the map's header at both sizes, so the whole band is covered and no header line shows beside it.
+      expect(camp.headerCover).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
       const post = await enterPost(game, camp)
       expect(post.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
       for (const portrait of post.party) expect(portrait.x).toBeLessThan(post.frameRect.x)
       expect(post.frameRect.x + post.frameRect.width).toBeLessThanOrEqual(width)
+      expect(post.headerCover).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
       await game.click(post.buttons.close)
       await game.waitForScenes(['Encampment'], ['World'])
       const camp2 = await game.settled('Encampment')

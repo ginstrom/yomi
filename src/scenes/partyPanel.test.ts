@@ -10,6 +10,7 @@ import {
   portraitClick,
   portraitKey,
   portraitRect,
+  townHeaderCover,
 } from './partyPanel.ts'
 
 describe('the party column’s layout', () => {
@@ -61,5 +62,17 @@ describe('hpBarColor', () => {
     expect(hpBarColor(0.3)).toBe(0xfb8c00)
     expect(hpBarColor(0.2)).toBe(0xe53935)
     expect(hpBarColor(0)).toBe(0xe53935)
+  })
+})
+
+describe('the town screens’ cover over the map’s header', () => {
+  it('covers the whole header band while the frame reaches into it, as at 840 by 560', () => {
+    expect(townHeaderCover(840, 18)).toEqual({ x: 0, y: 0, width: 840, height: HEADER_BOTTOM })
+    expect(townHeaderCover(1920, HEADER_BOTTOM - 1)).toEqual({ x: 0, y: 0, width: 1920, height: HEADER_BOTTOM })
+  })
+
+  it('covers only the strip above the column while the frame clears the header, which shows the stock', () => {
+    expect(townHeaderCover(1280, 138)).toEqual({ x: 0, y: 0, width: PARTY_PANEL_W, height: HEADER_BOTTOM })
+    expect(townHeaderCover(1280, HEADER_BOTTOM)).toEqual({ x: 0, y: 0, width: PARTY_PANEL_W, height: HEADER_BOTTOM })
   })
 })

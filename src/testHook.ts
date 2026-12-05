@@ -292,6 +292,8 @@ export interface EncampmentProbe {
   party: PortraitProbe[]
   /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
   frameRect: Rect
+  /** What lies opaque over the map's header on screen: above the column, or the whole band while the frame reaches into it. */
+  headerCover: Rect
 }
 
 export interface TradingPostProbe {
@@ -301,6 +303,8 @@ export interface TradingPostProbe {
   party: PortraitProbe[]
   /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
   frameRect: Rect
+  /** What lies opaque over the map's header on screen: above the column, or the whole band while the frame reaches into it. */
+  headerCover: Rect
   tab: 'buy' | 'sell' | 'routes'
   /** The gold in the stock. */
   gold: number
