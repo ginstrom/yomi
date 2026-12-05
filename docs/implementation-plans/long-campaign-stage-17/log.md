@@ -48,8 +48,8 @@ Kit at 10, forge-ready campaigns: none (0 of 72)
 Kit at 10, main-hand mean: 1.97 (fighter 1.99, archer 1.95, mage 1.97; 72 campaigns)
 First vanguard: threat 7 0.99 (800), 9 0.97 (637), 12 0.99 (555), 15 0.99 (398), 18 0.86 (7), 20 0.87 (47); later vanguards: threat 7 1.00 (7), 9 0.58 (91), 12 0.95 (84), 15 1.00 (103), 18 0.22 (74), 20 0.90 (10); guards: threat 7 0.97 (95), 9 0.74 (227), 12 0.84 (235), 15 0.74 (180), 18 0.33 (6)
 First vanguard's cost: threat 7 0.07 of battles won with a hero dead, 0.09 heroes a won battle; 9 0.16, 0.27; 12 0.02, 0.02; 15 0.08, 0.08; 18 0.29, 0.50; 20 0.38, 0.85
-Loot taken: 97.6 items, 1344 gold at the post a campaign
 Gold at the end: 268 a campaign; Mind runes found with no caster: 0.0 a campaign
+Loot taken: 97.6 items, 1344 gold at the post a campaign
 Workshop: level 2 by day 748 (64 campaigns), level 4 by day 975 (51 campaigns); at level 10: 0.8 (72 campaigns)
 ```
 
@@ -65,3 +65,5 @@ K1 seed 1 reproduces the prototype (#1096, `p-loot1-long.txt`) line for line.
 6. The 50-campaign hash identical (`459aaf71…a913`) and the refactor guard untouched (green, `GUARD_RECORDS`/`GUARD_EVENTS_SHA256` unedited). **Met.**
 
 **Kept.** `Kit at 10` is 1.97, not below 1.90, so **step 02 (E1) is skipped** (Q1 d). Reported for the orchestrator: the workshop at level 10 fell to 0.8 (0.5 on seed 2; Q3 accepted 1.1 and the prototype's 0.8), runes worn at 10 fell to about 0 (the gold goes to tier 2 hands, the sockets wait), and seed 2's first vanguard at 9 reads 0.94 (0.95 on its start tree; the clause is read on seed 1).
+
+**Outcome:** step 01 kept; engineer opus, reviewer opus; verdict clean after 1 review round (`npm test` #1108 on `4088e92b`).
