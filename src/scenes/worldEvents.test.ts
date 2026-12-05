@@ -5,7 +5,7 @@ import { newExpedition } from '../game/expedition.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
 import { readyMadeParty } from '../game/party.ts'
 import type { MonsterLocation } from '../game/worldMap.ts'
-import { yieldSummary, advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describePartyEvent, describeWalk, describeWorldEvent, describeWorldEvents } from './worldEvents.ts'
+import { yieldSummary, advanceMessage, promptedAdvance, followedPrompt, describeDays, describeOthers, describeStanding, describePartyEvent, describeWalk, describeWorldEvent, describeWorldEvents } from './worldEvents.ts'
 
 const spawned: WorldEvent = { type: 'spawned', location: 'spawn_1', name: 'Kobold Nest', at: { q: 0, r: 0 }, threat: 2 }
 const sighted: WorldEvent = { ...spawned, type: 'sighted' }
@@ -312,5 +312,25 @@ describe('trade partner lines (stage 8)', () => {
     const y = (material: 'gold' | 'timber' | 'iron', amount: number, source?: 'site' | 'market' | 'route'): WorldEvent => ({ type: 'yield', site: 's', name: 'S', material, amount, source })
     expect(yieldSummary([y('timber', 1, 'route'), y('gold', 2, 'route'), y('gold', 1, 'route')])).toBe('Last yield: routes 3 gold, 1 timber')
     expect(yieldSummary([y('iron', 4), y('gold', 3, 'market'), y('timber', 1, 'route'), y('gold', 2, 'route')])).toBe('Last yield: sites 4 iron; market 3 gold; routes 2 gold, 1 timber')
+  })
+})
+
+describe('followedPrompt', () => {
+  const prompt = 'Aldric has points to spend: click the portrait marked "+".'
+
+  it('clears the prompt when the newly selected party has no points, and shows its own when it has', () => {
+    const next = readyMadeParty()
+    expect(followedPrompt(prompt, prompt, next)).toBe('')
+    next[1].skillPoints = 1
+    expect(followedPrompt(prompt, prompt, next)).toBe(`${next[1].name} has points to spend: click the portrait marked "+".`)
+  })
+
+  it('leaves any other message as it is', () => {
+    expect(followedPrompt('The party camps.', prompt, readyMadeParty())).toBeNull()
+    expect(followedPrompt('The party camps.', '', readyMadeParty())).toBeNull()
+  })
+
+  it('shows nothing new over an empty line when the party has no points', () => {
+    expect(followedPrompt('', '', readyMadeParty())).toBe('')
   })
 })

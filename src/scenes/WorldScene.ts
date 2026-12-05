@@ -50,7 +50,7 @@ import { UnitFigure } from './UnitFigure.ts'
 import { heroLook, SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { FRAME_ACTIVE_COLOR, HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roadsView.ts'
-import { advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
+import { advanceMessage, followedPrompt, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
 import { headerLines, heldStock, measureCharWidth } from './headerLines.ts'
 import { improveLabel } from './improveButton.ts'
 import { hexInfo } from './hexInfo.ts'
@@ -1158,6 +1158,12 @@ export class WorldScene extends Phaser.Scene {
       this.selectedParty = id
       this.rebuildColumn()
       this.refresh()
+      // The prompt to spend points belongs to the party shown; another message stays.
+      const prompt = followedPrompt(this.messageText.text, this.advancePrompt, this.selectedMembers())
+      if (prompt !== null) {
+        this.advancePrompt = prompt
+        this.messageText.setText(prompt)
+      }
     }
     this.centreOnSelected()
   }
