@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-05): "Please work through the open github issues". This record covers #28 (selecting a party keeps the other party's "points to spend" message) and #25 (reveal fog of war after each step of travel).
-- Slug `world-map-fixes` · Size: small (no architecture; #28 a one-step fix, #25 a short design then steps). Phase: pre-PR check, then PR (user approved 2026-12-06).
+- Slug `world-map-fixes` · Size: small (no architecture; #28 a one-step fix, #25 a short design then steps). Phase: PR open, https://github.com/ginstrom/yomi/pull/38 (ready; closes #28, #25; no CI workflow). Pre-PR check ready (record `.git/pr-review/world-map-fixes.md`): CRISP fixes 3d702430 (hex info named a lair before its hex was revealed) and 8b838ef1 (info panel follows each step); merge of main 4615b730 in 5b37c4a2 (manual paragraph kept both edits). Next: none until the user merges or review comments arrive.
 - Branch `world-map-fixes` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/world-map-fixes`. PR per group; ask before pushing.
 - Sibling records: `town-party-shop` (#22–#24), `long-campaign-stage-18` (#27), each in its own worktree. Status thread shared by the batch (see below).
 - Status thread (shared by the batch): C0CMCLX2G8G, ts "1796477936.079229", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796477936079229
