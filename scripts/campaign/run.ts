@@ -100,12 +100,17 @@ function tallyRoute(run: CampaignRun, event: Extract<WorldEvent, { route: string
 /** The lowest threat whose battles the stage 15 split counts. */
 const GENERATION_THREAT = 7
 
+/** Whether a battle at `threat` counts toward the split and the cost, and whether `role`'s party is the first vanguard (not yet wiped). */
+function firstVanguardAt(record: CampaignRecord, role: Role, threat: number): { counted: boolean; first: boolean } {
+  return { counted: threat >= GENERATION_THREAT, first: role === 'vanguard' && record.roles.vanguard.wipes === 0 }
+}
+
 /** The stage 15 split: counts one battle at `threat` for its group, `first` when the vanguard has not been wiped yet; a no-op below threat 7. */
 export function countGeneration(record: CampaignRecord, role: Role, threat: number, short: boolean, won: boolean): void {
-  if (threat < GENERATION_THREAT) return
+  const { counted, first } = firstVanguardAt(record, role, threat)
+  if (!counted) return
   const rows = (record.byGeneration ??= {})
   const row = (rows[threat] ??= { first: [0, 0], later: [0, 0], guard: [0, 0] })
-  const first = role === 'vanguard' && record.roles.vanguard.wipes === 0
   const pair = role === 'guard' ? row.guard : first ? row.first : row.later
   pair[0]++
   if (won) pair[1]++
@@ -118,8 +123,8 @@ export function countGeneration(record: CampaignRecord, role: Role, threat: numb
 
 /** The stage 16 cost: counts a won battle at `threat` with `dead` heroes fallen for the first vanguard (read as `countGeneration` reads it); a no-op below threat 7 and for any other party. */
 export function countCost(record: CampaignRecord, role: Role, threat: number, dead: number): void {
-  if (threat < GENERATION_THREAT) return
-  if (role !== 'vanguard' || record.roles.vanguard.wipes !== 0) return
+  const { counted, first } = firstVanguardAt(record, role, threat)
+  if (!counted || !first) return
   const pair = ((record.firstCost ??= {})[threat] ??= [0, 0])
   if (dead > 0) pair[0]++
   pair[1] += dead
