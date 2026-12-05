@@ -130,7 +130,7 @@ export function countCost(record: CampaignRecord, role: Role, threat: number, de
   pair[1] += dead
 }
 
-/** The stage 18 line's record: the first vanguard's wipe (threat and day), noted before the wipe counters rise; never with `--near-source`, so the refactor guard's records keep their keys. */
+/** The first-wipe line's record: the first vanguard's wipe (threat and day), noted before the wipe counters rise; never with `--near-source`, so the refactor guard's records keep their keys. */
 export function noteFirstWipe(run: CampaignRun, role: Role, threat: number): void {
   const { record } = run
   if (run.args.nearSource || role !== 'vanguard' || record.roles.vanguard.wipes > 0 || record.firstWipe) return

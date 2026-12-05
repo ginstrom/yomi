@@ -63,12 +63,12 @@ Walk design §7's play script and note it (inferred) in the design's Implementat
 
 ## Completion criteria
 
-- [ ] The play script walked; its notes (verbatim labels and hovers, marked inferred) in the design's Implementation notes and `log.md`.
-- [ ] Every row of the table done, or checked and found current, noted in the execution record.
-- [ ] Q2 in `simulator.md` and Q5 in `levers.md`.
-- [ ] The design's Status and Implementation notes and the stages index row 18 written.
-- [ ] The caps hold, and `npm test` passes.
-- [ ] Commit `Stage 18 step 06: play script and document`; the index's row 06 `done` with the commit.
+- [x] The play script walked; its notes (verbatim labels and hovers, marked inferred) in the design's Implementation notes and `log.md`.
+- [x] Every row of the table done, or checked and found current, noted in the execution record.
+- [x] Q2 in `simulator.md` and Q5 in `levers.md`.
+- [x] The design's Status and Implementation notes and the stages index row 18 written.
+- [x] The caps hold, and `npm test` passes.
+- [x] Commit `Stage 18 step 06: play script and document`; the index's row 06 `done` with the commit.
 
 ## Execution record
 

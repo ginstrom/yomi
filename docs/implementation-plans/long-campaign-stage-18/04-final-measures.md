@@ -89,9 +89,9 @@ One `yomi-measure` brief, label `s18-04`, one run at a time, in order:
 
 ## Completion criteria
 
-- [ ] The final brief run; `log.md` "Step 04" with the table, the verbatim lines and the verdict.
-- [ ] `bands.md` "Now" updated under its cap.
-- [ ] Committed; the index rows 04 and 05 updated; the verdict handed to the orchestrator.
+- [x] The final brief run; `log.md` "Step 04" with the table, the verbatim lines and the verdict.
+- [x] `bands.md` "Now" updated under its cap.
+- [x] Committed; the index rows 04 and 05 updated; the verdict handed to the orchestrator.
 
 ## Execution record
 

@@ -825,7 +825,7 @@ export function costLine(records: readonly CampaignRecord[]): string {
 }
 
 /**
- * The summary's stage 18 line: how many campaigns lost their first vanguard
+ * The summary's first-wipe line: how many campaigns lost their first vanguard
  * at each threat, then those that never did.
  */
 export function firstWipeLine(records: readonly CampaignRecord[]): string {

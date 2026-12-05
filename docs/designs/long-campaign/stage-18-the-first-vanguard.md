@@ -314,4 +314,4 @@ Built as six steps (`docs/implementation-plans/long-campaign-stage-18/`; every f
 
 **Follow-ups.**
 - The early player's loot and margin (stage 17 Q2, now wider): the early bands are tuned without either.
-- The first vanguard at 20 sits at 0.83 to 0.86 (reported, Q3); 24 and 20 of 100 first wipes still fall at ring 9.
+- The first vanguard at 20 sits at 0.83 to 0.86 (reported, Q3); 24 and 21 of 100 first wipes still fall at ring 9.
