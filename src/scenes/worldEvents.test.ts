@@ -320,25 +320,27 @@ describe('followedPrompt', () => {
 
   it('clears the prompt when the newly selected party has no points, and shows its own when it has', () => {
     const next = readyMadeParty()
-    expect(followedPrompt(prompt, prompt, next, false, null)).toEqual({ text: '', prompt: '' })
+    expect(followedPrompt(prompt, [prompt], next, false, null)).toEqual({ text: '', prompt: '' })
     next[1].skillPoints = 1
     const own = `${next[1].name} has points to spend: click the portrait marked "+".`
-    expect(followedPrompt(prompt, prompt, next, false, null)).toEqual({ text: own, prompt: own })
+    expect(followedPrompt(prompt, [prompt], next, false, null)).toEqual({ text: own, prompt: own })
   })
 
   it('leaves any other message as it is', () => {
-    expect(followedPrompt('The party camps.', prompt, readyMadeParty(), false, null)).toBeNull()
-    expect(followedPrompt('The party camps.', '', readyMadeParty(), false, null)).toBeNull()
+    expect(followedPrompt('The party camps.', [prompt], readyMadeParty(), false, null)).toBeNull()
+    expect(followedPrompt('The party camps.', [''], readyMadeParty(), false, null)).toBeNull()
   })
 
   it('shows nothing new over an empty line when the party has no points', () => {
-    expect(followedPrompt('', '', readyMadeParty(), false, null)).toEqual({ text: '', prompt: '' })
+    expect(followedPrompt('', [''], readyMadeParty(), false, null)).toEqual({ text: '', prompt: '' })
   })
 
   it('shows a standing line for a party among monsters, which is not the prompt, and nothing on a won game', () => {
     const party = readyMadeParty()
     party[0].skillPoints = 2
-    expect(followedPrompt(prompt, prompt, party, false, 'Goblins!')).toEqual({ text: 'Goblins!', prompt: '' })
-    expect(followedPrompt(prompt, prompt, party, true, 'Goblins!')).toEqual({ text: '', prompt: '' })
+    expect(followedPrompt(prompt, [prompt], party, false, 'Goblins!')).toEqual({ text: 'Goblins!', prompt: '' })
+    expect(followedPrompt(prompt, [prompt], party, true, 'Goblins!')).toEqual({ text: '', prompt: '' })
+    // A standing line shown for the party left is replaced too.
+    expect(followedPrompt('Goblins!', ['', 'Goblins!'], readyMadeParty(), false, null)).toEqual({ text: '', prompt: '' })
   })
 })

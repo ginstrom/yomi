@@ -913,7 +913,7 @@ describe('the world map', () => {
     }
 
     for (const [width, height] of [[840, 560], [1280, 800]]) {
-      it(`keeps the estimate's tooltip above the message line, empty or with the points prompt, at ${width}×${height} (S17-A8)`, async () => {
+      it(`keeps the estimate's tooltip above the message line, which follows the selected party, at ${width}×${height} (S17-A8)`, async () => {
         const game = await games.open()
         await game.resize(width, height)
         // The load opens on party_1 at home with an empty line; party_2 stands among the monsters without having met them.
@@ -929,26 +929,20 @@ describe('the world map', () => {
           await game.hover(among.buttons.autoResolve)
           return game.waitFor('World', (w) => w.forecastTip !== null)
         }
-        // An empty line: the tooltip sits its 8 px gap above the button, as before.
-        const BUTTON_HALF_HEIGHT = 22
-        const bare = await hoverTip(await selectSecond())
-        expect(bare.messageRect).toBeNull()
-        expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - BUTTON_HALF_HEIGHT - 8)
-        expectBetweenColumns(bare)
-        await game.hover({ x: 0, y: 0 })
-        await game.waitFor('World', (w) => w.forecastTip === null)
-
-        // Points to spend are said for the party shown: party_2's, and only while party_2 is selected.
+        // Among monsters the line tells the threat (the party's own standing, not another party's points prompt): the tooltip sits above it.
+        const prompted = await selectSecond()
+        expect(prompted.message).toMatch(/threat/)
+        // Another party's points prompt does not follow a selection: party_1's, said while it is shown, goes when party_2 is selected.
+        await game.click(prompted.parties[0])
+        await game.waitFor('World', (w) => w.selectedParty === 'party_1')
         await game.press('Shift+Backquote')
         await game.page.locator('#yomi-debug input').fill('level 3 all')
         await game.press('Enter')
         await game.press('Escape')
         await game.waitFor('World', (w) => /points to spend/.test(w.message))
-        await game.click(bare.parties[0])
-        expect((await game.waitFor('World', (w) => w.selectedParty === 'party_1')).message).toBe('')
-        const prompted = await selectSecond()
-        expect(prompted.message).toMatch(/points to spend/)
-        const hovered = await hoverTip(prompted)
+        const second = await selectSecond()
+        expect(second.message).toMatch(/threat/)
+        const hovered = await hoverTip(second)
         const tip = hovered.forecastTip!
         expect(tip.y).toBeGreaterThanOrEqual(0)
         expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)

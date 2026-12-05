@@ -248,6 +248,8 @@ export class WorldScene extends Phaser.Scene {
   private messageText!: Phaser.GameObjects.Text
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
+  /** The line telling the threat a party stands before, as last shown on selecting or opening: replaced when another party is selected. */
+  private standingLine = ''
   /** Each hero's skill plus perk points when the prompt last noted them (not saved), so the prompt is said once per gain. */
   private promptedFor = new Map<string, number>()
   /** The game `promptedFor` belongs to: another game (a new one, a load) starts it afresh. */
@@ -522,7 +524,8 @@ export class WorldScene extends Phaser.Scene {
       this.promptedFor = new Map()
     }
     this.advancePrompt = this.world.status === 'won' || here ? '' : promptedAdvance(this.expedition().members, this.promptedFor)
-    this.messageText.setText(this.world.status !== 'won' && here ? describeStanding(this.gameState, this.expedition(), here) : this.advancePrompt)
+    this.standingLine = this.world.status !== 'won' && here ? describeStanding(this.gameState, this.expedition(), here) : ''
+    this.messageText.setText(this.standingLine || this.advancePrompt)
     this.refresh()
     // After the first refresh: the view centres on where the party stands.
     this.layout()
@@ -1171,9 +1174,10 @@ export class WorldScene extends Phaser.Scene {
       this.refresh()
       // The prompt to spend points belongs to the party shown; another message stays.
       const here = monstersHere(this.world, this.expedition())
-      const followed = followedPrompt(this.messageText.text, this.advancePrompt, this.selectedMembers(), this.world.status === 'won', here ? describeStanding(this.gameState, this.expedition(), here) : null)
+      const followed = followedPrompt(this.messageText.text, [this.advancePrompt, this.standingLine], this.selectedMembers(), this.world.status === 'won', here ? describeStanding(this.gameState, this.expedition(), here) : null)
       if (followed !== null) {
         this.advancePrompt = followed.prompt
+        this.standingLine = followed.text === followed.prompt ? '' : followed.text
         this.messageText.setText(followed.text)
       }
     }
