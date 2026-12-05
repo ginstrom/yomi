@@ -136,6 +136,14 @@ describe('save slots', () => {
     expect(loaded.walkFog).toBe(false)
   })
 
+  it('keeps one resume listener on the map however often it restarts', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await anotherGame(game)
+    await anotherGame(game)
+    expect((await game.waitFor('World')).resumeListeners).toBe(1)
+  })
+
   it('reads a damaged slot as unreadable, which neither loads nor enables Continue', async () => {
     const game = await games.open()
     await game.page.evaluate(() => localStorage.setItem('yomi.save.1', '{'))

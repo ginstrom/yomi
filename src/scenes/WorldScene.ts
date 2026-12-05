@@ -480,11 +480,12 @@ export class WorldScene extends Phaser.Scene {
       this.setHovered(null)
     })
     // A paused map (menu open) mustn't leave its cursor on the overlay.
-    this.events.on(Phaser.Scenes.Events.PAUSE, () => {
+    const onPause = () => {
       this.endPress()
       this.clearPartyHover()
       this.setHovered(null)
-    })
+    }
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause)
     this.input.keyboard?.on('keydown-ESC', () => this.openMenu())
     this.input.keyboard?.on('keydown-C', () => this.openPanel(this.active))
     this.input.keyboard?.on('keydown-HOME', () => this.centreOnSelected())
@@ -493,7 +494,7 @@ export class WorldScene extends Phaser.Scene {
     // Back from a member's panel, where skill points and perks may have been spent, and
     // which tells the member it last showed. The menu resumes the map too, and tells nothing.
     // Back from field crafting, which hands back what it made and the day that passed (`CraftedData`).
-    this.events.on(Phaser.Scenes.Events.RESUME, (_sys: Phaser.Scenes.Systems, data?: { member?: number; exchanged?: boolean } & Partial<CraftedData>) => {
+    const onResume = (_sys: Phaser.Scenes.Systems, data?: { member?: number; exchanged?: boolean } & Partial<CraftedData>): void => {
       // The menu pauses the theme; the options there may have changed its volume.
       resumeMusic()
       this.active = data?.member ?? this.active
@@ -503,11 +504,15 @@ export class WorldScene extends Phaser.Scene {
       this.promptAdvance()
       this.refresh()
       this.save()
-    })
+    }
+    this.events.on(Phaser.Scenes.Events.RESUME, onResume)
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
     this.game.events.on(STOCK_CHANGED, this.refreshStatus, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      // Scene events outlive a restart: the listeners go, or copies pile up.
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause)
+      this.events.off(Phaser.Scenes.Events.RESUME, onResume)
       this.game.events.off(STOCK_CHANGED, this.refreshStatus, this)
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
       this.input.setDefaultCursor('default')
@@ -671,6 +676,7 @@ export class WorldScene extends Phaser.Scene {
       outcome: this.outcomeText.visible ? this.outcomeText.text : '',
       visible: [...this.visible].sort((a, b) => a - b),
       walkFog: this.walkView !== null,
+      resumeListeners: this.events.listenerCount(Phaser.Scenes.Events.RESUME),
       info: this.infoText.visible ? this.infoText.text : '',
       improveLabel: this.improveButton.visible ? (this.improveButton.getData('text') as Phaser.GameObjects.Text).text : null,
       status: this.statusText.text,

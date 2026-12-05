@@ -184,6 +184,8 @@ export interface WorldProbe {
   visible: number[]
   /** True while the fog is drawn from a walk's partial reveal (only during a walk). */
   walkFog: boolean
+  /** How many listeners the scene holds for its resume event: one, however often the map has restarted. */
+  resumeListeners: number
   /** The info panel's words on the hovered hex, or '' while no hex is hovered. */
   info: string
   /** The Improve button's text while it shows, else null. */
