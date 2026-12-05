@@ -15,7 +15,7 @@ Hovering a foe shows its armour class (and resistance, when it has any) on the f
 - **S17-R6:** the foe hover's first line under the name gives the foe's armour class, and its resistance when it has any: `Armour class 70, resistance 3`. Every foe's hover then has a panel.
 - **S17-A6:** `foeInfoLines` for a foe of armour class 70 and resistance 3 gives `['Blight Horror', 'Armour class 70, resistance 3', …]`; for armour class 12 and no resistance, `Armour class 12`.
 - **Why first (design §5.5):** it is the figure the player compares with the heroes' chance to hit; stage 16's play script read the far Horror's 70 only through a nameplate's 44%.
-- `UnitSnapshot` (`src/engine/battleEngine.ts`) carries `ac` and `resistance` (existing; `ac` includes the unit's current modifiers, so a cursed foe shows its lowered figure, which is what the player's chance to hit uses).
+- `UnitSnapshot` (`src/engine/battleEngine.ts`) carries `ac` and `resistance` (existing; the snapshot's `ac` is the BASE figure, not the current one. The scene passes `statsIn(units, foe)`'s `ac` and `resistance` as `foeInfoLines`'s second argument, so statuses and auras show: review round 1 departure).
 
 ### Contract produced: U1 (copied unchanged from the index)
 
@@ -79,3 +79,5 @@ Refactor guard unedited, green; hash identical (no check needed: scene files onl
 Commit d20258cd. `foeInfoLines` now returns `[name, armour line, ...]`, never `[]`; `unit.resistance ?? 0` because the snapshot field is optional. Tests in `src/scenes/foeInfo.test.ts` updated (test helper defaults `ac: 12`); `e2e/debug.test.ts` waits for 4 lines and reads the troll's and wolf's ac. Manual paragraph, `docs/reference/scenes.md` and the probe's doc comment updated.
 Runs on d20258cd: `npm test` #1127 (3231 passed), `npm run build` #1128, `e2e/debug.test.ts` #1125 (12 passed), `e2e/battle.test.ts` #1126 (32 passed). Browser spot check of the Horror (`fight source_guardians 20`) not done by hand; the debug e2e covers the troll and wolf panels.
 Screenshots to retake in step 10: `battle-attack.png`, `battle-salamander`, `battle-dragon` (all hover a foe; `e2e/manual.shots.ts`).
+
+Review round 1 (found, fixed): the snapshot's `ac` is base, so Shielded, Marked, Cursed, Corroded and auras did not show. `foeInfoLines(unit, now = unit)` now takes the current figures; `BattleScene.refreshFoeInfo` passes `statsIn(units, foe)`. Test: a shielded foe shows the raised figure. Stale BattleScene comments fixed. The contract's one-argument form still works (default).

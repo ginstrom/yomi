@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { UnitSnapshot } from '../engine/battleEngine.ts'
 import { banditGear, banditStats } from '../game/bandits.ts'
+import { statsIn } from '../engine/battleEngine.ts'
 import { foeInfoLines } from './foeInfo.ts'
 
 const unit = (extra: Partial<UnitSnapshot>) => ({ name: 'Giant Spider', ac: 12, resistance: 0, recharging: {}, ...extra }) as UnitSnapshot
@@ -11,6 +12,13 @@ describe('foeInfoLines', () => {
   it('is never empty: a unit with no ability and no ward still has its name and armour class', () => {
     expect(foeInfoLines(unit({}))).toEqual(['Giant Spider', 'Armour class 12'])
     expect(foeInfoLines(unit({ abilities: [], wards: { fire: 0 } }))).toEqual(['Giant Spider', 'Armour class 12'])
+  })
+
+  it('shows the current figures when given them: a shielded foe\'s armour class is raised', () => {
+    const foe = unit({ name: 'Blight Cultist', ac: 20, resistance: 1, statuses: [{ id: 'shielded', turnsLeft: 2 }] })
+    const now = statsIn([foe], foe)
+    expect(now.ac).toBe(35)
+    expect(foeInfoLines(foe, now).slice(0, 2)).toEqual(['Blight Cultist', 'Armour class 35, resistance 1'])
   })
 
   it('gives the armour class under the name, and the resistance when it has any', () => {

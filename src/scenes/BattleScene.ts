@@ -9,6 +9,7 @@ import {
   abilityArea,
   formatEvent,
   listNames,
+  statsIn,
   type Action,
   type BattleEvent,
   type Phase,
@@ -1442,19 +1443,20 @@ export class BattleScene extends Phaser.Scene {
     this.setHint(this.hoverHint ?? this.baseHint, this.hoverHint ? '#ffb74d' : '#9e9e9e')
   }
 
-  /** The panel of a hovered standing foe's abilities, spells and wards, beside its hex; nothing for a foe with none of them. */
+  /** The panel of a hovered standing foe, beside its hex: its armour class, abilities, spells and wards. */
   private refreshFoeInfo(): void {
     this.foePanel.removeAll(true)
     this.foeInfo = []
     // Not while events play: the engine's state is ahead of them. Control returning redraws it.
     if (!this.hovered || this.scene.isPaused() || !this.playerControl) return
     const at = this.hovered
-    const foe = this.engine.getState().units.find((u) => u.hp > 0 && u.side === 'enemy' && hexEquals(u.position, at))
-    const lines = foe ? foeInfoLines(foe) : []
+    const units = this.engine.getState().units
+    const foe = units.find((u) => u.hp > 0 && u.side === 'enemy' && hexEquals(u.position, at))
+    const lines = foe ? foeInfoLines(foe, statsIn(units, foe)) : []
     if (lines.length === 0) return
     this.foeInfo = lines
     const { x, y } = boardHexCenter(at)
-    // A line apiece, stacked: the foe's name as the title, each ability's name and readiness (and its spells), and, dimmer
+    // A line apiece, stacked: the foe's name as the title, its armour class, each ability's name and readiness (and its spells), and, dimmer
     // and indented, what the ability does.
     const style = { fontFamily: 'monospace', fontSize: '11px', backgroundColor: '#000000cc', padding: { x: 4, y: 1 } }
     const texts = lines.map((line, i) =>

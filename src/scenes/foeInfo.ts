@@ -9,7 +9,7 @@ export const DESCRIPTION_INDENT = '  '
 
 /**
  * What hovering a foe tells: its name, as the panel's title; then its armour class, and its resistance when it has any
- * ("Armour class 70, resistance 3"), so every foe has a panel; then for each
+ * ("Armour class 70, resistance 3"), as `now` gives them (the scene passes `statsIn`: statuses and auras counted, as every roll reads them), so every foe has a panel; then for each
  * ability a line with its name and when it is ready ("Fire Spit: ready",
  * "Web: ready in 2 turns"), and under it what it does, worked out from its
  * data (`describeAbility`); then its spells and the mana it has left
@@ -22,7 +22,7 @@ export const DESCRIPTION_INDENT = '  '
  * foe's own turn begins, so a counter of N means the ability is usable on the
  * foe's Nth turn from now: 1 is "ready next turn".
  */
-export function foeInfoLines(unit: UnitSnapshot): string[] {
+export function foeInfoLines(unit: UnitSnapshot, now: Pick<CombatantStats, 'ac' | 'resistance'> = unit): string[] {
   const lines = (unit.abilities ?? []).flatMap((id) => {
     const turns = unit.recharging[id] ?? 0
     const state = turns <= 0 ? 'ready' : turns === 1 ? 'ready next turn' : `ready in ${turns} turns`
@@ -41,7 +41,7 @@ export function foeInfoLines(unit: UnitSnapshot): string[] {
   if (pierce > 0 && !lines.some((line) => line.includes(', pierces '))) lines.push(`Blows pierce ${pierce}`)
   const refused = STATUS_IDS.filter((id) => refusesStatus(unit, id)).map((id) => STATUSES[id].tickName ?? STATUSES[id].adjective)
   if (refused.length > 0) lines.push(`Immune to ${refused.join(' and ')}`)
-  const armour = (unit.resistance ?? 0) > 0 ? `Armour class ${unit.ac}, resistance ${unit.resistance}` : `Armour class ${unit.ac}`
+  const armour = (now.resistance ?? 0) > 0 ? `Armour class ${now.ac}, resistance ${now.resistance}` : `Armour class ${now.ac}`
   return [unit.name, armour, ...lines]
 }
 
