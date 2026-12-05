@@ -531,7 +531,7 @@ Each new level:
 
 From level 9 every hero's weapon blows do 1 more damage, and 1 more every second level after (+6 at levels 19 and 20); bandits grow the same way.
 
-A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; the **+** stays on the portrait until the points are spent. Spend them from the character panel on the world map, since nothing can be spent in battle.
+A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it; the **+** stays on the portrait until the points are spent. Spend them from the character panel on the world map, since nothing can be spent in battle.
 
 ![Skill points ready to spend](images/panel-level-up.png)
 
