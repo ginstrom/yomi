@@ -296,6 +296,17 @@ describe('the trading post’s Sell tab queue', () => {
     expect(ids(await press(scene, filter('runes')))).toEqual(['rune:mind1'])
   })
 
+  it('gives the queue’s column to a selected material, and back on a second click on it', async () => {
+    const { scene, probe } = await selling()
+    const materials = await press(scene, probe.sellFilters.find((b) => b.filter === 'materials')!)
+    const salt = await press(scene, row(materials, 'material:salt'))
+    expect(salt.selected).toBe('material:salt')
+    expect(salt.buttons.sellQueue.visible).toBe(false)
+    const unselected = await press(scene, row(salt, 'material:salt'))
+    expect(unselected.selected).toBeNull()
+    expect(unselected.buttons.sellQueue.visible).toBe(true)
+  })
+
   it('sells a queue of carried gear at once, and asks once before selling worn gear', async () => {
     const { scene, game, probe } = await selling()
     const wand = row(probe, 'baggage:0').price

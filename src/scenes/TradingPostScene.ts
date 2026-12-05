@@ -251,6 +251,8 @@ export class TradingPostScene extends Phaser.Scene {
   private totalBox: { top: number; bottom: number } | null = null
   /** The hover pane over the queue column, built on a gear line's pointerover and never by `render()`, with its lines. */
   private hover: { pane: Phaser.GameObjects.Container; lines: string[] } | null = null
+  /** The Sell list's price column width, once measured (`priceColumnW`). */
+  private priceColumn: number | null = null
   /** Set by a refused action until the render it leads to, so that a pruned queue's message does not replace the refusal. */
   private refusedNow = false
 
@@ -627,8 +629,8 @@ export class TradingPostScene extends Phaser.Scene {
     })
     back.on('pointerdown', () => {
       playCue(this, 'ui.click')
-      // A Sell gear line goes into the queue; any other line shows its details.
-      this.time.delayedCall(0, () => (line ? this.toggleQueue(line.place) : this.select(row.id)))
+      // A Sell gear line goes into the queue; any other line shows its details, and on Sell a second click lets it go, giving the column back to the queue.
+      this.time.delayedCall(0, () => (line ? this.toggleQueue(line.place) : this.select(this.tab === 'sell' && row.id === this.selected ? null : row.id)))
     })
     this.frame.add(back)
     if (row.item) this.drawIcon(row.item, LIST_X + 12, centre.y, line?.wearer != null)
@@ -636,12 +638,23 @@ export class TradingPostScene extends Phaser.Scene {
     // A good's label, and the rumour's, already says its price.
     const price = row.kind === 'good' || row.kind === 'rumour' ? '' : this.tab === 'buy' ? `${row.price}g` : row.kind === 'material' ? `${row.price}g/${MATERIALS_PER_GOLD}` : row.kind === 'rune' ? `+${row.price}g each` : `+${row.price}g`
     const priceText = this.add.text(LIST_X + LIST_W - 8, centre.y, price, { fontFamily: FONT, fontSize: '12px', color: GOLD }).setOrigin(1, 0.5)
-    // Whose a Sell gear line is, right-aligned before the price: worn in gold.
-    const tag = line ? this.add.text(priceText.x - priceText.width - 10, centre.y, listTag(line), { fontFamily: FONT, fontSize: '11px', color: line.wearer ? GOLD : DIM }).setOrigin(1, 0.5) : null
+    // Whose a Sell gear line is, worn in gold: every line's right-aligned at one x, before a price column as wide as "+9999g" (or this price, if wider).
+    const priceW = Math.max(priceText.width, line ? this.priceColumnW() : 0)
+    const tag = line ? this.add.text(priceText.x - priceW - 10, centre.y, listTag(line), { fontFamily: FONT, fontSize: '11px', color: line.wearer ? GOLD : DIM }).setOrigin(1, 0.5) : null
     const label = this.add.text(LIST_X + 26, centre.y, row.label, { fontFamily: FONT, fontSize: '12px', color: marked ? GOLD : TEXT }).setOrigin(0, 0.5)
-    if (tag) fitText(tag, (LIST_W - 26 - priceText.width - 18) / 2)
-    fitText(label, LIST_W - 26 - priceText.width - 16 - (tag ? tag.width + 10 : 0))
+    if (tag) fitText(tag, (LIST_W - 26 - priceW - 18) / 2)
+    fitText(label, LIST_W - 26 - priceW - 16 - (tag ? tag.width + 10 : 0))
     this.frame.add([label, priceText, ...(tag ? [tag] : [])])
+  }
+
+  /** The width of the Sell list's price column: "+9999g" at the price's font, measured once. */
+  private priceColumnW(): number {
+    if (this.priceColumn === null) {
+      const probe = this.add.text(0, 0, '+9999g', { fontFamily: FONT, fontSize: '12px' })
+      this.priceColumn = probe.width
+      probe.destroy()
+    }
+    return this.priceColumn
   }
 
   /** An item's icon, tinted, with its socket pips; a worn item's framed in gold. */

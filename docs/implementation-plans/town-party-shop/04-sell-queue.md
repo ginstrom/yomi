@@ -115,3 +115,10 @@ With the Node 26 prefix and runlog (`--label "step 04 engineer"`):
 **Runs** (runlog, label "town-party-shop 04 engineer"): e2e encampment subset #1275 (11 passed). `npm test` #1278/#1285/#1291 failed only on timeouts under machine load (load average ~23, other agents' suites running), in `TradingPostScene.test.ts`, `policies.test.ts` and `hex.test.ts`; rerun alone: #1290 (smoke file, 15 passed) and #1292 (those three files plus the refactor guard `scripts/simulate.test.ts`, 442 passed, unrecorded). Full `npm run test:browser` #1293: 212 passed, 7 failed on 60 s timeouts in battle, character, debug, exchange, party and world tests (files this step does not touch); rerun of those seven #1294: 6 passed, the three-battle "takes a tier-2 node from the tree" timed out again (load average 46); alone it passed on the base commit da4b9988 (#1296, 34 s) and on this branch (#1297, 37 s). Evidence: `.git/pr-review/town-party-shop/evidence/04-sell-queue.png`, `04-sell-hover.png`, `04-sell-confirm.png` (840×560).
 
 **For step 05.** `render()` prunes the queue first; prune the offer beside it. `CONFIRMS` holds the sale buttons. `e2e/manual.shots.ts` Sell-tab shots not run (step 06).
+
+### Review round 1 (reviewer opus): 2 findings, both fixed
+
+1. (blocking) A second click on the selected material or rune line on Sell now lets it go and the queue returns (`drawRow`'s pointerdown). Test first: smoke "gives the queue’s column to a selected material, and back on a second click on it" (red: the second press changed nothing).
+2. List tags right-aligned at one x before a price column as wide as "+9999g" (`priceColumnW`), the name cut to the rest. Check: `04-sell-queue.png` retaken (runlog #1309): every tag in one column, clear of the prices.
+
+Runs: `npm test` #1310 (3285 passed); `npm run test:browser -- e2e/encampment.test.ts e2e/exchange.test.ts` #1315 (51 passed).
