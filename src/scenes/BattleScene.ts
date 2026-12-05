@@ -9,6 +9,7 @@ import {
   abilityArea,
   formatEvent,
   listNames,
+  statsIn,
   type Action,
   type BattleEvent,
   type Phase,
@@ -92,6 +93,7 @@ import { trophiesLine } from './forgeView.ts'
 import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 import { battleCost, costLines } from './battleCost.ts'
 import { HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
+import { HINT_STYLES, fitHint } from './headerLines.ts'
 import { plateNames } from './plateNames.ts'
 import { showStory, type StoryAnchors } from './StoryScene.ts'
 import { storyFor, type StoryItem } from '../story/story.ts'
@@ -460,9 +462,9 @@ export class BattleScene extends Phaser.Scene {
     this.hintText = this.add
       .text(20, HINT_Y, '', {
         fontFamily: 'monospace',
-        fontSize: '13px',
+        fontSize: HINT_STYLES[0].fontSize,
         color: '#9e9e9e',
-        lineSpacing: -2,
+        lineSpacing: HINT_STYLES[0].lineSpacing,
       })
       .setScrollFactor(0)
 
@@ -1421,9 +1423,18 @@ export class BattleScene extends Phaser.Scene {
     this.liftHint()
   }
 
-  /** Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window. */
+  /**
+   * Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window.
+   * A hint the lift can't clear (the longest estimate, four lines at 13px) takes the smaller font (`fitHint`); every hint set starts again at 13px.
+   */
   private liftHint(): void {
-    const over = Math.min(ROUND_Y, Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM))
+    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM)
+    const style = fitHint((s) => {
+      this.hintText.setFontSize(s.fontSize).setLineSpacing(s.lineSpacing)
+      return overrun()
+    }, ROUND_Y)
+    this.hintText.setFontSize(style.fontSize).setLineSpacing(style.lineSpacing)
+    const over = Math.min(ROUND_Y, overrun())
     this.hintText.setY(HINT_Y - over)
     this.roundText.setY(ROUND_Y - over)
   }
@@ -1442,19 +1453,20 @@ export class BattleScene extends Phaser.Scene {
     this.setHint(this.hoverHint ?? this.baseHint, this.hoverHint ? '#ffb74d' : '#9e9e9e')
   }
 
-  /** The panel of a hovered standing foe's abilities, spells and wards, beside its hex; nothing for a foe with none of them. */
+  /** The panel of a hovered standing foe, beside its hex: its armour class, abilities, spells and wards. */
   private refreshFoeInfo(): void {
     this.foePanel.removeAll(true)
     this.foeInfo = []
     // Not while events play: the engine's state is ahead of them. Control returning redraws it.
     if (!this.hovered || this.scene.isPaused() || !this.playerControl) return
     const at = this.hovered
-    const foe = this.engine.getState().units.find((u) => u.hp > 0 && u.side === 'enemy' && hexEquals(u.position, at))
-    const lines = foe ? foeInfoLines(foe) : []
+    const units = this.engine.getState().units
+    const foe = units.find((u) => u.hp > 0 && u.side === 'enemy' && hexEquals(u.position, at))
+    const lines = foe ? foeInfoLines(foe, statsIn(units, foe)) : []
     if (lines.length === 0) return
     this.foeInfo = lines
     const { x, y } = boardHexCenter(at)
-    // A line apiece, stacked: the foe's name as the title, each ability's name and readiness (and its spells), and, dimmer
+    // A line apiece, stacked: the foe's name as the title, its armour class, each ability's name and readiness (and its spells), and, dimmer
     // and indented, what the ability does.
     const style = { fontFamily: 'monospace', fontSize: '11px', backgroundColor: '#000000cc', padding: { x: 4, y: 1 } }
     const texts = lines.map((line, i) =>

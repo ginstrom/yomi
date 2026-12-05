@@ -8,20 +8,21 @@ import { costWords } from './perkTree.ts'
 export const DESCRIPTION_INDENT = '  '
 
 /**
- * What hovering a foe tells: its name, as the panel's title; then for each
+ * What hovering a foe tells: its name, as the panel's title; then its armour class, and its resistance when it has any
+ * ("Armour class 70, resistance 3"), as `now` gives them (the scene passes `statsIn`: statuses and auras counted, as every roll reads them), so every foe has a panel; then for each
  * ability a line with its name and when it is ready ("Fire Spit: ready",
  * "Web: ready in 2 turns"), and under it what it does, worked out from its
  * data (`describeAbility`); then its spells and the mana it has left
  * ("Spells: Heal, Curse (16 mana)"), each spell's reach and effect under
- * them (`spellLine`); then its wards ("Wards: fire 99"); then, unless a strike line above says it, how much resistance its blows pierce ("Blows pierce 4", so a foe with no ability still has a panel); then what it
+ * them (`spellLine`); then its wards ("Wards: fire 99"); then, unless a strike line above says it, how much resistance its blows pierce ("Blows pierce 4"); then what it
  * is immune to ("Immune to acid and poison": the statuses it refuses, by what
- * their ticks are called). [] for a unit with none of these (a foe that pierces is never empty).
+ * their ticks are called). Never [].
  *
  * The panel is read on the player's turn, and a recharge counter falls as the
  * foe's own turn begins, so a counter of N means the ability is usable on the
  * foe's Nth turn from now: 1 is "ready next turn".
  */
-export function foeInfoLines(unit: UnitSnapshot): string[] {
+export function foeInfoLines(unit: UnitSnapshot, now: Pick<CombatantStats, 'ac' | 'resistance'> = unit): string[] {
   const lines = (unit.abilities ?? []).flatMap((id) => {
     const turns = unit.recharging[id] ?? 0
     const state = turns <= 0 ? 'ready' : turns === 1 ? 'ready next turn' : `ready in ${turns} turns`
@@ -40,7 +41,8 @@ export function foeInfoLines(unit: UnitSnapshot): string[] {
   if (pierce > 0 && !lines.some((line) => line.includes(', pierces '))) lines.push(`Blows pierce ${pierce}`)
   const refused = STATUS_IDS.filter((id) => refusesStatus(unit, id)).map((id) => STATUSES[id].tickName ?? STATUSES[id].adjective)
   if (refused.length > 0) lines.push(`Immune to ${refused.join(' and ')}`)
-  return lines.length > 0 ? [unit.name, ...lines] : []
+  const armour = (now.resistance ?? 0) > 0 ? `Armour class ${now.ac}, resistance ${now.resistance}` : `Armour class ${now.ac}`
+  return [unit.name, armour, ...lines]
 }
 
 /**

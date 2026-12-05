@@ -890,6 +890,74 @@ describe('the world map', () => {
     }
     const BLOCKED = 'Second Company stands before the Goblin Raiders: scout, wait or attack.'
 
+    /** The hover's words stay on the map: right of the party's column and left of the party list (the probe's `view`). */
+    const expectBetweenColumns = (w: WorldProbe): void => {
+      const tip = w.forecastTip!
+      expect(tip.x).toBeGreaterThanOrEqual(w.view.x)
+      expect(tip.x + tip.width).toBeLessThanOrEqual(w.view.x + w.view.width)
+    }
+
+    for (const [width, height] of [[840, 560], [1280, 800]]) {
+      it(`keeps the estimate's tooltip above the message line, empty or with the points prompt, at ${width}×${height} (S17-A8)`, async () => {
+        const game = await games.open()
+        await game.resize(width, height)
+        // The load opens on party_1 at home with an empty line; party_2 stands among the monsters without having met them.
+        const opened = await company(game, [{ id: 'party_2', name: 'Second Company', at: RAIDERS.position, confronting: null }])
+        expect(opened.message).toBe('')
+        const selectSecond = async (): Promise<WorldProbe> => {
+          const now = await game.waitFor('World', (w) => w.parties.length === 2)
+          await game.click(now.parties[1])
+          return game.waitFor('World', (w) => w.selectedParty === 'party_2' && w.buttons.autoResolve.visible)
+        }
+        const hoverTip = async (among: WorldProbe): Promise<WorldProbe> => {
+          await game.waitFor('World', (w) => w.forecast !== null)
+          await game.hover(among.buttons.autoResolve)
+          return game.waitFor('World', (w) => w.forecastTip !== null)
+        }
+        // An empty line: the tooltip sits its 8 px gap above the button, as before.
+        const BUTTON_HALF_HEIGHT = 22
+        const bare = await hoverTip(await selectSecond())
+        expect(bare.messageRect).toBeNull()
+        expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - BUTTON_HALF_HEIGHT - 8)
+        expectBetweenColumns(bare)
+        await game.hover({ x: 0, y: 0 })
+        await game.waitFor('World', (w) => w.forecastTip === null)
+
+        // Points to spend are said while party_1 is shown; party_2, selected after, keeps the line.
+        await game.click(bare.parties[0])
+        await game.waitFor('World', (w) => w.selectedParty === 'party_1')
+        await game.press('Shift+Backquote')
+        await game.page.locator('#yomi-debug input').fill('level 3 all')
+        await game.press('Enter')
+        await game.press('Escape')
+        await game.waitFor('World', (w) => /points to spend/.test(w.message))
+        const prompted = await selectSecond()
+        expect(prompted.message).toMatch(/points to spend/)
+        const hovered = await hoverTip(prompted)
+        const tip = hovered.forecastTip!
+        expect(tip.y).toBeGreaterThanOrEqual(0)
+        expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)
+        expectBetweenColumns(hovered)
+
+        // The longest label ("win N%, a hero dies >95%": a wide button, so a tip centred far to the right): still clear of the party list.
+        await game.hover({ x: 0, y: 0 })
+        await game.press('Shift+Backquote')
+        await game.page.locator('#yomi-debug input').fill('hp 1 all')
+        await game.press('Enter')
+        await game.press('Escape')
+        const weak = await hoverTip(await game.waitFor('World', (w) => w.autoLabel.includes('a hero dies')))
+        expectBetweenColumns(weak)
+
+        // A resize while hovered places the tip against the new view, not the last one.
+        const [other] = [[840, 560], [1280, 800]].filter(([w]) => w !== width)
+        await game.resize(other[0], other[1])
+        const resized = await game.waitFor('World', (w) => w.view.width === other[0] - 160 && w.forecastTip !== null)
+        const button = resized.buttons.autoResolve
+        const wanted = Math.max(resized.view.x + 8, Math.min(button.x - resized.forecastTip!.width / 2, resized.view.x + resized.view.width - 8 - resized.forecastTip!.width))
+        expect(resized.forecastTip!.x).toBeCloseTo(wanted, 0)
+      })
+    }
+
     it('draws every party with its banner and lists each by its name', async () => {
       const game = await games.open()
       const world = await company(game, [
