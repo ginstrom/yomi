@@ -182,6 +182,8 @@ export interface WorldProbe {
   outcome: string
   /** The hexes in sight, by `boardIndex`, in order; what the player remembers of the rest is `world.seen`. */
   visible: number[]
+  /** True while the fog is drawn from a walk's partial reveal (only during a walk). */
+  walkFog: boolean
   /** The info panel's words on the hovered hex, or '' while no hex is hovered. */
   info: string
   /** The Improve button's text while it shows, else null. */

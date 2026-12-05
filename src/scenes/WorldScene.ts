@@ -341,6 +341,7 @@ export class WorldScene extends Phaser.Scene {
     this.board = new HexBoard(this.world.board)
     // Phaser reuses the scene instance on restart, so field initializers don't run again.
     this.walking = false
+    this.walkView = null
     this.forecaster = null
     this.forecastKey = null
     this.forecastRuns = 0
@@ -666,6 +667,7 @@ export class WorldScene extends Phaser.Scene {
       autoLabel: (this.buttons[3].getData('text') as Phaser.GameObjects.Text).text,
       outcome: this.outcomeText.visible ? this.outcomeText.text : '',
       visible: [...this.visible].sort((a, b) => a - b),
+      walkFog: this.walkView !== null,
       info: this.infoText.visible ? this.infoText.text : '',
       improveLabel: this.improveButton.visible ? (this.improveButton.getData('text') as Phaser.GameObjects.Text).text : null,
       status: this.statusText.text,
@@ -1168,10 +1170,11 @@ export class WorldScene extends Phaser.Scene {
       this.rebuildColumn()
       this.refresh()
       // The prompt to spend points belongs to the party shown; another message stays.
-      const prompt = followedPrompt(this.messageText.text, this.advancePrompt, this.selectedMembers())
-      if (prompt !== null) {
-        this.advancePrompt = prompt
-        this.messageText.setText(prompt)
+      const here = monstersHere(this.world, this.expedition())
+      const followed = followedPrompt(this.messageText.text, this.advancePrompt, this.selectedMembers(), this.world.status === 'won', here ? describeStanding(this.gameState, this.expedition(), here) : null)
+      if (followed !== null) {
+        this.advancePrompt = followed.prompt
+        this.messageText.setText(followed.text)
       }
     }
     this.centreOnSelected()
@@ -1453,7 +1456,7 @@ export class WorldScene extends Phaser.Scene {
     if (!shown) return
     const { title, lines } = entry
       ? partyListInfo(entry)
-      : hexInfo(this.gameState, this.expedition(), this.visible, this.hovered!)
+      : hexInfo(this.gameState, this.expedition(), this.visible, this.hovered!, this.seenNow())
     this.infoText.setText([title, '', ...lines].join('\n'))
     this.infoBox.setSize(INFO_W, this.infoText.height + 2 * INFO_PAD)
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { offsetToHex } from '../src/grid/hex.ts'
 import { earlyHex } from '../src/game/worldMap.ts'
-import { RAIDERS, battleHexOnScreen, useGames, type Game } from './driver.ts'
+import { RAIDERS, battleHexOnScreen, useGames, worldHexOnScreen, type Game } from './driver.ts'
 
 /** From a game on the world map: Esc, New, the ready-made party and Begin, which is a second game in a slot of its own. */
 async function anotherGame(game: Game): Promise<void> {
@@ -119,6 +119,21 @@ describe('save slots', () => {
     await game.waitForScenes(['World'])
     const first = await game.waitFor('World')
     expect(first).toMatchObject({ world: { turn: 4 }, partyAt: earlyHex(12, 19) })
+  })
+
+  it('draws the world’s own fog after a walk is dropped midway by loading a slot', async () => {
+    const game = await games.open()
+    const start = await game.newGame()
+    await game.setSpeed(0.25)
+    await game.click(worldHexOnScreen(start, earlyHex(14, 19)))
+    await game.waitFor('World', (w) => w.walkFog)
+    await game.press('Escape')
+    await game.waitForScenes(['Menu'], ['World'])
+    await game.click((await openLoad(game)).slots[0])
+    await game.waitForScenes(['World'])
+    const loaded = await game.waitFor('World')
+    expect(loaded.walking).toBe(false)
+    expect(loaded.walkFog).toBe(false)
   })
 
   it('reads a damaged slot as unreadable, which neither loads nor enables Continue', async () => {
