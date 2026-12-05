@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS, IRON_SWORD, SPARK_WAND, STORM_WAND, itemById } from '../inventory/inventory.ts'
+import { maxHp } from '../character/character.ts'
 import { newGame } from './gameState.ts'
+import { placeKey, STALE, type ItemPlace } from './itemPlace.ts'
 import type { RuneKey } from '../inventory/runes.ts'
 import { MATERIAL_PRICE } from './buildings.ts'
-import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyMaterial, buyMaterialRefusal, buyRune, exchangeRuneRefusal, exchangeRunes, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellMaterial, sellRune, sellables, sells, tradingPostName, unitPrice, wares } from './tradingPost.ts'
+import { GOODS_LEVEL, GOOD_PRICE, MAX_TRADING_POST_LEVEL, TIER_TWO_LEVEL, TRADING_POST_COSTS, VALUES, buy, buyPrice, buyRefusal, buyGood, buyGoodRefusal, buyMaterial, buyMaterialRefusal, buyRune, exchangeRuneRefusal, exchangeRunes, goodsForSale, raiseTradingPost, runePrice, runeSalePrice, runeWares, salePrice, sell, sellItems, sellItemsRefusal, sellMaterial, sellRune, sellables, sells, tradingPostName, unitPrice, wares } from './tradingPost.ts'
 
 /** A new game at home, with 100 gold. */
 function home() {
@@ -569,3 +571,109 @@ describe('the rune exchange', () => {
     expect(exchangeRuneRefusal(game, game.parties[0], ['bogus' as RuneKey, 'mind2'], 'ember')).toBe('The pouch holds no bogus.')
   })
 })
+
+describe('buying into a member\'s pack', () => {
+  it('puts the item in the first empty space and leaves the baggage alone', () => {
+    const game = home()
+    const party = game.parties[0]
+    const pack = party.members[1].backpack
+    pack.fill(IRON_SWORD)
+    pack[3] = null
+    pack[5] = null
+    expect(buy(game, party, 'iron_sword', 1)).toBeNull()
+    expect(pack.indexOf(null)).toBe(5)
+    expect(pack.at(3)?.id).toBe('iron_sword')
+    expect(party.baggage).toEqual([])
+    expect(game.world.stock.gold).toBe(88)
+  })
+
+  it('refuses a full pack and an unknown member, changing nothing', () => {
+    const game = home()
+    const party = game.parties[0]
+    party.members[0].backpack.fill(IRON_SWORD)
+    const before = structuredClone(game)
+    expect(buy(game, party, 'iron_sword', 0)).toBe(`${party.members[0].name}'s pack is full.`)
+    expect(buy(game, party, 'iron_sword', 7)).toBe('That hero is not in the party.')
+    expect(game).toEqual(before)
+  })
+
+  it('checks away first, then the full pack, then the gold', () => {
+    const game = home()
+    const party = game.parties[0]
+    party.members[0].backpack.fill(IRON_SWORD)
+    game.world.stock.gold = 0
+    expect(buyRefusal(game, party, 'iron_sword', 0)).toMatch(/pack is full/)
+    expect(buyRefusal(game, party, 'iron_sword', 1)).toMatch(/costs 12 gold/)
+    party.position = { q: party.position.q + 1, r: party.position.r }
+    expect(buyRefusal(game, party, 'iron_sword', 0)).toMatch(/at Hearthold/)
+  })
+})
+
+describe('selling many at once', () => {
+  function stocked() {
+    const game = home()
+    const party = game.parties[0]
+    party.baggage.push(itemById('iron_sword@2')!, IRON_SWORD, STORM_WAND)
+    return { game, party }
+  }
+  const find = (game: ReturnType<typeof home>, party: ReturnType<typeof home>['parties'][0], key: string) =>
+    sellables(game, party, true).find(({ place }) => placeKey(place) === key)!
+
+  it('lists worn gear only when asked', () => {
+    const { game, party } = stocked()
+    expect(sellables(game, party).some(({ place }) => place.from === 'worn')).toBe(false)
+    expect(sellables(game, party, true).some(({ place }) => place.from === 'worn')).toBe(true)
+  })
+
+  it('sells baggage, pack and worn together for the sum, removing exactly those', () => {
+    const { game, party } = stocked()
+    const picked = [find(game, party, 'baggage:0'), find(game, party, 'baggage:2'), find(game, party, 'pack:0:0'), find(game, party, 'worn:1:mainHand')]
+    const gold = game.world.stock.gold!
+    expect(sellItems(game, party, picked.map((p) => p.place))).toBeNull()
+    expect(game.world.stock.gold).toBe(gold + picked.reduce((sum, p) => sum + p.price, 0))
+    expect(party.baggage.map((item) => item.id)).toEqual(['iron_sword'])
+    expect(party.members[0].backpack[0]).toBeNull()
+    expect(party.members[1].equipment.mainHand).toBeUndefined()
+  })
+
+  it('lowers hit points by the share rule when worn Life gear is sold', () => {
+    const { game, party } = stocked()
+    const hero = party.members[0]
+    hero.equipment.armor = itemById('steel_breastplate@3#life2.life2')!
+    hero.hp = maxHp(hero)
+    const runed = maxHp(hero)
+    const place = find(game, party, 'worn:0:armor').place
+    expect(sellItems(game, party, [place])).toBeNull()
+    expect(maxHp(hero)).toBe(runed - 16)
+    expect(hero.hp).toBe(runed - 16)
+  })
+
+  it.each([
+    ['an empty list', 'Pick something to sell.', () => []],
+    ['a duplicate place', STALE, (g: ReturnType<typeof stocked>) => [find(g.game, g.party, 'baggage:0').place, find(g.game, g.party, 'baggage:0').place]],
+    ['another party\'s place', STALE, (g: ReturnType<typeof stocked>) => [{ ...find(g.game, g.party, 'baggage:0').place, party: 'party_9' }]],
+    ['a stale place', STALE, (g: ReturnType<typeof stocked>) => [find(g.game, g.party, 'baggage:0').place, { ...find(g.game, g.party, 'baggage:1').place, itemId: 'nothing' }]],
+  ] as Array<[string, string, (g: ReturnType<typeof stocked>) => ItemPlace[]]>)('refuses %s, changing nothing', (_name, why, places) => {
+    const stock = stocked()
+    const list = places(stock)
+    const before = structuredClone(stock.game)
+    expect(sellItemsRefusal(stock.game, stock.party, list)).toBe(why)
+    expect(sellItems(stock.game, stock.party, list)).toBe(why)
+    expect(stock.game).toEqual(before)
+  })
+
+  it('refuses away from home, changing nothing', () => {
+    const { game, party } = stocked()
+    const places = [find(game, party, 'baggage:0').place]
+    party.position = { q: party.position.q + 1, r: party.position.r }
+    const before = structuredClone(game)
+    expect(sellItems(game, party, places)).toMatch(/at Hearthold/)
+    expect(game).toEqual(before)
+  })
+
+  it('still refuses worn gear through sell', () => {
+    const { game, party } = stocked()
+    expect(sell(game, find(game, party, 'worn:1:mainHand').place)).toBe('Take it off before selling it.')
+  })
+})
+

@@ -83,3 +83,8 @@ All with `PATH=/opt/homebrew/opt/node@26/bin:$PATH` and through runlog (`/Users/
 - [ ] Committed as "Town/shop step 01: domain actions for buying into a pack, selling many and equipping"; index row set to done with the hash.
 
 ## Execution record
+
+- Built C1 and `equipFromPack` as written; tests in `tradingPost.test.ts` and `itemPlace.test.ts` (red first: 16 failed, then 68 passed).
+- 50-campaign check: baseline (runlog #1216) and after (#1225) both `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913`: identical.
+- `npm test` under outside load (#1217, #1226) failed only on 5 s timeouts (50 tests, then `loot.test.ts` rune roll alone); every file passed rerun alone (#1221, #1222 scenes, `TradingPostScene.test.ts` #1224-ish alone, `loot.test.ts` alone). `scripts/simulate.test.ts` passed unrecorded (in #1221). `tsc` clean.
+- Deviations: none. Later steps: `sellItems` removes in the order backpack, worn, baggage (highest index first); `sellItemsRefusal` checks away first, then empty list.

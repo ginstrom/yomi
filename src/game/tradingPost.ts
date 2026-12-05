@@ -6,7 +6,7 @@ import { MATERIAL_PRICE, POST_MATERIALS, atEncampment, canAfford, describeCost, 
 import { forgedValue } from './crafting.ts'
 import type { Expedition } from './expedition.ts'
 import { partyById, type GameState } from './gameState.ts'
-import { STALE, allPlaces, itemAt, removeAt, type ItemPlace } from './itemPlace.ts'
+import { STALE, allPlaces, itemAt, placeKey, removeAt, type ItemPlace } from './itemPlace.ts'
 import { materialName, type Material, type Stock } from './territory.ts'
 import { isContacted, isSilent, partners } from './trade.ts'
 import { encampmentName, type WorldState } from './worldMap.ts'
@@ -14,7 +14,7 @@ import { encampmentName, type WorldState } from './worldMap.ts'
 /**
  * The trading post at the encampment (docs/designs/expeditions-and-encampment.md
  * §4.2): it sells plain items, up to the grade its level allows, into the
- * baggage, and buys whatever the party carries but does not wear, and the
+ * baggage, and buys whatever the party carries (the screen's sale can include what it wears, `sellItems`), and the
  * stock's materials at a poor rate, and sells the home materials (`POST_MATERIALS`) back at `MATERIAL_PRICE` gold a unit from level 1. From level 4 it is a market, and brings
  * gold every yield day (`MARKET_INCOME`, territory.ts). It also sells runes into the pouch (rank 1
  * from level 2, rank 2 from level 4, six kinds) and buys any from it. It
@@ -176,8 +176,8 @@ export function wares(world: WorldState, filter: WaresFilter = {}): Item[] {
   return listed
 }
 
-/** Why `itemId` cannot be bought now, or null when it can. */
-export function buyRefusal(game: GameState, party: Expedition, itemId: string): string | null {
+/** Why `itemId` cannot be bought now, or null when it can. `into` is a member's index, whose pack takes the item; left out, the baggage does. */
+export function buyRefusal(game: GameState, party: Expedition, itemId: string, into?: number): string | null {
   const { world } = game
   if (!atEncampment(world, party)) return notHere(world)
   const item = itemById(itemId)
@@ -185,26 +185,35 @@ export function buyRefusal(game: GameState, party: Expedition, itemId: string): 
   const price = item && !item.mod && !item.runes?.length ? buyPrice(item) : null
   if (!item || price === null) return 'The trading post does not sell that.'
   if (!sells(world, item)) return `A level ${sellingLevel(item)} trading post sells that.`
+  if (into !== undefined) {
+    const member = party.members[into]
+    if (!member) return 'That hero is not in the party.'
+    if (member.backpack.indexOf(null) === -1) return `${member.name}'s pack is full.`
+  }
   if ((world.stock.gold ?? 0) < price) return `It costs ${price} gold, more than the stock holds.`
   return null
 }
 
-/** Buys `itemId` into the baggage for gold. */
-export function buy(game: GameState, party: Expedition, itemId: string): string | null {
-  const refusal = buyRefusal(game, party, itemId)
+/** Buys `itemId` for gold into member `into`'s first empty pack space, or the baggage when `into` is left out. */
+export function buy(game: GameState, party: Expedition, itemId: string, into?: number): string | null {
+  const refusal = buyRefusal(game, party, itemId, into)
   if (refusal) return refusal
   const item = itemById(itemId)!
   spend(game.world.stock, { gold: buyPrice(item)! })
-  party.baggage.push(item)
+  if (into === undefined) party.baggage.push(item)
+  else {
+    const { backpack } = party.members[into]
+    backpack[backpack.indexOf(null)] = item
+  }
   return null
 }
 
-/** What the post would buy: everything in the backpacks and the baggage, never what is worn. */
-export function sellables(game: GameState, party: Expedition): Array<{ place: ItemPlace; item: Item; price: number }> {
-  return allPlaces(game, party, false).map(({ place, item }) => ({ place, item, price: salePrice(item) }))
+/** What the post would buy; with `worn`, what the members wear too (member by member, worn then carried, then the baggage, as `allPlaces` orders). */
+export function sellables(game: GameState, party: Expedition, worn = false): Array<{ place: ItemPlace; item: Item; price: number }> {
+  return allPlaces(game, party, worn).map(({ place, item }) => ({ place, item, price: salePrice(item) }))
 }
 
-/** Sells the item at `place` for gold. A worn item is refused: take it off first. */
+/** Sells the item at `place` for gold. A worn item is refused: take it off first (the screen sells worn gear through `sellItems`). */
 export function sell(game: GameState, place: ItemPlace): string | null {
   const { world } = game
   const party = partyById(game, place.party)
@@ -215,6 +224,32 @@ export function sell(game: GameState, place: ItemPlace): string | null {
   if (!item) return STALE
   removeAt(game, place)
   world.stock.gold = (world.stock.gold ?? 0) + salePrice(item)
+  return null
+}
+
+/** Why the items at `places` cannot be sold together now, or null: away, nothing picked, then a place of another party, a repeated place or a stale one. */
+export function sellItemsRefusal(game: GameState, party: Expedition, places: readonly ItemPlace[]): string | null {
+  if (!atEncampment(game.world, party)) return notHere(game.world)
+  if (places.length === 0) return 'Pick something to sell.'
+  const keys = new Set<string>()
+  for (const place of places) {
+    if (place.party !== party.id || keys.has(placeKey(place))) return STALE
+    keys.add(placeKey(place))
+  }
+  return places.every((place) => itemAt(game, place)) ? null : STALE
+}
+
+/** Sells every item at `places` at once, worn ones included, for the sum of their `salePrice`s; all or nothing. */
+export function sellItems(game: GameState, party: Expedition, places: readonly ItemPlace[]): string | null {
+  const refusal = sellItemsRefusal(game, party, places)
+  if (refusal) return refusal
+  const gold = places.reduce((sum, place) => sum + salePrice(itemAt(game, place)!), 0)
+  // Packs and worn slots keep their indices; the baggage goes last, highest index first, so those stay valid.
+  const rank = { backpack: 0, worn: 1, baggage: 2 }
+  const index = (place: ItemPlace) => (place.from === 'baggage' ? place.index : 0)
+  const order = [...places].sort((a, b) => rank[a.from] - rank[b.from] || index(b) - index(a))
+  for (const place of order) removeAt(game, place)
+  game.world.stock.gold = (game.world.stock.gold ?? 0) + gold
   return null
 }
 
