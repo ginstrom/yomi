@@ -94,3 +94,5 @@ One `yomi-measure` brief, label `s18-04`, one run at a time, in order:
 - [ ] Committed; the index rows 04 and 05 updated; the verdict handed to the orchestrator.
 
 ## Execution record
+
+Runs: see `log.md` "Step 04" (#1323, #1325, #1341, #1360). No code, constant, band or fixture changed; `bands.md` "Now" and `game.md` "Scaling" History updated. Verdict: met outright (349, 360 of 500). Seed 2's run took 1h05m under machine load (stop (e) read literally; it progressed and finished).

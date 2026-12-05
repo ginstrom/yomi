@@ -107,3 +107,43 @@ The working (rule K, V1b against V1a):
 **Kept.** Reported: first vanguard at 20 0.83 to 0.90; first wipes at 9 24 to 22; days 1,427 to 1,367.
 
 Step 03 outcome: engineer sonnet, reviewer opus, verdict clean, 1 review round; kept; runs: `long` 100 seed 1 #1317, 50-campaign #1316 (hash identical), `scripts/simulate.test.ts` #1311, `npm test` #1318.
+
+### Step 04
+
+Runs (runlog): 50-campaign #1323 (25.5 s; hash `459aaf71...a913` identical); `long` 500 seed 1 #1325 (47m42s); `long` 500 seed 2 #1341 (1h05m); `long --waiting` 100 seed 1 #1360 (8m41s). Seed 2 passed 60 minutes (stop rule (e) read literally) but progressed to a normal result with other agents' tests and simulations running on the machine; reported, not aborted.
+
+| Reading | Start (stage 17) s1; s2 | Final s1; s2 |
+| --- | --- | --- |
+| The Source of 500 (out of days; encampment lost) | 264 (6); 256 (3) | 349 (3; 0); 360 (5; 0) |
+| At the Source at 20 | 280; 280 | 377; 401 |
+| `Kit at 10` mean | 1.98; 1.99 | 1.97; 1.98 |
+| First vanguard at 7, 9, 20 | 0.99, 0.96, 0.86; 0.99, 0.96, 0.86 | 1.00, 0.97, 0.86; 1.00, 0.98, 0.83 |
+| Cost line at 7, 9 | 0.08, 0.13; 0.06, 0.13 | 0.04, 0.09; 0.04, 0.09 |
+| Days; heroes dead; recruits | 1,211, 7.0; 1,134, 6.5 | 1,419, 6.3, 24.2; 1,529, 7.0, 28.4 |
+| Waiting check | 2.9 against 0.8 | 3.4 against 0.8 |
+
+Seed 1 (`logs/s18-04-long500-s1.txt`):
+
+```
+Beat the Source: 349 of 500 (69.8%); party fell: 148 (29.6%); encampment lost: 0 (0.0%); out of days: 3
+At the Source at 20: 377 of 500 campaigns fought it, 376 with the lowest level at 18 or more (lowest 18.0 on average)
+First vanguard: threat 7 1.00 (5110), 9 0.97 (4463), 12 1.00 (4057), 15 1.00 (1701), 18 1.00 (2), 20 0.86 (341); later vanguards: threat 7 1.00 (30), 9 0.47 (713), 12 0.94 (711), 15 0.94 (634), 18 0.31 (159), 20 0.92 (60); guards: threat 7 0.91 (548), 9 0.63 (1139), 12 0.86 (1295), 15 0.75 (499), 18 0.43 (7)
+First vanguard's cost: threat 7 0.04 of battles won with a hero dead, 0.05 heroes a won battle; 9 0.09, 0.14; 12 0.02, 0.02; 15 0.02, 0.02; 18 0.50, 2.00; 20 0.30, 0.71
+First vanguard wiped: threat 3 9, 4 4, 7 16, 9 122, 12 7, 15 1, 20 47; never 294
+Kit at 10, main-hand mean: 1.97 (fighter 1.99, archer 1.95, mage 1.98; 460 campaigns)
+```
+
+Seed 2 (`logs/s18-04-long500-s2.txt`):
+
+```
+Beat the Source: 360 of 500 (72.0%); party fell: 135 (27.0%); encampment lost: 0 (0.0%); out of days: 5
+At the Source at 20: 401 of 500 campaigns fought it, 399 with the lowest level at 18 or more (lowest 18.0 on average)
+First vanguard: threat 7 1.00 (5226), 9 0.98 (4736), 12 1.00 (4347), 15 1.00 (1837), 18 0.00 (1), 20 0.83 (366); later vanguards: threat 7 0.97 (62), 9 0.47 (653), 12 0.93 (674), 15 0.74 (929), 18 0.29 (202), 20 0.95 (60); guards: threat 7 0.89 (532), 9 0.63 (1321), 12 0.84 (1522), 15 0.77 (645), 18 0.38 (13)
+First vanguard's cost: threat 7 0.04 of battles won with a hero dead, 0.06 heroes a won battle; 9 0.09, 0.13; 12 0.02, 0.02; 15 0.03, 0.03; 18 0.00, —; 20 0.27, 0.64
+First vanguard wiped: threat 2 1, 3 6, 7 13, 9 104, 12 6, 15 3, 18 1, 20 63; never 303
+Kit at 10, main-hand mean: 1.98 (fighter 2.00, archer 1.96, mage 1.99; 474 campaigns)
+```
+
+Waiting (`logs/s18-04-long-waiting.txt`): `Waiting check: income 3.4 a day campaigning, 0.8 waiting at home: waiting earns less`
+
+Verdict by rule A: Source 349 and 360 are both at least 333 (met outright, no stop (c) or (d)); first vanguard at 7 and 9 1.00, 0.97 and 1.00, 0.98 (at least 0.97 and 0.95); `Kit at 10` 1.97, 1.98 (at least 1.90); out of days 3 and 5 (at most 25); encampment lost 0 and 0 (at most 10); waiting earns less (3.4 against 0.8); hash identical. Stop (e): seed 2 ran 1h05m, progressing, loaded machine (reported). **Met outright.**

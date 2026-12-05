@@ -118,6 +118,7 @@ The two Horrors differ in hit points on purpose (stage 11 Q3, accepted as intend
 - Stage 15 (2026-12-03 to 04): 10 of 100, 1,026 days; early 228, 227, `rl10` 359, days 262; 500 campaigns from seeds 1 and 2: 60 and 48 beat the Source; `Kit at 10` mean 1.53 to 1.71 (target 2.0 missed).
 - Stage 16 (2026-12-04 to 05): 43 of 100, 1,083 days; early 234, 234, `rl10` 382, days 262; 500 campaigns from seeds 1 and 2: 189 and 199 beat the Source; `Kit at 10` mean 1.71 to 1.65 (target 2.0 missed; its own design); the first vanguard at 7, 9, 20 0.99, 0.96, 0.85; workshop 2.7 at the end, 1.2 at level 10; post 3.1; 6.5 heroes dead. The `rl10` floor of 357 the user accepted in stage 13 step 07 (it was 382 in stage 16, in band again).
 - Stage 17 (2026-12-05): 50 of 100, 1,127 days; early as stage 16 (50-campaign hash identical, not re-run); 500 campaigns from seeds 1 and 2: 264 and 256 beat the Source; `Kit at 10` mean 1.65 to 1.97 (target 2.0 met); the workshop 0.8 at level 10, 3.0 at the end.
+- Stage 18 (2026-12-06; steps 02 and 03's margin, the simulated player only): 70 of 100, 1,367 days; 50-campaign hash identical; 500 campaigns from seeds 1 and 2: 349 and 360 beat the Source (two in three met outright); `Kit at 10` mean 1.97, 1.98; first vanguard at 7, 9, 20 1.00, 0.97, 0.86 (seed 1); waiting check 3.4 against 0.8. Figures: `docs/implementation-plans/long-campaign-stage-18/log.md`.
 
 ## The party
 
