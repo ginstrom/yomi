@@ -230,7 +230,7 @@ A `long` run with more than 5 of 100 out of days is a K1 failure in step 01 and 
 | 07 | [The hover clear of the message line](07-hover-clear.md) | U3 (S17-R8, A8); probe; browser tests | 04 | sonnet / opus | 1.5 to 2.5 h | done (4e65d3ef, f6d63095) |
 | 08 | [The final measures](08-final-measures.md) | the final brief; R re-read; item 3; `bands.md` "Now" (S17-R9, A9) | 01, 02, 03, 06 | sonnet / opus | 8 to 10 h (runs about 7) | done (6865fe97) |
 | 09 | [The play script](09-play.md) | design §7's five sections; notes in `log.md` | 04 to 07 | opus / opus | 2 to 3 h | done (95866804) |
-| 10 | [Document](10-document.md) | reference docs, balance skill, CLAUDE.md lines, manual checked and screenshots retaken, design's implementation notes, stages index (S17-R10) | 08, 09 | sonnet / opus | 2.5 to 3.5 h | done (`Stage 17 step 10: document`) |
+| 10 | [Document](10-document.md) | reference docs, balance skill, CLAUDE.md lines, manual checked and screenshots retaken, design's implementation notes, stages index (S17-R10) | 08, 09 | sonnet / opus | 2.5 to 3.5 h | done (`a2fb1dc4`) |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons. Expected times cover the engineer and one review round, with M's (tripled) run times.
 

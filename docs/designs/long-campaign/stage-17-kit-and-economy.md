@@ -452,7 +452,7 @@ Built as ten steps (`docs/implementation-plans/long-campaign-stage-17/`; every f
 **What was built and kept.**
 - **K1, the loot:** the long campaign's company calls `takeLoot` after each win (after the trophies, before `clearLocation`) and sells the baggage at the next home visit; `--near-source` leaves it. `CampaignRecord` gained `lootTaken` and `lootGold` (`countLoot`) and the summary the `Loot taken:` line (`lootLine`), report only.
 - **M1, the button row:** the monster row is laid out for the widest Auto-resolve label (`AUTO_ROW_W`), so Attack, Scout and Wait stay where they are when the estimate arrives. Step 09 saw no button move in any sampled frame, and a click on Attack as the estimate arrived always began a battle.
-- **U1, the foe hover's armour class:** the first line gives the foe's current armour class and resistance as `statsIn` has them (statuses and auras counted), so every foe has a panel.
+- **U1, the foe hover's armour class:** the line under the name (the panel's title) gives the foe's current armour class and resistance as `statsIn` has them (statuses and auras counted), so every foe has a panel.
 - **U2, the death split:** `Forecast.wonLost`, and the hint's bracket "(the N% lost, and M% won with a hero dead)" when both are above 0 (the lost share is `heroLost - wonLost`). The battle hint falls back to 12px (`fitHint`, `HINT_STYLES` in `headerLines.ts`) when four lines at 13px would overrun the header at 840 x 560.
 - **U3, the hover above the message line:** the estimate's hover is lifted to clear the message line (`messageRect` in the world's probe), on the two-party path too. **D1** (found in step 09): at 840 x 560 it ran under the party list; it is now kept inside the map's view, between the party columns, and re-placed after a resize.
 - **Not run:** E1 (tier 2 at 2 times and the post's level 2 at 40 gold) and K2 (the replaced gear sold before 7b): their keep rules asked for them only if `Kit at 10` stayed below 1.90 (E1) or the user asked (K2, Q3 (a)).
@@ -483,7 +483,7 @@ K1's working: `Kit at 10` up by at least 0.15 (+0.32), the Source at least 40 (5
 
 The workshop at level 10 fell below the 1.1 the user accepted in stage 15 (Q3 (a): accepted and reported); runes worn at 10 fell to about 0, as the gold went to tier 2 hands first.
 
-**Item 3, stated plainly.** The Source of 500: 264 (53%) from seed 1 and 256 (51%) from seed 2, against stage 16's 189 and 199 (38% and 40%), with 6 and 3 out of days (12 and 6). That is up by about a third, and **still short of the vision's two in three**. 280 of 500 fight the Source at 20 (56%, from 44% and 48%), 279 ready; 264 of those 280 win, so what remains is the campaigns that do not get there.
+**Item 3, stated plainly.** The Source of 500: 264 (53%) from seed 1 and 256 (51%) from seed 2, against stage 16's 189 and 199 (38% and 40%), with 6 and 3 out of days (12 and 6). That is up by about a third, and **still short of the vision's two in three**. 280 of 500 fight the Source at 20 on each seed (56%, from 44% and 48%; 279 and 280 ready); 264 of those 280 win on seed 1 and 256 on seed 2, so what remains is the campaigns that do not get there.
 
 **Step 09, the play script** (the dev build, `?seed=42`; every note observed or inferred in the log): no defect in K1 or the interface changes but D1, fixed in `8d75cb24` and `269b2699`. The monster row held still in every sampled frame; the split read on the Goblin Reavers (18 of 40 won, all with a death: "the 55% lost, and 45% won with a hero dead") and showed nowhere that no trial was won, as designed; the Horror's hover read "Armour class 70, resistance 3"; and the loot a careful player carried home sold for 20, 35 and 45 gold at the first three visits against the 85 the post's level 2 asks, so the loot is an addition to the gold and not what opens it.
 
@@ -493,5 +493,5 @@ The workshop at level 10 fell below the 1.1 the user accepted in stage 15 (Q3 (a
 - **Q2, the early bands with the loot:** `one` reads 156 with it (prototype), so the early measures keep their player; a later stage would trace the mechanism (the hall's level 3 later) and retune the bands.
 - **The workshop at 10** (0.8) if the user wants 1.1 back: K2 as a trial.
 - **`selectParty` keeps the other party's "points to spend" line** when the player switches parties (older than this stage).
-- **The trading post's level 2 was held back by stone, not gold,** in the play script (the loot alone reaches 85 only from the threat 3 to 5 nests); a stone source or a cheaper level 2 is the economy's lever, E1's neighbour.
+- **The trading post's level 2 was, inferred, held back by stone, not gold,** in the play script (the loot alone reaches 85 only from the threat 3 to 5 nests); a stone source or a cheaper level 2 is the economy's lever, E1's neighbour.
 - **Two in three** is still out of reach (above).
