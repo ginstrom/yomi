@@ -69,3 +69,5 @@ K1 seed 1 reproduces the prototype (#1096, `p-loot1-long.txt`) line for line.
 **Outcome:** step 01 kept; engineer opus, reviewer opus; verdict clean after 1 review round (`npm test` #1108 on `4088e92b`).
 
 **Outcome:** step 04 (M1) done; engineer sonnet, reviewer opus; verdict clean after 1 review round (`npm test` #1118, browser debug #1119, world #1120 on `9287f8f0`).
+
+**Outcome:** step 05 (U1) done; engineer sonnet, reviewer opus; verdict clean after 2 review rounds (orchestrator-directed fix: the hover shows current figures via `statsIn`); `npm test` #1131 and #1135 (on `5c0c74e4`), browser debug #1132, battle #1133, review #1134.
