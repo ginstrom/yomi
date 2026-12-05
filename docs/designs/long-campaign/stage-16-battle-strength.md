@@ -467,7 +467,7 @@ Built as twelve steps (`docs/implementation-plans/long-campaign-stage-16/`; ever
 
 The Wolf Pack's seed 2 check, by the user's decision (2026-12-04): the first vanguard's cost line at 9 rose 0.01, within the rule he set; seed 2's Source went 20 to 25 with 6 campaigns out of days, above the flag of 5 (a flag, not a stop).
 
-**The guard references.** The 50-campaign check moved once, at B1, to `459aaf71…a913` (21 of 50 from 19, 257 days), the new reference; it stayed identical through the counts and B3, as the near-source campaigns do not meet them. The refactor guard's events hash was re-recorded at B1 (the records unchanged). The policy snapshot was re-recorded at B1 (threat 9 and above), at each kept count (that encounter's lines alone) and at B3 (the far Source's lines alone, accepted as forced by the user); the estimate fixture's entries moved with B1 and B3 and gained `fallen` with F1.
+**The guard references.** The 50-campaign check moved once, at B1, to `459aaf71…a913` (21 of 50 from 19, 257 days), the new reference; it stayed identical through the counts and B3, as the near-source campaigns do not meet them. The refactor guard's events hash was re-recorded at B1 (the records unchanged). The policy snapshot was re-recorded at B1 (threat 9 and above), at each kept count (that encounter's lines alone) and at B3 (the far Source's lines alone), each re-record accepted as forced by the orchestrator, not the user (as at B1); the estimate fixture's entries moved with B1 and B3 and gained `fallen` with F1.
 
 **The final figures** (step 10, `long`, 100 from seed 1, against stage 15's):
 
@@ -486,7 +486,7 @@ The bands hold: `one`, `company`, `rl10` (back inside 370 to 420), the days (262
 
 **The kit (Q4), reported for its own design.** `Kit at 10` mean 1.71 to 1.65 (`long`; 1.40 in `rl10`); `Kit at 15` 2.9, 2.7, 2.7 to 2.5, 2.3, 2.3; the workshop 2.1 to 2.7 at the end and 1.1 to 1.2 at level 10. The mean fell a little with the trials because more campaigns reach level 10, some sooner and with less gold spent (§4.8, inferred); the 2.0 target stays missed and goes to a design of its own.
 
-**The headline (Q6), stated plainly.** The vision is about two in three of 500 campaigns beating the Source. This stage reached **189 of 500 (37.8%) and 199 (39.8%)**, from 60 and 48: more than three times as many, **and short of the vision**. It is the most the design found inside the early bands (§1). What remains is the home rings' losses (17 of 100 first vanguards are wiped in rings 2 to 5), the cell above 475 and a ready party's win at the Source.
+**The headline (Q6), stated plainly.** The vision is about two in three of 500 campaigns beating the Source. This stage reached **189 of 500 (37.8%) and 199 (39.8%)**, from 60 and 48: more than three times as many, **and short of the vision**. It is the most the design found inside the early bands (§1). What remains is the home rings' losses (stage 15's figure, not re-measured: 17 of 100 first vanguards are wiped in rings 2 to 5), the cell above 475 and a ready party's win at the Source.
 
 **The play script** (step 11; the dev build, `?seed=42`; every note marked observed or inferred in the log):
 - No defect in stage 16's changes. The `Damage:` hover read `+1 from level` at level 9 and `+3` at 13, and nothing for a level 8 hero beyond the rule line; the foes of the three trials were as counted (4, 4 and 3); the far Horror's armour class was 70 in the state, and the 44% a level 18 archer's nameplate showed agrees (114 to hit against 70).
@@ -494,12 +494,13 @@ The bands hold: `one`, `company`, `rl10` (back inside 370 to 420), the days (262
 - Noted, not defects: the foe hover shows no armour class (§7 asked for the Horror's 70 on hover; it shows only through the chance to hit); the world map's tooltip over the Auto-resolve button overlaps the message line while it shows.
 - **Found in step 09, older than this stage:** the world map's button row re-centres when the estimate arrives, so a click on Attack made just then can land on Auto-resolve. Not fixed here.
 
-**The recruit loop (stage 15 Q4), reported and not fixed.** Out of days in `long` (100): 0 at the end (2 under B1, 4 under the Wolf Pack's count, 2 under the Bandit Camp's); in `long` of 500: 12 (seed 1) and 6 (seed 2), against 12 and 13. No run was flagged: `long` of 500 took about 15 minutes (against 40).
+**The recruit loop (stage 15 Q4), reported and not fixed.** Out of days in `long` (100): 0 at the end (2 under B1, 4 under the Wolf Pack's count, 2 under the Bandit Camp's); in `long` of 500: 12 (seed 1) and 6 (seed 2), against 12 and 13. No 500-campaign run passed 40 minutes (`long` of 500 took about 15); the Wolf Pack's seed 2 check was flagged (6 out of days of 100, above 5), not a stop.
 
 **Follow-ups.**
 - **The kit target (2.0) gets its own design** (Q4): the levers are the economy's.
 - **Two in three is still out of reach:** 38% and 40% of 500. The levers left are the home rings' losses (rings 2 to 5), the Ogre Camp and the Salamander Pool if ring 9 is still short, and a ready party's win at the Source.
 - **Ring cells:** BCO12K fell to 231 and FH18K from 477 to 246, below the reading's 300; ten cells sit above 475 (WP9 498, WR9 497, BC7K 482, SGK20 495, SN7K 490, SN9K 495, BCO9K 499, BW12 480, YD15 488, EW18 486). They are reported, not bands; a stage that tunes the rings reads them.
 - **The foe hover shows no armour class,** so the design's "note the Horror's armour class on hover" is read through the chance to hit; showing it is a small scene change.
-- **The world map's button row re-centres when the estimate arrives** (step 09; older than this stage).
-- **Tried and not kept:** the Wolf Pack's count on seed 1 alone (reverted, then kept on the user's seed 2 check); the design's prototype of the line from level 8 (`one` 252) was not run as a trial.
+- **The world map's button row re-centres when the estimate arrives**, so a quick click on Attack lands on Auto-resolve (step 09; older than this stage).
+- **The recruit loop** (stage 15 Q4): reported only; out of days 0 of 100 at the end, 12 and 6 of 500.
+- **Reverted and prototypes:** the Wolf Pack's count on seed 1 alone (reverted, then kept on the user's seed 2 check); the design's prototype of the line from level 8 (`one` 252) was not run as a trial.

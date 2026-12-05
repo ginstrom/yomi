@@ -437,3 +437,5 @@ Below threat 7 one hover named a hero **(observed)**: day 203, Bandit Camp at 3,
 - The server and its Chromium were stopped; nothing listened on 5186 or 9186 afterwards. No simulation was run, and no code, test, doc or manual was changed.
 
 Step 11 outcome: engineer opus, reviewer opus; verdict clean; 1 review round; notes `86d43f8`, record `1dd8682`; `npm test` #1060; review #1061.
+
+Step 12 outcome: engineer sonnet, reviewer opus; verdict clean after fixes; review: round 1 (opus), 1 blocking + 6 minor fixed; `npm test` #1064.

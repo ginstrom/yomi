@@ -10,7 +10,7 @@ The bands, set by the user (the targets; keep them):
 | --- | --- | --- |
 | One party (`--parties 1`) | 215 to 250 | 234 (262 days, 19.4 battles, 1.0 dead) |
 | Default company | 220 to 260 | 234 |
-| `--ready-level 10` | 370 to 420 | 382 (425 days, 33.9 battles; floor 357 accepted by the user, stage 13 step 07) |
+| `--ready-level 10` | 370 to 420 | 382 (425 days, 33.9 battles; in band since stage 16) |
 | Heroes dead a campaign | at most 2.0 | 1.0 |
 | Days a campaign | 243 to 297 | 262 |
 | GR3 | at least 470 | 500 |
@@ -21,7 +21,7 @@ The bands, set by the user (the targets; keep them):
 | SG7 | 0 within 40 | 0 |
 | SG10 | above 2 | 1, accepted at 0 by the user (stage 12 step 06) |
 
-Accepted out of band (the user): `rl10` floor 357 (stage 13 step 07); BC5 494 (stage 13 step 08, unchanged since stage 12); SG10 0 (stage 12 step 06). Trials: stage 12 and 13 `log.md`.
+Accepted out of band (the user): BC5 494 (stage 13 step 08, unchanged since stage 12); SG10 0 (stage 12 step 06). The user accepted an `rl10` floor of 357 in stage 13 step 07 (history; 382 now). Trials: stage 12 and 13 `log.md`.
 
 The waiting check (`--waiting`, stage 7's design): income a day campaigning must stay above the waiting twin's, or idling at home pays; stage 16 step 10 measured 2.5 against 0.8 on `long` (stage 15: 2.2 against 0.9).
 
