@@ -6,12 +6,12 @@ The measure is the share of 500 campaigns from seed 1 that beat the Source witho
 
 The bands, set by the user (the targets; keep them):
 
-| Measure | Band | Now (seed 1: stage 15 step 07) |
+| Measure | Band | Now (seed 1: stage 16 step 10) |
 | --- | --- | --- |
-| One party (`--parties 1`) | 215 to 250 | 228 (262 days, 19.4 battles, 1.1 dead) |
-| Default company | 220 to 260 | 227 |
-| `--ready-level 10` | 370 to 420 | 359 (427 days, 33.9 battles; floor 357 accepted by the user, stage 13 step 07) |
-| Heroes dead a campaign | at most 2.0 | 1.1 |
+| One party (`--parties 1`) | 215 to 250 | 234 (262 days, 19.4 battles, 1.0 dead) |
+| Default company | 220 to 260 | 234 |
+| `--ready-level 10` | 370 to 420 | 382 (425 days, 33.9 battles; floor 357 accepted by the user, stage 13 step 07) |
+| Heroes dead a campaign | at most 2.0 | 1.0 |
 | Days a campaign | 243 to 297 | 262 |
 | GR3 | at least 470 | 500 |
 | BC3 | 400 to 470 | 455 |
@@ -19,13 +19,13 @@ The bands, set by the user (the targets; keep them):
 | BC5 | 420 to 490 | 494, accepted by the user (stage 13 step 08) |
 | SN5, SP5 | 410 to 480 | 451, 475 |
 | SG7 | 0 within 40 | 0 |
-| SG10 | above 2 | 0, accepted by the user (stage 12 step 06; Horror 64 in stage 13) |
+| SG10 | above 2 | 1, accepted at 0 by the user (stage 12 step 06) |
 
 Accepted out of band (the user): `rl10` floor 357 (stage 13 step 07); BC5 494 (stage 13 step 08, unchanged since stage 12); SG10 0 (stage 12 step 06). Trials: stage 12 and 13 `log.md`.
 
-The waiting check (`--waiting`, stage 7's design): income a day campaigning must stay above the waiting twin's, or idling at home pays; stage 15 step 07 measured 2.2 against 0.9 on `long` (stage 14: 1.8).
+The waiting check (`--waiting`, stage 7's design): income a day campaigning must stay above the waiting twin's, or idling at home pays; stage 16 step 10 measured 2.5 against 0.8 on `long` (stage 15: 2.2 against 0.9).
 
-Also: TL5 0 (report-only), F1 to F3 500, 500, 463. Far cells, report only (stage 10): BCO9 2, BCO12 0, FH15 0, FH18 0. Long (stage 15 step 07, `--log none`): 500 beat the Source 60 (seed 1; 12 out of days) and 48 (seed 2; 13), 10 of 100 with 1026 days; 110 and 93 of 500 reach the Source at level 18 or more; `Kit at 10` mean 1.71 (target 2.0 missed), threat 9 0.78, workshop 2.1 at the end (target met) and 1.1 at level 10 (accepted by the user), post 2.7 (all report only); waiting earns less (`simulator.md`, "Campaigns"; `game.md`, "Scaling"). Guard: `one`, `company`, `rl10`, 50-check `122e7d56…a0e1` (stage 15 step 06). Ring cells (report only, the expected kit, reading 300 to 475, not a band; stage 12, 500 each): WP6 418, WP7 319, WP9 358, WR7 463, WR9 326, OC7 405, OC9 442, OC10 308, WY9 312, WY12 399, BW11 425, BW12 473, BW14 341, BL11 425, BL12 445, BL14 304, HG12 422, HG15 400, GO14 468, GO15 366, GO17 438, CU14 389, CU15 381, CU18 357, YD15 462, YD18 375, LC17 484, LC18 439, LC20 309, EW18 475, EW20 375, SGK20 445, SG20-18 0, SG20 0; BC7K 225, SN7K 490, SN9K 485, SP7K 463, SP9K 397, BCO9K 499, BCO12K 254, FH15K 477, FH18K 477. Capstones barely show at level 7 or 10; `--ready-level 12` is where they do.
+Also: TL5 0 (report-only), F1 to F3 500, 500, 463. Far cells, report only (stage 10): BCO9 2, BCO12 0, FH15 0, FH18 0. Long (stage 16 step 10, `--log none`): 43 of 100 beat the Source (0 out of days; 1083 days, 6.5 heroes dead) and 189 (12 out of days) and 199 (6) of 500, seeds 1 and 2; 221 and 242 of 500 fight the Source at 20, 218 and 238 at level 18 or more; `Kit at 10` mean 1.65 (target 2.0 missed), first vanguard at 7, 9, 20 0.99, 0.96, 0.85, workshop 2.7 at the end and 1.2 at level 10 (accepted by the user), post 3.1 (all report only); waiting earns less (`simulator.md`, "Campaigns"; `game.md`, "Scaling"). Guard: `one`, `company`, `rl10`, 50-check `459aaf71…a913` (stage 16 step 02). Ring cells (report only, the expected kit, reading 300 to 475, not a band; stage 16 step 10, 500 each): WP7 319, WR7 463, OC7 405, BC7K 482, SN7K 490, SP7K 463; WP9 498, WR9 497, OC9 465, WY9 338, SN9K 495, SP9K 426, BCO9K 499; WY12 422, BW12 480, BL12 473, HG12 460, BCO12K 231; HG15 459, GO15 439, CU15 441, YD15 488, FH15K 463; CU18 447, YD18 460, LC18 470, EW18 486, FH18K 246; SGK20 495. Above 475 or under 300 are reported (the user, stage 16). Capstones barely show at level 7 or 10; `--ready-level 12` is where they do.
 
 Path parity: every plan of `AUTO_PLANS` within 50 of its role's best at Bandit Camp threat 4, level 4. All hold but the evoker, 54 behind the healer (accepted). At levels 8 (Hobgoblin Warband) and 14 (Bandit Camp threat 7) gaps are reported, not gated (the user accepted those at 14; `docs/implementation-plans/skill-trees/30-retune-under-costs.md`).
 

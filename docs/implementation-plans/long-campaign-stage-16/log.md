@@ -257,3 +257,49 @@ Fixture and snapshots: `forecast.test.ts`'s three `source_guardians` entries (10
 Step 08 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; kept (`58be2a6`); `npm test` #963 at `102e6b6`.
 
 Step 09 outcome: engineer sonnet, reviewer opus; verdict clean; 1 review round; kept (`6eac1ae`, `3714056`); `npm test` #970; browser #968 + rerun #969.
+
+### Step 10
+
+Final measures on `773068c` (label `s16-10`, seed 1 unless noted, one run at a time; driver ran every measure through runlog; logs `logs/s16-10-*.txt`). Runlog: 50-campaign check #1008, `one` #1009, `company` #1010, `rl10` #1011, band cells #1012 to #1019, sweep #1020 to #1048, `long` 100 #1049, `long` 500 seed 1 #1050, seed 2 #1051, `long --waiting` #1052. No run failed; every wall time was well under the plan's.
+
+**Bands**
+
+| Measure | Figure | Band | In band | Stage 15 | Wall (expected) |
+| --- | --- | --- | --- | --- | --- |
+| `one` | 234 (262 days, 19.4 battles, 1.0 dead) | 215 to 250 | yes | 228 | 170 s (8 min) |
+| `company` | 234 (1.1 dead) | 220 to 260 | yes | 227 | 180 s |
+| `rl10` | 382 (425 days) | 370 to 420 | yes | 359 | 339 s |
+| GR3 | 500 | at least 470 | yes | 500 | 7 s |
+| BC3, BC4, BC5 | 455, 454, 494 | 400-470, 430-490, 420-490 | yes; BC5 accepted | same | 8-10 s |
+| SN5, SP5 | 451, 475 | 410 to 480 | yes | 451, 475 | 10 s |
+| SG7 | 0 | 0 within 40 | yes | 0 | 12 s |
+| SG10 | **1** | above 2 | no; accepted at 0 (B1 moved it, as the step allowed) | 0 | 18 s |
+
+No band cell but SG10 moved. 50-campaign hash `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913`, identical to the reference (`logs/s16-10-guard-50.sha`).
+
+**Ring cells (report only; reading 300 to 475; stage 12 `bands.md` figure in brackets)**
+WP7 319 (319), WR7 463 (463), OC7 405 (405), BC7K 482 (225), SN7K 490 (490), SP7K 463 (463); WP9 498 (358), WR9 497 (326), OC9 465 (442), WY9 338 (312), SN9K 495 (485), SP9K 426 (397), BCO9K 499 (499); WY12 422 (399), BW12 480 (473), BL12 473 (445), HG12 460 (422), BCO12K 231 (254); HG15 459 (400), GO15 439 (366), CU15 441 (381), YD15 488 (462), FH15K 463 (477); CU18 447 (357), YD18 460 (375), LC18 470 (439), EW18 486 (475), FH18K 246 (477); SGK20 495 (445).
+Above 475: WP9, WR9, BC7K, SGK20 (known), and also SN7K, SN9K, BCO9K, BW12, YD15, EW18. Below 300: BCO12K 231, FH18K 246 (FH18K fell from 477; new).
+
+**R (`long` 100, seed 1)**
+
+| Reading | Stage 15 (step 01) | Final | Kind |
+| --- | --- | --- | --- |
+| Source of 100 (out of days); At the Source at 20 | 10 (0); 25, 25 | 43 (0); 45 fought, 44 ready | report |
+| First vanguard at 7, 9, 20 | 0.96, 0.90, 0.33 | 0.99, 0.96, 0.85 | input |
+| Cost line at 7, 9 | 0.17, 0.28; 0.20, 0.37 | 0.10, 0.15; 0.13, 0.21 | input |
+| Kit at 10 mean; Kit at 15 (F/A/M) | 1.71; 2.9/2.7/2.7 | 1.65; 2.5/2.3/2.3 | report (Q4) |
+| Workshop at end; at level 10 | 2.1; 1.1 | 2.7; 1.2 | report |
+| Days; heroes dead; recruits | 1026; 5.8; 21.5 | 1083; 6.5; 20.2 | report |
+| Source of 500, seed 1; seed 2 | 60 (12 out of days); 48 (13) | 189 (12); 199 (6) | report (Q6) |
+
+Verbatim (`long` 100):
+```
+First vanguard: threat 7 0.99 (743), 9 0.96 (605), 12 0.99 (449), 15 1.00 (356), 18 0.00 (1), 20 0.85 (40); later vanguards: threat 7 1.00 (8), 9 0.44 (98), 12 0.95 (80), 15 0.94 (118), 18 0.08 (38), 20 1.00 (9); guards: threat 7 0.88 (75), 9 0.70 (148), 12 0.89 (253), 15 0.69 (136), 18 0.20 (5)
+First vanguard's cost: threat 7 0.10 of battles won with a hero dead, 0.15 heroes a won battle; 9 0.13, 0.21; 12 0.05, 0.06; 15 0.07, 0.09; 18 0.00, —; 20 0.35, 0.71
+```
+Long 500: seed 1 189 of 500 (37.8%), 1210 days, 6.7 heroes dead, 221 fought the Source at 20 (218 ready), 12 out of days, 878 s. Seed 2 199 (39.8%), 1223 days, 7.2 dead, 242 fought (238 ready), 6 out of days, 863 s. Neither passes 40 minutes. Seed 2 at 100 was not rerun (step 05 had 6 out of days of 100; here 6 of 500). Out of days of 100 on `long`: 0.
+
+Waiting check (`long --waiting`, 100): income 2.5 a day campaigning, 0.8 waiting at home: waiting earns less (stage 15: 2.2 against 0.9). No `out of days` in `one`, `company`, `rl10`.
+
+Note for step 12 (`game.md` "Scaling"): stage 16 history is the Source of 100 from 10 to 43, and of 500 from 60 and 48 to 189 and 199.
