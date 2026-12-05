@@ -492,6 +492,6 @@ The workshop at level 10 fell below the 1.1 the user accepted in stage 15 (Q3 (a
 **Follow-ups.**
 - **Q2, the early bands with the loot:** `one` reads 156 with it (prototype), so the early measures keep their player; a later stage would trace the mechanism (the hall's level 3 later) and retune the bands.
 - **The workshop at 10** (0.8) if the user wants 1.1 back: K2 as a trial.
-- **`selectParty` keeps the other party's "points to spend" line** when the player switches parties (older than this stage).
+- **`selectParty` keeps the other party's "points to spend" line** when the player switches parties (older than this stage). When it is fixed, `e2e/world.test.ts`'s S17-A8 test (about lines 110-119) relies on that behaviour to raise the prompt and will need another way.
 - **The trading post's level 2 was, inferred, held back by stone, not gold,** in the play script (the loot alone reaches 85 only from the threat 3 to 5 nests); a stone source or a cheaper level 2 is the economy's lever, E1's neighbour.
 - **Two in three** is still out of reach (above).

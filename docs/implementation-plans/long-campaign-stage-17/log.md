@@ -173,3 +173,7 @@ Process: the dev server and Chromium stopped at the end (ports 5197 and 9197 fre
 **Outcome:** step 09 (the play script) done; engineer opus, reviewer opus; verdict clean after 1 review round (record-accuracy fixes: the five `s1` runs and the first `early` run's late click, the race's frames, the runes, the split's rule and the full-HP Bandit Camp run, the gate cited); runs #1161 to #1164 (`npm test` #1164 on `95866804`'s tree); D1 found here, fixed in `8d75cb24`.
 
 **Outcome:** step 10 (document) done; engineer sonnet/opus, reviewer opus; verdict clean after 1 review round (accuracy fixes: the home rings' wording, the seeds of the Source's figures, the post's stone marked inferred, the levers pointer and caution, the U1 line, the index hash); runs #1172 to #1174 (screenshots), #1176 (one flaky timeout), #1177, #1178 (caps) and #1179 (`npm test` on `2d2ff47c`); screenshots retaken: `battle-attack`, `battle-salamander`, `battle-dragon`, `world-confront`, new `world-estimate`.
+
+## Verification
+
+- Overall review: opus, clean; gates `npm test` #1180, build #1182, browser #1183 (10 load timeouts while QA ran) and its rerun #1192 (10 passed); the three non-blocking nits (the manual's "every battle lost" wording, the design's `selectParty` follow-up note on the S17-A8 e2e test, the `forecast.test.ts` wonLost test asserting a non-zero count on both paths) fixed in the stage-17 nits commit.

@@ -396,10 +396,20 @@ describe('words', () => {
   })
 
   it('counts wonLost in both tally paths', () => {
-    const { game } = gameAtMonsters()
-    const { start, base } = worldForecastStart(game, game.parties[0])!
-    const got = forecast(start, base, 6)
-    expect(got.wonLost).toBe(countByHand(start, base, 6).wonLost)
+    // A level 3 party against the hobgoblin warband at threat 4: some trials are won with a hero dead (2 of 10 from base 1002).
+    const party = readyMadeParty()
+    for (const member of party) {
+      while (member.level < 3) {
+        levelUp(member)
+        autoAdvance(member, planFor(member))
+      }
+    }
+    const start: ForecastStart = { setup: ENCOUNTERS.hobgoblin_warband(partyFighters(party), 4).setup }
+    const got = forecast(start, 1002, 10)
+    const byHand = countByHand(start, 1002, 10)
+    expect(got.wonLost).toBeGreaterThan(0)
+    expect(byHand.wonLost).toBeGreaterThan(0)
+    expect(got.wonLost).toBe(byHand.wonLost)
     expect(got.wonLost).toBeLessThanOrEqual(got.wins)
     expect(got.wonLost).toBeLessThanOrEqual(got.heroLost)
   })
