@@ -227,6 +227,8 @@ export class WorldScene extends Phaser.Scene {
   private forecastResult: Forecast | null = null
   /** Whether the pointer is over the Auto-resolve button, whose hover puts the estimate in the hint. */
   private autoHovered = false
+  /** The message the tooltip was last placed against: a changed message re-places it. */
+  private tipMessage = ''
   /** The party's portraits down the left. */
   private column!: PartyColumn
   /** The party member marked in the column, whose panel C or a click on its portrait opens. */
@@ -530,6 +532,7 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    if (this.autoHovered && this.messageText.text !== this.tipMessage) this.layoutForecastTip()
     if (this.walking) {
       this.applyOrigin()
       return
@@ -648,6 +651,7 @@ export class WorldScene extends Phaser.Scene {
       view: this.view,
       message: this.messageText.text,
       hint: this.hintText.text,
+      messageRect: this.messageText.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
       forecastTip: this.forecastTipBox.visible ? this.rectOf(this.forecastTipBox) : null,
       forecastTipText: this.forecastTipBox.visible ? this.forecastTipText.text : '',
       statusRect: this.statusText.getBounds(),
@@ -1319,7 +1323,10 @@ export class WorldScene extends Phaser.Scene {
     const height = this.forecastTipText.height + 2 * INFO_PAD
     this.forecastTipBox.setSize(FORECAST_TIP_W, height)
     const x = Math.max(PARTY_PANEL_W + 8, Math.min(button.x - FORECAST_TIP_W / 2, width - 20 - FORECAST_TIP_W))
-    const y = button.y - BUTTON_H / 2 - 8 - height
+    // Above the message line too (the day's news, the points prompt), whenever there is one.
+    this.tipMessage = this.messageText.text
+    const aboveButton = button.y - BUTTON_H / 2 - 8 - height
+    const y = this.tipMessage ? Math.min(aboveButton, this.messageText.getBounds().top - 8 - height) : aboveButton
     this.forecastTipBox.setPosition(x, y)
     this.forecastTipText.setPosition(x + INFO_PAD, y + INFO_PAD)
   }

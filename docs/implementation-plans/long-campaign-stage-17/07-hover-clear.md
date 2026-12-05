@@ -73,3 +73,10 @@ Refactor guard unedited, green; hash identical (no check needed: scene files onl
 - [ ] Commit `Stage 17 step 07: the hover clear of the message line`; the index's row 07 shows `done` with the commit.
 
 ## Execution record
+
+### Execution record (engineer)
+
+- `layoutForecastTip` takes `min(above-button y, messageText.getBounds().top - 8 - height)` while the message is non-empty; `update` re-places the hover when the message text changes while hovered (the `setText` sites do not all lay out). Probe `WorldProbe.messageRect` added (x, y, width, height or null).
+- Test: `e2e/world.test.ts` "keeps the estimate's tooltip above the message line at 840×560 / 1280×800 (S17-A8)": tip bottom <= messageRect.y. Runs #1148, #1149 (pass); whole-file run recorded below.
+- Deviation: the "points to spend" prompt cannot show beside the Auto-resolve button. Standing among monsters, `refresh` sets the message to `describeStanding` ("You come upon the Goblin Raiders (threat 1)."), and `promptAdvance` never overrides a non-prompt message. The test and screenshots therefore use the standing line; the rule is the same (any non-empty message). The empty-line case is not reachable among monsters either (the standing line is always set), so the test's 8 px branch runs only if the message is empty.
+- `npm test` run #1150: one timeout in `loot.test.ts` under load; alone #1152 passes. Build #1151 passes.

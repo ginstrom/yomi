@@ -160,6 +160,8 @@ export interface WorldProbe {
   /** The part of the screen where the map takes clicks. */
   view: Rect
   message: string
+  /** The message line's box on screen, null while it is empty. */
+  messageRect: Rect | null
   /** The header's hint under the turn: what the selected party may do, or "Meet <name>: …" while the pointer is over another party's hex. */
   hint: string
   /** The estimate's tooltip above the Auto-resolve button while it is hovered, else null. */

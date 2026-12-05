@@ -1,3 +1,4 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { earlyHex, type WorldState, type WorldStatus } from '../src/game/worldMap.ts'
 import { roadTo } from '../src/game/trade.ts'
@@ -469,6 +470,35 @@ describe('the world map', () => {
         expect(hovered.hint.startsWith('Estimate from')).toBe(false)
         await game.hover({ x: 0, y: 0 })
         await game.waitFor('World', (w) => w.forecastTip === null)
+      })
+    }
+
+    for (const [width, height] of [[840, 560], [1280, 800]]) {
+      it(`keeps the estimate's tooltip above the message line at ${width}×${height} (S17-A8)`, async () => {
+        const game = await games.open()
+        await game.resize(width, height)
+        await game.newGame()
+        const among = await game.travelTo(RAIDERS.position)
+        await game.waitFor('World', (w) => w.forecast !== null)
+        // With an empty message line the tooltip sits 8 px above the button.
+        if (among.messageRect === null) {
+          await game.hover(among.buttons.autoResolve)
+          const bare = await game.waitFor('World', (w) => w.forecastTip !== null)
+          expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - 22 - 8)
+          await game.hover({ x: 0, y: 0 })
+          await game.waitFor('World', (w) => w.forecastTip === null)
+        }
+        // Standing among monsters the line says whom the party stands before (a points prompt gives way to it).
+        const told = await game.settled('World', (w) => w.message !== '' && w.messageRect !== null)
+        mkdirSync('logs/s17-07', { recursive: true })
+        expect(told.messageRect).not.toBeNull()
+        await game.hover(told.buttons.autoResolve)
+        const hovered = await game.waitFor('World', (w) => w.forecastTip !== null)
+        const tip = hovered.forecastTip!
+        expect(tip.y).toBeGreaterThanOrEqual(0)
+        expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)
+        await game.page.screenshot({ path: `logs/s17-07/hover-${width}x${height}.png` })
+        writeFileSync('logs/s17-07/msg.txt', JSON.stringify(told.message))
       })
     }
 
