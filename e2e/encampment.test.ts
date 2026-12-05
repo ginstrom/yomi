@@ -1581,6 +1581,22 @@ describe('the trading post’s sale queue', () => {
     expect(post.queueTotalBox!.bottom).toBeLessThan(post.buttons.saleConfirm.y - 16)
     expect(post.buttons.saleConfirm.y + 16).toBeLessThan(post.messageTop)
   })
+
+  for (const [width, height] of [[840, 560], [1920, 1080]] as const) {
+    it(`shows every Sell filter's label whole with six heroes at ${width} by ${height}`, async () => {
+      const game = await games.open()
+      await sixAtHome(game)
+      await game.resize(width, height)
+      const post = await sellTab(game)
+      expect(post.sellFilters.map((b) => b.label)).toEqual(['All', 'Baggage', ...post.party.map((p) => p.name), 'Materials', 'Runes'])
+      const frame = post.frameRect
+      for (const button of post.sellFilters) {
+        expect(button.label.endsWith('…')).toBe(false)
+        expect(button.x - button.width! / 2).toBeGreaterThanOrEqual(frame.x)
+        expect(button.x + button.width! / 2).toBeLessThanOrEqual(frame.x + frame.width)
+      }
+    })
+  }
 })
 
 describe('buying at the trading post for a member', () => {
@@ -1671,8 +1687,37 @@ describe('buying at the trading post for a member', () => {
     await game.press('Escape')
     await game.waitForScenes(['TradingPost'], ['World'])
     post = await game.settled('TradingPost')
-    expect(post).toMatchObject({ recipient: 1, offer: null, selected: 'iron_sword' })
+    // The offer ended with its item moved, and the message no longer says it is in the pack.
+    expect(post).toMatchObject({ recipient: 1, offer: null, selected: 'iron_sword', message: '' })
     expect(post.buttons.equip.visible).toBe(false)
+  })
+
+  it('buys for the hero whose portrait was last opened in the shop, the picker still choosing', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await swordPicked(game)
+    expect(post.recipient).toBe(0)
+    const third = post.party[2].name
+
+    await game.click(post.party[2])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost', (p) => p.recipient === 2)
+    expect(post.wornStrip?.member).toBe(2)
+    expect(post.details[0]).toMatch(new RegExp(`^${third} wears`))
+
+    // The picker still chooses; C opens the panel on the hero last shown, and the recipient follows it back.
+    await game.click(post.recipients.find((b) => b.id === 'baggage')!)
+    post = await game.settled('TradingPost', (p) => p.recipient === 'baggage')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost', (p) => p.recipient === 2)
+    await game.click(post.buttons.confirm)
+    post = await game.settled('TradingPost', (p) => p.gold === 88)
+    expect(post.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${third}'s pack.`)
   })
 
   for (const [width, height] of [[840, 560], [1920, 1080]] as const) {

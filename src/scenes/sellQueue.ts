@@ -98,3 +98,22 @@ export const saleMessage = (count: number, gold: number): string => `Sold ${item
 
 /** "The sale lost 2 items that moved." ("1 item"). */
 export const lostMessage = (dropped: number): string => `The sale lost ${items(dropped)} that moved.`
+
+/**
+ * The widths of a filter row `total` wide, a button for each of `needs`: equal shares, but a fixed label (its
+ * width in `needs`) too wide for its share takes what it needs and the rest share what is left, so a word such as
+ * "Materials" is never cut; a null (a hero's name, cut with an ellipsis) only ever shares.
+ */
+export function filterWidths(total: number, needs: ReadonlyArray<number | null>): number[] {
+  const taken = new Set<number>()
+  let share = total / needs.length
+  for (;;) {
+    const more = needs.flatMap((need, i) => (need !== null && !taken.has(i) && need > share ? [i] : []))
+    if (!more.length) break
+    for (const i of more) taken.add(i)
+    if (taken.size === needs.length) break
+    const used = [...taken].reduce((sum, i) => sum + needs[i]!, 0)
+    share = (total - used) / (needs.length - taken.size)
+  }
+  return needs.map((need, i) => (taken.has(i) ? need! : share))
+}

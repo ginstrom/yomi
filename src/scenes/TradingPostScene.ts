@@ -1,6 +1,5 @@
 import Phaser from 'phaser'
 import { deriveCombatStats } from '../character/character.ts'
-import { canAdvance } from '../character/progression.ts'
 import type { Expedition } from '../game/expedition.ts'
 import { selectedParty, type GameState } from '../game/gameState.ts'
 import { homeParty } from '../game/guildHall.ts'
@@ -8,7 +7,7 @@ import { actingFor } from './encampmentView.ts'
 import { facilities } from '../game/encampment.ts'
 import { hearRumour, rumourRefusal } from '../game/rumours.ts'
 import { equipFromPack, itemAt, placeKey, type ItemPlace } from '../game/itemPlace.ts'
-import { filterLines, listTag, lostMessage, pruneQueue, queueTotal, queuedLines, saleLines, saleMessage, toggleQueued, wornWarning, type SaleLine, type SellFilter } from './sellQueue.ts'
+import { filterLines, filterWidths, listTag, lostMessage, pruneQueue, queueTotal, queuedLines, saleLines, saleMessage, toggleQueued, wornWarning, type SaleLine, type SellFilter } from './sellQueue.ts'
 import { memberNumbers } from './forgeView.ts'
 import { boughtMessage, buyPreview, equippedMessage, recipients, wornStrip, type Recipient } from './buyView.ts'
 import type { Character } from '../character/character.ts'
@@ -60,7 +59,7 @@ import { encampment, encampmentName } from '../game/worldMap.ts'
 import { runeSettingNote } from '../game/runecraft.ts'
 import { openRoute, openRouteRefusal, routeLimit } from '../game/trade.ts'
 import { notifyStock } from './stockNotice.ts'
-import { PartyColumn } from './PartyColumn.ts'
+import { PartyColumn, TownPanel } from './PartyColumn.ts'
 import { COLUMN_COLOR, PARTY_PANEL_W, townHeaderCover } from './partyPanel.ts'
 
 interface TradingPostData {
@@ -148,6 +147,9 @@ const FAMILY_Y = 156
 const FAMILY_ROW_H = 22
 const FAMILIES_PER_ROW = 8
 const FILTER_W = FRAME_W - 2 * LIST_X
+/** The filter buttons' label size, and the gap between the Sell tab's filter buttons. */
+const FILTER_FONT = 10
+const SELL_FILTER_GAP = 6
 /** The Sell tab's queue column, right of the list: a heading, six two-line entries a page, its pager, the total and Sell all at `CONFIRM_Y`. */
 const QUEUE_LINE_TOP = GOODS_LIST_TOP + 22
 const QUEUE_LINE_H = 30
@@ -203,7 +205,8 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
  * level allows, and under its Runes filter the runes it sells; a click on a
  * line shows its stats and price, and a button confirms. Gear is bought for a
  * recipient picked in its details (a member's pack, the first member's at
- * first, or the baggage), compared with what that member wears in its slot,
+ * first and then that of the member whose character panel was last open,
+ * or the baggage), compared with what that member wears in its slot,
  * whose worn gear a strip under the list shows; bought into a pack, Equip it
  * puts it on them (buyView.ts words it). Sell lists, by a
  * filter, what the baggage holds and each member carries and wears (marked
@@ -230,8 +233,8 @@ export class TradingPostScene extends Phaser.Scene {
   private column!: PartyColumn
   /** Opaque over the map's whole header band (`townHeaderCover`). */
   private headerCover!: Phaser.GameObjects.Rectangle
-  /** The member the character panel last showed, whom C opens it on. */
-  private panelMember = 0
+  /** The character panel over this screen (a portrait or C). */
+  private panel!: TownPanel
   private controls: Partial<Record<keyof TradingPostProbe['buttons'], { at: Rect; enabled: boolean }>> = {}
   private rowAt = new Map<string, Point>()
   private slotAt = new Map<EquipmentSlot, Point>()
@@ -260,7 +263,7 @@ export class TradingPostScene extends Phaser.Scene {
   private exchangeShown: { partners: Array<{ key: RuneKey; at: Point }>; kinds: Array<{ kind: RuneId; at: Point }>; line: string | null; refusal: string | null } | null = null
   /** The Sell tab's filter, All each time the tab is shown. */
   private sellFilter: SellFilter = 'all'
-  private sellFilterAt: Array<{ filter: SellFilter; at: Rect }> = []
+  private sellFilterAt: Array<{ filter: SellFilter; at: Rect; label: string }> = []
   /** The places queued to sell, in the order clicked; pruned of any that moved before each render. */
   private queue: ItemPlace[] = []
   private queuePage = 0
@@ -309,7 +312,6 @@ export class TradingPostScene extends Phaser.Scene {
     this.exchange = null
     this.routeChosen = null
     this.message = ''
-    this.panelMember = 0
     this.sellFilter = 'all'
     this.queue = []
     this.queuePage = 0
@@ -320,15 +322,14 @@ export class TradingPostScene extends Phaser.Scene {
     this.offer = null
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
     this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
-    this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
+    this.panel = new TownPanel(this, this.expedition, 'TradingPost', (member) => this.onPanelClosed(member))
+    this.column = new PartyColumn(this, this.expedition.members, (index) => this.panel.open(index))
     this.frame = this.add.container(0, 0)
     this.render()
     this.layout()
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
-    this.events.on(Phaser.Scenes.Events.RESUME, this.onResume, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
-      this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this)
       this.unhover()
     })
     this.input.keyboard?.on('keydown-ESC', () => {
@@ -337,7 +338,6 @@ export class TradingPostScene extends Phaser.Scene {
       else if (this.selected) this.select(null)
       else this.close()
     })
-    this.input.keyboard?.on('keydown-C', () => this.openPanel(this.panelMember))
   }
 
   /** What the in-browser tests see of the trading post; see testHook.ts. */
@@ -370,7 +370,7 @@ export class TradingPostScene extends Phaser.Scene {
         return { ...onScreen(at ?? { x: 0, y: 0 }), visible: !!at, enabled: !!at, id: r.id, kind: r.kind, price: r.price, label: r.label, owner: r.line?.owner ?? '', worn: r.line?.wearer ?? null }
       }),
       sellFilter: this.sellFilter,
-      sellFilters: this.sellFilterAt.map(({ filter, at }) => ({ ...onScreen(at), visible: true, enabled: true, width: at.width * scale, filter })),
+      sellFilters: this.sellFilterAt.map(({ filter, at, label }) => ({ ...onScreen(at), visible: true, enabled: true, width: at.width * scale, filter, label })),
       queue: this.queueShown.map(({ line, at }) => ({ ...onScreen(at ?? { x: 0, y: 0 }), visible: !!at, enabled: !!at, key: line.key, label: line.item.name, price: line.price, wearer: line.wearer })),
       queueTotal: queueTotal(this.queueShown.map(({ line }) => line)),
       saleWarning: this.saleWarningShown,
@@ -537,6 +537,8 @@ export class TradingPostScene extends Phaser.Scene {
     this.queue = kept
     if (dropped > 0 && !this.refusedNow) this.message = lostMessage(dropped)
     this.refusedNow = false
+    // The confirmation asks only of worn gear: once nothing queued is worn (taken off or moved in the panel), the queue shows again.
+    if (this.confirmingSale && !queuedLines(saleLines(this.gameState, this.expedition), this.queue).some((line) => line.wearer)) this.confirmingSale = false
     // The Equip offer ends once its item has moved (in the character panel); the recipient falls back to the first member should theirs be gone.
     if (this.offer && !itemAt(this.gameState, this.offer)) this.offer = null
     if (this.recipient !== 'baggage' && !this.expedition.members[this.recipient]) this.recipient = this.expedition.members.length ? 0 : 'baggage'
@@ -633,20 +635,33 @@ export class TradingPostScene extends Phaser.Scene {
     })
   }
 
-  /** The Sell tab's filter: All, Baggage, each member by name, Materials and Runes, across the frame. */
+  /**
+   * The Sell tab's filter: All, Baggage, each member by name, Materials and Runes, across the frame. A word too wide
+   * for an equal share (Materials, with six heroes) takes the width it needs and the heroes' buttons narrow, a long
+   * name cut short with an ellipsis.
+   */
   private drawSellFilter(): void {
-    const filters: Array<[SellFilter, string]> = [
-      ['all', 'All'],
-      ['baggage', 'Baggage'],
-      ...this.expedition.members.map((member, i): [SellFilter, string] => [{ member: i }, member.name]),
-      ['materials', 'Materials'],
-      ['runes', 'Runes'],
+    const filters: Array<[SellFilter, string, boolean]> = [
+      ['all', 'All', false],
+      ['baggage', 'Baggage', false],
+      ...this.expedition.members.map((member, i): [SellFilter, string, boolean] => [{ member: i }, member.name, true]),
+      ['materials', 'Materials', false],
+      ['runes', 'Runes', false],
     ]
-    const w = FILTER_W / filters.length
-    filters.forEach(([filter, label], i) => {
-      const at = { x: LIST_X + w * (i + 0.5), y: SLOT_Y, width: w - 6, height: 24 }
-      this.sellFilterAt.push({ filter, at })
-      this.filterButton(at, label, () => this.setSellFilter(filter), JSON.stringify(filter) === JSON.stringify(this.sellFilter), 'ui.click', true)
+    const needs = filters.map(([, label, name]) => {
+      if (name) return null
+      const probe = this.add.text(0, 0, label, { fontFamily: FONT, fontSize: `${FILTER_FONT}px` })
+      const need = Math.ceil(probe.width) + 12 + SELL_FILTER_GAP
+      probe.destroy()
+      return need
+    })
+    let left = LIST_X
+    filterWidths(FILTER_W, needs).forEach((w, i) => {
+      const [filter, label] = filters[i]
+      const at = { x: left + w / 2, y: SLOT_Y, width: w - SELL_FILTER_GAP, height: 24 }
+      left += w
+      const shown = this.filterButton(at, label, () => this.setSellFilter(filter), JSON.stringify(filter) === JSON.stringify(this.sellFilter), 'ui.click', true)
+      this.sellFilterAt.push({ filter, at, label: shown.text })
     })
   }
 
@@ -659,9 +674,9 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   /** `cut`: a label too long is cut short with an ellipsis (a hero's name), not shrunk. */
-  private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click', cut = false): void {
+  private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click', cut = false): Phaser.GameObjects.Text {
     // Next tick, as every button here: the redraw destroys the button whose handler this runs in.
-    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: true, marked, fontSize: 10, cue, cut })
+    return addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: true, marked, fontSize: FILTER_FONT, cue, cut })
   }
 
   /** A line of the list: the item's icon, name and stats, and its price; a click shows its details. */
@@ -1376,24 +1391,20 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   /**
-   * A member's character panel over the post, on the skills if it has any to spend: gear, skills and perks change
-   * there as on the map, the party's baggage the ground. Not while something already lies over the post.
+   * Back from the character panel, which tells the member it last showed: the tab, filter, page, selection and queue
+   * are kept, and drawn from the game as the panel left it. Gear is now bought for that member (the picker still
+   * chooses), which ends an offer to another; an offer whose item moved ends too, and with it the message that it is
+   * in the pack.
    */
-  private openPanel(index: number): void {
-    if (this.scene.isPaused()) return
-    const expedition = this.expedition
-    const character = expedition.members[index]
-    if (!character) return
-    const members = expedition.members.map((member) => ({ character: member, gearApCost: 0, ground: expedition.baggage }))
-    const tab = canAdvance(character) ? 'skills' : 'character'
-    this.scene.launch('Inventory', { members, index, tab, canAdvance: true, resume: 'TradingPost', groundTitle: 'Baggage' })
-    this.scene.bringToTop('Inventory')
-    this.scene.pause()
-  }
-
-  /** Back from the character panel, which tells the member it last showed: the tab, filter, page and selection are kept, and drawn from the game as the panel left it. */
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { member?: number }): void {
-    this.panelMember = data?.member ?? this.panelMember
+  private onPanelClosed(member: number): void {
+    if (this.offer && !itemAt(this.gameState, this.offer)) {
+      this.offer = null
+      this.message = ''
+    }
+    if (this.expedition.members[member]) {
+      if (member !== this.recipient) this.offer = null
+      this.recipient = member
+    }
     this.column.refresh(null)
     this.render()
   }

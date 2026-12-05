@@ -293,7 +293,7 @@ export interface EncampmentProbe {
   party: PortraitProbe[]
   /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
   frameRect: Rect
-  /** What lies opaque over the map's header on screen: above the column, or the whole band while the frame reaches into it. */
+  /** What lies opaque over the map's header on screen: always the whole band. */
   headerCover: Rect
 }
 
@@ -304,7 +304,7 @@ export interface TradingPostProbe {
   party: PortraitProbe[]
   /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
   frameRect: Rect
-  /** What lies opaque over the map's header on screen: above the column, or the whole band while the frame reaches into it. */
+  /** What lies opaque over the map's header on screen: always the whole band. */
   headerCover: Rect
   tab: 'buy' | 'sell' | 'routes'
   /** The gold in the stock. */
@@ -328,8 +328,8 @@ export interface TradingPostProbe {
    * materials, then the pouch's runes; a member's filter their pack and worn gear; Materials and Runes those lines alone.
    */
   sellFilter: SellFilter
-  /** The Sell tab's filter buttons: All, Baggage, one for each member in party order, Materials, Runes; empty off the Sell tab. */
-  sellFilters: Array<ButtonProbe & { filter: SellFilter }>
+  /** The Sell tab's filter buttons: All, Baggage, one for each member in party order, Materials, Runes, each with the label as shown (a name cut short ends in "…"); empty off the Sell tab. */
+  sellFilters: Array<ButtonProbe & { filter: SellFilter; label: string }>
   /**
    * The Sell tab's sale queue in the order clicked, those of other queue pages not visible: each line's place key, item name, what it
    * fetches and its wearer (null unless worn). A click puts it back in the list.

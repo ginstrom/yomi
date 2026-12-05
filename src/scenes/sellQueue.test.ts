@@ -4,6 +4,7 @@ import { placeKey, removeAt, type ItemPlace } from '../game/itemPlace.ts'
 import { EQUIPMENT_SLOT_ORDER, itemById } from '../inventory/inventory.ts'
 import {
   filterLines,
+  filterWidths,
   listTag,
   lostMessage,
   pruneQueue,
@@ -135,5 +136,25 @@ describe('words', () => {
     expect(saleMessage(1, 5)).toBe('Sold 1 item for 5 gold.')
     expect(lostMessage(2)).toBe('The sale lost 2 items that moved.')
     expect(lostMessage(1)).toBe('The sale lost 1 item that moved.')
+  })
+})
+
+describe('filterWidths', () => {
+  it('shares the row equally while every fixed label fits its share', () => {
+    expect(filterWidths(700, [30, 60, null, null, null, 70, 40])).toEqual(Array(7).fill(100))
+  })
+
+  it('gives a fixed label too wide for its share what it needs, the hero buttons sharing what is left', () => {
+    // Ten across 670 is 67 each; Materials needs 72, so the six heroes and the other three fixed share 598.
+    const widths = filterWidths(670, [30, 60, null, null, null, null, null, null, 72, 40])
+    expect(widths[8]).toBe(72)
+    expect(widths.reduce((a, b) => a + b, 0)).toBeCloseTo(670)
+    for (const [i, need] of [30, 60, null, null, null, null, null, null, 72, 40].entries()) if (need !== null) expect(widths[i]).toBeGreaterThanOrEqual(need)
+    expect(new Set(widths.filter((_, i) => i >= 2 && i <= 7)).size).toBe(1)
+  })
+
+  it('takes a second fixed label that no longer fits once the first has taken its need', () => {
+    // 4 across 200 is 50; the 90 takes its need, leaving 110 for three (36.7), under the second's 45.
+    expect(filterWidths(200, [90, 45, null, null])).toEqual([90, 45, 32.5, 32.5])
   })
 })

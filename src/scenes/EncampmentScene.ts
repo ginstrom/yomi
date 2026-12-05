@@ -4,7 +4,6 @@ import { describeCost } from '../game/buildings.ts'
 import { facilities, improveFacility, type FacilityId, type FacilityView } from '../game/encampment.ts'
 import type { Expedition } from '../game/expedition.ts'
 import { selectedParty, type GameState } from '../game/gameState.ts'
-import { canAdvance } from '../character/progression.ts'
 import { homeParty } from '../game/guildHall.ts'
 import { actingFor } from './encampmentView.ts'
 import { encampmentName } from '../game/worldMap.ts'
@@ -20,7 +19,7 @@ import { SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { overlayScale } from './overlayScale.ts'
 import { headerLines, measureCharWidth } from './headerLines.ts'
 import { notifyStock } from './stockNotice.ts'
-import { PartyColumn } from './PartyColumn.ts'
+import { PartyColumn, TownPanel } from './PartyColumn.ts'
 import { COLUMN_COLOR, PARTY_PANEL_W, townHeaderCover } from './partyPanel.ts'
 
 interface EncampmentData {
@@ -96,8 +95,8 @@ export class EncampmentScene extends Phaser.Scene {
   private column!: PartyColumn
   /** Opaque over the map's whole header band (`townHeaderCover`). */
   private headerCover!: Phaser.GameObjects.Rectangle
-  /** The member the character panel last showed, whom C opens it on. */
-  private panelMember = 0
+  /** The character panel over this screen (a portrait or C). */
+  private panel!: TownPanel
   /** Whom the encampment acts for and the stock, under the title. */
   private stockText!: Phaser.GameObjects.Text
   /** The text of the details drawn, line by line, and their font size, for the probe. */
@@ -124,25 +123,22 @@ export class EncampmentScene extends Phaser.Scene {
     this.selected = data.select ?? null
     this.hovered = null
     this.message = ''
-    this.panelMember = 0
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
     this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
-    this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
+    this.panel = new TownPanel(this, this.expedition, 'Encampment', () => this.onPanelClosed())
+    this.column = new PartyColumn(this, this.expedition.members, (index) => this.panel.open(index))
     this.frame = this.add.container(0, 0)
     this.render()
     this.layout()
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
-    this.events.on(Phaser.Scenes.Events.RESUME, this.onResume, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
-      this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this)
     })
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
       if (this.selected) this.select(null)
       else this.leave()
     })
-    this.input.keyboard?.on('keydown-C', () => this.openPanel(this.panelMember))
     const leave = this.controls.leave?.at
     tellStory(this, this.gameState, { kind: 'encampment_opened' }, leave ? { 'encampment.leave': this.onScreen(leave) } : {}, this.expedition.id)
   }
@@ -407,25 +403,8 @@ export class EncampmentScene extends Phaser.Scene {
     this.scene.bringToTop(key)
   }
 
-  /**
-   * A member's character panel over the encampment, on the skills if it has any to spend: gear, skills and perks
-   * change there as on the map, the party's baggage the ground. Not while something already lies over the encampment.
-   */
-  private openPanel(index: number): void {
-    if (this.scene.isPaused()) return
-    const expedition = this.expedition
-    const character = expedition.members[index]
-    if (!character) return
-    const members = expedition.members.map((member) => ({ character: member, gearApCost: 0, ground: expedition.baggage }))
-    const tab = canAdvance(character) ? 'skills' : 'character'
-    this.scene.launch('Inventory', { members, index, tab, canAdvance: true, resume: 'Encampment', groundTitle: 'Baggage' })
-    this.scene.bringToTop('Inventory')
-    this.scene.pause()
-  }
-
-  /** Back from the character panel, which tells the member it last showed: the portraits and the facilities as the panel left them. */
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { member?: number }): void {
-    this.panelMember = data?.member ?? this.panelMember
+  /** Back from the character panel: the portraits and the facilities as the panel left them. */
+  private onPanelClosed(): void {
     this.column.refresh(null)
     this.render()
   }

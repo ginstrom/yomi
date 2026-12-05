@@ -7,7 +7,7 @@
 - Branch `town-party-shop` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/town-party-shop`. PR when done; ask before pushing.
 - Gates: user approves the design before planning.
 - Status thread (shared by the batch): C0CMCLX2G8G, ts "1796477936.079229", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796477936079229
-- Open questions: none blocking; assumptions A1–A7 in the design §8 (default recipient first member, full pack refused, portrait column in encampment and post, worn gear under All, one confirmation for worn sales, no column in the workshop, no "sell the replaced item").
+- Open questions: none blocking; assumptions A1–A7 in the design §8 (default recipient first member, then the last portrait opened in the shop (user, 2026-12-06), full pack refused, portrait column in encampment and post, worn gear under All, one confirmation for worn sales, no column in the workshop, no "sell the replaced item").
 - Tiers (engineer / reviewer): 01, 02, 06 sonnet / sonnet; 03, 04, 05 opus / opus; overall review opus. Escalations: none.
 - Notes: node@26 PATH prefix; run e2e after scene changes; manual updates and screenshots (`yomi-manual`) for changed screens.
 
@@ -21,3 +21,4 @@
 | 2026-12-05 | Buy goes to the first member by default | user | baggage; last viewed | Recommended |
 | 2026-12-05 | A full pack refuses the purchase | user | fall back to baggage | Recommended |
 | 2026-12-05 | Accept the plan's departures (queue holds item places; small helpers; price line kept; probe fields; docs per step; 50-campaign check in step 01) | orchestrator | — | Each serves the design or a project rule |
+| 2026-12-06 | Buy recipient follows the last portrait opened in the shop | user | keep first member | simulated player compared against the wrong hero |

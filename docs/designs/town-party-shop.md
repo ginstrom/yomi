@@ -153,7 +153,7 @@ For a gear line on the Buy tab (not runes or goods), the details column (x 466â€
 
 - The item's name (14 px, gold).
 - **The recipient picker:** "Into:" (11 px) with one button per member (by name) and **Baggage** last. Each is 74Ã—20 at 10 px, three to a row, from y 238; seven buttons take three rows and end by y 292.
-  - The choice is the scene's. It starts on the first member and is kept across lines, filters and tabs while the post is open.
+  - The choice is the scene's. It starts on the first member and is kept across lines, filters and tabs while the post is open. On return from the character panel it becomes the member the panel last showed (user decision, 2026-12-06; see A1).
   - The probe's `recipient` is the member's index or `'baggage'`.
 - **The preview** at 11 px from below the picker:
   - For a member: "Aldric wears the Iron Longsword:" then `compareLines(worn, item, ap, strength)`, or "Aldric wears nothing there:" then `statLines(item, ap, strength)`. This is `forgePreview`'s comparison, factored out (section 5.2).
@@ -394,7 +394,7 @@ None blocks planning. Each is assumed as recommended; the user may overturn any.
 
 | # | Question | Options | Recommendation (assumed) | What it changes |
 | --- | --- | --- | --- | --- |
-| A1 | Which recipient the Buy tab starts on | (a) the first member; (b) the baggage, as today; (c) the member last shown in the panel | (a): the issue wants buying for a member, and the choice is kept while the post is open | One default, the e2e "buys and sells" test, and the manual's words |
+| A1 | Which recipient the Buy tab starts on | (a) the first member; (b) the baggage, as today; (c) the member last shown in the panel | (a): the issue wants buying for a member, and the choice is kept while the post is open. **Changed by the user on 2026-12-06:** it starts on the first member, then follows the hero whose portrait or panel was last opened in the shop (on return from the panel); the picker still chooses | One default, the e2e "buys and sells" test, and the manual's words |
 | A2 | Buying into a full pack | (a) refuse ("Aldric's pack is full."); (b) fall back to the baggage and say so | (a): the refusal contract, and the player sees where the item goes | `buyRefusal`'s order and a test |
 | A3 | How town reaches the party | (a) a portrait column in the encampment and the post; (b) a **Party** button only (no room for a 4th 190 px button in the encampment's row; it would need narrower buttons) | (a): the same control as the map and the panel | The frames' layout and every screenshot of them |
 | A4 | Worn gear under the Sell tab's **All** | (a) listed, after each member's pack; (b) only under a member's filter | (a): the issue asks for worn gear in the list, marked | Page counts (about 4 pages for a full party) |

@@ -2,7 +2,7 @@
 
 Issues #22, #23 and #24. The encampment and the trading post get the party's portrait column, which opens the character panel over them (#22). The post's Sell tab becomes a sale queue that includes worn gear, with one confirmation when worn gear is sold (#23). The Buy tab buys into a chosen member's pack, offers **Equip it**, and shows that member's worn gear (#24). No rule of play, save shape or battle event changes.
 
-**Source design:** [docs/designs/town-party-shop.md](../../designs/town-party-shop.md), approved by the user on 2026-12-05 (commit `a5081310`) with its §8 assumptions A1–A7. The user also chose: Buy goes to the first member by default (A1 a), and a full pack refuses the purchase (A2 a). Feature record: [docs/features/town-party-shop.md](../../features/town-party-shop.md). Planned against `18924dcc`, branch `town-party-shop`, worktree `/Users/ryan/personal/yomi-worktrees/town-party-shop`.
+**Source design:** [docs/designs/town-party-shop.md](../../designs/town-party-shop.md), approved by the user on 2026-12-05 (commit `a5081310`) with its §8 assumptions A1–A7. The user also chose: Buy goes to the first member by default (A1 a), and a full pack refuses the purchase (A2 a); on 2026-12-06 they changed A1 so that the recipient then follows the last portrait opened in the shop (log.md, Verification fixes). Feature record: [docs/features/town-party-shop.md](../../features/town-party-shop.md). Planned against `18924dcc`, branch `town-party-shop`, worktree `/Users/ryan/personal/yomi-worktrees/town-party-shop`.
 
 ## Scope and shared constraints
 
@@ -124,7 +124,7 @@ export function wornStrip(member: Character, selectedSlot: EquipmentSlot | null)
 | 03 | [Party column in the encampment and the trading post](03-town-party-column.md) | R1–R3 (#22): column, panel over town, resume; C5, C6 step 03 | none (02 not needed) | yes | opus | done (c801293d) |
 | 04 | [The Sell tab's sale queue](04-sell-queue.md) | R4–R7 (#23), R3 for the queue | 01, 02, 03 | yes | opus | done (e1e7e888, review fixes b2275fb2) |
 | 05 | [Buying for a member, Equip it and the worn strip](05-buy-for-member.md) | R8–R10 (#24), R3 for the recipient and offer | 01, 02, 03, 04 | yes | opus | done (e4c41f8c, review fixes a9879da4) |
-| 06 | [Manual, screenshots and final pass](06-manual-and-final-pass.md) | Manual sections rewritten; `encampment.png`, seven `trading-post*.png` retaken; `trading-post-sell.png` added | 03, 04, 05 | yes (shots) | sonnet | done |
+| 06 | [Manual, screenshots and final pass](06-manual-and-final-pass.md) | Manual sections rewritten; `encampment.png`, seven `trading-post*.png` retaken; `trading-post-sell.png` added | 03, 04, 05 | yes (shots) | sonnet | done (e0e23d42, 2fb1fa93) |
 
 ## Execution order
 
