@@ -34,7 +34,8 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
   let title = seen === UNEXPLORED ? 'Unexplored' : 'Open land'
 
   const location = locationAt(world, at)
-  const isKnown = location && (location.kind === 'monsters' ? world.sighted.includes(location.id) : seen !== UNEXPLORED)
+  // A lair needs both: sighted is the game's, which a walk shown on the map has already finished.
+  const isKnown = location && seen !== UNEXPLORED && (location.kind !== 'monsters' || world.sighted.includes(location.id))
   const tower = world.towers.find((t) => hexEquals(t.position, at))
   if (location && isKnown) {
     title = location.name
