@@ -225,7 +225,7 @@ A `long` run with more than 5 of 100 out of days is a K1 failure in step 01 and 
 | 02 | [Trial: the economy (conditional)](02-trial-economy.md) | E1 (S17-R3, A4) only if K1 kept and `Kit at 10` < 1.90; the E1 brief; the user's decision | 01 | opus / opus | 0, or 3.5 to 4.5 h | skipped (K1's Kit at 10 is 1.97, not below 1.90) |
 | 03 | [Trial: the visit's order (only if the orchestrator directs)](03-trial-visit-order.md) | K2 (S17-R4) on the user's request; else `skipped` | 01 (and 02) | opus / opus | 0, or 1.5 to 3.5 h | skipped (the user accepted the workshop figure under Q3 (a); K2 runs only on the user's request) |
 | 04 | [The monster row keeps its place](04-button-row.md) | M1 (S17-R5, A5); browser tests | — | sonnet / opus | 2 to 3 h | done (`a1e7d2a3`) |
-| 05 | [Armour class on the foe hover](05-foe-armour-class.md) | U1 (S17-R6, A6); manual sentence; browser tests | — | sonnet / opus | 1 to 2 h | in progress |
+| 05 | [Armour class on the foe hover](05-foe-armour-class.md) | U1 (S17-R6, A6); manual sentence; browser tests | — | sonnet / opus | 1 to 2 h | done (d20258cd) |
 | 06 | [The hover splits the death figure](06-death-split.md) | U2 (S17-R7, A7); fixture field; manual sentence; 50-campaign check | 04 | sonnet / opus | 2 to 3 h | pending |
 | 07 | [The hover clear of the message line](07-hover-clear.md) | U3 (S17-R8, A8); probe; browser tests | 04 | sonnet / opus | 1.5 to 2.5 h | pending |
 | 08 | [The final measures](08-final-measures.md) | the final brief; R re-read; item 3; `bands.md` "Now" (S17-R9, A9) | 01, 02, 03, 06 | sonnet / opus | 8 to 10 h (runs about 7) | pending |

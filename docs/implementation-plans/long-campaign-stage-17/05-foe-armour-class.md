@@ -75,3 +75,7 @@ Refactor guard unedited, green; hash identical (no check needed: scene files onl
 - [ ] Commit `Stage 17 step 05: armour class on the foe hover`; the index's row 05 shows `done` with the commit.
 
 ## Execution record
+
+Commit d20258cd. `foeInfoLines` now returns `[name, armour line, ...]`, never `[]`; `unit.resistance ?? 0` because the snapshot field is optional. Tests in `src/scenes/foeInfo.test.ts` updated (test helper defaults `ac: 12`); `e2e/debug.test.ts` waits for 4 lines and reads the troll's and wolf's ac. Manual paragraph, `docs/reference/scenes.md` and the probe's doc comment updated.
+Runs on d20258cd: `npm test` #1127 (3231 passed), `npm run build` #1128, `e2e/debug.test.ts` #1125 (12 passed), `e2e/battle.test.ts` #1126 (32 passed). Browser spot check of the Horror (`fight source_guardians 20`) not done by hand; the debug e2e covers the troll and wolf panels.
+Screenshots to retake in step 10: `battle-attack.png`, `battle-salamander`, `battle-dragon` (all hover a foe; `e2e/manual.shots.ts`).
