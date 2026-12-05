@@ -213,13 +213,13 @@ describe('the debug console', () => {
     const hero = battle.state.units.find((u) => u.side === 'player')!
 
     await game.hover(battleHexOnScreen(battle, troll.position))
-    await game.waitFor('Battle', (b) => b.foeInfo.length === 3)
-    expect((await game.waitFor('Battle')).foeInfo).toEqual(['Troll', 'Claws: ready', '  claw 1d4+3, claw 1d4+3'])
+    await game.waitFor('Battle', (b) => b.foeInfo.length === 4)
+    expect((await game.waitFor('Battle')).foeInfo).toEqual(['Troll', `Armour class ${troll.ac}${(troll.resistance ?? 0) > 0 ? `, resistance ${troll.resistance}` : ''}`, 'Claws: ready', '  claw 1d4+3, claw 1d4+3'])
     await game.hover(battleHexOnScreen(battle, hero.position))
     await game.waitFor('Battle', (b) => b.foeInfo.length === 0)
     // Moving from a foe onto a control clears the panel too.
     await game.hover(battleHexOnScreen(battle, troll.position))
-    await game.waitFor('Battle', (b) => b.foeInfo.length === 3)
+    await game.waitFor('Battle', (b) => b.foeInfo.length === 4)
     await game.hover(battle.buttons.endTurn)
     await game.waitFor('Battle', (b) => b.foeInfo.length === 0)
 
@@ -253,6 +253,6 @@ describe('the debug console', () => {
     const wolf = battle.state.units.find((u) => u.side === 'enemy' && !u.abilities?.length && (u.armorPierce ?? 0) > 0)!
     await game.hover(battleHexOnScreen(battle, wolf.position))
     const shown = await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
-    expect(shown.foeInfo).toEqual([wolf.name, `Blows pierce ${wolf.armorPierce}`])
+    expect(shown.foeInfo).toEqual([wolf.name, `Armour class ${wolf.ac}${(wolf.resistance ?? 0) > 0 ? `, resistance ${wolf.resistance}` : ''}`, `Blows pierce ${wolf.armorPierce}`])
   })
 })
