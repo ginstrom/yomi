@@ -154,7 +154,7 @@ When another party stands on the selected party's hex, an **Exchange** button ap
 
 ### Fog of war
 
-Black hexes have never been seen. The party sees 5 hexes around it, the encampment 6, a resource you hold 2, and a watchtower 8. Land you have seen but cannot see now is drawn under a veil, showing the state it was in when you last saw it. Once you have spotted a monster lair it stays on your map. Whatever lies at the heart of the blight is as hidden as the rest, until you explore far enough to find it.
+Black hexes have never been seen. On a journey the land is revealed as the party reaches each hex, not when it arrives. The party sees 5 hexes around it, the encampment 6, a resource you hold 2, and a watchtower 8. Land you have seen but cannot see now is drawn under a veil, showing the state it was in when you last saw it. Once you have spotted a monster lair it stays on your map. Whatever lies at the heart of the blight is as hidden as the rest, until you explore far enough to find it.
 
 At the encampment's trading post, a **rumour** (10 gold) tells of the lair nearest the encampment that you have not found: it names the lair, its threat and how many hexes away in which of eight directions (north, north-east, east and so on round the compass: "Travellers tell of the Grey Ruin (threat 15), 101 hexes east of Oakvale."), puts it on your map and shows the land under it as it now is. It never names the Source, and once every lair is known the travellers say so ("Travellers know of no nest you have not found.") and charge nothing. A rumour takes no time.
 

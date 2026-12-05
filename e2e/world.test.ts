@@ -242,6 +242,21 @@ describe('the world map', () => {
     expect(arrived.origin).toEqual(following(arrived))
   })
 
+  it('reveals the land as the party reaches each hex of a walk, not once it arrives', async () => {
+    const game = await games.open()
+    const start = await game.newGame()
+    const to = earlyHex(14, 19)
+    await game.setSpeed(0.25)
+    await game.click(worldHexOnScreen(start, to))
+    const sights = new Set<string>()
+    for (let w = await game.probe('World'); w?.walking; w = await game.probe('World')) sights.add(w.visible.join())
+    const arrived = await game.waitFor('World', (w) => !w.walking && w.world.turn !== start.world.turn)
+    sights.add(arrived.visible.join())
+    // The sight changes more than once on the way (start, each step reached, end), not only at the end.
+    expect(sights.size).toBeGreaterThan(2)
+    expect(arrived.visible.length).toBeGreaterThan(start.visible.length)
+  })
+
   /** The list down the right: one entry, selected, inside the strip; the view and the info panel end left of it. */
   async function expectPartyListLaidOut(game: Game, w: WorldProbe): Promise<void> {
     const { width } = await game.canvasSize()

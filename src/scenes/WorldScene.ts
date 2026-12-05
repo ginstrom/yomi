@@ -14,6 +14,7 @@ import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForeca
 import { isContacted, isSilent, partners } from '../game/trade.ts'
 import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
 import { UNEXPLORED, knownBlightedShare, visibleHexes } from '../game/vision.ts'
+import { walkSight, type WalkSightNow } from './walkSight.ts'
 import {
   encampment,
   encampmentName,
@@ -188,6 +189,10 @@ const INFO_MARGIN = 12
 export class WorldScene extends Phaser.Scene {
   private gameState!: GameState
   private board!: HexBoard
+  /** What the map knew when it was last redrawn, from which a walk reveals the land step by step. */
+  private knownSeen: number[] = []
+  /** While a walk plays, the fog as of the hex the party has reached; null otherwise (the world's own). */
+  private walkView: WalkSightNow | null = null
   /** True while the party walks; clicks wait for it to arrive. */
   private walking = false
   /** While a walk plays: the order line the walking party shows, the order it walked by, which the game may already have ended. */
@@ -745,7 +750,9 @@ export class WorldScene extends Phaser.Scene {
    */
   private knowledgeOf(location: WorldLocation): 'hidden' | 'remembered' | 'seen' {
     const i = boardIndex(this.world.board, location.position)
-    const known = location.kind === 'monsters' ? this.world.sighted.includes(location.id) : this.world.seen[i] !== UNEXPLORED
+    const seen = this.seenNow()
+    // Sighted is the game's, which the walk has finished; the walk shows a lair only once its hex is revealed.
+    const known = location.kind === 'monsters' ? this.world.sighted.includes(location.id) && seen[i] !== UNEXPLORED : seen[i] !== UNEXPLORED
     if (!known) return 'hidden'
     return this.visible.has(i) ? 'seen' : 'remembered'
   }
@@ -894,7 +901,8 @@ export class WorldScene extends Phaser.Scene {
    * under a veil where out of sight.
    */
   private refreshBlight(): void {
-    const { board, seen } = this.world
+    const { board } = this.world
+    const seen = this.seenNow()
     const drawn = `${seen.join('')}|${[...this.visible].join()}`
     if (drawn === this.drawnBlight) return
     const started = performance.now()
@@ -929,7 +937,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** One hex's marks: black if unexplored, else the fog veil out of sight, the level's tint, or on clear land the front line along its edges with blighted land. */
   private drawHexMarks(g: Phaser.GameObjects.Graphics, i: number): void {
-    const { board, seen } = this.world
+    const { board } = this.world
+    const seen = this.seenNow()
     const size = WORLD_LAYOUT.hexSize
     const level = seen[i]
     const h = boardHex(board, i)
@@ -1247,6 +1256,7 @@ export class WorldScene extends Phaser.Scene {
       this.partyMark.lineStyle(2, NEUTRAL_RING, 0.9).strokeCircle(c.x, c.y, WORLD_LAYOUT.hexSize * 0.6)
     }
     this.refreshBlight()
+    this.knownSeen = [...world.seen]
     this.refreshRoads()
     this.refreshLocations()
     this.refreshLabels()
@@ -1579,18 +1589,33 @@ export class WorldScene extends Phaser.Scene {
       return
     }
     token.figure.play('walk')
+    // The game has made the whole journey; the fog shows it as the party reaches each hex.
+    const sight = walkSight(this.world, this.presences(), this.gameState.parties.indexOf(this.expedition()), this.knownSeen)
     this.tweens.chain({
       targets: token.body,
       tweens: route.map((h) => {
         const { x, y } = boardHexCenter(h, WORLD_LAYOUT)
         // The party sprite is drawn facing right.
-        return { x, y: y + PARTY_FEET_Y, duration: WALK_STEP_MS, onStart: () => token.figure.faceLeft(x < token.body.x) }
+        return { x, y: y + PARTY_FEET_Y, duration: WALK_STEP_MS, onStart: () => token.figure.faceLeft(x < token.body.x), onComplete: () => this.revealAt(sight, h) }
       }),
       onComplete: () => {
         token.figure.play('idle')
         done()
       },
     })
+  }
+
+  /** What the map shows as known: the world's, or while a walk plays, what the party has reached so far. */
+  private seenNow(): readonly number[] {
+    return this.walkView?.seen ?? this.world.seen
+  }
+
+  /** The party has reached `at`: the land it sees from there appears. */
+  private revealAt(sight: ReturnType<typeof walkSight>, at: Hex): void {
+    this.walkView = sight.step(at)
+    this.visible = this.walkView.visible
+    this.refreshBlight()
+    this.refreshLocations()
   }
 
   /** While the party walks, nothing else can be done and its hex is not yet where it stands. */
@@ -1606,6 +1631,7 @@ export class WorldScene extends Phaser.Scene {
   private endWalk(): void {
     this.walking = false
     this.walkingOrder = null
+    this.walkView = null
     this.panOrigin = null
     this.applyOrigin()
     // The map has scrolled under the pointer, which is over another hex now.
