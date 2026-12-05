@@ -52,7 +52,7 @@ function battleUnderWay(steps: number, seed = SEED): { engine: BattleEngine; opt
 }
 
 /** Sample `i` rebuilt by hand from C2's rules and played with `playOut`. */
-function sampleByHand(start: ForecastStart, base: number, i: number): { won: boolean; heroLost: boolean; stalled: boolean; fallen: boolean[] } {
+function sampleByHand(start: ForecastStart, base: number, i: number): { won: boolean; heroLost: boolean; wonLost: boolean; stalled: boolean; fallen: boolean[] } {
   const s = forecastSeed(base, i)
   const engine =
     'setup' in start
@@ -61,9 +61,11 @@ function sampleByHand(start: ForecastStart, base: number, i: number): { won: boo
   const firstRound = 'setup' in start ? 1 : start.snapshot.round
   const { over } = playOut(engine, gameOptions(s, firstRound + AUTO_ROUND_LIMIT - 1))
   const state = engine.getState()
+  const heroLost = state.units.some((u) => u.side === 'player' && u.hp <= 0)
   return {
     won: state.winner === 'player',
-    heroLost: state.units.some((u) => u.side === 'player' && u.hp <= 0),
+    heroLost,
+    wonLost: heroLost && state.winner === 'player',
     fallen: state.units.filter((u) => u.side === 'player').map((u) => u.hp <= 0),
     stalled: !over,
   }
@@ -71,7 +73,7 @@ function sampleByHand(start: ForecastStart, base: number, i: number): { won: boo
 
 function countByHand(start: ForecastStart, base: number, samples: number): Forecast {
   const units = 'setup' in start ? start.setup.units : start.snapshot.units
-  const result: Forecast = { samples, wins: 0, heroLost: 0, stalled: 0, fallen: units.filter((u) => u.side === 'player').map(() => 0) }
+  const result: Forecast = { samples, wins: 0, heroLost: 0, wonLost: 0, stalled: 0, fallen: units.filter((u) => u.side === 'player').map(() => 0) }
   for (let i = 0; i < samples; i++) {
     const one = sampleByHand(start, base, i)
     one.fallen.forEach((down, j) => {
@@ -79,6 +81,7 @@ function countByHand(start: ForecastStart, base: number, samples: number): Forec
     })
     if (one.won) result.wins++
     if (one.heroLost) result.heroLost++
+    if (one.wonLost) result.wonLost++
     if (one.stalled) result.stalled++
   }
   return result
@@ -312,7 +315,7 @@ describe('worldForecastStart', () => {
 })
 
 describe('words', () => {
-  const f = (wins: number, heroLost: number, stalled = 0, fallen: number[] = []): Forecast => ({ samples: 40, wins, heroLost, stalled, fallen })
+  const f = (wins: number, heroLost: number, stalled = 0, fallen: number[] = [], wonLost = 0): Forecast => ({ samples: 40, wins, heroLost, wonLost, stalled, fallen })
 
   it('forecastFigure rounds to 5, clamps, and keeps the ends for all or none', () => {
     expect(forecastFigure(40, 40)).toBe('>95%')
@@ -353,6 +356,46 @@ describe('words', () => {
     expect(forecastHint(f(30, 12, 3))).toBe(
       'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 30%; 3 of 40 drag on past 50 rounds. Your own play may do better.',
     )
+  })
+
+  describe('forecastHint splits the death figure', () => {
+    const NAMES = ['Aldric', 'Brenna', 'Corin']
+
+    it('says how much is lost and how much won with a hero dead (S17-A7)', () => {
+      expect(forecastHint(f(30, 38, 0, [24, 10, 6], 28), NAMES)).toBe(
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 95% (the 25% lost, and 70% won with a hero dead): Aldric about 60%, Brenna about 25%, Corin about 15%; 1.0 heroes lost on average. Your own play may do better.',
+      )
+    })
+
+    it('is as before when every death was in a lost trial', () => {
+      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 0), NAMES)).not.toContain('won with a hero dead')
+    })
+
+    it('is as before when every death was in a won trial', () => {
+      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 10), NAMES)).not.toContain('won with a hero dead')
+    })
+
+    it('is as before with no death', () => {
+      expect(forecastHint(f(36, 0, 0, [0, 0, 0], 0), NAMES)).not.toContain('(the')
+    })
+
+    it('leaves the label alone', () => {
+      expect(forecastLabel(f(30, 38, 0, [24, 10, 6], 28), false)).toBe('Auto-resolve (win 75%, a hero dies 95%)')
+    })
+
+    it('counts a stalled trial without a death in neither share', () => {
+      // 5 stalled, none dead; 10 lost with a death, 5 won with a death: lost share is heroLost - wonLost = 5 (of 40 -> 15%).
+      expect(forecastHint(f(20, 15, 5, [15, 0, 0], 5), NAMES)).toContain('(the 25% lost, and 15% won with a hero dead)')
+    })
+  })
+
+  it('counts wonLost in both tally paths', () => {
+    const { game } = gameAtMonsters()
+    const { start, base } = worldForecastStart(game, game.parties[0])!
+    const got = forecast(start, base, 6)
+    expect(got.wonLost).toBe(countByHand(start, base, 6).wonLost)
+    expect(got.wonLost).toBeLessThanOrEqual(got.wins)
+    expect(got.wonLost).toBeLessThanOrEqual(got.heroLost)
   })
 
   describe('forecastHint names who is at risk', () => {
@@ -503,41 +546,41 @@ describe('the estimate fixture (stage 10 step 07)', () => {
   }
 
   const FIXTURE: Entry[] = [
-    { level: 1, tier: 1, encounter: 'goblin_raid', threat: 1, base: 1000, samples: 40, forecast: { samples: 40, wins: 40, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 1, tier: 1, encounter: 'goblin_raid', threat: 1, base: 1000, samples: 40, forecast: { samples: 40, wins: 40, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: 'b5a56057afd0fc781400fccf03d1faeb4b3dc6700bacd1dcef83c464991d2f3e' },
-    { level: 1, tier: 1, encounter: 'kobold_scouts', threat: 3, base: 1001, samples: 12, forecast: { samples: 12, wins: 12, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 1, tier: 1, encounter: 'kobold_scouts', threat: 3, base: 1001, samples: 12, forecast: { samples: 12, wins: 12, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: 'df9c8d26f01f857bd74861b1befbde922fe2802d7d0e11cfcd301da5d801c022' },
-    { level: 3, tier: 1, encounter: 'hobgoblin_warband', threat: 4, base: 1002, samples: 10, forecast: { samples: 10, wins: 8, heroLost: 4, stalled: 0, fallen: [4, 2, 2] },
+    { level: 3, tier: 1, encounter: 'hobgoblin_warband', threat: 4, base: 1002, samples: 10, forecast: { samples: 10, wins: 8, heroLost: 4, wonLost: 2, stalled: 0, fallen: [4, 2, 2] },
       logs: '7dc29ef4ac8b29e8f2f08ec47a7975979e30292596210dc413d00c388eb9b29d' },
-    { level: 4, tier: 1, encounter: 'troll_lair', threat: 3, base: 1003, samples: 10, forecast: { samples: 10, wins: 10, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 4, tier: 1, encounter: 'troll_lair', threat: 3, base: 1003, samples: 10, forecast: { samples: 10, wins: 10, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: '5c34bcfb697e8bfa7cd2925245ceab88e63b8fc346d2971d7d3f6d636f6f66c3' },
-    { level: 5, tier: 2, encounter: 'bandit_camp', threat: 5, base: 1004, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 5, tier: 2, encounter: 'bandit_camp', threat: 5, base: 1004, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: '1f3260b0cb8e01e61718bddbbbeacdb510544b849ac2b506bd882d18fed34cb0' },
-    { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1005, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 1, stalled: 0, fallen: [1, 0, 0] },
+    { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1005, samples: 8, forecast: { samples: 8, wins: 8, heroLost: 1, wonLost: 1, stalled: 0, fallen: [1, 0, 0] },
       logs: '45745930d986c5867c5be49a400efb7859e53515a54aa330091619e6742ad2af' },
-    { level: 8, tier: 2, encounter: 'salamander_pool', threat: 7, base: 1006, samples: 8, forecast: { samples: 8, wins: 5, heroLost: 4, stalled: 0, fallen: [4, 3, 3] },
+    { level: 8, tier: 2, encounter: 'salamander_pool', threat: 7, base: 1006, samples: 8, forecast: { samples: 8, wins: 5, heroLost: 4, wonLost: 1, stalled: 0, fallen: [4, 3, 3] },
       logs: 'a11b621e33abc09f868a947b168657a204166b9f9a1efd6ef0eae798d4fe3e28' },
-    { level: 6, tier: 2, encounter: 'bandit_company', threat: 9, base: 1007, samples: 8, forecast: { samples: 8, wins: 0, heroLost: 8, stalled: 0, fallen: [8, 8, 8] },
+    { level: 6, tier: 2, encounter: 'bandit_company', threat: 9, base: 1007, samples: 8, forecast: { samples: 8, wins: 0, heroLost: 8, wonLost: 0, stalled: 0, fallen: [8, 8, 8] },
       logs: '5621fff38f75533b19b5d1908fe44d03e6d47ac40322934408d688a166f3540a' },
-    { level: 12, tier: 3, encounter: 'bandit_company', threat: 12, base: 1008, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0, fallen: [6, 6, 6] },
+    { level: 12, tier: 3, encounter: 'bandit_company', threat: 12, base: 1008, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, wonLost: 0, stalled: 0, fallen: [6, 6, 6] },
       logs: '7de90c4768d02ab2b02cea4bcb68689299191b67d0d94f5e8069446a97e081d2' },
-    { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1009, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0, fallen: [6, 6, 6] },
+    { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1009, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, wonLost: 0, stalled: 0, fallen: [6, 6, 6] },
       logs: '3235c2519d1d9c81923b6e95a5043e2a899716da5e162ad7d9d58a9cec07826f' },
-    { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1010, samples: 40, forecast: { samples: 40, wins: 25, heroLost: 26, stalled: 0, fallen: [26, 15, 19] },
+    { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1010, samples: 40, forecast: { samples: 40, wins: 25, heroLost: 26, wonLost: 11, stalled: 0, fallen: [26, 15, 19] },
       logs: '0ceed9f3c7987f1b6368d17e7df11916f0806494e46b3aec9e508442813cd2dc' },
-    { level: 18, tier: 5, encounter: 'freebooter_host', threat: 18, base: 1011, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0, fallen: [6, 6, 6] },
+    { level: 18, tier: 5, encounter: 'freebooter_host', threat: 18, base: 1011, samples: 6, forecast: { samples: 6, wins: 0, heroLost: 6, wonLost: 0, stalled: 0, fallen: [6, 6, 6] },
       logs: '9b8ddf9649a11daf7dd74464fbf2b252269bbdca19ca94c033a8d046ce1b5344' },
-    { level: 18, tier: 5, encounter: 'source_guardians', threat: 20, base: 1012, samples: 4, forecast: { samples: 4, wins: 1, heroLost: 4, stalled: 0, fallen: [3, 3, 4] },
+    { level: 18, tier: 5, encounter: 'source_guardians', threat: 20, base: 1012, samples: 4, forecast: { samples: 4, wins: 1, heroLost: 4, wonLost: 1, stalled: 0, fallen: [3, 3, 4] },
       logs: '98e2b3813e6da41a4e711f0ee6315c8cab67f1fbfb2bbfabd4b1aef91363e920' },
-    { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1013, samples: 8, steps: 6, forecast: { samples: 8, wins: 5, heroLost: 3, stalled: 0, fallen: [3, 3, 3] },
+    { level: 15, tier: 4, encounter: 'freebooter_host', threat: 15, base: 1013, samples: 8, steps: 6, forecast: { samples: 8, wins: 5, heroLost: 3, wonLost: 0, stalled: 0, fallen: [3, 3, 3] },
       logs: '312e81a66ec8025e906ee37e8ce4e0dc549dc7018569dfd0d36944a61570593c' },
-    { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1014, samples: 8, steps: 15, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 6, tier: 2, encounter: 'spider_nest', threat: 6, base: 1014, samples: 8, steps: 15, forecast: { samples: 8, wins: 8, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: '6abb5da718987b40fe4cde12639849a73d63e8645e343ce28e9d0f02d75dfc72' },
-    { level: 4, tier: 1, encounter: 'troll_lair', threat: 3, base: 1015, samples: 8, steps: 20, forecast: { samples: 8, wins: 8, heroLost: 0, stalled: 0, fallen: [0, 0, 0] },
+    { level: 4, tier: 1, encounter: 'troll_lair', threat: 3, base: 1015, samples: 8, steps: 20, forecast: { samples: 8, wins: 8, heroLost: 0, wonLost: 0, stalled: 0, fallen: [0, 0, 0] },
       logs: '49c7933eca12cc83f84a31464e9a6978d42610ed5b384c6a1f7fa63eda33497d' },
-    { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1016, samples: 6, steps: 10, forecast: { samples: 6, wins: 0, heroLost: 6, stalled: 0, fallen: [6, 6, 6] },
+    { level: 10, tier: 3, encounter: 'source_guardians', threat: 10, base: 1016, samples: 6, steps: 10, forecast: { samples: 6, wins: 0, heroLost: 6, wonLost: 0, stalled: 0, fallen: [6, 6, 6] },
       logs: 'a9d020ffd61305538211b0ad88805b0259300b79cbd82790364d38acfe4e7de6' },
-    { level: 10, tier: 1, encounter: 'goblin_raid', threat: 1, base: 1017, samples: 4, foeHp: 3000, forecast: { samples: 4, wins: 0, heroLost: 0, stalled: 4, fallen: [0, 0, 0] },
+    { level: 10, tier: 1, encounter: 'goblin_raid', threat: 1, base: 1017, samples: 4, foeHp: 3000, forecast: { samples: 4, wins: 0, heroLost: 0, wonLost: 0, stalled: 4, fallen: [0, 0, 0] },
       logs: 'a1acf1f3b42175ecd8cd6032c5c57faf334124faed1e59180891b2d070a36cda' },
   ]
 
