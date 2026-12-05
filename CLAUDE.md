@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Yomi is a 2D turn-based fantasy tactics game: Phaser 4 + TypeScript, bundled with Vite. Battles are fought on a pointy-top hex grid (action points, flanking, facing arcs, zones of control). Between battles the company's parties travel a hex world map against a spreading blight, from a home encampment they build up.
+Yomi is a 2D turn-based fantasy tactics game (Phaser 4, TypeScript, Vite). Battles use pointy-top hexes, action points, flanking, facing arcs and zones of control. Between battles, parties travel from their encampment to counter the blight.
 
-This file is the map. A directory's `CLAUDE.md` loads when you work there; the exhaustive rules are in `docs/reference/`, which nothing loads by itself.
+Each directory's `CLAUDE.md` loads when you work there. Open `docs/reference/` for full rules.
 
 ## Commands
 
