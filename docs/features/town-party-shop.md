@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-05): "Please work through the open github issues". This record covers #22 (party controls during a town visit), #23 (queue and sell gear from party inventories, equipped included) and #24 (buy into a chosen member's inventory and equip from the shop).
-- Slug `town-party-shop` · Size: medium (one design for all three, no architecture). Phase: design written (`docs/designs/town-party-shop.md`), awaiting the user's approval.
+- Slug `town-party-shop` · Size: medium (one design for all three, no architecture). Phase: planning (design `docs/designs/town-party-shop.md` approved 2026-12-05).
 - Branch `town-party-shop` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/town-party-shop`. PR when done; ask before pushing.
 - Gates: user approves the design before planning.
 - Status thread (shared by the batch): C0CMCLX2G8G, ts "1796477936.079229", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796477936079229
