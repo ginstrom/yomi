@@ -91,6 +91,18 @@ async function press(scene: Phaser.Scene, at: { x: number; y: number; visible?: 
 const row = (probe: TradingPostProbe, id: string) => probe.rows.find((r) => r.id === id)!
 const state = (button: ButtonProbe) => ({ visible: button.visible, enabled: button.enabled })
 
+describe('the trading post’s party column', () => {
+  it('shows the acting party’s portraits left of the frame, which sits right of the column at 840 by 560', async () => {
+    const { scene, game } = await openPost({ gold: 100 })
+    const post = scene.probe()
+    expect(post.party.map((portrait) => portrait.name)).toEqual(game.parties[0].members.map((member) => member.name))
+    expect(post.party.every((portrait) => !portrait.active)).toBe(true)
+    // The free width right of the column (760) holds the 720 frame at 1x, centred: x 100.
+    expect(post.frameRect).toEqual({ x: 100, y: 20, width: 720, height: 520 })
+    for (const portrait of post.party) expect(portrait.x).toBeLessThan(post.frameRect.x)
+  })
+})
+
 describe('the trading post’s Goods filter', () => {
   it('shows at level 1 and lists Stone at 3 gold a unit, and the rumour last, all on one page', async () => {
     const { scene } = await openPost({ gold: 100 })

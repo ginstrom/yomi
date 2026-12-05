@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { deriveCombatStats } from '../character/character.ts'
+import { canAdvance } from '../character/progression.ts'
 import type { Expedition } from '../game/expedition.ts'
 import { selectedParty, type GameState } from '../game/gameState.ts'
 import { homeParty } from '../game/guildHall.ts'
@@ -56,6 +57,8 @@ import { encampment, encampmentName } from '../game/worldMap.ts'
 import { runeSettingNote } from '../game/runecraft.ts'
 import { openRoute, openRouteRefusal, routeLimit } from '../game/trade.ts'
 import { notifyStock } from './stockNotice.ts'
+import { PartyColumn } from './PartyColumn.ts'
+import { PARTY_PANEL_W } from './partyPanel.ts'
 
 interface TradingPostData {
   game: GameState
@@ -102,7 +105,7 @@ interface Row {
   ap: number
 }
 
-/** Drawn in a frame of this size, centred over the map and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`). */
+/** Drawn in a frame of this size, centred right of the party's column and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`). */
 const FRAME_W = 720
 const FRAME_H = 520
 const CENTRE_X = FRAME_W / 2
@@ -170,7 +173,9 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
  * level allows, and under its Runes filter the runes it sells; Sell what the
  * party carries and the baggage holds, the stock's materials and the rune pouch. A click on a line shows the item's stats and price, and
  * a button confirms. Every action calls a function of tradingPost.ts.
- * Closing it goes back to the encampment.
+ * Closing it goes back to the encampment. The party's portraits stand down the
+ * left: a click on one (or C) opens its character panel over the post, which
+ * comes back to the same tab, filter, page and selection.
  */
 export class TradingPostScene extends Phaser.Scene {
   private gameState!: GameState
@@ -182,6 +187,9 @@ export class TradingPostScene extends Phaser.Scene {
   private message = ''
   private bg!: Phaser.GameObjects.Rectangle
   private frame!: Phaser.GameObjects.Container
+  private column!: PartyColumn
+  /** The member the character panel last showed, whom C opens it on. */
+  private panelMember = 0
   private controls: Partial<Record<keyof TradingPostProbe['buttons'], { at: Rect; enabled: boolean }>> = {}
   private rowAt = new Map<string, Point>()
   private slotAt = new Map<EquipmentSlot, Point>()
@@ -214,6 +222,7 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   preload(): void {
+    PartyColumn.preload(this)
     for (const key of [...Object.values(ITEM_ICON_KEYS), ...Object.values(RUNE_ICON_KEYS), ...Object.values(SOCKET_PIP_KEYS)]) {
       this.load.image(key, `assets/sprites/${key}.png`)
     }
@@ -229,17 +238,24 @@ export class TradingPostScene extends Phaser.Scene {
     this.exchange = null
     this.routeChosen = null
     this.message = ''
+    this.panelMember = 0
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
+    this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
     this.frame = this.add.container(0, 0)
     this.render()
     this.layout()
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this))
+    this.events.on(Phaser.Scenes.Events.RESUME, this.onResume, this)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
+      this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this)
+    })
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
       if (this.selected) this.select(null)
       else this.close()
     })
+    this.input.keyboard?.on('keydown-C', () => this.openPanel(this.panelMember))
   }
 
   /** What the in-browser tests see of the trading post; see testHook.ts. */
@@ -253,6 +269,8 @@ export class TradingPostScene extends Phaser.Scene {
     const row = this.rows().find((r) => r.id === this.selected)
     return {
       actingFor: this.expedition.id,
+      party: this.column.probe(),
+      frameRect: { x, y, width: FRAME_W * scale, height: FRAME_H * scale },
       tab: this.tab,
       gold: this.gameState.world.stock.gold ?? 0,
       message: this.message,
@@ -790,8 +808,11 @@ export class TradingPostScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale
     this.bg.setSize(width, height)
-    const scale = overlayScale(width, height, FRAME_W, FRAME_H)
-    this.frame.setScale(scale).setPosition((width - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
+    this.column.layout(height)
+    // Right of the party's column, and fitted there, as the character panel is.
+    const free = width - PARTY_PANEL_W
+    const scale = overlayScale(free, height, FRAME_W, FRAME_H)
+    this.frame.setScale(scale).setPosition(PARTY_PANEL_W + (free - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
   }
 
   // ---- actions ---------------------------------------------------------------
@@ -904,6 +925,29 @@ export class TradingPostScene extends Phaser.Scene {
   private onSellMaterial(row: Row, amount: number): void {
     const left = row.amount! - amount
     this.act(sellMaterial(this.gameState, this.expedition, row.material!, amount), `Sold ${amount} ${materialName(row.material!)} for ${amount / MATERIALS_PER_GOLD} gold.`, left >= MATERIALS_PER_GOLD)
+  }
+
+  /**
+   * A member's character panel over the post, on the skills if it has any to spend: gear, skills and perks change
+   * there as on the map, the party's baggage the ground. Not while something already lies over the post.
+   */
+  private openPanel(index: number): void {
+    if (this.scene.isPaused()) return
+    const expedition = this.expedition
+    const character = expedition.members[index]
+    if (!character) return
+    const members = expedition.members.map((member) => ({ character: member, gearApCost: 0, ground: expedition.baggage }))
+    const tab = canAdvance(character) ? 'skills' : 'character'
+    this.scene.launch('Inventory', { members, index, tab, canAdvance: true, resume: 'TradingPost', groundTitle: 'Baggage' })
+    this.scene.bringToTop('Inventory')
+    this.scene.pause()
+  }
+
+  /** Back from the character panel, which tells the member it last showed: the tab, filter, page and selection are kept, and drawn from the game as the panel left it. */
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { member?: number }): void {
+    this.panelMember = data?.member ?? this.panelMember
+    this.column.refresh(null)
+    this.render()
   }
 
   /** Back to the encampment, the trading post's details showing. */

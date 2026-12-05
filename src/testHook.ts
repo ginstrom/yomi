@@ -288,11 +288,19 @@ export interface EncampmentProbe {
   detailsBottom: number | null
   /** The box on screen (top-left corner and size) of the message under the details, or null while it is empty. */
   messageRect: { x: number; y: number; width: number; height: number } | null
+  /** The acting party's portraits down the left: a click on one (or C, on the member last shown) opens the character panel over the encampment. */
+  party: PortraitProbe[]
+  /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
+  frameRect: Rect
 }
 
 export interface TradingPostProbe {
   /** The id of the party the post acts for. */
   actingFor: string
+  /** The acting party's portraits down the left: a click on one (or C, on the member last shown) opens the character panel over the post. */
+  party: PortraitProbe[]
+  /** The frame's bounds on screen (top-left corner and size), laid out right of the party's column. */
+  frameRect: Rect
   tab: 'buy' | 'sell' | 'routes'
   /** The gold in the stock. */
   gold: number

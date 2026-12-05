@@ -80,3 +80,19 @@ With the Node 26 prefix and runlog (`--label "step 03 engineer"`):
 - [ ] Committed as "Town/shop step 03: party column in the encampment and the trading post"; index row done with the hash.
 
 ## Execution record
+
+Engineer, 2026-12-05 (opus), on `56f9f9b4`.
+
+**Built.** C5 and C6 (step 03 part) as written. `InventoryData.resume` widened; the gear hint tests `resumeKey !== 'Battle'`; Exchange stays World-only. `EncampmentScene` and `TradingPostScene` each preload and draw a `PartyColumn` (created after the backdrop, before the frame), lay the frame out right of `PARTY_PANEL_W` with `overlayScale(width - PARTY_PANEL_W, …)`, open the panel by portrait or C (`openPanel`, ignored while paused), and on `RESUME` take `data.member`, `refresh(null)` and `render()`. `create` resets the last-shown member to 0. The `RESUME` listener is removed on `SHUTDOWN` (both scenes restart on every visit, and Phaser keeps scene-event listeners across a restart). Probes gain `party` and `frameRect`. Docs: `docs/reference/scenes.md` (scene flow, Encampment paragraph, Inventory paragraph, party column, `overlayScale` list, `PartyColumn.ts` line), `src/scenes/CLAUDE.md` (Scene data), `e2e/CLAUDE.md` (which probes carry `party`).
+
+**Tests.**
+- `src/scenes/TradingPostScene.test.ts`, "the trading post’s party column": `party` lists the members, `frameRect` is `{ x: 100, y: 20, width: 720, height: 520 }` at 840×560, portraits left of it. Seen red (`party` undefined) before the scene change.
+- `e2e/encampment.test.ts`, "the party’s column in town": (1) encampment: portraits, a click opens `Inventory` over paused `World`+`Encampment` on the skills (planted skill point), a skill raised and the weapon stowed, Esc keeps the selected facility and the "+" mark goes; C reopens on the member last shown, the change kept; no Exchange button. (2) trading post: Sell tab, paged to the materials, salt selected; a portrait opens the panel, a pack item dragged to the baggage, Esc keeps tab/page/selection and lists `baggage:0`; C reopens on the member last shown; the Buy tab's Armor filter is kept across the panel. (3) layout at 840×560 and 1920×1080: both frames start at or right of `PARTY_PANEL_W`, every portrait left of `frameRect.x`, frames within the window. The e2e tests were written before the scene code but first run after it (not seen red).
+
+**Runs.** `npm run test:browser -- e2e/encampment.test.ts -t "column in town"` #1238: 3 passed (#1237 failed on my test's own paging assumption, fixed). `npm test` #1239: 3278 passed, 1 failed on a 5 s timeout in `src/game/loot.test.ts` (untouched; machine under load); that file alone #1241: 31 passed. The refactor guard (`scripts/simulate.test.ts`) passed in #1239, unrecorded. Full `npm run test:browser` #1243: 203 passed, 11 failed: 10 on the 60 s timeout under load, and one real one, `draws all six buildings … (bare plots)`, which hard-coded the frame centred on the whole window (x 420); its expectation now follows the deliberate move (the frame from the probe's `frameRect`, itself asserted against the column layout). Reruns on the final tree: `e2e/encampment.test.ts` #1246 42 passed; `character` + `exchange` #1248 22 passed; `debug`, `party`, `saves`, `sounds`, `world` #1250 98 passed, 1 timeout (`deletes the slot of a party that falls`), which passed alone #1255. `tsc` clean after the last edit (only an e2e file changed since #1239).
+
+**Deviation.** The existing label-layout test's frame expectation changed, as above (the plan expected it to pass unchanged).
+
+**Deviations.** None from C5/C6. No `SAVE_VERSION`, `LOG_SCHEMA_VERSION` or fixture change.
+
+**For later steps.** `TradingPostScene.onResume` calls `render()`, where steps 04 and 05 prune the queue and recipient. `WorldScene` adds its `RESUME` listener in `create` without removing it on shutdown, so it accumulates across map restarts (outside this step; not fixed).

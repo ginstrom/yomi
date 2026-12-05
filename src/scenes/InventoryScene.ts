@@ -112,10 +112,10 @@ interface InventoryData {
   tab?: PanelTab
   /** What the members' `ground` is called: 'Ground' unless told otherwise. */
   groundTitle?: string
-  /** Whether skill points and perks can be spent here: on the world map, not in the thick of a battle. */
+  /** Whether skill points and perks can be spent here: on the world map and in town, not in the thick of a battle. */
   canAdvance?: boolean
   /** The scene the panel lies over, resumed when it closes. */
-  resume?: 'Battle' | 'World'
+  resume?: 'Battle' | 'World' | 'Encampment' | 'TradingPost'
   /** On the world map, while another party stands on the party's hex: the game and the party's id, for an Exchange button that opens the Exchange scene. */
   exchange?: { game: GameState; party: string }
 }
@@ -1193,7 +1193,7 @@ export class InventoryScene extends Phaser.Scene {
     const hint =
       this.gearApCost === null
         ? 'Gear can be changed only on your turn, with an action point to spare.'
-        : this.resumeKey === 'World'
+        : this.resumeKey !== 'Battle'
           ? 'Click to equip, stow or take; right- or Ctrl+click to put in the baggage. Drag to move.'
           : this.gearApCost === 0
           ? 'Click to equip, stow or pick up; right- or Ctrl+click to drop. Drag to move. Free until you next move or attack.'

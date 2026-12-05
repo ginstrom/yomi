@@ -5,6 +5,7 @@ import { hexNeighbors, hexToOffset } from '../src/grid/hex.ts'
 import { roadTo } from '../src/game/trade.ts'
 import { boardIndex } from '../src/game/blight.ts'
 import { UNEXPLORED } from '../src/game/vision.ts'
+import { PARTY_PANEL_W } from '../src/scenes/partyPanel.ts'
 import { useGames, type Game } from './driver.ts'
 
 /** A new game with gold and iron (or `stock`) planted in its stock, reloaded and continued at the encampment. */
@@ -237,9 +238,10 @@ describe('the encampment', () => {
       await game.resize(840, 560)
       const camp = await enter(game)
       expect(camp.facilities).toHaveLength(6)
-      // The frame is 720 by 524, scaled down to fit and centred; the probe's boxes are on screen.
-      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 524)
-      const frame = { x: 420, y: 280, width: 720 * scale, height: 524 * scale }
+      // The frame is 720 by 524, scaled down to fit and centred right of the party's column; the probe's boxes are on screen.
+      const scale = Math.min(1, (840 - PARTY_PANEL_W - 32) / 720, (560 - 32) / 524)
+      expect(camp.frameRect).toEqual({ x: PARTY_PANEL_W + (840 - PARTY_PANEL_W - 720 * scale) / 2, y: (560 - 524 * scale) / 2, width: 720 * scale, height: 524 * scale })
+      const frame = { x: camp.frameRect.x + camp.frameRect.width / 2, y: camp.frameRect.y + camp.frameRect.height / 2, width: camp.frameRect.width, height: camp.frameRect.height }
       const boxes = camp.facilities.flatMap((f) => [
         { what: `${f.id} building`, box: f.building, of: f.id },
         { what: `${f.id} label`, box: f.label, of: f.id },
@@ -1224,5 +1226,146 @@ describe('the encampment', () => {
     expect(worst.routeNotes[0]).toMatch(/^Raided at once: the blight has overrun it \d+ hexes out\.$/)
     expect(worst.routeStack).not.toBeNull()
     expect(worst.routeStack!.bottom).toBeLessThan(worst.routeStack!.messageTop)
+  })
+})
+
+/** From the encampment into the trading post, through its details. */
+async function enterPost(game: Game, camp: EncampmentProbe) {
+  await game.click(facility(camp, 'trading_post'))
+  const shown = await game.settled('Encampment', (c) => c.selected === 'trading_post')
+  await game.click(shown.buttons.open)
+  await game.waitForScenes(['TradingPost'], ['World'])
+  return game.settled('TradingPost')
+}
+
+describe('the party’s column in town', () => {
+  const games = useGames()
+
+  it('opens a hero’s panel over the encampment from a portrait and by C, and comes back to the facility shown with the change', async () => {
+    const game = await games.open()
+    const world = await richAtHome(game, undefined, undefined, { 'parties.0.members.0.skillPoints': 1 })
+    let camp = await enter(game)
+    expect(camp.party.map((portrait) => portrait.name)).toEqual(world.party.map((portrait) => portrait.name))
+    expect(camp.party.map((portrait) => portrait.canAdvance)).toEqual([true, false, false])
+    await game.click(facility(camp, 'shrine'))
+    camp = await game.settled('Encampment', (c) => c.selected === 'shrine')
+
+    // One click opens the panel at once, on the skills of a hero with a point to spend.
+    await game.click(camp.party[0])
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    const skills = await game.settled('Inventory', (p) => p.tab === 'skills')
+    expect(skills.party.map((member) => member.active)).toEqual([true, false, false])
+    await game.click(Object.values(skills.skills).find((skill) => skill.canRaise)!)
+    await game.settled('Inventory', (p) => p.skillPoints === 0)
+    // Gear changes freely, the baggage the ground: the weapon in hand stowed.
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory')
+    expect(pack.exchangeButton.visible).toBe(false)
+    const weapon = pack.equipment.mainHand.item!
+    await game.click(pack.equipment.mainHand)
+    await game.settled('Inventory', (p) => p.equipment.mainHand.item === null)
+
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    const back = await game.settled('Encampment', (c) => !c.party[0].canAdvance)
+    expect(back.selected).toBe('shrine')
+
+    // C opens the panel again on the hero last shown, who is as the panel left them.
+    await game.click(back.party[2])
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    await game.settled('Inventory', (p) => p.party[2].active)
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    await game.settled('Encampment')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    expect((await game.settled('Inventory')).party.map((member) => member.active)).toEqual([false, false, true])
+    await game.click((await game.settled('Inventory')).party[0])
+    await game.press('i')
+    const again = await game.settled('Inventory', (p) => p.party[0].active && p.tab === 'inventory')
+    expect(again.equipment.mainHand.item).toBeNull()
+    expect(again.backpack.map((slot) => slot.item)).toContain(weapon)
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    expect((await game.settled('Encampment')).selected).toBe('shrine')
+  })
+
+  it('opens a hero’s panel over the trading post, and comes back to the same tab, page and line, the change listed', async () => {
+    const game = await games.open()
+    const stock = { gold: 100, iron: 4, timber: 4, silver: 4, stone: 4, salt: 4, copper: 4, crystal: 4, peat: 4 }
+    await richAtHome(game, stock)
+    const post = await enterPost(game, await enter(game))
+    expect(post.party).toHaveLength(3)
+    await game.click(post.buttons.sellTab)
+    const selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
+    expect(selling.rows.some((row) => row.id.startsWith('baggage:'))).toBe(false)
+    // The materials come last, a page or more on.
+    let turned = selling
+    expect(turned.buttons.next.visible).toBe(true)
+    while (!turned.rows.find((row) => row.id === 'material:salt')!.visible) {
+      const first = turned.rows.find((row) => row.visible)!.id
+      await game.click(turned.buttons.next)
+      turned = await game.settled('TradingPost', (p) => p.rows.find((row) => row.visible)!.id !== first)
+    }
+    await game.click(turned.rows.find((row) => row.id === 'material:salt')!)
+    const picked = await game.settled('TradingPost', (p) => p.selected === 'material:salt')
+
+    // A portrait opens the panel; a pack item put in the baggage there is listed on the Sell tab after.
+    await game.click(picked.party[1])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.party[1].active)
+    expect(pack.ground).toEqual([])
+    await game.drag(pack.backpack[0], pack.grids.ground)
+    await game.settled('Inventory', (p) => p.ground.length === 1)
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const back = await game.settled('TradingPost')
+    expect(back).toMatchObject({ tab: 'sell', selected: 'material:salt' })
+    expect(back.rows.some((row) => row.id === 'baggage:0')).toBe(true)
+    expect(back.rows.find((row) => row.id === 'material:salt')!.visible).toBe(true)
+
+    // C opens it on the hero last shown; closing keeps the post as it was.
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    expect((await game.settled('Inventory')).party.map((member) => member.active)).toEqual([false, true, false])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const again = await game.settled('TradingPost')
+    expect(again).toMatchObject({ tab: 'sell', selected: 'material:salt' })
+    expect(again.rows.filter((row) => row.visible).map((row) => row.id)).toEqual(back.rows.filter((row) => row.visible).map((row) => row.id))
+
+    // The Buy tab's filter is kept too.
+    await game.click(again.buttons.buyTab)
+    const buying = await game.settled('TradingPost', (p) => p.tab === 'buy')
+    await game.click(buying.slotButtons.find((b) => b.slot === 'armor')!)
+    await game.settled('TradingPost', (p) => p.filter.slot === 'armor')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    expect((await game.settled('TradingPost')).filter).toEqual({ slot: 'armor', family: null })
+  })
+
+  it('lays the encampment and the trading post out right of the column at 840 by 560 and at 1920 by 1080', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    for (const [width, height] of [[840, 560], [1920, 1080]] as const) {
+      await game.resize(width, height)
+      const camp = await enter(game)
+      expect(camp.party).toHaveLength(3)
+      expect(camp.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
+      for (const portrait of camp.party) expect(portrait.x).toBeLessThan(camp.frameRect.x)
+      expect(camp.frameRect.x + camp.frameRect.width).toBeLessThanOrEqual(width)
+      const post = await enterPost(game, camp)
+      expect(post.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
+      for (const portrait of post.party) expect(portrait.x).toBeLessThan(post.frameRect.x)
+      expect(post.frameRect.x + post.frameRect.width).toBeLessThanOrEqual(width)
+      await game.click(post.buttons.close)
+      await game.waitForScenes(['Encampment'], ['World'])
+      const camp2 = await game.settled('Encampment')
+      await game.click(camp2.buttons.leave)
+      await game.waitForScenes(['World'])
+    }
   })
 })
