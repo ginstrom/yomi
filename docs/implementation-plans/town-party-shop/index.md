@@ -122,7 +122,7 @@ export function wornStrip(member: Character, selectedSlot: EquipmentSlot | null)
 | 01 | [Domain: buy into a pack, sell many, equip from a pack](01-domain-actions.md) | C1 with domain tests; `docs/reference/game.md` | none | no | sonnet | done |
 | 02 | [Scene helpers: sale queue, buy view, worn comparison](02-scene-helpers.md) | C2, C3, C4 with domain tests | 01 | no | sonnet | done (02a941d4) |
 | 03 | [Party column in the encampment and the trading post](03-town-party-column.md) | R1–R3 (#22): column, panel over town, resume; C5, C6 step 03 | none (02 not needed) | yes | opus | done (c801293d) |
-| 04 | [The Sell tab's sale queue](04-sell-queue.md) | R4–R7 (#23), R3 for the queue | 01, 02, 03 | yes | opus | pending |
+| 04 | [The Sell tab's sale queue](04-sell-queue.md) | R4–R7 (#23), R3 for the queue | 01, 02, 03 | yes | opus | done |
 | 05 | [Buying for a member, Equip it and the worn strip](05-buy-for-member.md) | R8–R10 (#24), R3 for the recipient and offer | 01, 02, 03, 04 | yes | opus | pending |
 | 06 | [Manual, screenshots and final pass](06-manual-and-final-pass.md) | Manual sections rewritten; `encampment.png`, seven `trading-post*.png` retaken; `trading-post-sell.png` added | 03, 04, 05 | yes (shots) | sonnet | pending |
 

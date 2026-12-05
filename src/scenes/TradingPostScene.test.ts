@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { newGame, type GameState } from '../game/gameState.ts'
 import { exchangeRuneRefusal } from '../game/tradingPost.ts'
 import type { Stock } from '../game/territory.ts'
+import { STORM_WAND } from '../inventory/inventory.ts'
 import type { ButtonProbe, TradingPostProbe } from '../testHook.ts'
 import { TradingPostScene } from './TradingPostScene.ts'
 
@@ -89,6 +90,8 @@ async function press(scene: Phaser.Scene, at: { x: number; y: number; visible?: 
 }
 
 const row = (probe: TradingPostProbe, id: string) => probe.rows.find((r) => r.id === id)!
+/** The Sell tab's Runes filter, which lists the pouch alone. */
+const runesFilter = (probe: TradingPostProbe) => probe.sellFilters.find((b) => b.filter === 'runes')!
 const state = (button: ButtonProbe) => ({ visible: button.visible, enabled: button.enabled })
 
 describe('the trading post’s party column', () => {
@@ -190,7 +193,7 @@ describe('the note on where runes are set', () => {
         game.world.workshop = workshop
       })
       let picked = await press(scene, scene.probe().buttons.sellTab)
-      while (!row(picked, 'rune:mind1').visible) picked = await press(scene, picked.buttons.next)
+      picked = await press(scene, runesFilter(picked))
       expect(picked.runeNote).toBeNull()
       picked = await press(scene, row(picked, 'rune:mind1'))
       expect((await press(scene, picked.buttons.exchange)).runeNote).toBe(note)
@@ -203,7 +206,7 @@ describe('the trading post’s rune exchange', () => {
   async function exchanging(gold: number, runes: GameState['runes'], key: string) {
     const opened = await openPost({ gold }, 1, (game) => (game.runes = runes))
     let picked = await press(opened.scene, opened.scene.probe().buttons.sellTab)
-    while (!row(picked, `rune:${key}`).visible) picked = await press(opened.scene, picked.buttons.next)
+    picked = await press(opened.scene, runesFilter(picked))
     picked = await press(opened.scene, row(picked, `rune:${key}`))
     expect(state(picked.buttons.exchange)).toEqual({ visible: true, enabled: true })
     return { ...opened, probe: await press(opened.scene, picked.buttons.exchange) }
@@ -246,5 +249,76 @@ describe('the trading post’s rune exchange', () => {
     expect(back.exchange).toBeNull()
     expect(back.selected).toBe('rune:mind1')
     expect(back.buttons.confirm.visible).toBe(true)
+  })
+})
+
+describe('the trading post’s Sell tab queue', () => {
+  /** The Sell tab of a post whose baggage holds a Storm Wand. */
+  async function selling(change: (game: GameState) => void = () => {}) {
+    const opened = await openPost({ gold: 10, salt: 4 }, 1, (game) => {
+      game.parties[0].baggage.push(STORM_WAND)
+      change(game)
+    })
+    return { ...opened, probe: await press(opened.scene, opened.scene.probe().buttons.sellTab) }
+  }
+
+  it('lists worn gear marked with its wearer, and queues and unqueues a line', async () => {
+    const { scene, probe } = await selling()
+    expect(probe.sellFilter).toBe('all')
+    expect(probe.sellFilters.map((b) => b.filter)).toEqual(['all', 'baggage', { member: 0 }, { member: 1 }, { member: 2 }, 'materials', 'runes'])
+    expect(row(probe, 'baggage:0')).toMatchObject({ kind: 'item', owner: 'baggage', worn: null, visible: true })
+    expect(row(probe, 'worn:0:mainHand')).toMatchObject({ kind: 'item', owner: 'worn by Aldric', worn: 'Aldric' })
+    expect(row(probe, 'material:salt')).toMatchObject({ owner: '', worn: null })
+    expect(probe.queue).toEqual([])
+    expect(state(probe.buttons.sellQueue)).toEqual({ visible: true, enabled: false })
+
+    const queued = await press(scene, row(probe, 'baggage:0'))
+    expect(queued.queue.map((q) => [q.key, q.label, q.wearer])).toEqual([['baggage:0', STORM_WAND.name, null]])
+    expect(queued.queueTotal).toBe(row(probe, 'baggage:0').price)
+    expect(queued.rows.some((r) => r.id === 'baggage:0')).toBe(false)
+    expect(state(queued.buttons.sellQueue)).toEqual({ visible: true, enabled: true })
+
+    const back = await press(scene, queued.queue[0])
+    expect(back.queue).toEqual([])
+    expect(row(back, 'baggage:0').visible).toBe(true)
+  })
+
+  it('filters by the baggage, a member, materials and runes', async () => {
+    const { scene, probe } = await selling((game) => (game.runes = { mind1: 1 }))
+    const filter = (f: TradingPostProbe['sellFilter']) => probe.sellFilters.find((b) => JSON.stringify(b.filter) === JSON.stringify(f))!
+    const ids = (p: TradingPostProbe) => p.rows.map((r) => r.id)
+    expect(ids(await press(scene, filter('baggage')))).toEqual(['baggage:0'])
+    const brenna = await press(scene, filter({ member: 1 }))
+    expect(brenna.sellFilter).toEqual({ member: 1 })
+    expect(ids(brenna).every((id) => id.startsWith('pack:1:') || id.startsWith('worn:1:'))).toBe(true)
+    expect(ids(brenna)).toContain('worn:1:mainHand')
+    expect(ids(await press(scene, filter('materials')))).toEqual(['material:salt'])
+    expect(ids(await press(scene, filter('runes')))).toEqual(['rune:mind1'])
+  })
+
+  it('sells a queue of carried gear at once, and asks once before selling worn gear', async () => {
+    const { scene, game, probe } = await selling()
+    const wand = row(probe, 'baggage:0').price
+    let queued = await press(scene, row(probe, 'baggage:0'))
+    const sold = await press(scene, queued.buttons.sellQueue)
+    expect(sold.saleWarning).toBeNull()
+    expect(sold.message).toBe(`Sold 1 item for ${wand} gold.`)
+    expect(sold.gold).toBe(10 + wand)
+    expect(game.parties[0].baggage).toEqual([])
+    expect(sold.queue).toEqual([])
+
+    const worn = row(sold, 'worn:0:mainHand')
+    queued = await press(scene, worn)
+    const asked = await press(scene, queued.buttons.sellQueue)
+    expect(asked.saleWarning).toEqual(['Aldric loses the Iron Longsword.'])
+    expect(state(asked.buttons.saleConfirm)).toEqual({ visible: true, enabled: true })
+    const kept = await press(scene, asked.buttons.saleBack)
+    expect(kept.saleWarning).toBeNull()
+    expect(kept.queue.map((q) => q.key)).toEqual(['worn:0:mainHand'])
+    const again = await press(scene, kept.buttons.sellQueue)
+    const done = await press(scene, again.buttons.saleConfirm)
+    expect(done.message).toBe(`Sold 1 item for ${worn.price} gold.`)
+    expect(game.parties[0].members[0].equipment.mainHand).toBeUndefined()
+    expect(done.saleWarning).toBeNull()
   })
 })

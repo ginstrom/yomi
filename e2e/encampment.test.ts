@@ -456,14 +456,16 @@ describe('the encampment', () => {
 
     await game.click(bought.buttons.sellTab)
     const selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
-    expect(selling.rows.some((row) => row.id.startsWith('worn'))).toBe(false)
+    // Worn gear is listed too, marked with its wearer.
+    expect(selling.rows.find((row) => row.id === 'worn:0:mainHand')).toMatchObject({ worn: selling.party[0].name })
     await game.click(selling.rows.find((row) => row.id === 'baggage:0')!)
-    const toSell = await game.settled('TradingPost', (p) => p.selected === 'baggage:0')
-    await game.click(toSell.buttons.confirm)
+    const toSell = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(toSell.buttons.sellQueue)
     const sold = await game.settled('TradingPost', (p) => p.gold === 94)
-    // The materials come last, on the last page.
-    await game.click(sold.buttons.next)
-    const last = await game.settled('TradingPost', (p) => p.rows.find((row) => row.id === 'material:salt')!.visible)
+    expect(sold.message).toBe('Sold 1 item for 6 gold.')
+    // The materials under their filter.
+    await game.click(sold.sellFilters.find((b) => b.filter === 'materials')!)
+    const last = await game.settled('TradingPost', (p) => p.sellFilter === 'materials')
     await game.click(last.rows.find((row) => row.id === 'material:salt')!)
     const salt = await game.settled('TradingPost', (p) => p.selected === 'material:salt')
     await game.click(salt.buttons.confirmAll)
@@ -1370,5 +1372,203 @@ describe('the party’s column in town', () => {
       await game.click(camp2.buttons.leave)
       await game.waitForScenes(['World'])
     }
+  })
+})
+
+/** A new game whose party is made six by copies of its three heroes under new names, reloaded and continued at the encampment. */
+async function sixAtHome(game: Game) {
+  await game.newGame()
+  await game.page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+    const members = saved.game.parties[0].members
+    for (const [i, name] of ['Edric', 'Fenna', 'Garran'].entries()) members.push({ ...structuredClone(members[i]), name })
+    localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+  })
+  const menu = await game.reload()
+  await game.click(menu.buttons.continue)
+  await game.waitForScenes(['World'])
+  return game.settled('World')
+}
+
+describe('the trading post’s sale queue', () => {
+  const games = useGames()
+
+  /** The trading post's Sell tab. */
+  async function sellTab(game: Game) {
+    const post = await enterPost(game, await enter(game))
+    await game.click(post.buttons.sellTab)
+    return game.settled('TradingPost', (p) => p.tab === 'sell')
+  }
+
+  it('queues worn and carried gear, sells it all at once, and asks once before selling what is worn', async () => {
+    const game = await games.open()
+    await richAtHome(game, { gold: 10 }, undefined, { 'parties.0.baggage': ['iron_sword'] })
+    let post = await sellTab(game)
+    const hero = post.party[0].name
+    const worn = post.rows.find((row) => row.id === 'worn:0:mainHand')!
+    expect(worn).toMatchObject({ kind: 'item', worn: hero, owner: `worn by ${hero}` })
+    const baggage = post.rows.find((row) => row.id === 'baggage:0')!
+    expect(baggage).toMatchObject({ worn: null, owner: 'baggage' })
+
+    await game.click(worn)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(post.rows.find((row) => row.id === 'baggage:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+    expect(post.queue.map((q) => [q.key, q.wearer])).toEqual([['worn:0:mainHand', hero], ['baggage:0', null]])
+    expect(post.queueTotal).toBe(worn.price + baggage.price)
+    expect(post.rows.some((row) => row.id === 'baggage:0' || row.id === 'worn:0:mainHand')).toBe(false)
+    // A click on a queued line puts it back in the list.
+    await game.click(post.queue[1])
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    expect(post.rows.find((row) => row.id === 'baggage:0')!.visible).toBe(true)
+    await game.click(post.rows.find((row) => row.id === 'baggage:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    expect(post.saleWarning).toEqual([`${hero} loses the ${worn.label}.`])
+    expect(post.buttons.sellQueue.visible).toBe(false)
+    await game.click(post.buttons.saleBack)
+    post = await game.settled('TradingPost', (p) => p.saleWarning === null)
+    expect(post.queue.map((q) => q.key)).toEqual(['worn:0:mainHand', 'baggage:0'])
+    expect(post.gold).toBe(10)
+    // Esc goes back too.
+    await game.click(post.buttons.sellQueue)
+    await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    await game.press('Escape')
+    post = await game.settled('TradingPost', (p) => p.saleWarning === null)
+    expect(post.queue).toHaveLength(2)
+
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    await game.click(post.buttons.saleConfirm)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 0)
+    const total = worn.price + baggage.price
+    expect(post.gold).toBe(10 + total)
+    expect(post.message).toBe(`Sold 2 items for ${total} gold.`)
+    expect(await game.page.evaluate(() => window.__yomi!.audioLog().map((entry) => entry.cue))).toContain('world.coins')
+
+    // The hero's hand is empty in the character panel.
+    await game.click(post.party[0])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory')
+    expect(pack.equipment.mainHand.item).toBeNull()
+  })
+
+  it('sells a queue of carried gear only at once, with no warning', async () => {
+    const game = await games.open()
+    await richAtHome(game, { gold: 10 })
+    let post = await sellTab(game)
+    await game.click(post.sellFilters.find((b) => typeof b.filter === 'object' && b.filter.member === 1)!)
+    post = await game.settled('TradingPost', (p) => typeof p.sellFilter === 'object')
+    const packed = post.rows.filter((row) => row.id.startsWith('pack:1:')).slice(0, 2)
+    for (const [i, row] of packed.entries()) {
+      await game.click(post.rows.find((r) => r.id === row.id)!)
+      post = await game.settled('TradingPost', (p) => p.queue.length === i + 1)
+    }
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 0)
+    expect(post.saleWarning).toBeNull()
+    expect(post.gold).toBe(10 + packed[0].price + packed[1].price)
+    expect(post.message).toBe(`Sold 2 items for ${packed[0].price + packed[1].price} gold.`)
+  })
+
+  it('keeps the tab, filter and queue across the character panel, less a queued item moved there', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await sellTab(game)
+    await game.click(post.sellFilters.find((b) => typeof b.filter === 'object' && b.filter.member === 1)!)
+    post = await game.settled('TradingPost', (p) => typeof p.sellFilter === 'object')
+    await game.click(post.rows.find((row) => row.id === 'pack:1:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(post.rows.find((row) => row.id === 'pack:1:1')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+
+    // The first queued item goes to the baggage in the panel.
+    await game.click(post.party[1])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.party[1].active)
+    await game.drag(pack.backpack[0], pack.grids.ground)
+    await game.settled('Inventory', (p) => p.ground.length === 1)
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost')
+    expect(post).toMatchObject({ tab: 'sell', sellFilter: { member: 1 }, message: 'The sale lost 1 item that moved.' })
+    expect(post.queue.map((q) => q.key)).toEqual(['pack:1:1'])
+  })
+
+  it('shows a gear line’s details in a pane while it is hovered, and draws no more for it', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await sellTab(game)
+    const line = post.rows.find((row) => row.id === 'worn:0:mainHand')!
+    await game.hover(line)
+    post = await game.settled('TradingPost', (p) => p.hoverDetails !== null)
+    expect(post.hoverDetails![0]).toBe(line.label)
+    expect(post.hoverDetails![1]).toBe(`worn by ${post.party[0].name}`)
+    expect(post.hoverDetails!.at(-1)).toBe(`Fetches ${line.price} gold.`)
+    // No render loop: the frames go on, and what the probe shows stays put.
+    const shown = JSON.stringify(post)
+    await game.hover({ x: line.x + 1, y: line.y })
+    expect(JSON.stringify(await game.settled('TradingPost'))).toBe(shown)
+    // Off the line, the pane goes.
+    await game.hover({ x: post.frameRect.x + post.frameRect.width / 2, y: post.frameRect.y + 10 })
+    expect((await game.settled('TradingPost')).hoverDetails).toBeNull()
+    // A queued line has the pane too.
+    await game.click(line)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.hover(post.queue[0])
+    expect((await game.settled('TradingPost', (p) => p.hoverDetails !== null)).hoverDetails!.at(-1)).toBe(`Fetches ${line.price} gold.`)
+  })
+
+  it('fits ten filters, a paged queue and a long warning above Sell all and the message at 840 by 560', async () => {
+    const game = await games.open()
+    await sixAtHome(game)
+    await game.resize(840, 560)
+    let post = await sellTab(game)
+    const frame = post.frameRect
+    expect(post.sellFilters).toHaveLength(10)
+    for (const button of post.sellFilters) {
+      expect(button.x - button.width! / 2).toBeGreaterThanOrEqual(frame.x)
+      expect(button.x + button.width! / 2).toBeLessThanOrEqual(frame.x + frame.width)
+    }
+    for (const [a, b] of post.sellFilters.slice(0, -1).map((button, i) => [button, post.sellFilters[i + 1]])) {
+      expect(a.x + a.width! / 2).toBeLessThan(b.x - b.width! / 2)
+    }
+
+    // Seven worn items: six queue lines on a page, the pager and the total above Sell all.
+    for (let n = 0; n < 7; n++) {
+      const worn = post.rows.find((row) => row.visible && row.worn !== null)
+      if (!worn) {
+        const first = post.rows.find((row) => row.visible)!.id
+        await game.click(post.buttons.next)
+        post = await game.settled('TradingPost', (p) => p.rows.find((row) => row.visible)!.id !== first)
+        n--
+        continue
+      }
+      await game.click(worn)
+      post = await game.settled('TradingPost', (p) => p.queue.length === n + 1)
+    }
+    expect(post.queue.filter((q) => q.visible)).toHaveLength(6)
+    expect(post.buttons.queueNext).toMatchObject({ visible: true, enabled: true })
+    const sellTop = post.buttons.sellQueue.y - 16
+    const lastLine = post.queue.filter((q) => q.visible).at(-1)!
+    expect(lastLine.y + 15).toBeLessThan(post.buttons.queueNext.y - 10)
+    expect(post.buttons.queueNext.y + 10).toBeLessThan(post.queueTotalBox!.top)
+    expect(post.queueTotalBox!.bottom).toBeLessThan(sellTop)
+    expect(post.buttons.sellQueue.y + 16).toBeLessThan(post.messageTop)
+    await game.click(post.buttons.queueNext)
+    post = await game.settled('TradingPost', (p) => p.queue.at(-1)!.visible)
+    expect(post.queue.filter((q) => q.visible)).toHaveLength(1)
+
+    // The warning names six and "…and 1 more.", above Back and Sell.
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    expect(post.saleWarning).toHaveLength(7)
+    expect(post.saleWarning!.at(-1)).toBe('…and 1 more.')
+    expect(post.queueTotalBox!.bottom).toBeLessThan(post.buttons.saleConfirm.y - 16)
+    expect(post.buttons.saleConfirm.y + 16).toBeLessThan(post.messageTop)
   })
 })

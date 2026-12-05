@@ -8,6 +8,8 @@ import { actingFor } from './encampmentView.ts'
 import { facilities } from '../game/encampment.ts'
 import { hearRumour, rumourRefusal } from '../game/rumours.ts'
 import { placeKey, type ItemPlace } from '../game/itemPlace.ts'
+import { filterLines, listTag, lostMessage, pruneQueue, queueTotal, queuedLines, saleLines, saleMessage, toggleQueued, wornWarning, type SaleLine, type SellFilter } from './sellQueue.ts'
+import { memberNumbers } from './forgeView.ts'
 import { materialName, type Material } from '../game/territory.ts'
 import {
   MATERIALS_PER_GOLD,
@@ -27,10 +29,9 @@ import {
   runePrice,
   runeSalePrice,
   runeWares,
-  sell,
+  sellItems,
   sellMaterial,
   sellRune,
-  sellables,
   tradingPostName,
   wares,
 } from '../game/tradingPost.ts'
@@ -101,6 +102,8 @@ interface Row {
   rune?: RuneKey
   /** A Goods line's row: whether the post or a partner sells it. */
   good?: GoodRow
+  /** A Sell gear line's place, owner and wearer (`sellQueue.ts`). */
+  line?: SaleLine
   /** The AP of the hero who holds it, which tells its attacks a turn. */
   ap: number
 }
@@ -113,12 +116,10 @@ const TITLE_Y = 34
 const TAB_Y = 96
 const LIST_X = 24
 const LIST_W = 420
-/** The Sell tab's list starts under the tabs; the Buy tab's under its filter, and so holds fewer lines. */
-const SELL_LIST_TOP = 122
+/** The Buy tab's list starts under its filter and families, and so holds fewer lines. */
 const BUY_LIST_TOP = 194
-const SELL_ROWS_PER_PAGE = 11
 const BUY_ROWS_PER_PAGE = 8
-/** The Goods filter has no families under the slots, so its list starts higher and holds the post's eight materials and the rumour on a page. */
+/** The Goods filter has no families under the slots, nor the Sell tab under its one filter row, so their lists start higher and hold ten lines a page. */
 const GOODS_LIST_TOP = 160
 const GOODS_ROWS_PER_PAGE = 10
 const ROW_H = 24
@@ -145,9 +146,20 @@ const FAMILY_Y = 156
 const FAMILY_ROW_H = 22
 const FAMILIES_PER_ROW = 8
 const FILTER_W = FRAME_W - 2 * LIST_X
+/** The Sell tab's queue column, right of the list: a heading, six two-line entries a page, its pager, the total and Sell all at `CONFIRM_Y`. */
+const QUEUE_LINE_TOP = GOODS_LIST_TOP + 22
+const QUEUE_LINE_H = 30
+const QUEUE_LINES = 6
+const QUEUE_PAGER_Y = 376
+const QUEUE_TOTAL_Y = 404
+/** The hover pane lies over the queue column, from the list's top to above Sell all. */
+const HOVER_BOTTOM = 416
+/** The confirmation's warning lines run from under its heading to above Back and Sell. */
+const WARNING_TOP = GOODS_LIST_TOP + 26
+const WARNING_BOTTOM = CONFIRM_Y - 16 - 8
 
 /** The buttons that confirm a purchase, a sale or an exchange: each sounds its own outcome. */
-const CONFIRMS: ReadonlyArray<keyof TradingPostProbe['buttons']> = ['confirm', 'confirmAll', 'buyShort', 'exchangeConfirm']
+const CONFIRMS: ReadonlyArray<keyof TradingPostProbe['buttons']> = ['confirm', 'confirmAll', 'buyShort', 'exchangeConfirm', 'sellQueue', 'saleConfirm']
 
 const FONT = 'monospace'
 const GOLD = '#e8c766'
@@ -170,12 +182,18 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
 /**
  * The trading post, entered from the encampment (EncampmentScene) over the
  * paused world map: Buy lists every plain item at the grades the post's
- * level allows, and under its Runes filter the runes it sells; Sell what the
- * party carries and the baggage holds, the stock's materials and the rune pouch. A click on a line shows the item's stats and price, and
- * a button confirms. Every action calls a function of tradingPost.ts.
+ * level allows, and under its Runes filter the runes it sells; a click on a
+ * line shows its stats and price, and a button confirms. Sell lists, by a
+ * filter, what the baggage holds and each member carries and wears (marked
+ * with the wearer), the stock's materials and the rune pouch: a click moves a
+ * gear line into the sale queue beside the list and back, and Sell all sells
+ * the queue at once, asking once first when worn gear is in it; a material or
+ * rune is sold from its details as before. Every action calls a function of
+ * tradingPost.ts; sellQueue.ts words and orders the Sell tab.
  * Closing it goes back to the encampment. The party's portraits stand down the
  * left: a click on one (or C) opens its character panel over the post, which
- * comes back to the same tab, filter, page and selection.
+ * comes back to the same tab, filter, page, selection and queue, less any
+ * queued item that moved there.
  */
 export class TradingPostScene extends Phaser.Scene {
   private gameState!: GameState
@@ -218,6 +236,23 @@ export class TradingPostScene extends Phaser.Scene {
   private runeNoteShown: string | null = null
   /** The exchange as drawn, for the probe. */
   private exchangeShown: { partners: Array<{ key: RuneKey; at: Point }>; kinds: Array<{ kind: RuneId; at: Point }>; line: string | null; refusal: string | null } | null = null
+  /** The Sell tab's filter, All each time the tab is shown. */
+  private sellFilter: SellFilter = 'all'
+  private sellFilterAt: Array<{ filter: SellFilter; at: Rect }> = []
+  /** The places queued to sell, in the order clicked; pruned of any that moved before each render. */
+  private queue: ItemPlace[] = []
+  private queuePage = 0
+  /** The queue's lines as drawn, for the probe. */
+  private queueShown: Array<{ line: SaleLine; at: Point | null }> = []
+  /** Whether the column shows the confirmation of a sale with worn gear in it. */
+  private confirmingSale = false
+  private saleWarningShown: string[] | null = null
+  /** The total's line in the frame, for the probe; null with none drawn. */
+  private totalBox: { top: number; bottom: number } | null = null
+  /** The hover pane over the queue column, built on a gear line's pointerover and never by `render()`, with its lines. */
+  private hover: { pane: Phaser.GameObjects.Container; lines: string[] } | null = null
+  /** Set by a refused action until the render it leads to, so that a pruned queue's message does not replace the refusal. */
+  private refusedNow = false
 
   constructor() {
     super('TradingPost')
@@ -241,6 +276,12 @@ export class TradingPostScene extends Phaser.Scene {
     this.routeChosen = null
     this.message = ''
     this.panelMember = 0
+    this.sellFilter = 'all'
+    this.queue = []
+    this.queuePage = 0
+    this.confirmingSale = false
+    this.hover = null
+    this.refusedNow = false
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
     this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
     this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
@@ -252,10 +293,12 @@ export class TradingPostScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
       this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this)
+      this.unhover()
     })
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
-      if (this.selected) this.select(null)
+      if (this.confirmingSale && !this.selected) this.backFromSale()
+      else if (this.selected) this.select(null)
       else this.close()
     })
     this.input.keyboard?.on('keydown-C', () => this.openPanel(this.panelMember))
@@ -269,7 +312,8 @@ export class TradingPostScene extends Phaser.Scene {
       const shown = this.controls[key]
       return { ...onScreen(shown?.at ?? { x: 0, y: 0 }), visible: !!shown, enabled: !!shown?.enabled }
     }
-    const row = this.rows().find((r) => r.id === this.selected)
+    const rows = this.rows()
+    const row = rows.find((r) => r.id === this.selected)
     return {
       actingFor: this.expedition.id,
       party: this.column.probe(),
@@ -285,10 +329,18 @@ export class TradingPostScene extends Phaser.Scene {
       goodsButton: this.goodsAt ? { ...onScreen(this.goodsAt), visible: true, enabled: true } : { x: 0, y: 0, visible: false, enabled: false },
       runesButton: this.runesAt ? { ...onScreen(this.runesAt), visible: true, enabled: true } : { x: 0, y: 0, visible: false, enabled: false },
       familyButtons: [...this.familyAt].map(([family, at]) => ({ ...onScreen(at), visible: true, enabled: true, family })),
-      rows: this.rows().map((r) => {
+      rows: rows.map((r) => {
         const at = this.rowAt.get(r.id)
-        return { ...onScreen(at ?? { x: 0, y: 0 }), visible: !!at, enabled: !!at, id: r.id, kind: r.kind, price: r.price, label: r.label }
+        return { ...onScreen(at ?? { x: 0, y: 0 }), visible: !!at, enabled: !!at, id: r.id, kind: r.kind, price: r.price, label: r.label, owner: r.line?.owner ?? '', worn: r.line?.wearer ?? null }
       }),
+      sellFilter: this.sellFilter,
+      sellFilters: this.sellFilterAt.map(({ filter, at }) => ({ ...onScreen(at), visible: true, enabled: true, width: at.width * scale, filter })),
+      queue: this.queueShown.map(({ line, at }) => ({ ...onScreen(at ?? { x: 0, y: 0 }), visible: !!at, enabled: !!at, key: line.key, label: line.item.name, price: line.price, wearer: line.wearer })),
+      queueTotal: queueTotal(this.queueShown.map(({ line }) => line)),
+      saleWarning: this.saleWarningShown,
+      hoverDetails: this.hover ? [...this.hover.lines] : null,
+      messageTop: y + (MESSAGE_Y - Math.max(this.messageHeight, 16) / 2) * scale,
+      queueTotalBox: this.totalBox ? { top: y + this.totalBox.top * scale, bottom: y + this.totalBox.bottom * scale } : null,
       buttons: {
         buyTab: control('buyTab'),
         sellTab: control('sellTab'),
@@ -302,6 +354,11 @@ export class TradingPostScene extends Phaser.Scene {
         prev: control('prev'),
         next: control('next'),
         close: control('close'),
+        sellQueue: control('sellQueue'),
+        saleConfirm: control('saleConfirm'),
+        saleBack: control('saleBack'),
+        queuePrev: control('queuePrev'),
+        queueNext: control('queueNext'),
       },
       routes: this.routeLines.map(({ row, line, open, openEnabled, selected }) => ({
         partner: row.partner,
@@ -332,14 +389,12 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   private get listTop(): number {
-    if (this.tab === 'buy' && this.filter.slot === 'goods') return GOODS_LIST_TOP
-    return this.tab === 'buy' ? BUY_LIST_TOP : SELL_LIST_TOP
+    return this.tab === 'buy' && this.filter.slot !== 'goods' ? BUY_LIST_TOP : GOODS_LIST_TOP
   }
 
   private get rowsPerPage(): number {
     if (this.tab === 'routes') return ROUTE_ROWS
-    if (this.tab === 'buy' && this.filter.slot === 'goods') return GOODS_ROWS_PER_PAGE
-    return this.tab === 'buy' ? BUY_ROWS_PER_PAGE : SELL_ROWS_PER_PAGE
+    return this.tab === 'buy' && this.filter.slot !== 'goods' ? BUY_ROWS_PER_PAGE : GOODS_ROWS_PER_PAGE
   }
 
   private get pageY(): number {
@@ -352,7 +407,6 @@ export class TradingPostScene extends Phaser.Scene {
   /** The lines of the tab showing, every page's. */
   private rows(): Row[] {
     const game = this.gameState
-    const apOf = (member: number) => deriveCombatStats(this.expedition.members[member]).actionPoints
     const { slot, family } = this.filter
     if (this.tab === 'routes') return []
     if (this.tab === 'buy') {
@@ -364,19 +418,11 @@ export class TradingPostScene extends Phaser.Scene {
       }
       return wares(game.world, { slot, family: family ?? undefined }).map((item) => ({ id: item.id, kind: 'item', label: item.name, detail: statSummary(item), price: buyPrice(item)!, item, ap: TYPICAL_AP }))
     }
-    const items: Row[] = sellables(game, this.expedition).map(({ place, item, price }) => {
-      const whose = place.from === 'baggage' ? 'baggage' : `${this.expedition.members[place.member].name}'s pack`
-      return {
-        id: placeKey(place),
-        kind: 'item',
-        label: item.name,
-        detail: `${whose}; ${statSummary(item)}`,
-        price,
-        item,
-        place,
-        ap: place.from === 'baggage' ? TYPICAL_AP : apOf(place.member),
-      }
-    })
+    const queued = new Set(this.queue.map(placeKey))
+    const filter = this.sellFilter
+    const items: Row[] = filterLines(saleLines(game, this.expedition), filter)
+      .filter((line) => !queued.has(line.key))
+      .map((line) => ({ id: line.key, kind: 'item', label: line.item.name, detail: `${line.owner}; ${statSummary(line.item)}`, price: line.price, item: line.item, place: line.place, line, ap: this.apOf(line) }))
     const materials: Row[] = Object.entries(game.world.stock)
       .filter(([material, amount]) => material !== 'gold' && (amount ?? 0) >= MATERIALS_PER_GOLD)
       .map(([material, amount]) => ({
@@ -398,9 +444,13 @@ export class TradingPostScene extends Phaser.Scene {
       rune: key,
       ap: TYPICAL_AP,
     }))
-    // The baggage first: loot, and the gear of the fallen, is what is sold most.
-    const baggage = items.filter((row) => row.place!.from === 'baggage')
-    return [...baggage, ...items.filter((row) => row.place!.from !== 'baggage'), ...materials, ...runes]
+    // The baggage first (`saleLines`' order): loot, and the gear of the fallen, is what is sold most.
+    return [...items, ...(filter === 'all' || filter === 'materials' ? materials : []), ...(filter === 'all' || filter === 'runes' ? runes : [])]
+  }
+
+  /** The AP of the hero who has a Sell line's item, which tells its attacks a turn; a typical hero's for the baggage. */
+  private apOf(line: SaleLine): number {
+    return line.place.from === 'baggage' ? TYPICAL_AP : deriveCombatStats(this.expedition.members[line.place.member]).actionPoints
   }
 
   /** The details of the line clicked: the item's stats and what it costs or fetches. */
@@ -431,6 +481,12 @@ export class TradingPostScene extends Phaser.Scene {
   // ---- build -----------------------------------------------------------------
 
   private render(): void {
+    this.unhover()
+    // A queued item moved (in the character panel) has left the queue; the message says so, unless it tells this click's refusal.
+    const { kept, dropped } = pruneQueue(this.gameState, this.queue)
+    this.queue = kept
+    if (dropped > 0 && !this.refusedNow) this.message = lostMessage(dropped)
+    this.refusedNow = false
     this.frame.removeAll(true)
     // On each render on purpose: render runs only on clicks, the header refresh is cheap, and this catches stock changes from any path (the debug console included).
     notifyStock(this)
@@ -442,6 +498,10 @@ export class TradingPostScene extends Phaser.Scene {
     this.routeStackBottom = null
     this.exchangeShown = null
     this.runeNoteShown = null
+    this.sellFilterAt = []
+    this.queueShown = []
+    this.saleWarningShown = null
+    this.totalBox = null
     // An exchange whose rune has gone from the pouch is over.
     if (this.exchange && pouchCount(this.gameState.runes, this.exchange.give) === 0) this.exchange = null
     this.rowAt = new Map()
@@ -467,11 +527,12 @@ export class TradingPostScene extends Phaser.Scene {
     this.button('sellTab', { x: 280, y: TAB_Y, width: 120, height: 30 }, 'Sell', () => this.show('sell'), true, this.tab === 'sell')
     this.button('routesTab', { x: 420, y: TAB_Y, width: 120, height: 30 }, 'Routes', () => this.show('routes'), true, this.tab === 'routes')
     if (this.tab === 'buy') this.drawFilter()
+    if (this.tab === 'sell') this.drawSellFilter()
     rows.slice(this.page * this.rowsPerPage, (this.page + 1) * this.rowsPerPage).forEach((row, i) => this.drawRow(row, this.listTop + i * ROW_H))
     if (rows.length === 0 && this.tab !== 'routes') {
       const none =
         this.tab === 'sell'
-          ? 'Nothing to sell: worn gear must be taken off first.'
+          ? 'Nothing to sell.'
           : this.filter.slot === 'runes'
             ? `A level ${RUNE_RANK_LEVELS[1]} trading post sells runes.`
             : 'The post sells nothing of this kind yet.'
@@ -483,8 +544,10 @@ export class TradingPostScene extends Phaser.Scene {
       this.frame.add(this.add.text(LIST_X + LIST_W / 2, pageY, `Page ${this.page + 1} of ${pages}`, { fontFamily: FONT, fontSize: '12px', color: DIM }).setOrigin(0.5))
       this.button('next', { x: LIST_X + LIST_W - 60, y: pageY, width: 100, height: 26 }, 'Next', () => this.turnPage(1), this.page < pages - 1)
     }
+    const selected = rows.find((row) => row.id === this.selected) ?? null
     if (this.tab === 'routes') this.drawRoutes()
-    else this.drawDetails(rows.find((row) => row.id === this.selected) ?? null)
+    else if (this.tab === 'sell' && !selected) this.drawSale()
+    else this.drawDetails(selected)
     this.button('close', { x: CENTRE_X, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
   }
 
@@ -513,6 +576,23 @@ export class TradingPostScene extends Phaser.Scene {
     })
   }
 
+  /** The Sell tab's filter: All, Baggage, each member by name, Materials and Runes, across the frame. */
+  private drawSellFilter(): void {
+    const filters: Array<[SellFilter, string]> = [
+      ['all', 'All'],
+      ['baggage', 'Baggage'],
+      ...this.expedition.members.map((member, i): [SellFilter, string] => [{ member: i }, member.name]),
+      ['materials', 'Materials'],
+      ['runes', 'Runes'],
+    ]
+    const w = FILTER_W / filters.length
+    filters.forEach(([filter, label], i) => {
+      const at = { x: LIST_X + w * (i + 0.5), y: SLOT_Y, width: w - 6, height: 24 }
+      this.sellFilterAt.push({ filter, at })
+      this.filterButton(at, label, () => this.setSellFilter(filter), JSON.stringify(filter) === JSON.stringify(this.sellFilter), 'ui.click', true)
+    })
+  }
+
   /** Says where runes are set while the workshop is not built, under the Runes filter, or in the exchange under the list's pager (above the message line). */
   private drawRuneNote(x: number, y: number, width: number, fontSize = '11px', bottom = false): void {
     const note = runeSettingNote(this.gameState.world)
@@ -521,9 +601,10 @@ export class TradingPostScene extends Phaser.Scene {
     this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize, color: DIM, wordWrap: { width } }).setOrigin(0, bottom ? 1 : 0))
   }
 
-  private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click'): void {
+  /** `cut`: a label too long is cut short with an ellipsis (a hero's name), not shrunk. */
+  private filterButton(at: Rect, label: string, onClick: () => void, marked: boolean, cue: CueId = 'ui.click', cut = false): void {
     // Next tick, as every button here: the redraw destroys the button whose handler this runs in.
-    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: true, marked, fontSize: 10, cue })
+    addPanelButton(this, this.frame, at, label, () => this.time.delayedCall(0, onClick), { enabled: true, marked, fontSize: 10, cue, cut })
   }
 
   /** A line of the list: the item's icon, name and stats, and its price; a click shows its details. */
@@ -535,38 +616,48 @@ export class TradingPostScene extends Phaser.Scene {
       .rectangle(centre.x, centre.y, LIST_W, ROW_H - 2, marked ? 0x3a2f1c : 0x1b1712, 0.95)
       .setStrokeStyle(1, marked ? 0xc9a227 : 0x3a3024)
       .setInteractive({ useHandCursor: true })
-    back.on('pointerover', () => !marked && back.setFillStyle(0x2c2418, 0.95))
-    back.on('pointerout', () => !marked && back.setFillStyle(0x1b1712, 0.95))
+    const line = row.line
+    back.on('pointerover', () => {
+      if (!marked) back.setFillStyle(0x2c2418, 0.95)
+      if (line) this.showHover(line)
+    })
+    back.on('pointerout', () => {
+      if (!marked) back.setFillStyle(0x1b1712, 0.95)
+      if (line) this.unhover()
+    })
     back.on('pointerdown', () => {
       playCue(this, 'ui.click')
-      this.time.delayedCall(0, () => this.select(row.id))
+      // A Sell gear line goes into the queue; any other line shows its details.
+      this.time.delayedCall(0, () => (line ? this.toggleQueue(line.place) : this.select(row.id)))
     })
     this.frame.add(back)
-    if (row.item) {
-      const icon = this.add.image(LIST_X + 12, centre.y, ITEM_ICON_KEYS[row.item.icon])
-      const tint = iconTint(row.item)
-      if (tint !== undefined) icon.setTint(tint)
-      this.frame.add([icon, ...createPips(this, row.item, LIST_X + 12, centre.y, 1)])
-    }
+    if (row.item) this.drawIcon(row.item, LIST_X + 12, centre.y, line?.wearer != null)
     if (row.rune) this.frame.add(this.add.image(LIST_X + 12, centre.y, RUNE_ICON_KEYS[parseRuneKey(row.rune)!.id]))
     // A good's label, and the rumour's, already says its price.
     const price = row.kind === 'good' || row.kind === 'rumour' ? '' : this.tab === 'buy' ? `${row.price}g` : row.kind === 'material' ? `${row.price}g/${MATERIALS_PER_GOLD}` : row.kind === 'rune' ? `+${row.price}g each` : `+${row.price}g`
     const priceText = this.add.text(LIST_X + LIST_W - 8, centre.y, price, { fontFamily: FONT, fontSize: '12px', color: GOLD }).setOrigin(1, 0.5)
+    // Whose a Sell gear line is, right-aligned before the price: worn in gold.
+    const tag = line ? this.add.text(priceText.x - priceText.width - 10, centre.y, listTag(line), { fontFamily: FONT, fontSize: '11px', color: line.wearer ? GOLD : DIM }).setOrigin(1, 0.5) : null
     const label = this.add.text(LIST_X + 26, centre.y, row.label, { fontFamily: FONT, fontSize: '12px', color: marked ? GOLD : TEXT }).setOrigin(0, 0.5)
-    fitText(label, LIST_W - 26 - priceText.width - 16)
-    this.frame.add([label, priceText])
+    if (tag) fitText(tag, (LIST_W - 26 - priceText.width - 18) / 2)
+    fitText(label, LIST_W - 26 - priceText.width - 16 - (tag ? tag.width + 10 : 0))
+    this.frame.add([label, priceText, ...(tag ? [tag] : [])])
   }
 
-  /** The line clicked: what it is, its stats, its price and the button that confirms; a hint while none is. */
+  /** An item's icon, tinted, with its socket pips; a worn item's framed in gold. */
+  private drawIcon(item: Item, x: number, y: number, worn: boolean): void {
+    const icon = this.add.image(x, y, ITEM_ICON_KEYS[item.icon])
+    const tint = iconTint(item)
+    if (tint !== undefined) icon.setTint(tint)
+    if (worn) this.frame.add(this.add.rectangle(x, y, 22, 22).setStrokeStyle(1, 0xc9a227))
+    this.frame.add([icon, ...createPips(this, item, x, y, 1)])
+  }
+
+  /** The line clicked: what it is, its stats, its price and the button that confirms; a hint while none is (Buy). */
   private drawDetails(row: Row | null): void {
     const style = { fontFamily: FONT, fontSize: '12px', color: TEXT, wordWrap: { width: DETAILS_W } }
     if (!row) {
-      const hint =
-        this.tab === 'buy'
-          ? this.filter.slot === 'goods'
-            ? 'Click a material to see what the stock holds, or the rumour.'
-            : 'Click an item to see its stats and price.'
-          : 'Click an item, a material or a rune to see what it fetches.'
+      const hint = this.filter.slot === 'goods' ? 'Click a material to see what the stock holds, or the rumour.' : 'Click an item to see its stats and price.'
       this.frame.add(this.add.text(DETAILS_X, this.listTop, hint, { ...style, color: DIM }))
       return
     }
@@ -615,13 +706,121 @@ export class TradingPostScene extends Phaser.Scene {
     } else if (row.kind === 'rune') {
       this.button('exchange', at(CONFIRM_ALL_Y), 'Exchange two for one', () => this.startExchange(row.rune!))
       this.button('confirm', at(CONFIRM_Y), `Sell one for ${row.price} gold`, () => this.onSellRune(row))
-    } else if (row.kind === 'item') {
-      this.button('confirm', at(CONFIRM_Y), `Sell for ${row.price} gold`, () => this.onSell(row))
     } else {
       const all = row.amount! - (row.amount! % MATERIALS_PER_GOLD)
       this.button('confirm', at(CONFIRM_ALL_Y), `Sell ${MATERIALS_PER_GOLD} for 1 gold`, () => this.onSellMaterial(row, MATERIALS_PER_GOLD))
       this.button('confirmAll', at(CONFIRM_Y), `Sell ${all} for ${all / MATERIALS_PER_GOLD} gold`, () => this.onSellMaterial(row, all))
     }
+  }
+
+  /** The Sell tab's column while no material or rune is selected: the confirmation of a sale with worn gear, else the queue. */
+  private drawSale(): void {
+    const lines = queuedLines(saleLines(this.gameState, this.expedition), this.queue)
+    if (this.confirmingSale) this.drawSaleWarning(lines)
+    else this.drawQueue(lines)
+  }
+
+  /** The queue: its heading, six two-line entries a page (a click puts one back) with a pager past six, the total, and Sell all. */
+  private drawQueue(lines: SaleLine[]): void {
+    const total = queueTotal(lines)
+    const heading = lines.length ? `To sell: ${lines.length === 1 ? '1 item' : `${lines.length} items`}` : 'Click an item to add it to the sale.'
+    this.frame.add(this.add.text(DETAILS_X, GOODS_LIST_TOP, heading, { fontFamily: FONT, fontSize: '12px', color: lines.length ? GOLD : DIM, wordWrap: { width: DETAILS_W } }))
+    const pages = Math.max(1, Math.ceil(lines.length / QUEUE_LINES))
+    this.queuePage = Math.min(this.queuePage, pages - 1)
+    const page = lines.slice(this.queuePage * QUEUE_LINES, (this.queuePage + 1) * QUEUE_LINES)
+    this.queueShown = lines.map((line) => ({ line, at: null }))
+    page.forEach((line, i) => {
+      const at = this.drawQueueLine(line, QUEUE_LINE_TOP + i * QUEUE_LINE_H)
+      this.queueShown[this.queuePage * QUEUE_LINES + i].at = at
+    })
+    if (pages > 1) {
+      const pager = (x: number): Rect => ({ x, y: QUEUE_PAGER_Y, width: 30, height: 20 })
+      this.button('queuePrev', pager(DETAILS_X + 15), '‹', () => this.turnQueuePage(-1), this.queuePage > 0)
+      this.frame.add(this.add.text(DETAILS_X + DETAILS_W / 2, QUEUE_PAGER_Y, `${this.queuePage + 1} of ${pages}`, { fontFamily: FONT, fontSize: '11px', color: DIM }).setOrigin(0.5))
+      this.button('queueNext', pager(DETAILS_X + DETAILS_W - 15), '›', () => this.turnQueuePage(1), this.queuePage < pages - 1)
+    }
+    if (lines.length) {
+      const text = this.add.text(DETAILS_X, QUEUE_TOTAL_Y, `Total: ${total} gold`, { fontFamily: FONT, fontSize: '12px', color: TEXT }).setOrigin(0, 0.5)
+      this.frame.add(text)
+      this.totalBox = { top: text.y - text.height / 2, bottom: text.y + text.height / 2 }
+    }
+    const at = { x: DETAILS_X + DETAILS_W / 2, y: CONFIRM_Y, width: DETAILS_W, height: 32 }
+    this.button('sellQueue', at, `Sell all for ${total} gold`, () => this.onSellQueue(), lines.length > 0)
+  }
+
+  /** A queued entry, two lines tall: the icon, the name and what it fetches, and whose it is under them (worn in gold). */
+  private drawQueueLine(line: SaleLine, top: number): Point {
+    const centre = { x: DETAILS_X + DETAILS_W / 2, y: top + QUEUE_LINE_H / 2 }
+    const back = this.add.rectangle(centre.x, centre.y, DETAILS_W, QUEUE_LINE_H - 2, 0x1b1712, 0.95).setStrokeStyle(1, line.wearer ? 0x8a6d1f : 0x3a3024).setInteractive({ useHandCursor: true })
+    back.on('pointerover', () => {
+      back.setFillStyle(0x2c2418, 0.95)
+      this.showHover(line)
+    })
+    back.on('pointerout', () => {
+      back.setFillStyle(0x1b1712, 0.95)
+      this.unhover()
+    })
+    back.on('pointerdown', () => {
+      playCue(this, 'ui.click')
+      this.time.delayedCall(0, () => this.toggleQueue(line.place))
+    })
+    this.frame.add(back)
+    this.drawIcon(line.item, DETAILS_X + 12, centre.y, line.wearer !== null)
+    const price = this.add.text(DETAILS_X + DETAILS_W - 6, top + 9, `+${line.price}g`, { fontFamily: FONT, fontSize: '12px', color: GOLD }).setOrigin(1, 0.5)
+    const name = this.add.text(DETAILS_X + 26, top + 9, line.item.name, { fontFamily: FONT, fontSize: '12px', color: TEXT }).setOrigin(0, 0.5)
+    fitText(name, DETAILS_W - 26 - price.width - 12)
+    const owner = this.add.text(DETAILS_X + 26, top + 22, line.owner, { fontFamily: FONT, fontSize: '10px', color: line.wearer ? GOLD : DIM }).setOrigin(0, 0.5)
+    fitText(owner, DETAILS_W - 32)
+    this.frame.add([name, price, owner])
+    return centre
+  }
+
+  /**
+   * The confirmation of a sale with worn gear, in the queue's place: who loses what, what the sale fetches, and Back and Sell.
+   * The lines are set smaller while they would run into the buttons (seven lines, each wrapped to two).
+   */
+  private drawSaleWarning(lines: SaleLine[]): void {
+    const warning = wornWarning(lines)
+    this.saleWarningShown = warning
+    this.frame.add(this.add.text(DETAILS_X, GOODS_LIST_TOP, 'Sell gear that is worn?', { fontFamily: FONT, fontSize: '14px', color: GOLD }))
+    let body: Phaser.GameObjects.Text | null = null
+    let fetches: Phaser.GameObjects.Text | null = null
+    for (const size of [12, 11, 10]) {
+      body?.destroy()
+      fetches?.destroy()
+      const style = { fontFamily: FONT, fontSize: `${size}px`, color: TEXT, wordWrap: { width: DETAILS_W }, lineSpacing: 2 }
+      body = this.add.text(DETAILS_X, WARNING_TOP, warning.join('\n'), style)
+      fetches = this.add.text(DETAILS_X, body.y + body.height + 8, `The sale fetches ${queueTotal(lines)} gold.`, { ...style, color: GOLD })
+      if (fetches.y + fetches.height <= WARNING_BOTTOM) break
+    }
+    this.frame.add([body!, fetches!])
+    this.totalBox = { top: fetches!.y, bottom: fetches!.y + fetches!.height }
+    const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
+    this.button('saleBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.backFromSale())
+    this.button('saleConfirm', half(DETAILS_X + (DETAILS_W * 3) / 4 + 2), 'Sell', () => this.onSellQueue(true))
+  }
+
+  /** The hover pane over the queue column: the item, whose it is, its stats (read by its hero's AP and strength) and what it fetches. */
+  private showHover(line: SaleLine): void {
+    this.unhover()
+    const member = line.place.from === 'baggage' ? null : this.expedition.members[line.place.member]
+    const stats = member ? statLines(line.item, memberNumbers(member).ap, memberNumbers(member).strength) : statLines(line.item)
+    const lines = [line.item.name, line.owner, ...stats, `Fetches ${line.price} gold.`]
+    const { x, y, scale } = this.frame
+    const pane = this.add.container(x, y).setScale(scale)
+    const top = GOODS_LIST_TOP - 4
+    pane.add([
+      this.add.rectangle(DETAILS_X - 6, top, DETAILS_W + 12, HOVER_BOTTOM - top, 0x241d15, 1).setOrigin(0).setStrokeStyle(1, 0x6b5a3a),
+      this.add.text(DETAILS_X, GOODS_LIST_TOP, line.item.name, { fontFamily: FONT, fontSize: '14px', color: GOLD, wordWrap: { width: DETAILS_W } }),
+      this.add.text(DETAILS_X, GOODS_LIST_TOP + 22, line.owner, { fontFamily: FONT, fontSize: '12px', color: line.wearer ? GOLD : DIM }),
+      this.add.text(DETAILS_X, GOODS_LIST_TOP + 44, [...stats, `Fetches ${line.price} gold.`].join('\n'), { fontFamily: FONT, fontSize: '12px', color: TEXT, wordWrap: { width: DETAILS_W }, lineSpacing: 4 }),
+    ])
+    this.hover = { pane, lines }
+  }
+
+  private unhover(): void {
+    this.hover?.pane.destroy()
+    this.hover = null
   }
 
   /**
@@ -819,6 +1018,8 @@ export class TradingPostScene extends Phaser.Scene {
     this.frame.setScale(scale).setPosition(PARTY_PANEL_W + (free - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
     const cover = townHeaderCover(width, this.frame.y)
     this.headerCover.setPosition(cover.x, cover.y).setSize(cover.width, cover.height)
+    // The hover pane is laid over the frame where it was; the next pointerover builds it again where the frame now is.
+    this.unhover()
   }
 
   // ---- actions ---------------------------------------------------------------
@@ -827,10 +1028,60 @@ export class TradingPostScene extends Phaser.Scene {
     this.tab = tab
     this.page = 0
     this.filter = { ...OPENING_FILTER }
+    this.sellFilter = 'all'
+    this.confirmingSale = false
     this.selected = null
     this.exchange = null
     this.routeChosen = null
     this.message = ''
+    this.render()
+  }
+
+  /** A new Sell filter: back to the first page, nothing selected. */
+  private setSellFilter(filter: SellFilter): void {
+    this.sellFilter = filter
+    this.page = 0
+    this.selected = null
+    this.exchange = null
+    this.render()
+  }
+
+  /** Moves a gear line into the queue, or a queued one back to the list; any material or rune selected is let go. */
+  private toggleQueue(place: ItemPlace): void {
+    this.queue = toggleQueued(this.queue, place)
+    this.selected = null
+    this.exchange = null
+    this.confirmingSale = false
+    this.render()
+  }
+
+  private turnQueuePage(by: number): void {
+    this.queuePage += by
+    this.render()
+  }
+
+  /** Sells the queue, all or nothing; with worn gear in it, first asks (unless `confirmed`, the confirmation's Sell). */
+  private onSellQueue(confirmed = false): void {
+    const lines = queuedLines(saleLines(this.gameState, this.expedition), this.queue)
+    if (!confirmed && lines.length > 0 && lines.some((line) => line.wearer)) {
+      playCue(this, 'ui.click')
+      this.confirmingSale = true
+      this.message = ''
+      this.render()
+      return
+    }
+    const refusal = sellItems(this.gameState, this.expedition, this.queue)
+    if (!refusal) {
+      this.queue = []
+      this.queuePage = 0
+      this.confirmingSale = false
+    }
+    this.act(refusal, saleMessage(lines.length, queueTotal(lines)), true)
+  }
+
+  /** From the confirmation back to the queue, as it was. */
+  private backFromSale(): void {
+    this.confirmingSale = false
     this.render()
   }
 
@@ -845,6 +1096,8 @@ export class TradingPostScene extends Phaser.Scene {
   private select(id: string | null): void {
     // Another Goods line: the last purchase's words were about the line before.
     if (this.tab === 'buy' && this.filter.slot === 'goods' && id !== this.selected) this.message = ''
+    // A material or rune's details take the column from a sale's confirmation, which then ends.
+    if (id) this.confirmingSale = false
     this.selected = id
     this.exchange = null
     this.render()
@@ -900,6 +1153,7 @@ export class TradingPostScene extends Phaser.Scene {
   private act(refusal: string | null, done: string, keepSelection = false): void {
     playCue(this, refusalCue(refusal, 'world.coins'))
     this.message = refusal ?? done
+    this.refusedNow = refusal !== null
     if (!refusal && !keepSelection) this.selected = null
     this.render()
   }
@@ -922,10 +1176,6 @@ export class TradingPostScene extends Phaser.Scene {
   private onSellRune(row: Row): void {
     const left = pouchCount(this.gameState.runes, row.rune!) - 1
     this.act(sellRune(this.gameState, this.expedition, row.rune!), `Sold the ${runeName(row.rune!)} for ${row.price} gold.`, left > 0)
-  }
-
-  private onSell(row: Row): void {
-    this.act(sell(this.gameState, row.place!), `Sold the ${row.label} for ${row.price} gold.`)
   }
 
   private onSellMaterial(row: Row, amount: number): void {

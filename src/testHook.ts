@@ -17,6 +17,7 @@ import type { Rect } from './scenes/mapScroll.ts'
 import { audioLog, limiter, musicVolume, playCue, type AudioLogEntry } from './scenes/soundPlayer.ts'
 import { CUES, type CueId } from './scenes/sounds.ts'
 import type { Skill, SkillMenuRow } from './scenes/skillMenu.ts'
+import type { SellFilter } from './scenes/sellQueue.ts'
 
 /**
  * What the in-browser tests (e2e/) see of the running game. The page is one
@@ -315,11 +316,35 @@ export interface TradingPostProbe {
   details: string[]
   /**
    * Every line of the tab, those of other pages not visible: an item's id when buying, else where it lies
-   * (`baggage:<index>`, `pack:<member>:<index>`) or `material:<material>`; a click shows its details.
+   * (`baggage:<index>`, `pack:<member>:<index>`, `worn:<member>:<slot>`) or `material:<material>`. On Buy a click shows its details;
+   * on Sell a gear line's click moves it into the queue (queued lines are left out), a material's or rune's shows its details.
+   * `owner` is a Sell gear line's "baggage", "Aldric's pack" or "worn by Aldric" ('' for any other line); `worn` its wearer, else null.
    */
-  rows: Array<ButtonProbe & { id: string; kind: 'item' | 'material' | 'rune' | 'good' | 'rumour'; price: number; label: string }>
-  /** The Buy tab's filter: the slot shown (or 'runes', the runes it sells, `rune:<key>`) and the family, null for all of the slot. Sell is not filtered; it lists the pouch's runes after the materials. */
+  rows: Array<ButtonProbe & { id: string; kind: 'item' | 'material' | 'rune' | 'good' | 'rumour'; price: number; label: string; owner: string; worn: string | null }>
+  /** The Buy tab's filter: the slot shown (or 'runes', the runes it sells, `rune:<key>`) and the family, null for all of the slot. */
   filter: { slot: EquipmentSlot | 'runes' | 'goods'; family: FamilyId | null }
+  /**
+   * The Sell tab's filter, 'all' each time the tab is shown: under All the baggage, each member's pack then worn gear, the stock's
+   * materials, then the pouch's runes; a member's filter their pack and worn gear; Materials and Runes those lines alone.
+   */
+  sellFilter: SellFilter
+  /** The Sell tab's filter buttons: All, Baggage, one for each member in party order, Materials, Runes; empty off the Sell tab. */
+  sellFilters: Array<ButtonProbe & { filter: SellFilter }>
+  /**
+   * The Sell tab's sale queue in the order clicked, those of other queue pages not visible: each line's place key, item name, what it
+   * fetches and its wearer (null unless worn). A click puts it back in the list.
+   */
+  queue: Array<ButtonProbe & { key: string; label: string; price: number; wearer: string | null }>
+  /** What the queue fetches in all. */
+  queueTotal: number
+  /** The confirmation's lines while a sale with worn gear asks ("Aldric loses the Iron Longsword.", `wornWarning`), else null. */
+  saleWarning: string[] | null
+  /** The hover pane over the queue column while the pointer is on a gear line (list or queue): name, owner, stats, "Fetches N gold."; else null. */
+  hoverDetails: string[] | null
+  /** The top of the message line on screen (two lines of 13 px centred under the frame's lists). */
+  messageTop: number
+  /** The total's line on screen, top and bottom: the queue's "Total: N gold", or the confirmation's "The sale fetches N gold."; null with neither drawn. */
+  queueTotalBox: { top: number; bottom: number } | null
   /** One for each slot the post sells for, in the order mainHand, offHand, armor, head, gloves, boots; empty on the Sell tab. */
   slotButtons: Array<ButtonProbe & { slot: EquipmentSlot }>
   /** The Buy tab's Runes filter, after the slot buttons; not visible on the Sell tab. */
@@ -334,8 +359,10 @@ export interface TradingPostProbe {
   /** "All" (family null), then each family of the slot shown, in FAMILIES order; empty on the Sell tab. */
   familyButtons: Array<ButtonProbe & { family: FamilyId | null }>
   /**
-   * `confirm` buys or sells the line shown (a material two at a time); `confirmAll` sells all of a material. `buyShort` buys what is short
+   * `confirm` buys the line shown, or sells a material two at a time or a rune; `confirmAll` sells all of a material. `buyShort` buys what is short
    * (Goods). On the Sell tab a rune's `exchange` opens its exchange, whose `exchangeConfirm` and `exchangeBack` sit where `confirm` was.
+   * `sellQueue` ("Sell all for N gold", greyed while the queue is empty) sells the queue at once, or, with worn gear queued, gives the
+   * column to the confirmation, whose `saleConfirm` sells and `saleBack` (or Esc) goes back. `queuePrev` and `queueNext` page the queue past six lines.
    */
   buttons: {
     buyTab: ButtonProbe
@@ -350,6 +377,11 @@ export interface TradingPostProbe {
     prev: ButtonProbe
     next: ButtonProbe
     close: ButtonProbe
+    sellQueue: ButtonProbe
+    saleConfirm: ButtonProbe
+    saleBack: ButtonProbe
+    queuePrev: ButtonProbe
+    queueNext: ButtonProbe
   }
   /**
    * The Routes tab's lines, one for each contacted partner in contact order (empty on the other tabs): the
