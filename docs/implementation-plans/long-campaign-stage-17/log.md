@@ -14,6 +14,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Change | Commit | The Source of 100 (out of days) | First vanguard at 7; 9; 20 | Cost line at 7; 9 | Kit at 10 mean (F, A, M; campaigns) | Workshop at 10; end | Days; heroes dead | Early (if run) | Kept |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | start (stage 16 step 10; the design's trace #1094 reproduces it) | `a1372a12` | 43 of 100 (0) | 0.99; 0.96; 0.85 | 0.10; 0.13 | 1.65 (1.60, 1.71, 1.62; 65) | 1.2; 2.7 | 1,083; 6.5 | cited: `one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 382 | baseline |
+| K1, the loot (step 01) | `f0b72261` | 50 of 100 (1) | 0.99; 0.97; 0.87 | 0.07; 0.16 (seed 2: start 0.11; 0.15, K1 0.06; 0.14) | 1.97 (1.99, 1.95, 1.97; 72) | 0.8; 3.0 | 1,127; 6.7 | not run (hash identical) | **kept** |
 
 ## Steps
 
@@ -34,7 +35,7 @@ Runs (each through `yomi-measure`, one at a time, in this worktree): the 50-camp
 | Cost line at 7, 9 (first figure; second) | 0.10, 0.13 (0.15, 0.21) | **0.07, 0.16** (0.09, 0.27) | 0.11, 0.15 (0.17, 0.27) | 0.06, 0.14 (0.08, 0.26) |
 | `Kit at 15` (F, A, M) | 2.5, 2.3, 2.3 | 2.6, 2.5, 2.4 | — | 2.6, 2.4, 2.4 |
 | Runes worn at 10 (F, A, M) | 0.4, 0.7, 0.5 | 0.0, 0.1, 0.0 | 0.3, 0.6, 0.4 | 0.0, 0.1, 0.1 |
-| Workshop at level 10; post, workshop at the end | 1.2; post 3.1 | 0.8; post 3.9, workshop 3.0 | 1.1 | 0.5 |
+| Workshop at level 10; post, workshop at the end | 1.2; post 3.1, workshop 2.7 | 0.8; post 3.9, workshop 3.0 | 1.1 | 0.5 |
 | Days; heroes dead; recruits | 1,083; 6.5; 20.2 | 1,127; 6.7; 21.8 | 1,239; 7.1; 23.9 | 1,163; 6.3; 24.3 |
 | Gold by source (sites, market, routes, sales) | 864, 229, 195, 1,933 | 900, 363, 487, 3,063 | 990, 262, 441, 2,357 | 929, 420, 559, 3,182 |
 | `Loot taken:` | — | 97.6 items, 1,344 gold | — | 90.3 items, 1,292 gold |
