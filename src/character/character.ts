@@ -179,7 +179,7 @@ function nodesOnHit(character: Character): OnHit[] {
   return PERK_IDS.flatMap((id) => (perkRanks(character, id) > 0 ? [...((PERKS[id] as Perk).meleeOnHit ?? [])] : []))
 }
 
-/** The level from which a character's blows grow, and the levels each further point takes (campaign §6.4's damage line). */
+/** Campaign §6.4's damage line: the level it counts from (the first point comes at `DAMAGE_LINE_FROM + DAMAGE_LINE_STEP`, 9), and the levels each point takes. */
 export const DAMAGE_LINE_FROM = 7
 export const DAMAGE_LINE_STEP = 2
 /** Weapon damage a character's level adds: 0 to level 8, 1 at 9 and 10, 2 at 11 and 12, … 5 at 17 and 18, 6 at 19 and 20. */
