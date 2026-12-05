@@ -938,14 +938,14 @@ describe('the world map', () => {
         await game.hover({ x: 0, y: 0 })
         await game.waitFor('World', (w) => w.forecastTip === null)
 
-        // Points to spend are said while party_1 is shown; party_2, selected after, keeps the line.
-        await game.click(bare.parties[0])
-        await game.waitFor('World', (w) => w.selectedParty === 'party_1')
+        // Points to spend are said for the party shown: party_2's, and only while party_2 is selected.
         await game.press('Shift+Backquote')
         await game.page.locator('#yomi-debug input').fill('level 3 all')
         await game.press('Enter')
         await game.press('Escape')
         await game.waitFor('World', (w) => /points to spend/.test(w.message))
+        await game.click(bare.parties[0])
+        expect((await game.waitFor('World', (w) => w.selectedParty === 'party_1')).message).toBe('')
         const prompted = await selectSecond()
         expect(prompted.message).toMatch(/points to spend/)
         const hovered = await hoverTip(prompted)
