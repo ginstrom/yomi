@@ -157,3 +157,9 @@ One `yomi-measure` brief, label `s18-02`, in this worktree only, one run at a ti
 - [ ] The index's row 02 `done (kept; the Source x)` or `blocked (…)` with the commits.
 
 ## Execution record
+
+- Built V as the contract states (`CAREFUL_FREE_THREAT`, `CAREFUL_MARGIN`, `CAREFUL_MARGIN_FAR` 1, `CAREFUL_FAR_FROM`, `carefulMargin`; `far` moved up, `pick` in the threatened, raided and nearest choices). `nextTarget`'s doc comment and `scripts/CLAUDE.md`'s sentence state the margin. Tests: `describe('the stage 18 careful margin')` (6 tests; 4 seen red before the change). The raided-route choice is covered by reading, not a test (building raided routes in a test is heavy; the line is the same `pick` swap).
+- `npm test` #1284: 3254 passed, 1 timeout in `src/game/loot.test.ts` (alone #1287: 31 passed). 50-campaign #1288: hash `459aaf71…a913`, identical. `long` 100 seed 1 #1289 (21m32s): the Source 64 (out of days 1, encampment 0); first vanguard 0.99, 0.97, 0.83; kit 1.96. Every V1a clause passes: **kept** (working in `log.md`, "Step 02").
+- Departure: measured with `runlog` by the engineer instead of `yomi-measure`, to give run IDs; same commands. Seed 2 not run (rise 14, decision 5 not triggered).
+- For step 03: V1a's kept figures are the Source 64, first vanguard 0.99 and 0.97 (floors for V1b: 0.97 and 0.95).
+

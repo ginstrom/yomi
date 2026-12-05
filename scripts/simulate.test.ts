@@ -65,7 +65,7 @@ import {
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
 import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, noteFirstWipe, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
-import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
+import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget, CAREFUL_FREE_THREAT, carefulMargin } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
 import { exchangeForSockets, UNUSED_RUNES, RUNE_ORDER, runecraftGear } from './campaign/runes.ts'
@@ -957,6 +957,70 @@ describe('nextTarget', () => {
     world.locations.push(at(7, 9), at(9, 2))
     for (const member of party.members) member.level = 4
     expect(nextTarget(world, party, 10)?.id).toBe('nest_9')
+  })
+})
+
+describe('the stage 18 careful margin', () => {
+  /** A world with only the nests given (threat, q offset from the party), the party at `level`, nothing threatened. */
+  const withNests = (game: GameState, level: number, nests: Array<[threat: number, q: number]>) => {
+    const { world } = game
+    const party = game.parties[0]
+    world.locations = world.locations.filter((l) => l.kind !== 'monsters' || l.source)
+    world.threatened = []
+    for (const [threat, q] of nests) {
+      world.locations.push({
+        id: `nest_${threat}`, kind: 'monsters', name: 'Nest', position: { q: party.position.q + q, r: party.position.r }, encounter: 'wolf_pack', threat, loot: [],
+      })
+    }
+    for (const member of party.members) member.level = level
+    return { world, party }
+  }
+  const far = () => newGame(readyMadeParty(), null, 1)
+  const drop = (world: GameState['world'], id: string) => (world.locations = world.locations.filter((l) => l.id !== id))
+
+  it('keeps a margin of 1 at threats 3, 9 and 12 (V1a)', () => {
+    expect([3, 9, 12].map(carefulMargin)).toEqual([1, 1, 1])
+    expect(CAREFUL_FREE_THREAT).toBe(2)
+  })
+
+  it('with the Source far, takes a farther nest it has a margin over before one at its level, and the one at its level when none is left', () => {
+    const { world, party } = withNests(far(), 9, [[9, 2], [7, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    drop(world, 'nest_7')
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+  })
+
+  it('needs no margin at threats 1 and 2', () => {
+    const { world, party } = withNests(far(), 3, [[3, 2], [2, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_2')
+    drop(world, 'nest_2')
+    expect(nextTarget(world, party)?.id).toBe('nest_3')
+  })
+
+  it('takes a threat 12 nest at level 13, choosing among careful nests by distance as before', () => {
+    const { world, party } = withNests(far(), 13, [[12, 2], [9, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_12')
+  })
+
+  it('answers a threatened site only with a careful nest while one is left', () => {
+    const { world, party } = withNests(far(), 9, [[7, 30]])
+    const goldSeam = world.locations.find((l) => l.id === 'gold_seam')!
+    const pushing: MonsterLocation = {
+      id: 'pushing', kind: 'monsters', name: 'Pushing', position: { q: goldSeam.position.q + 1, r: goldSeam.position.r }, encounter: 'wolf_pack', threat: 9, loot: [],
+    }
+    world.locations.push(pushing)
+    world.held.push('gold_seam')
+    world.threatened = ['gold_seam']
+    const careful = world.locations.find((l): l is MonsterLocation => l.id === 'nest_7')!
+    expect(monsterStrength(careful) - hexDistance(careful.position, goldSeam.position)).toBeLessThanOrEqual(0)
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    drop(world, 'nest_7')
+    expect(nextTarget(world, party)).toBe(pushing)
+  })
+
+  it('with the Source near, keeps no margin: the nearest at its level', () => {
+    const { world, party } = withNests(campaignGame(1, parseArgs(['--campaign', '--near-source'])), 9, [[9, 2], [7, 9]])
+    expect(nextTarget(world, party, 20)?.id).toBe('nest_9')
   })
 })
 
