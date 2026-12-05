@@ -42,7 +42,7 @@ It proposes, safest first (§5):
 - **Forecasts:** F1 makes the cost of a battle readable before it is fought. B1 and B2 also make it lower: won battles with a hero dead at threat 9 fall from 0.20 to 0.14 in the prototype (#888: the line from level 8, B2's threat 9 counts and B3).
 - **The kit target:** not in this stage. It gets a design of its own (Q4, recommended), because its levers are the economy's (gold at the post-3 visit, tier and building costs), its measure is not a battle, and stage 15 showed that two changes measured in one stage confound each other's keep rules.
 
-**Status: approved by the user, 2026-12-04; ready for planning.** Q1 to Q5 answered at the recommendations: the damage line as a rule of play, both foe trials (counts, then the far Horror), the forecast's hover naming the heroes at risk, and the kit target to a design of its own. B0 needs no answer; Q6 (the headline) stays report only.
+**Status:** done (see [Implementation notes](#implementation-notes)); approved by the user, 2026-12-04, with Q1 to Q5 answered at the recommendations: the damage line as a rule of play, both foe trials (counts, then the far Horror), the forecast's hover naming the heroes at risk, and the kit target to a design of its own. B0 needed no answer; Q6 (the headline) stayed report only.
 
 ## 2. Scope
 
@@ -440,3 +440,66 @@ Two settings of the line were tried: from level 8 (`DAMAGE_LINE_FROM` 6, +1 at 8
 - `an.py` (the battle analysis), `*-an.json` (its output), `q1.py` to `q3.py`, `ends.py` (where each first vanguard ends), `extract.py` (the battle starts), `starts-7.jsonl`, `starts-9.jsonl`, `starts-20.jsonl`.
 - `replay.ts`, `battery.sh`, `replay-20.txt`, `replay-79.txt`: §4.6. `cell.ts`: §4.5.
 - `proto-d1/`: the scratch copy (`EDGE_FROM`, default 6, and `EDGE_STEP` for the line; `P_RING9`, `P_BC7`, `P_HORROR_AC`).
+
+## Implementation notes
+
+Built as twelve steps (`docs/implementation-plans/long-campaign-stage-16/`; every figure is in its `log.md`, seed 1, `long` of 100 campaigns unless marked, one simulation at a time; the decisions and the user's answers are in `docs/features/long-campaign-stage-16.md`). The rules are in `docs/reference/characters.md` ("What a level brings"), `docs/reference/game.md` ("Scaling", "The auto-resolve estimate") and `docs/reference/simulator.md` ("Campaigns"). `SAVE_VERSION` (37) and `LOG_SCHEMA_VERSION` (27) did not move.
+
+**What was built and kept.**
+- **B0, the cost in the record:** `firstCost` on `CampaignRecord`, counted by `countCost` in `fightAt`, and the summary line `First vanguard's cost:` (`costLine`). Report only; the 50-campaign hash did not move.
+- **B1, the damage line:** `levelDamage` (`DAMAGE_LINE_FROM` 7, `DAMAGE_LINE_STEP` 2) added to every character's weapon damage bonus in `deriveCombatStats`, bandits' too; monsters, spells and on-hit damage unchanged. `KITTED_FIGHTER_GROWTH` was re-recorded (a row at every level from 8) and the yardstick test's `EXCEPTIONS` follow: the Wyvern's hit points named, the Elder Wyrm's dropped.
+- **B1-P, the panel hover:** pointing at the Character tab's `Damage:` line shows what the level adds and the rule (`damageHoverLines`, the `damageLine` probe).
+- **B2, the counts:** the Worg Riders at 9 `[3, 3, 4]`, the Wolf Pack at 9 `[4, 4, 4, 4]` and the Bandit Camp at 7 `[2, 2, 2, 4, 3]`, all three kept (the Bandit Camp's count now falls at 7, as the Wyvern Roost's does).
+- **B3, the far Horror:** `SOURCE_HORROR_STATS.ac` 70, from 80.
+- **F1, who is at risk:** `Forecast.fallen`, and the hint naming up to three heroes and the average lost; the button's label unchanged. Step 09 also fixed a racy e2e test.
+- **Not built:** step 07's offsets, which hold the bands if a trial pushes one; no band was pushed, so none ran.
+
+**The trials** (each on the kept state before it; the keep rules of §6 and their working are in `log.md`).
+
+| Change | The Source of 100 (out of days) | First vanguard at 7; 9; 20 | Cost line at 7; 9 | Its cell | Early | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline (stage 15 final, B0 in) | 10 (0) | 0.96; 0.90; 0.33 | 0.17; 0.20 | — | `one` 228, `company` 227, `rl10` 359 | — |
+| B1, the damage line | 19 (2) | 0.97; 0.91; 0.65 | 0.14; 0.15 | SG10 1; BCO9K 499; FH15K 463 | `one` 234, `company` 234, `rl10` 373 | kept (K1 met) |
+| B2, Worg Riders 4 at 9 | 26 (2) | 0.97; 0.95; 0.67 | 0.13; 0.13 | WR9 497 | `company` 234, `rl10` 381 | kept (the user accepted WR9 497) |
+| B2, Wolf Pack 4 at 9 | 33 (4) | 0.97; 0.96; 0.64 | 0.13; 0.16 | WP9 498 | `company` 234, `rl10` 387 | seed 1: the cost line at 9 rose 0.03, reverted; kept after the user's seed 2 check (0.14 to 0.15) |
+| B2, Bandit Camp 3 at 7 | 33 (2) | 0.99; 0.96; 0.63 | 0.10; 0.13 | BC7K 482 | `company` 234, `rl10` 382 | kept (K2 met; the cell above 475 reported under the user's rule) |
+| B3, far Horror armour class 70 | 43 (0) | 0.99; 0.96; 0.85 | 0.10; 0.13 | SGK20 445 to 495 | not in the early campaign | kept (K3 met) |
+
+The Wolf Pack's seed 2 check, by the user's decision (2026-12-04): the first vanguard's cost line at 9 rose 0.01, within the rule he set; seed 2's Source went 20 to 25 with 6 campaigns out of days, above the flag of 5 (a flag, not a stop).
+
+**The guard references.** The 50-campaign check moved once, at B1, to `459aaf71…a913` (21 of 50 from 19, 257 days), the new reference; it stayed identical through the counts and B3, as the near-source campaigns do not meet them. The refactor guard's events hash was re-recorded at B1 (the records unchanged). The policy snapshot was re-recorded at B1 (threat 9 and above), at each kept count (that encounter's lines alone) and at B3 (the far Source's lines alone, accepted as forced by the user); the estimate fixture's entries moved with B1 and B3 and gained `fallen` with F1.
+
+**The final figures** (step 10, `long`, 100 from seed 1, against stage 15's):
+
+| Reading | Stage 15 | Stage 16 |
+| --- | --- | --- |
+| The Source of 100 (out of days) | 10 (0) | **43** (0) |
+| The Source of 500, seed 1; seed 2 (out of days) | 60 (12); 48 (13) | **189** (12); **199** (6) |
+| Fought it at 20, of 500 (ready, level 18 or more) | 110 and 93 (ready) | 221 and 242 (218 and 238) |
+| First vanguard at 7; 9; 20 | 0.96; 0.90; 0.33 | 0.99; 0.96; 0.85 |
+| Cost line at 7; 9 (a: won with a hero dead; b: heroes a won battle) | 0.17, 0.28; 0.20, 0.37 | 0.10, 0.15; 0.13, 0.21 |
+| `one`; `company`; `rl10` | 228; 227; 359 | 234; 234; 382 (all in band) |
+| Days; heroes dead; recruits | 1,026; 5.8; 21.5 | 1,083; 6.5; 20.2 |
+| The waiting check (a day campaigning; waiting) | 2.2; 0.9 | 2.5; 0.8 |
+
+The bands hold: `one`, `company`, `rl10` (back inside 370 to 420), the days (262) and the heroes dead (1.0), and every standard cell but SG10 (1, against the accepted 0).
+
+**The kit (Q4), reported for its own design.** `Kit at 10` mean 1.71 to 1.65 (`long`; 1.40 in `rl10`); `Kit at 15` 2.9, 2.7, 2.7 to 2.5, 2.3, 2.3; the workshop 2.1 to 2.7 at the end and 1.1 to 1.2 at level 10. The mean fell a little with the trials because more campaigns reach level 10, some sooner and with less gold spent (§4.8, inferred); the 2.0 target stays missed and goes to a design of its own.
+
+**The headline (Q6), stated plainly.** The vision is about two in three of 500 campaigns beating the Source. This stage reached **189 of 500 (37.8%) and 199 (39.8%)**, from 60 and 48: more than three times as many, **and short of the vision**. It is the most the design found inside the early bands (§1). What remains is the home rings' losses (17 of 100 first vanguards are wiped in rings 2 to 5), the cell above 475 and a ready party's win at the Source.
+
+**The play script** (step 11; the dev build, `?seed=42`; every note marked observed or inferred in the log):
+- No defect in stage 16's changes. The `Damage:` hover read `+1 from level` at level 9 and `+3` at 13, and nothing for a level 8 hero beyond the rule line; the foes of the three trials were as counted (4, 4 and 3); the far Horror's armour class was 70 in the state, and the 44% a level 18 archer's nameplate showed agrees (114 to hit against 70).
+- The estimate's hover named, most falls first, the heroes who then fell: against three bandits at level 8 it read "Delwyn about 90%, Aldric about 85%, Brenna about 80%; 2.5 heroes lost on average", and Aldric and Delwyn fell. A careful player's stretch (762 days) reached ring 7 on day 438 and won both its threat 7 battles with no hero lost, at forecasts above 95% that named no one; its one hero lost, Garrick, on day 639 at a threat 9 Ogre Camp, had been named first (45%) with 1.4 lost on average.
+- Noted, not defects: the foe hover shows no armour class (§7 asked for the Horror's 70 on hover; it shows only through the chance to hit); the world map's tooltip over the Auto-resolve button overlaps the message line while it shows.
+- **Found in step 09, older than this stage:** the world map's button row re-centres when the estimate arrives, so a click on Attack made just then can land on Auto-resolve. Not fixed here.
+
+**The recruit loop (stage 15 Q4), reported and not fixed.** Out of days in `long` (100): 0 at the end (2 under B1, 4 under the Wolf Pack's count, 2 under the Bandit Camp's); in `long` of 500: 12 (seed 1) and 6 (seed 2), against 12 and 13. No run was flagged: `long` of 500 took about 15 minutes (against 40).
+
+**Follow-ups.**
+- **The kit target (2.0) gets its own design** (Q4): the levers are the economy's.
+- **Two in three is still out of reach:** 38% and 40% of 500. The levers left are the home rings' losses (rings 2 to 5), the Ogre Camp and the Salamander Pool if ring 9 is still short, and a ready party's win at the Source.
+- **Ring cells:** BCO12K fell to 231 and FH18K from 477 to 246, below the reading's 300; ten cells sit above 475 (WP9 498, WR9 497, BC7K 482, SGK20 495, SN7K 490, SN9K 495, BCO9K 499, BW12 480, YD15 488, EW18 486). They are reported, not bands; a stage that tunes the rings reads them.
+- **The foe hover shows no armour class,** so the design's "note the Horror's armour class on hover" is read through the chance to hit; showing it is a small scene change.
+- **The world map's button row re-centres when the estimate arrives** (step 09; older than this stage).
+- **Tried and not kept:** the Wolf Pack's count on seed 1 alone (reverted, then kept on the user's seed 2 check); the design's prototype of the line from level 8 (`one` 252) was not run as a trial.

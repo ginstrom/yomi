@@ -102,3 +102,9 @@ No rule, constant, band or fixture changes, and no simulation runs.
 - [ ] Commit `Stage 16 step 12: document`. The index's row 12 shows `done` with the commit.
 
 ## Execution record
+
+**Checked and found current:** the manual (§3 Auto-resolve bullet, Bandits and Wolf Pack counts, §4 hover sentence, §5 estimate paragraph, §7 damage line sentence: each against the code; no screenshot retaken, since no kept rule shows in one), `docs/reference/characters.md` (the damage line), `scripts/CLAUDE.md`, `running.md`, `bands.md` ("Now" points to `game.md` for the history), `src/character/CLAUDE.md`, the counts and far Source lines in `game.md` (steps 04 to 08), B0's lines in `simulator.md` and `running.md`. The stale-word search (`3, 3, 5`, `4, 4, 4, 5`, `4, 4 at 6 and 7`, `armour class 80`, `Nothing grows with level`) finds only the design's own description of the starting state, the earlier stages' notes and the plans.
+
+**Changed:** `docs/reference/game.md` (a stage 16 block and history line in "Scaling"; the yardstick line's `KITTED_FIGHTER_GROWTH` and `EXCEPTIONS`; `fallen` and the hint in "The auto-resolve estimate"); `docs/reference/simulator.md` (counts, the far Horror, the cost line as a reading, the yardstick table); `docs/reference/scenes.md` (the damage hover, the hint's names; not in the plan's table, wrong by steps 03 and 09); `.claude/skills/yomi-balance/levers.md` (a stage 16 line, 7,987 of 8,000, trimmed from the stage 13 and 15 lines); `src/game/CLAUDE.md` (the scaling sentence's figures, 7,965 of 8,000); the design's Status and "Implementation notes"; `docs/designs/long-campaign/index.md` row 16.
+
+Gate: `npm test` through `runlog` (label `s16-12`); the run ID is in the report. No simulation, no code, constant, band or fixture change.
