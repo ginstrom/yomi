@@ -45,7 +45,7 @@ It proposes:
 - **Stage 16's figures hold or rise in the prototype.** One reading rises: the first vanguard's won battles with a hero dead at threat 9, 0.13 → 0.16 (§4.7), which the keep rule sends to a seed 2 check, as stage 16's Wolf Pack was.
 - **Item 3's figures:** the ring cells, FH18K, BCO12K and SG10 are fought in a fixed kit and cannot move by anything here (§6.4). The Source of 500, the days, the heroes dead and the share reaching the Source are re-read at the end.
 
-**Status:** draft, **blocked on Q1** (which side to fix: the simulated player, the game's economy, or both). M1 and U1 to U3 can be planned now. Q2 to Q5 have recommended defaults, which the design is written to.
+**Status:** approved by the user 2026-12-05, ready for planning. Answers: Q1 (d), K1 then E1 as a trial only if the kit at 10 stays below 1.90; Q2 a follow-up for a later stage; Q3 (a), accept and report (K2 a trial only if the user asks); Q4 (a), the hover's split; Q5 keep 2.0 at level 10.
 
 ## 2. Scope
 
