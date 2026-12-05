@@ -862,6 +862,17 @@ export function materialsLines(summary: Pick<CampaignSummary, 'avgGoldOnMaterial
   ]
 }
 
+/**
+ * The summary's stage 17 loot line: the items the long campaign took from beaten locations and their price at the
+ * post, the means over every record (one without the fields counts 0); null when no campaign took loot (`--near-source`).
+ */
+export function lootLine(records: readonly CampaignRecord[]): string | null {
+  if (!records.some((r) => r.lootTaken !== undefined)) return null
+  const items = mean(records.map((r) => r.lootTaken ?? 0))
+  const gold = mean(records.map((r) => r.lootGold ?? 0))
+  return `Loot taken: ${items.toFixed(1)} items, ${gold.toFixed(0)} gold at the post a campaign`
+}
+
 /** The summary's walking line: the vanguard's walked days a campaign, and those walking home. */
 export function walkingLine(summary: Pick<CampaignSummary, 'avgVanguardWalkDays' | 'avgVanguardWalkHomeDays'>): string {
   return `Walking: the vanguard walked ${summary.avgVanguardWalkDays.toFixed(1)} days a campaign, ${summary.avgVanguardWalkHomeDays.toFixed(1)} of them walking home`
@@ -964,6 +975,8 @@ function main(): void {
   )
   console.log(`Tier-2 items bought: ${summary.avgTierTwoBought.toFixed(1)} a campaign`)
   for (const line of materialsLines(summary)) console.log(line)
+  const loot = lootLine(records)
+  if (loot !== null) console.log(loot)
   console.log(
     `Runes: ${summary.avgRunesFound.toFixed(1)} found, ${summary.avgRunesBought.toFixed(1)} bought and ${summary.avgRunesFused.toFixed(1)} fused a campaign, ${summary.avgGoldOnRunes.toFixed(0)} gold on runes; ${summary.avgSocketsFilled.toFixed(1)} sockets filled at the end`,
   )

@@ -1,16 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import type { UnitSnapshot } from '../engine/battleEngine.ts'
 import { banditGear, banditStats } from '../game/bandits.ts'
+import { statsIn } from '../engine/battleEngine.ts'
 import { foeInfoLines } from './foeInfo.ts'
 
-const unit = (extra: Partial<UnitSnapshot>) => ({ name: 'Giant Spider', recharging: {}, ...extra }) as UnitSnapshot
-/** The ability's status line and the lines describing it, the title left off. */
-const describe1 = (extra: Partial<UnitSnapshot>) => foeInfoLines(unit(extra)).slice(1)
+const unit = (extra: Partial<UnitSnapshot>) => ({ name: 'Giant Spider', ac: 12, resistance: 0, recharging: {}, ...extra }) as UnitSnapshot
+/** The ability's status line and the lines describing it, the title and armour line left off. */
+const describe1 = (extra: Partial<UnitSnapshot>) => foeInfoLines(unit(extra)).slice(2)
 
 describe('foeInfoLines', () => {
-  it('is empty for a unit with no ability and no ward', () => {
-    expect(foeInfoLines(unit({}))).toEqual([])
-    expect(foeInfoLines(unit({ abilities: [], wards: { fire: 0 } }))).toEqual([])
+  it('is never empty: a unit with no ability and no ward still has its name and armour class', () => {
+    expect(foeInfoLines(unit({}))).toEqual(['Giant Spider', 'Armour class 12'])
+    expect(foeInfoLines(unit({ abilities: [], wards: { fire: 0 } }))).toEqual(['Giant Spider', 'Armour class 12'])
+  })
+
+  it('shows the current figures when given them: a shielded foe\'s armour class is raised', () => {
+    const foe = unit({ name: 'Blight Cultist', ac: 20, resistance: 1, statuses: [{ id: 'shielded', turnsLeft: 2 }] })
+    const now = statsIn([foe], foe)
+    expect(now.ac).toBe(35)
+    expect(foeInfoLines(foe, now).slice(0, 2)).toEqual(['Blight Cultist', 'Armour class 35, resistance 1'])
+  })
+
+  it('shows a corroded foe\'s lowered armour class and resistance', () => {
+    const foe = unit({ ac: 20, resistance: 3, statuses: [{ id: 'corroded', turnsLeft: 2 }] })
+    expect(foeInfoLines(foe, statsIn([foe], foe))[1]).toBe('Armour class 15, resistance 1')
+  })
+
+  it('gives the armour class under the name, and the resistance when it has any', () => {
+    expect(foeInfoLines(unit({ name: 'Blight Horror', ac: 70, resistance: 3 })).slice(0, 2)).toEqual(['Blight Horror', 'Armour class 70, resistance 3'])
+    expect(foeInfoLines(unit({ ac: 12, resistance: 0, abilities: ['spider_bite'] })).slice(0, 2)).toEqual(['Giant Spider', 'Armour class 12'])
   })
 
   it('opens with the foe\'s name, so the panel says whose it is', () => {
@@ -21,7 +39,7 @@ describe('foeInfoLines', () => {
     // The counter falls as the foe's turn begins, so 1 is usable on its next turn.
     const spider = unit({ abilities: ['spider_bite', 'spider_web', 'fire_spit'], recharging: { spider_web: 3, fire_spit: 1, spider_bite: 0 } })
     const named = foeInfoLines(spider).filter((line) => !line.startsWith('  '))
-    expect(named).toEqual(['Giant Spider', 'Bite: ready', 'Web: ready in 3 turns', 'Fire Spit: ready next turn'])
+    expect(named).toEqual(['Giant Spider', 'Armour class 12', 'Bite: ready', 'Web: ready in 3 turns', 'Fire Spit: ready next turn'])
     expect(describe1({ abilities: ['fire_spit'], recharging: { fire_spit: 2 } })[0]).toBe('Fire Spit: ready in 2 turns')
   })
 
@@ -86,7 +104,7 @@ describe('foeInfoLines', () => {
 
   describe('says how much a foe\'s blows pierce when no strike line does', () => {
     it('a foe with no ability still has a panel: its name and the pierce', () => {
-      expect(foeInfoLines(unit({ name: 'Wolf', armorPierce: 4 }))).toEqual(['Wolf', 'Blows pierce 4'])
+      expect(foeInfoLines(unit({ name: 'Wolf', armorPierce: 4 }))).toEqual(['Wolf', 'Armour class 12', 'Blows pierce 4'])
     })
 
     it('a foe with only a gaze or spells: the line comes after them', () => {
@@ -99,7 +117,7 @@ describe('foeInfoLines', () => {
       const lines = describe1({ abilities: ['worg_strikes'], armorPierce: 6 })
       expect(lines).toContain('  spear 1d8+2, bite 1d6+1, pierces 6')
       expect(lines.some((line) => line.startsWith('Blows pierce'))).toBe(false)
-      expect(foeInfoLines(unit({ name: 'Kobold', armorPierce: 0 }))).toEqual([])
+      expect(foeInfoLines(unit({ name: 'Kobold', armorPierce: 0 }))).toEqual(['Kobold', 'Armour class 12'])
     })
   })
 
@@ -109,6 +127,7 @@ describe('foeInfoLines', () => {
     it('the Blight Cultist: Heal, Curse and Lightning Bolt', () => {
       expect(foeInfoLines(caster({ maxMana: 16, skill: 95, spells: ['heal', 'curse', 'lightning_bolt'] }, 16))).toEqual([
         'Blight Cultist',
+        'Armour class 12',
         'Spells: Heal, Curse, Lightning Bolt (16 mana)',
         '  heal: an ally within 4: +1d8+2',
         '  curse: a foe within 5: cursed 3 turns (−15 to hit, −5 AC)',
@@ -120,6 +139,7 @@ describe('foeInfoLines', () => {
       const lich = caster({ maxMana: 30, skill: 100, spells: ['death_cloud', 'lightning_bolt', 'drain_life', 'dark_shield'] }, 22, { name: 'Blight Lich' })
       expect(foeInfoLines(lich)).toEqual([
         'Blight Lich',
+        'Armour class 12',
         'Spells: Death Cloud, Lightning Bolt, Drain Life, Dark Shield (22 mana)',
         '  death cloud: burst 1, range 5: poisoned 3 turns (1d6 poison a turn)',
         '  lightning bolt: line 6: 4d6 lightning',
@@ -130,7 +150,7 @@ describe('foeInfoLines', () => {
 
     it('adds the caster\'s spell power, heal bonus and longer statuses to what it shows', () => {
       const strong = caster({ maxMana: 20, skill: 90, spells: ['flame_arrow', 'heal', 'curse'], power: { all: 1, fire: 2 }, healBonus: 3, extend: { hostile: 1 } }, 20, { name: 'Hedge-Mage' })
-      expect(foeInfoLines(strong).slice(2)).toEqual([
+      expect(foeInfoLines(strong).slice(3)).toEqual([
         '  flame arrow: a foe within 5: 2d8+3 fire, seared 2 turns (no regeneration)',
         '  heal: an ally within 4: +1d8+5',
         '  curse: a foe within 5: cursed 4 turns (−15 to hit, −5 AC)',
@@ -139,18 +159,18 @@ describe('foeInfoLines', () => {
 
     it('puts the spells after the abilities, before the wards', () => {
       const lines = foeInfoLines(caster({ maxMana: 6, skill: 90, spells: ['drain_life'] }, 6, { abilities: ['troll_claws'], wards: { fire: 10 } }))
-      expect(lines.filter((line) => !line.startsWith('  '))).toEqual(['Blight Cultist', 'Claws: ready', 'Spells: Drain Life (6 mana)', 'Wards: fire 10'])
+      expect(lines.filter((line) => !line.startsWith('  '))).toEqual(['Blight Cultist', 'Armour class 12', 'Claws: ready', 'Spells: Drain Life (6 mana)', 'Wards: fire 10'])
     })
   })
 
   it('ends with what an immune unit is immune to, by the name of each ticking status’s damage', () => {
-    expect(foeInfoLines(unit({ name: 'Stone Golem', immune: true }))).toEqual(['Stone Golem', 'Immune to acid and poison'])
-    expect(foeInfoLines(unit({ name: 'Stone Golem', immune: true, wards: { poison: 99 } }))).toEqual(['Stone Golem', 'Wards: poison 99', 'Immune to acid and poison'])
+    expect(foeInfoLines(unit({ name: 'Stone Golem', immune: true }))).toEqual(['Stone Golem', 'Armour class 12', 'Immune to acid and poison'])
+    expect(foeInfoLines(unit({ name: 'Stone Golem', immune: true, wards: { poison: 99 } }))).toEqual(['Stone Golem', 'Armour class 12', 'Wards: poison 99', 'Immune to acid and poison'])
   })
 
   it('then lists the wards above 0 in element order', () => {
     const lines = foeInfoLines(unit({ name: 'Troll', abilities: ['troll_claws'], wards: { poison: 3, fire: 99, frost: 0 } }))
-    expect(lines).toEqual(['Troll', 'Claws: ready', '  claw 1d4+2, claw 1d4+2', 'Wards: fire 99, poison 3'])
+    expect(lines).toEqual(['Troll', 'Armour class 12', 'Claws: ready', '  claw 1d4+2, claw 1d4+2', 'Wards: fire 99, poison 3'])
   })
 
   it('describes a technique: its cost for the weapon held and the weapon it needs, then its blow and what it adds', () => {

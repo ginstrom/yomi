@@ -6,11 +6,12 @@ import type { PerkId } from '../../src/character/perks.ts'
 import type { SkillId } from '../../src/character/skills.ts'
 import type { Party } from '../../src/game/party.ts'
 import type { Expedition } from '../../src/game/expedition.ts'
+import { salePrice } from '../../src/game/tradingPost.ts'
 import { FORGE_LEVEL } from '../../src/game/crafting.ts'
 import { earlyHex, type SourcePlace } from '../../src/game/worldMap.ts'
 import type { Tier } from '../../src/inventory/catalog.ts'
 import type { Grade } from '../../src/inventory/grades.ts'
-import { baseItem } from '../../src/inventory/inventory.ts'
+import { baseItem, type Item } from '../../src/inventory/inventory.ts'
 import type { Rank } from '../../src/inventory/runes.ts'
 import type { LoggedEvent } from './battle.ts'
 
@@ -137,6 +138,10 @@ export interface CampaignRecord {
   shortHanded?: [number, number]
   /** Stage 16, report only: by threat of 7 or more, the first vanguard's won battles as `[wonWithDeath, heroesDead]` (battles with a hero fallen, and the heroes fallen in them); absent until it wins a battle at 7 or more. */
   firstCost?: Record<number, [number, number]>
+  /** Stage 17, report only: the items taken as loot from beaten locations (never with `--near-source`); absent until the first. */
+  lootTaken?: number
+  /** Stage 17, report only: those items' price at the post (`salePrice`); absent until the first item. */
+  lootGold?: number
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */
@@ -243,4 +248,11 @@ export const lowestLevel = (party: Party) => Math.min(...party.map((member) => m
 /** The runes in the worn gear of every member of `parties`. */
 export function socketsFilled(parties: readonly Expedition[]): number {
   return parties.flatMap((party) => party.members).reduce((n, member) => n + runesWorn(member), 0)
+}
+
+/** Stage 17: counts the loot `found` at a beaten location, items and their price at the post, creating the fields at 0; a no-op for nothing found. */
+export function countLoot(record: CampaignRecord, found: readonly Item[]): void {
+  if (found.length === 0) return
+  record.lootTaken = (record.lootTaken ?? 0) + found.length
+  record.lootGold = (record.lootGold ?? 0) + found.reduce((sum, item) => sum + salePrice(item), 0)
 }

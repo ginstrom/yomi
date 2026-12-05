@@ -106,6 +106,10 @@ describe('the manual’s screenshots', () => {
     await game.waitFor('World', (w) => w.forecast !== null)
     await game.hover({ x: 0, y: 0 })
     await shot(game, 'world-confront')
+    await game.hover(near.buttons.autoResolve)
+    await game.waitFor('World', (w) => w.forecastTip !== null)
+    await shot(game, 'world-estimate')
+    await game.hover({ x: 0, y: 0 })
 
     await game.click(near.buttons.attack)
     await game.waitForScenes(['Battle'])

@@ -20,7 +20,7 @@ import { MAX_PARTIES, presenceOf, type Expedition } from '../src/game/expedition
 import { WORKSHOP_COSTS, craft, temperCost, upgradeWorkshop, workshopCost } from '../src/game/crafting.ts'
 import { MAX_SHRINE_LEVEL } from '../src/game/buildings.ts'
 import { MAX_INFIRMARY_LEVEL } from '../src/game/infirmary.ts'
-import { baseItem, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
+import { RING_PROTECTION, baseItem, type EquipmentSlot, type Item } from '../src/inventory/inventory.ts'
 
 const GEAR_SLOT_NAMES = ['mainHand', 'offHand', 'armor'] as const
 import type { FamilyId } from '../src/inventory/catalog.ts'
@@ -60,6 +60,7 @@ import {
   generationLines,
   costLine,
   kitMeanLine,
+  lootLine,
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
 import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
@@ -70,7 +71,7 @@ import { exchangeForSockets, UNUSED_RUNES, RUNE_ORDER, runecraftGear } from './c
 import { purchasable, buyAndRaise, type Trade } from './campaign/buying.ts'
 import { HALL_FOR_PARTIES, hallErrand, FILL_BEFORE_THREAT, visitGuildHall, GUARD_MIN_SIZE, formGuard } from './campaign/hall.ts'
 import { playerPlan, raisedParty, encounterLeadResistance, type LoggedEvent } from './campaign/battle.ts'
-import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, NEAR_SOURCE, SOURCE_READY_LEVEL, expectedKit, kitNote, noteMarks, kitRole, type CampaignRecord } from './campaign/record.ts'
+import { CAMPAIGN_SEED_STEP, MAX_CAMPAIGN_DAYS, NEAR_SOURCE, SOURCE_READY_LEVEL, countLoot, expectedKit, kitNote, noteMarks, kitRole, type CampaignRecord } from './campaign/record.ts'
 
 function battle(battleId: number, rounds: number, winner: Side | null): LoggedEvent[] {
   return [
@@ -3946,5 +3947,64 @@ describe('the stage 16 cost of the first vanguard\'s won battles', () => {
     b.byGeneration = { 7: { first: [1, 1], later: [0, 0], guard: [0, 0] } }
     countCost(b, 'vanguard', 7, 0)
     expect(costLine([a, b])).toBe("First vanguard's cost: threat 7 0.20 of battles won with a hero dead, 0.60 heroes a won battle; 9 0.00, —")
+  })
+})
+
+describe('the stage 17 loot of the long campaign', () => {
+  const fresh = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1'])).record
+  /** A campaign on a new game whose vanguard stands before its first target, which holds a Ring of Protection. */
+  const beforeRing = (flags: string[]) => {
+    const args = parseArgs(['--campaign', '--parties', '1', ...flags])
+    const game = newGame(undefined, null, 1)
+    const run = startCampaign(0, 1, args, 0, game)
+    const party = game.parties[0]
+    const target = nextTarget(game.world, party, args.readyLevel)!
+    const ring = structuredClone(RING_PROTECTION)
+    target.loot = [ring]
+    party.position = { ...target.position }
+    party.confronting = target.id
+    return { run, game, party, target, ring }
+  }
+
+  it('counts the items taken and their price at the post, the fields absent until the first item', () => {
+    const record = fresh()
+    countLoot(record, [])
+    expect('lootTaken' in record || 'lootGold' in record).toBe(false)
+    countLoot(record, [RING_PROTECTION])
+    expect(record).toMatchObject({ lootTaken: 1, lootGold: 20 })
+    const sword = itemById('iron_sword')!
+    countLoot(record, [RING_PROTECTION, sword])
+    expect(record).toMatchObject({ lootTaken: 3, lootGold: 40 + salePrice(sword) })
+  })
+
+  it('prints the loot line as the means over every record, and nothing when no campaign took loot', () => {
+    expect(lootLine([fresh(), fresh()])).toBeNull()
+    const a = fresh()
+    countLoot(a, [RING_PROTECTION, RING_PROTECTION, RING_PROTECTION])
+    expect(lootLine([a, fresh()])).toBe('Loot taken: 1.5 items, 30 gold at the post a campaign')
+  })
+
+  it('takes a beaten nest’s loot into the far-Source vanguard’s baggage, and sells it at the next home visit (S17-A1)', () => {
+    const { run, game, party, target, ring } = beforeRing([])
+    expect(carryOut(run, party, { kind: 'fight', target })).toBeNull()
+    expect(target.loot).toEqual([])
+    expect(party.baggage).toContain(ring)
+    expect(run.record).toMatchObject({ lootTaken: 1, lootGold: 20 })
+    // The whole baggage is sold at the home visit, the ring's 20 gold with it.
+    const sales = party.baggage.reduce((sum, item) => sum + salePrice(item), 0)
+    expect(sales).toBeGreaterThanOrEqual(salePrice(ring))
+    party.position = { ...game.world.locations.find((l) => l.id === ENCAMPMENT_ID)!.position }
+    party.confronting = null
+    const trade = visitFacilities(game, party)
+    expect(party.baggage).toEqual([])
+    expect(trade.goldFromSales).toBeGreaterThanOrEqual(sales)
+  })
+
+  it('leaves the loot on the location with --near-source, the record without the fields (S17-A1)', () => {
+    const { run, party, target, ring } = beforeRing(['--near-source'])
+    expect(carryOut(run, party, { kind: 'fight', target })).toBeNull()
+    expect(target.loot).toEqual([ring])
+    expect(party.baggage).not.toContain(ring)
+    expect('lootTaken' in run.record || 'lootGold' in run.record).toBe(false)
   })
 })
