@@ -83,14 +83,21 @@ export function memberNumbers(member: Character): { ap: number; strength: number
   return { ap: deriveCombatStats(member).actionPoints, strength: attributeLevel(member, 'strength') }
 }
 
+/** "<name> wears the <worn>:" and what `item` changes against it, or "<name> wears nothing there:" and the item's stats, read by the member's AP and strength. */
+export function wornComparison(member: Character, item: Item): string[] {
+  const { ap, strength } = memberNumbers(member)
+  const worn = member.equipment[item.slot]
+  return worn
+    ? [`${member.name} wears the ${worn.name}:`, ...compareLines(worn, item, ap, strength)]
+    : [`${member.name} wears nothing there:`, ...statLines(item, ap, strength)]
+}
+
 /**
  * What forging `row` gives against what `member` wears in its slot: the sockets it has, what is worn, the changes
  * (or its stats where the slot is empty), and the cost. The refusal is the scene's to add last.
  */
 export function forgePreview(game: GameState, row: ForgeRow, member: Character): string[] {
   const { item } = row
-  const { ap, strength } = memberNumbers(member)
-  const worn = member.equipment[item.slot]
   const sockets = socketsOf(item)
   const best = socketsOf(itemById(`${item.id}@3`) ?? item)
   const stockId = stockOf(MATERIALS.find((m) => m.id === row.material)!)
@@ -99,8 +106,7 @@ export function forgePreview(game: GameState, row: ForgeRow, member: Character):
   return [
     `Forges the ${item.name}, into the baggage.`,
     socketLine,
-    worn ? `${member.name} wears the ${worn.name}:` : `${member.name} wears nothing there:`,
-    ...(worn ? compareLines(worn, item, ap, strength) : statLines(item, ap, strength)),
+    ...wornComparison(member, item),
     `The stock holds ${held} ${materialName(stockId)}.`,
     `Costs ${row.costText}.`,
   ]

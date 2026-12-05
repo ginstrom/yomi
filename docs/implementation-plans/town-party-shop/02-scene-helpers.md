@@ -110,3 +110,6 @@ With the Node 26 prefix and runlog (`--label "step 02 engineer"`):
 - [ ] Committed as "Town/shop step 02: sale queue, buy view and worn comparison helpers"; index row done with the hash.
 
 ## Execution record
+
+Engineer record: C2-C4 built as written (`wornComparison` in forgeView.ts, new sellQueue.ts and buyView.ts) with tests in sellQueue.test.ts, buyView.test.ts and forgeView.test.ts. Notes: the catalog has no `iron_longsword` id (the item named "Iron Longsword" is `iron_sword`); `EQUIPMENT_SLOT_ORDER` is head, neck, armor, cloak, mainHand, offHand, gloves, belt, boots, ring1, ring2. `equippedMessage` joins clauses with "; " ("... now; the A is in the pack; the B is in the baggage."). `forgePreview` tests untouched. Tests were written with the code, not watched failing first.
+Final npm test: runlog #1231, exit 0, 3277 passed (includes the refactor guard).
