@@ -76,7 +76,7 @@ export const NEVER_SOLD: ReadonlySet<Material> = new Set<Material>([
  * `purchasable`): those of 1 and 8 (trial A), the post up to `TIER_TWO_LEVEL` in 5, and the rest in 7b (trial B):
  * 1. the hall raised to `hallCap(parties)` and the party's empty places filled (`visitGuildHall`);
  * 2. guards formed where the hall allows them (`formGuard`);
- * 3. the baggage sold (the careful party fights without loot, so all of it is surplus), and the materials beyond
+ * 3. the baggage sold (the loot of the long campaign, never worn, and the fallen's gear: all of it surplus), and the materials beyond
  *    `materialNeeds` (never those of `NEVER_SOLD`);
  * 4. from a workshop that forges (level 4), the forge before the other buildings: the workshop raised as far as the
  *    stock allows, then the families of each member's role forged at tiers 3 to 5 (`forgeGear`);
