@@ -1311,7 +1311,7 @@ export class WorldScene extends Phaser.Scene {
     return { x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
-  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered, flush right of the window when it would overflow. */
+  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered (and above the message line while that holds text), flush right of the window when it would overflow. */
   private layoutForecastTip(): void {
     const shown = this.autoHovered && this.buttons[3].visible
     this.forecastTipBox.setVisible(shown)

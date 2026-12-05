@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { earlyHex, type WorldState, type WorldStatus } from '../src/game/worldMap.ts'
 import { roadTo } from '../src/game/trade.ts'
@@ -473,35 +472,6 @@ describe('the world map', () => {
       })
     }
 
-    for (const [width, height] of [[840, 560], [1280, 800]]) {
-      it(`keeps the estimate's tooltip above the message line at ${width}×${height} (S17-A8)`, async () => {
-        const game = await games.open()
-        await game.resize(width, height)
-        await game.newGame()
-        const among = await game.travelTo(RAIDERS.position)
-        await game.waitFor('World', (w) => w.forecast !== null)
-        // With an empty message line the tooltip sits 8 px above the button.
-        if (among.messageRect === null) {
-          await game.hover(among.buttons.autoResolve)
-          const bare = await game.waitFor('World', (w) => w.forecastTip !== null)
-          expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - 22 - 8)
-          await game.hover({ x: 0, y: 0 })
-          await game.waitFor('World', (w) => w.forecastTip === null)
-        }
-        // Standing among monsters the line says whom the party stands before (a points prompt gives way to it).
-        const told = await game.settled('World', (w) => w.message !== '' && w.messageRect !== null)
-        mkdirSync('logs/s17-07', { recursive: true })
-        expect(told.messageRect).not.toBeNull()
-        await game.hover(told.buttons.autoResolve)
-        const hovered = await game.waitFor('World', (w) => w.forecastTip !== null)
-        const tip = hovered.forecastTip!
-        expect(tip.y).toBeGreaterThanOrEqual(0)
-        expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)
-        await game.page.screenshot({ path: `logs/s17-07/hover-${width}x${height}.png` })
-        writeFileSync('logs/s17-07/msg.txt', JSON.stringify(told.message))
-      })
-    }
-
     it('keeps the estimate while nothing changes and works it out again after a day (A9)', async () => {
       const game = await games.open()
       await game.newGame()
@@ -919,6 +889,48 @@ describe('the world map', () => {
       return game.waitFor('World', (w) => w.selectedParty === 'party_1')
     }
     const BLOCKED = 'Second Company stands before the Goblin Raiders: scout, wait or attack.'
+
+    for (const [width, height] of [[840, 560], [1280, 800]]) {
+      it(`keeps the estimate's tooltip above the message line, empty or with the points prompt, at ${width}×${height} (S17-A8)`, async () => {
+        const game = await games.open()
+        await game.resize(width, height)
+        // The load opens on party_1 at home with an empty line; party_2 stands among the monsters without having met them.
+        const opened = await company(game, [{ id: 'party_2', name: 'Second Company', at: RAIDERS.position, confronting: null }])
+        expect(opened.message).toBe('')
+        const selectSecond = async (): Promise<WorldProbe> => {
+          const now = await game.waitFor('World', (w) => w.parties.length === 2)
+          await game.click(now.parties[1])
+          return game.waitFor('World', (w) => w.selectedParty === 'party_2' && w.buttons.autoResolve.visible)
+        }
+        const hoverTip = async (among: WorldProbe): Promise<WorldProbe> => {
+          await game.waitFor('World', (w) => w.forecast !== null)
+          await game.hover(among.buttons.autoResolve)
+          return game.waitFor('World', (w) => w.forecastTip !== null)
+        }
+        // An empty line: the tooltip sits its 8 px gap above the button, as before.
+        const BUTTON_HALF_HEIGHT = 22
+        const bare = await hoverTip(await selectSecond())
+        expect(bare.messageRect).toBeNull()
+        expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - BUTTON_HALF_HEIGHT - 8)
+        await game.hover({ x: 0, y: 0 })
+        await game.waitFor('World', (w) => w.forecastTip === null)
+
+        // Points to spend are said while party_1 is shown; party_2, selected after, keeps the line.
+        await game.click(bare.parties[0])
+        await game.waitFor('World', (w) => w.selectedParty === 'party_1')
+        await game.press('Shift+Backquote')
+        await game.page.locator('#yomi-debug input').fill('level 3 all')
+        await game.press('Enter')
+        await game.press('Escape')
+        await game.waitFor('World', (w) => /points to spend/.test(w.message))
+        const prompted = await selectSecond()
+        expect(prompted.message).toMatch(/points to spend/)
+        const hovered = await hoverTip(prompted)
+        const tip = hovered.forecastTip!
+        expect(tip.y).toBeGreaterThanOrEqual(0)
+        expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)
+      })
+    }
 
     it('draws every party with its banner and lists each by its name', async () => {
       const game = await games.open()
