@@ -95,6 +95,17 @@ describe('the queue', () => {
     expect(kept.map(placeKey)).toEqual([placeKey(places[0])])
   })
 
+  it('drops later baggage places that shift after an earlier index is removed', () => {
+    const { game, party } = setup()
+    const places = saleLines(game, party)
+      .slice(0, 2)
+      .map((l) => l.place)
+    removeAt(game, places[0])
+    const { kept, dropped } = pruneQueue(game, places)
+    expect(kept).toEqual([])
+    expect(dropped).toBe(2)
+  })
+
   it('returns the queued lines in queue order and totals them', () => {
     const { game, party } = setup()
     const lines = saleLines(game, party)

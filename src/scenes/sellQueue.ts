@@ -42,11 +42,11 @@ export function saleLines(game: GameState, party: Expedition): SaleLine[] {
   const placed = (from: ItemPlace['from'], member?: number) =>
     lines.filter((l) => l.place.from === from && (member === undefined || (l.place.from !== 'baggage' && l.place.member === member)))
   const worn = (member: number) =>
-    placed('worn', member).sort((a, b) => EQUIPMENT_SLOT_ORDER.indexOf(slotOf(a)) - EQUIPMENT_SLOT_ORDER.indexOf(slotOf(b)))
+    placed('worn', member).sort((a, b) => slotOf(a) - slotOf(b))
   return [...placed('baggage'), ...party.members.flatMap((_, m) => [...placed('backpack', m), ...worn(m)])]
 }
 
-const slotOf = (line: SaleLine) => (line.place.from === 'worn' ? line.place.slot : EQUIPMENT_SLOT_ORDER[0])
+const slotOf = (line: SaleLine) => (line.place.from === 'worn' ? EQUIPMENT_SLOT_ORDER.indexOf(line.place.slot) : -1)
 
 export type SellFilter = 'all' | 'baggage' | 'materials' | 'runes' | { member: number }
 

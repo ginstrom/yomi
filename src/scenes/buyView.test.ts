@@ -77,6 +77,9 @@ describe('messages', () => {
     )
     expect(equippedMessage(a.member, a.before, a.after, ['oak_shield'])).toContain('the Oak Shield is in the baggage')
     expect(equippedMessage(a.member, a.before, a.after, ['oak_shield'])).toContain('the Iron Shortsword is in the pack')
+    const twice = equippedMessage(a.member, a.before, a.after, ['oak_shield', 'oak_shield'])
+    expect(twice.match(/in the baggage/g)).toHaveLength(1)
+    expect(twice).toContain('the Iron Shortsword is in the pack')
   })
 })
 
