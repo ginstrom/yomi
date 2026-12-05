@@ -49,3 +49,11 @@ With the Node 26 prefix and runlog (`--label "step 06 engineer"`):
 - [ ] Committed as "Town/shop step 06: manual and screenshots" (images and text together); index row done with the hash.
 
 ## Execution record
+
+### Engineer record
+
+- `e2e/manual.shots.ts`: the Sell part of "a level 1 trading post…" now queues a worn and a carried item, presses Sell all and shoots `trading-post-sell` at the confirmation, backs out and empties the queue, then reaches `rune:mind2` through the **Runes** filter (no Next paging).
+- Manual: "The encampment" and "The trading post" gained the party column and C; Buy bullet rewritten (Into:, full-pack refusal, comparison, Equip it, worn strip); Sell bullet rewritten (filters, worn mark, queue, total, Sell all, confirmation) with `trading-post-sell.png`; the exchange paragraph says to choose the Runes filter.
+- Screenshots retaken on the host, not in podman: the container's fonts differ from the existing images (every image changed there). On the host, six unrelated images (`crafting`, `crafting-runes`, `guild-hall`, `world-blight`, `world-outer-rings`, `world-road`) still differed byte-wise with no visible change (rendering noise); reverted. Kept: `encampment`, the seven `trading-post*`, and the new `trading-post-sell`.
+- The sell shot's confirmation replaces the queue column, so the queued lines are not visible in it, only the warning and the list.
+- Docs sweep: the greps for the stale phrases found nothing left to fix.

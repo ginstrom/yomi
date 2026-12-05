@@ -574,15 +574,28 @@ describe('the manual’s screenshots', () => {
     await game.hover({ x: 0, y: 0 })
     await shot(game, 'trading-post-goods-level-1')
 
-    // The Sell tab: the two Mind runes' Exchange, the pair and the kind picked, the confirm line showing.
+    // The Sell tab: one worn item and one carried item queued, Sell all pressed, the confirmation showing.
     await game.click((await game.settled('TradingPost')).buttons.sellTab)
     let selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
-    const shownRows = (p: typeof selling) => p.rows.filter((r) => r.visible).map((r) => r.id).join()
-    while (!selling.rows.find((r) => r.id === 'rune:mind2')!.visible) {
-      const before = shownRows(selling)
-      await game.click(selling.buttons.next)
-      selling = await game.settled('TradingPost', (p) => shownRows(p) !== before)
+    await game.click(selling.rows.find((r) => r.visible && r.kind === 'item' && r.worn !== null)!)
+    selling = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(selling.rows.find((r) => r.visible && r.kind === 'item' && r.worn === null)!)
+    selling = await game.settled('TradingPost', (p) => p.queue.length === 2)
+    await game.click(selling.buttons.sellQueue)
+    await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    await game.hover({ x: 0, y: 0 })
+    await shot(game, 'trading-post-sell')
+    await game.click((await game.settled('TradingPost')).buttons.saleBack)
+    selling = await game.settled('TradingPost', (p) => p.saleWarning === null)
+    while (selling.queue.length > 0) {
+      const left = selling.queue.length
+      await game.click(selling.queue[0])
+      selling = await game.settled('TradingPost', (p) => p.queue.length === left - 1)
     }
+
+    // The Runes filter: the two Mind runes' Exchange, the pair and the kind picked, the confirm line showing.
+    await game.click(selling.sellFilters.find((b) => b.filter === 'runes')!)
+    selling = await game.settled('TradingPost', (p) => p.sellFilter === 'runes')
     await game.click(selling.rows.find((r) => r.id === 'rune:mind2')!)
     await game.click((await game.settled('TradingPost', (p) => p.selected === 'rune:mind2')).buttons.exchange)
     const exchanging = await game.settled('TradingPost', (p) => p.exchange !== null)
