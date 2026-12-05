@@ -111,6 +111,7 @@ export const CAREFUL_FREE_THREAT = 2
 export const CAREFUL_MARGIN = 1
 /** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on. */
 export const CAREFUL_MARGIN_FAR = 2
+/** The lowest nest threat at which the far-Source party keeps `CAREFUL_MARGIN_FAR`. */
 export const CAREFUL_FAR_FROM = 9
 export const carefulMargin = (threat: number): number => (threat >= CAREFUL_FAR_FROM ? CAREFUL_MARGIN_FAR : CAREFUL_MARGIN)
 
