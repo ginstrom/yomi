@@ -349,12 +349,12 @@ describe('foeYardstick', () => {
   it('gives the same bands from the kitted fighter for \'expected\': linear between its rows, held outside them', () => {
     expect(KITTED_FIGHTER_GROWTH[0]).toEqual([1, 65, 35, 11.5])
     expect(foeYardstick(1, 'expected')).toEqual({ ac: [10, 30], toHit: [80, 100], maxHp: [34.5, 69], meanDamage: [3.5, 35 / 6] })
-    expect(foeYardstick(10, 'expected')).toEqual({ ac: [43, 63], toHit: [80, 100], maxHp: [55.5, 111], meanDamage: [8.9, 89 / 6] })
-    expect(foeYardstick(20, 'expected')).toEqual({ ac: [60, 80], toHit: [80, 100], maxHp: [85.5, 171], meanDamage: [14.9, 149 / 6] })
-    // Level 18 is a third of the way from the row at 17 to 20: hit 115, fighter 137 HP, 28.5 damage (tier 5 throughout).
+    expect(foeYardstick(10, 'expected')).toEqual({ ac: [43, 63], toHit: [80, 100], maxHp: [58.5, 117], meanDamage: [8.9, 89 / 6] })
+    expect(foeYardstick(20, 'expected')).toEqual({ ac: [60, 80], toHit: [80, 100], maxHp: [103.5, 207], meanDamage: [14.9, 149 / 6] })
+    // Level 18 has its own row since the damage line (stage 16), which steps at 19: hit 115, fighter 137 HP, 33.5 damage.
     const y = foeYardstick(18, 'expected')
     expect(y.ac).toEqual([60, 80])
-    expect(y.maxHp).toEqual([85.5, 171])
+    expect(y.maxHp).toEqual([100.5, 201])
     expect(y.meanDamage[0]).toBeCloseTo(13.7)
     expect(y.meanDamage[1]).toBeCloseTo(137 / 6)
     // Level 3 is two thirds of the way from 1 to 4: hit 75.7, fighter 47 HP, 11.5 damage.

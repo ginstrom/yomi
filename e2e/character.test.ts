@@ -730,4 +730,26 @@ describe('a hero’s panel', () => {
       expect(await game.scenes()).toEqual({ running: ['World'], paused: [] })
     }
   })
+
+  it('names what the level adds to the damage when the Damage line is pointed at', async () => {
+    const game = await games.open()
+    const world = await game.newGame()
+    await debugCommand(game, 'level 13 all auto')
+    await game.click(world.party[0])
+    await game.waitForScenes(['Inventory'], ['World'])
+    await game.press('c')
+    const panel = await game.settled('Inventory', (p) => p.tab === 'character' && p.damageLine !== null)
+    expect(panel.tooltip).toEqual([])
+    const { x, y, width, height } = panel.damageLine!
+    await game.hover({ x: x + width / 2, y: y + height / 2 })
+    const shown = await game.settled('Inventory', (p) => p.tooltip.length > 0)
+    expect(shown.tooltip).toEqual(['+3 from level', 'From level 9, weapon blows do 1 more damage, and 1 more every second level.'])
+
+    await game.hover({ x: x + width / 2, y: y - 60 })
+    await game.settled('Inventory', (p) => p.tooltip.length === 0)
+
+    // Off the Character tab there is no such line.
+    await game.press('s')
+    expect((await game.settled('Inventory', (p) => p.tab === 'skills')).damageLine).toBeNull()
+  })
 })

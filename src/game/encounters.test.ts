@@ -80,8 +80,8 @@ const party = () => partyFighters([...readyMadeParty(), createWarrior()])
 /** The home rings' threats, today's encounters' band (1 to 5). */
 const HOME_THREATS = 5
 /** Ring 7's counts, from each band's first threat up (stage 11 step 08; the cells' tuning is in the plan's log). */
-const WOLF_PACK_COUNTS = [4, 4, 4, 5]
-const WORG_RIDERS_COUNTS = [3, 3, 5]
+const WOLF_PACK_COUNTS = [4, 4, 4, 4]
+const WORG_RIDERS_COUNTS = [3, 3, 4]
 const OGRE_CAMP_COUNTS = [3, 3, 4, 4]
 /** Ring 9's counts (stage 11 step 09; the cells' tuning is in the plan's log). */
 const WYVERN_ROOST_COUNTS = [4, 4, 3, 3]
@@ -147,10 +147,12 @@ describe.each(Object.entries(ENCOUNTERS))('the %s encounter, as the threat rises
    * from threat 6 up, so its threats 7 to 20 are its threat 6 (`held`), and its three at 6 are worth more than the four.
    * And the Hill Giant Steading (long-campaign stage 12 step 03, the orchestrator's go-ahead): four at 12 and 13 (a
    * Young Giant with the three), three from 14, as the expected kit steps up at 13 and three at 12 were won 495 times in 500.
+   * And the Bandit Camp, by the user's decision (long-campaign stage 16, Q2): two at 3 to 5, four at 6 and three at 7,
+   * as four at 7 were the first vanguard's worst battle of ring 7 (BC7K 225 of 500); worth less at 7 than at 6.
    */
-  const falls = id === 'wyvern_roost' || id === 'barrow_wights' || id === 'hill_giant_steading' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
+  const falls = id === 'wyvern_roost' || id === 'bandit_camp' || id === 'barrow_wights' || id === 'hill_giant_steading' || id === 'blight_cult' || id === 'blight_lich_court' || id === 'source_guardians'
   /** Where a falling encounter's count changes, by how many foes: the threats not named keep their count. */
-  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, barrow_wights: { 12: -1 }, hill_giant_steading: { 14: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
+  const FALLS: Partial<Record<EncounterId, Record<number, number>>> = { wyvern_roost: { 11: -1 }, bandit_camp: { 6: 2, 7: -1 }, barrow_wights: { 12: -1 }, hill_giant_steading: { 14: -1 }, blight_cult: { 15: -1, 17: 1, 18: 1 }, blight_lich_court: { 20: -1 }, source_guardians: { 2: 1, 5: 1, 6: -1 } }
   /** A threat fought as the one below it: the Source's from 7 (all at 20). */
   const held = (threat: number) => id === 'source_guardians' && threat > HOME_THREATS + 1
   const fallsAt = (threat: number) => FALLS[id as EncounterId]?.[threat] ?? 0
@@ -248,6 +250,7 @@ describe('sourceGuardians', () => {
     for (const threat of [6, 12, 20]) {
       expect(sourceGuardians(party(), threat).threat).toBe(20)
       expect(horror(threat)).toEqual({ ...foeStats('source_horror', 20), name: 'Blight Horror' })
+      expect(horror(threat).ac).toBe(70)
     }
     expect(sourceGuardians(party(), 5.9)).toEqual(sourceGuardians(party(), 5))
   })
@@ -368,18 +371,18 @@ describe('banditCamp', () => {
     cutthroat: { kind: 'bandit_cutthroat', name: 'Cutthroat', at: [8, 6] },
   } as const
 
-  it('is registered, with the band 3 to 7 and the counts 2, 2, 2, 4, 4', () => {
+  it('is registered, with the band 3 to 7 and the counts 2, 2, 2, 4, 3', () => {
     expect(ENCOUNTERS.bandit_camp).toBe(banditCamp)
     expect(ENCOUNTER_BANDS.bandit_camp).toEqual({ min: 3, max: 7 })
-    expect(ENCOUNTER_COUNTS.bandit_camp).toEqual([2, 2, 2, 4, 4])
+    expect(ENCOUNTER_COUNTS.bandit_camp).toEqual([2, 2, 2, 4, 3])
   })
 
-  it('fields the Captain with the Brute at threat 3, the Hedge-Mage at 4 and the Archer at 5, and the Crossbowman in the fourth place from 6', () => {
+  it('fields the Captain with the Brute at threat 3, the Hedge-Mage at 4 and the Archer at 5, the Crossbowman in the fourth place at 6, and three at 7 without him', () => {
     expect(field(3)).toEqual(['captain', 'brute'])
     expect(field(4)).toEqual(['captain', 'mage'])
     expect(field(5)).toEqual(['captain', 'archer'])
     expect(field(6)).toEqual(['captain', 'archer', 'mage', 'crossbowman'])
-    expect(field(7)).toEqual(['captain', 'archer', 'mage', 'crossbowman'])
+    expect(field(7)).toEqual(['captain', 'archer', 'mage'])
   })
 
   it('gives each bandit its kind, name and hex, and stats built by hero rules at the threat\'s level and grade', () => {
@@ -615,7 +618,7 @@ describe('ring 7\'s encounters (long-campaign stage 11 step 08)', () => {
     expect(wolfPack(party(), 5)).toEqual(wolfPack(party(), 6))
   })
 
-  it('fields the Worg Riders, the Chief leading: three riders at 7, and from 8 the wolves in the Outrider\'s place, five at 9', () => {
+  it('fields the Worg Riders, the Chief leading: three riders at 7, and from 8 the wolves in the Outrider\'s place, four at 9', () => {
     expect(fielded(worgRiders, 7)).toEqual([
       ['worg_rider', 'Worg Rider Chief'],
       ['worg_rider', 'Worg Rider'],
@@ -631,9 +634,8 @@ describe('ring 7\'s encounters (long-campaign stage 11 step 08)', () => {
       ['wolf', 'Grey Wolf'],
       ['worg_rider', 'Worg Rider'],
       ['wolf', 'Lean Wolf'],
-      ['wolf', 'Young Wolf'],
     ])
-    expect(WORG_RIDERS_COUNTS).toEqual([3, 3, 5])
+    expect(WORG_RIDERS_COUNTS).toEqual([3, 3, 4])
     atLevel(worgRiders, 7)
     atLevel(worgRiders, 9)
     expect(worgRiders(party(), 6)).toEqual(worgRiders(party(), 7))
@@ -979,7 +981,9 @@ describe('the foe yardstick', () => {
   /**
    * The fields a kind is meant to sit outside the yardstick on, and why. Every kind is held to the yardstick of the
    * expected kit (`foeYardstick(level, 'expected')`, long-campaign stage 12, S12-R1). A kind fought at threats 1 to 5
-   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned.
+   * keeps its block for the early bands (stage 12, decision 3): its fields outside are named, not retuned. The damage
+   * line (stage 16) raised the expected kit's damage from level 9, and with it the hit points asked: the Wyvern fell
+   * below them (named), and the Elder Wyrm's 185 came inside (6 blows of 33.5 is 201), so its exception was dropped.
    */
   const EXCEPTIONS: ReadonlyArray<{ kind: MonsterKind; field: Field; reason: string }> = [
     { kind: 'goblin', field: 'maxHp', reason: 'tuned to the user\'s early bands: level 1 foes are a hero\'s own size or less: a bare hero at level 1 has 32 hit points (35 in the expected kit)' },
@@ -1004,8 +1008,8 @@ describe('the foe yardstick', () => {
     { kind: 'giant_spider', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Giant Spider is a fragile ambusher; its Web and venom are its danger, not its hit points' },
     { kind: 'giant_spider', field: 'meanDamage', reason: 'tuned to the user\'s early bands: its routine of two bites (1d6+2 each, the second poisoning) is 11 a turn, above the band: the spider is built to hit hard and die fast' },
     { kind: 'salamander', field: 'maxHp', reason: 'tuned to the user\'s early bands: the Salamander\'s fire ward and Fire Spit stand for hit points, so its pool is small' },
+    { kind: 'wyvern', field: 'maxHp', reason: 'the damage line (stage 16): 56 hit points, below the expected kit\'s 58.5 (3 blows of 19.5) once a level 9 hero\'s blows grew by 1; its block is not retuned' },
     { kind: 'elder_wyrm', field: 'toHit', reason: 'the top threat hits as a Young Dragon raised to 18 does (115): at 100 it was the weaker of the two in its own lair' },
-    { kind: 'elder_wyrm', field: 'maxHp', reason: 'the top threat, a boss: 185 hit points, and two foes in its lair at every threat (a third, a young dragon raised to 20, made the lair a rout)' },
     { kind: 'source_horror', field: 'toHit', reason: 'the final boss hits as the Elder Wyrm and the Young Dragon raised to 20 do (125): at 100 it hit the expected kit\'s armour class 73 about one time in four, and a party of 20 won 495 of 500' },
   ]
 

@@ -179,6 +179,14 @@ function nodesOnHit(character: Character): OnHit[] {
   return PERK_IDS.flatMap((id) => (perkRanks(character, id) > 0 ? [...((PERKS[id] as Perk).meleeOnHit ?? [])] : []))
 }
 
+/** Campaign §6.4's damage line: the level it counts from (the first point comes at `DAMAGE_LINE_FROM + DAMAGE_LINE_STEP`, 9), and the levels each point takes. */
+export const DAMAGE_LINE_FROM = 7
+export const DAMAGE_LINE_STEP = 2
+/** Weapon damage a character's level adds: 0 to level 8, 1 at 9 and 10, 2 at 11 and 12, … 5 at 17 and 18, 6 at 19 and 20. */
+export function levelDamage(level: number): number {
+  return Math.max(0, Math.floor((level - DAMAGE_LINE_FROM) / DAMAGE_LINE_STEP))
+}
+
 export function deriveCombatStats(character: Character): CombatantStats {
   const { strength, agility, luck } = attributesOf(character)
   const skill = weaponSkill(character.equipment.mainHand)
@@ -227,7 +235,8 @@ export function deriveCombatStats(character: Character): CombatantStats {
   const ranged = isRangedWeapon(weapon)
   // Strength tells in a blow, not in a shot.
   const might = ranged ? 0 : Math.max(0, Math.floor((strength - 5) / 2))
-  const damageBonus = might + perkBonus(character, ranged ? 'rangedDamage' : 'meleeDamage')
+  // The damage line: a hero's blows, shots and wand bolts grow with its level, as a monster's do (bandits too); spells do not.
+  const damageBonus = might + perkBonus(character, ranged ? 'rangedDamage' : 'meleeDamage') + levelDamage(character.level)
   // Piercing is the melee fighter's answer to armour, as range is the archer's; a crossbow's
   // bolts pierce by their own weight, but the strength perks' piercing is in a blow.
   const pierce = ranged ? (weapon?.rangedPierce ? armorPierce : 0) : armorPierce + perkBonus(character, 'armorPierce')

@@ -829,12 +829,14 @@ export const ELDER_WYRM_STATS: CombatantStats = {
  * of the expected kit's resistance (21); with 10 action points it breathes
  * and claws in one turn. It knits back 2 a turn unless Seared or Corroded.
  * Blightborn, so Dawn's bane takes it. It hits as the Elder Wyrm and the
- * Young Dragon raised to 20 do (125): the plan's log has the trial.
+ * Young Dragon raised to 20 do (125): the plan's log has the trial. Its armour
+ * class (70) is tuned to the campaign's kit, stage 16: at 80 its 171 hit points
+ * kept the party's blows off the cultists.
  */
 export const SOURCE_HORROR_STATS: CombatantStats = {
   name: 'Blight Horror',
   maxHp: 171,
-  ac: 80,
+  ac: 70,
   resistance: 3,
   toHit: 125,
   critChance: 5,
@@ -910,23 +912,29 @@ const FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> =
  * [level, hero hit, hit points, mean damage a turn] of the ready-made fighter raised to each level and dressed by
  * `expectedGear(fighter, level, 0)` (`scripts/campaign/gear.ts`, from `expectedKit` in `record.ts`), read from
  * `deriveCombatStats`: its chance to hit, its hit points, and its attacks a turn times the mean of its damage roll
- * and on-hit damage. Rows at both ends of each of `expectedKit`'s tiers (1-4, 5-8, 9-12, 13-16, 17-20), and at 10
- * and 15, so the interpolation never crosses a change of tier. Measured 2026-11-28 by `kittedFighterRow`; a test in
- * `scripts/simulate.test.ts` recomputes the rows and must match.
+ * and on-hit damage. Rows at both ends of each of `expectedKit`'s tiers (1-4, 5-8, 9-12, 13-16, 17-20), so the
+ * interpolation never crosses a change of tier, and at every level from 8, as the damage line (`levelDamage`,
+ * character.ts) steps at odd levels inside a tier. Measured 2026-12-04 by `kittedFighterRow`, for the damage line
+ * (long-campaign stage 16), which added 1 to 6 to the damage column from level 9; a test in `scripts/simulate.test.ts`
+ * recomputes the rows and must match.
  */
 export const KITTED_FIGHTER_GROWTH: ReadonlyArray<readonly [number, number, number, number]> = [
   [1, 65, 35, 11.5],
   [4, 81, 53, 11.5],
   [5, 83, 59, 15.5],
   [8, 89, 77, 15.5],
-  [9, 96, 83, 18.5],
-  [10, 98, 89, 18.5],
-  [12, 102, 101, 18.5],
-  [13, 104, 107, 21.5],
-  [15, 105, 119, 21.5],
-  [16, 105, 125, 21.5],
-  [17, 115, 131, 28.5],
-  [20, 115, 149, 28.5],
+  [9, 96, 83, 19.5],
+  [10, 98, 89, 19.5],
+  [11, 100, 95, 20.5],
+  [12, 102, 101, 20.5],
+  [13, 104, 107, 24.5],
+  [14, 105, 113, 24.5],
+  [15, 105, 119, 25.5],
+  [16, 105, 125, 25.5],
+  [17, 115, 131, 33.5],
+  [18, 115, 137, 33.5],
+  [19, 115, 143, 34.5],
+  [20, 115, 149, 34.5],
 ]
 
 /** The fighter's `column` of `table` at `level`: linear between the levels measured, held at the first and the last outside them. */

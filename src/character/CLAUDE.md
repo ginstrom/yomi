@@ -19,7 +19,7 @@ A character stores only what it was born with (`attributes`, `tagged`), what it 
 - `character.attributes` is the birth value; every reader goes through `attributeLevel`, which adds what nodes raised, never past 10.
 - `skillLevel` is the skill everywhere, the skill nodes' 10% included, so it counts towards what another node asks.
 - `maxHp` and `maxMana` are worked out from attributes, level, nodes and worn gear, so raising an attribute changes past levels' hit points at once (skill points already handed out stay banked).
-- `deriveCombatStats` gives the engine everything else: weapon skill, strength shortfall, wards, abilities, traits, spell modifiers.
+- `deriveCombatStats` gives the engine everything else: weapon skill, the damage line (`levelDamage`), strength shortfall, wards, abilities, traits, spell modifiers.
 
 Never add a stored copy of any of these; add to what derives it.
 

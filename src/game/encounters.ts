@@ -540,10 +540,11 @@ const SPIDER_NEST: EncounterDef = { slots: SPIDER_NEST_SLOTS, band: { min: 4, ma
 const SALAMANDER_POOL: EncounterDef = { slots: SALAMANDER_POOL_SLOTS, band: { min: 5, max: 9 }, counts: [3, 3, 4, 4, 5] }
 /**
  * Bandits are fought from threat 3. Two at threats 3 to 5, tuned by the simulator (a third made the camp a wall:
- * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); the counts past 5 are the first guess, for the
- * stage that grows the map to tune.
+ * a party of the threat's level won about 2 in 5 at threat 3 and 1 in 3 at 4); four at 6, the first guess. Four at 7
+ * became three in long-campaign stage 16 (BC7K 225 of 500 to 482): the first vanguard's worst battle of ring 7, so
+ * threat 7 gives less experience than 6 (the plan's log).
  */
-const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 4] }
+const BANDIT_CAMP: EncounterDef = { slots: BANDIT_CAMP_SLOTS, band: { min: 3, max: 7 }, counts: [2, 2, 2, 4, 3] }
 /** The Bandit Company, four at each of threats 8 to 13 (long-campaign stage 9; first values, for the simulator to judge). */
 const BANDIT_COMPANY: EncounterDef = { slots: BANDIT_COMPANY_SLOTS, band: { min: 8, max: 13 }, counts: [4, 4, 4, 4, 4, 4] }
 /** The Freebooter Host, four at threats 14 to 16, five at 17 and six from 18 to 20 (long-campaign stage 9; the sixth from stage 12 step 03, when five at 18 were won 500 times in 500 in the expected kit and six 477). */
@@ -551,14 +552,18 @@ const FREEBOOTER_HOST: EncounterDef = { slots: FREEBOOTER_HOST_SLOTS, band: { mi
 /**
  * Ring 7's encounters (long-campaign stage 11 step 08), their counts tuned against the ring's cells (a party of the
  * threat's level in the expected kit, 300 to 475 wins of 500 at both ends of the band; the plan's log has the trials).
- * The Wolf Pack, threats 6 to 9: four wolves, and all five at 9 (three at threat 6 were won 497 times in 500; four, 418).
+ * The Wolf Pack, threats 6 to 9: four wolves at every threat (three at threat 6 were won 497 times in 500; four, 418).
+ * Five at 9 became four in long-campaign stage 16 (WP9 498 of 500; 358 in stage 12): the first vanguard's second
+ * worst battle of ring 9, kept by the user's seed 2 check of its cost (the plan's log).
  */
-const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 5] }
+const WOLF_PACK: EncounterDef = { slots: WOLF_PACK_SLOTS, band: { min: 6, max: 9 }, counts: [4, 4, 4, 4] }
 /**
- * The Worg Riders, threats 7 to 9 (the rider is native to 7): three at 7 and 8, five at 9. At 7 the three are riders
- * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326.
+ * The Worg Riders, threats 7 to 9 (the rider is native to 7): three at 7 and 8, four at 9. At 7 the three are riders
+ * (463 of 500); two riders and two wolves there were won 184 times, and four foes at 9 498 times, five 326. Five at 9
+ * became four in long-campaign stage 16: the first vanguard's worst battle of ring 9, the user accepting the cell at
+ * 497 of 500 (the plan's log).
  */
-const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 5] }
+const WORG_RIDERS: EncounterDef = { slots: WORG_RIDERS_SLOTS, band: { min: 7, max: 9 }, counts: [3, 3, 4] }
 /** The Ogre Camp, threats 7 to 10: both Ogres and the rider to 8, the wolf too from 9 (an Ogre and a rider alone at 7 were won 500 times in 500; three at 9, stage 12 step 06, 500, four 442). */
 const OGRE_CAMP: EncounterDef = { slots: OGRE_CAMP_SLOTS, band: { min: 7, max: 10 }, counts: [3, 3, 4, 4] }
 /**
@@ -708,7 +713,7 @@ export function freebooterHost(party: readonly Fighter[], threat = 14): Encounte
 }
 
 /**
- * A pack of wolves, four of them and five at threat 9, fought at threats 6
+ * A pack of wolves, four of them, fought at threats 6
  * to 9: fast, so they are round the front rank and on the archer and the
  * mage in their first turn, each biting once a turn through some of any
  * armour.

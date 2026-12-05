@@ -1310,7 +1310,7 @@ export class WorldScene extends Phaser.Scene {
     if (!shown) return
     const { width } = this.scale
     const button = this.buttons[3]
-    this.forecastTipText.setText(forecastHint(this.forecastResult))
+    this.forecastTipText.setText(forecastHint(this.forecastResult, this.expedition().members.map((m) => m.name)))
     const height = this.forecastTipText.height + 2 * INFO_PAD
     this.forecastTipBox.setSize(FORECAST_TIP_W, height)
     const x = Math.max(PARTY_PANEL_W + 8, Math.min(button.x - FORECAST_TIP_W / 2, width - 20 - FORECAST_TIP_W))

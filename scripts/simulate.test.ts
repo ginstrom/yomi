@@ -58,10 +58,11 @@ import {
   kitLines,
   tierUpLines,
   generationLines,
+  costLine,
   kitMeanLine,
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
-import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
+import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
 import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
@@ -842,7 +843,16 @@ describe('a campaign', () => {
       expect(Math.min(...(starts[at - 1].meta.partyLevels as number[]))).toBeLessThan(5)
       if (at < starts.length) expect(Math.min(...(starts[at].meta.partyLevels as number[]))).toBeGreaterThanOrEqual(5)
     } else expect(record.battlesToLevel[5]).toBeUndefined()
-    expect(record.battlesToLevel[20]).toBeUndefined()
+    // Level 20 is a mark too: reached, when the party's lowest level got there, after level 15 and within the
+    // campaign's battles (this campaign first reached it in long-campaign stage 16 step 06, the Bandit Camp at 7).
+    if (lowestEver >= 20) {
+      expect(record.battlesToLevel[20]).toBeGreaterThanOrEqual(record.battlesToLevel[15]!)
+      expect(record.battlesToLevel[20]).toBeLessThanOrEqual(record.battles)
+      // The party's lowest level was below 20 when the battle that brought it there began.
+      const at = record.battlesToLevel[20]!
+      expect(Math.min(...(starts[at - 1].meta.partyLevels as number[]))).toBeLessThan(20)
+      if (at < starts.length) expect(Math.min(...(starts[at].meta.partyLevels as number[]))).toBeGreaterThanOrEqual(20)
+    } else expect(record.battlesToLevel[20]).toBeUndefined()
   })
 })
 
@@ -1772,11 +1782,12 @@ describe('the expected kit worn (--player-kit expected, stage 11)', () => {
     expect(kitLabel(parseArgs(['--party-level', '1', '--player-kit', 'expected']))).toBe(', expected kit (tier 1 plain, 0 runes)')
   })
 
-  it('measures KITTED_FIGHTER_GROWTH: the ready-made fighter in the expected kit at each end of expectedKit\'s tiers, and at 10 and 15', () => {
-    // expectedKit's tiers run 1-4, 5-8, 9-12, 13-16 and 17-20; a row at each end keeps the interpolation inside a tier.
-    expect(KITTED_FIGHTER_GROWTH.map(([level]) => level)).toEqual([1, 4, 5, 8, 9, 10, 12, 13, 15, 16, 17, 20])
+  it('measures KITTED_FIGHTER_GROWTH: the ready-made fighter in the expected kit at each end of expectedKit\'s tiers, and at every level from 8 (the damage line, stage 16)', () => {
+    // expectedKit's tiers run 1-4, 5-8, 9-12, 13-16 and 17-20; a row at each end keeps the interpolation inside a tier,
+    // and the damage line (levelDamage) steps at the odd levels inside a tier from 9.
+    expect(KITTED_FIGHTER_GROWTH.map(([level]) => level)).toEqual([1, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
     expect(KITTED_FIGHTER_GROWTH.map(([level]) => kittedFighterRow(level))).toEqual(KITTED_FIGHTER_GROWTH)
-    expect(KITTED_FIGHTER_GROWTH.filter(([level]) => level % 5 === 0)).toEqual([[5, 83, 59, 15.5], [10, 98, 89, 18.5], [15, 105, 119, 21.5], [20, 115, 149, 28.5]])
+    expect(KITTED_FIGHTER_GROWTH.filter(([level]) => level % 5 === 0)).toEqual([[5, 83, 59, 15.5], [10, 98, 89, 19.5], [15, 105, 119, 25.5], [20, 115, 149, 34.5]])
   })
 
   it('misjudges no level between the rows of KITTED_FIGHTER_GROWTH by more than 1.5 to hit, 1 hit point or 0.1 damage', () => {
@@ -2545,6 +2556,13 @@ describe('runes in a campaign', () => {
  * Stage 15 step 06 (trial T, `TIER_TWO_LEVEL` 3 → 2, kept by the user) left the records and the events hash unchanged:
  * these five campaigns end with the post at 1, so tier 2 from level 2 never reaches them. The 50-campaign check moved,
  * 20 of 50 at 257 days (`5fc4a8f3...db7533`) to 19 of 50 at 257 days (`122e7d56...a0e1`).
+ *
+ * Re-recorded in stage 16 step 02 (the damage line: from level 9 a character's weapon blows grow 1 damage every
+ * second level, bandits too): the events hash alone, `f8660f95...6c9ca6` became `d2a8ea2f...b9589b`, for the blows
+ * of the heroes who reach level 9 in campaigns 1 and 2. The records are unchanged (outcomes, days, battles and
+ * deaths identical). Over 500 campaigns: `one` 228 became 234 (262 days; 1.0 heroes dead), `company` 227 became
+ * 234, `rl10` 359 became 373; the 50-campaign check, 19 of 50 at 257 days (`122e7d56...a0e1`), became 21 of 50
+ * at 257 days (`459aaf71...a913`).
  */
 const GUARD_RECORDS: CampaignRecord[] = [
   { outcome: "source", days: 297, battles: 24, spawns: 70, captured: 5, lost: 1, blighted: 0.3196428571428571, healedHp: 253, campDays: 16, towersBuilt: 1, towersLost: 0, deaths: 0, recruits: 2, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 2, tierTwoBought: 0, crafted: 5, fieldCraftDays: 4, runesFound: 21, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 73, mindRunesUncast: 0, finalLevels: [9, 9, 9, 9, 7], callings: { heavy_knight: 3, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }, { role: "mage", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 0 }, roles: { vanguard: { battles: 24, wipes: 0, finalLevels: [[9, 9, 9, 9, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 275, vanguardWalkHomeDays: 52, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [6, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 236, market: 0, routes: 0, sales: 2 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.367003367003367, waitingIncomePerDay: 0 },
@@ -2553,7 +2571,7 @@ const GUARD_RECORDS: CampaignRecord[] = [
   { outcome: "source", days: 320, battles: 20, spawns: 66, captured: 2, lost: 0, blighted: 0.385218253968254, healedHp: 128, campDays: 13, towersBuilt: 2, towersLost: 0, deaths: 3, recruits: 4, hallLevel: 3, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 1, infirmaryLevel: 1, goldOnGear: 0, goldFromSales: 117, tierTwoBought: 0, crafted: 4, fieldCraftDays: 1, runesFound: 14, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 75, runesExchanged: 0, goldAtEnd: 93, mindRunesUncast: 0, finalLevels: [8, 8, 7, 7], callings: { ranger: 1, evoker: 1, heavy_knight: 2 }, capstones: {  }, deathsAtLevel: [3, 3, 8], battlesToLevel: { 5: 6 }, kitAtLevel: { 5: [{ role: "fighter", tier: 1, sockets: 0 }, { role: "archer", tier: 1, sockets: 0 }] }, workshopAtLevel: { 5: 1 }, roles: { vanguard: { battles: 20, wipes: 0, finalLevels: [[8, 8, 7, 7]] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 0, promotions: 0, vanguardWalkDays: 303, vanguardWalkHomeDays: 98, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [4, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 256, market: 0, routes: 0, sales: 117 }, partnersContacted: 1, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 1.20625, waitingIncomePerDay: 0 },
   { outcome: "fallen", days: 29, battles: 4, spawns: 3, captured: 0, lost: 0, blighted: 0.12589285714285714, healedHp: 1, campDays: 1, towersBuilt: 0, towersLost: 0, deaths: 0, recruits: 0, hallLevel: 1, shrineLevel: 0, tradingPostLevel: 1, workshopLevel: 0, infirmaryLevel: 0, goldOnGear: 0, goldFromSales: 0, tierTwoBought: 0, crafted: 1, fieldCraftDays: 1, runesFound: 2, runesBought: 0, runesFused: 0, socketsFilled: 0, goldOnRunes: 0, goldOnForging: 0, goldOnMaterials: 0, runesExchanged: 0, goldAtEnd: 15, mindRunesUncast: 0, finalLevels: [3, 3, 3], callings: { swordmaster: 1, heavy_knight: 1, ranger: 1, evoker: 1 }, capstones: {  }, deathsAtLevel: [], battlesToLevel: {  }, kitAtLevel: {  }, roles: { vanguard: { battles: 4, wipes: 1, finalLevels: [] }, guard: { battles: 0, wipes: 0, finalLevels: [] } }, wipes: 1, promotions: 0, vanguardWalkDays: 26, vanguardWalkHomeDays: 0, guardBattles: 0, improvementsBuilt: [0, 0, 0], improvementLevels: [2, 0, 0, 0], lodgeLevel: 0, goldBySource: { sites: 20, market: 0, routes: 0, sales: 0 }, partnersContacted: 0, routesOpened: 0, routesRaided: 0, routesAbandoned: 0, routeRaidsTold: 0, routeFlickers: 0, routesRaidedLong: 0, incomePerDay: 0.8620689655172413, waitingIncomePerDay: 0 },
 ]
-const GUARD_EVENTS_SHA256 = 'f8660f959ed3915be41ff717a47e8f5bc0d49937949e547940e5be93aa6c9ca6'
+const GUARD_EVENTS_SHA256 = 'd2a8ea2fc1d035ecd6dd03c25f6d7424feffa07832e65d4c6be4245846b9589b'
 
 describe('the campaign’s policy on the day loop', () => {
   const args = parseArgs(['--campaign', '--parties', '1'])
@@ -3895,4 +3913,38 @@ describe('the refactor guard', () => {
     expect(records).toEqual(GUARD_RECORDS)
     expect(createHash('sha256').update(lines.join('\n')).digest('hex')).toBe(GUARD_EVENTS_SHA256)
   }, 60_000)
+})
+
+describe('the stage 16 cost of the first vanguard\'s won battles', () => {
+  const fresh = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1'])).record
+
+  it('counts won battles with a hero dead and the heroes dead, by threat', () => {
+    const record = fresh()
+    countCost(record, 'vanguard', 9, 2)
+    countCost(record, 'vanguard', 9, 0)
+    expect(record.firstCost).toEqual({ 9: [1, 2] })
+    record.byGeneration = { 9: { first: [2, 2], later: [0, 0], guard: [0, 0] } }
+    expect(costLine([record])).toBe("First vanguard's cost: threat 9 0.50 of battles won with a hero dead, 1.00 heroes a won battle")
+  })
+
+  it('counts neither a later vanguard, a guard, nor a battle below threat 7', () => {
+    const record = fresh()
+    countCost(record, 'vanguard', 5, 1)
+    countCost(record, 'guard', 9, 1)
+    expect('firstCost' in record).toBe(false)
+    record.roles.vanguard.wipes++
+    countCost(record, 'vanguard', 9, 1)
+    expect('firstCost' in record).toBe(false)
+  })
+
+  it('prints the dash forms, and sums the records with the first threat in words', () => {
+    expect(costLine([fresh()])).toBe("First vanguard's cost: —")
+    const a = fresh()
+    a.byGeneration = { 7: { first: [4, 4], later: [0, 0], guard: [0, 0] }, 9: { first: [2, 0], later: [0, 0], guard: [0, 0] } }
+    countCost(a, 'vanguard', 7, 3)
+    const b = fresh()
+    b.byGeneration = { 7: { first: [1, 1], later: [0, 0], guard: [0, 0] } }
+    countCost(b, 'vanguard', 7, 0)
+    expect(costLine([a, b])).toBe("First vanguard's cost: threat 7 0.20 of battles won with a hero dead, 0.60 heroes a won battle; 9 0.00, —")
+  })
 })
