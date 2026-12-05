@@ -66,3 +66,5 @@ The working (rule K, V1a against the start):
 7. The 50-campaign hash identical and the refactor guard unedited: identical (#1288); `scripts/simulate.test.ts`'s guard fixture untouched and green (#1284). Pass.
 
 **Kept.** Reported: the first vanguard at 20 fell 0.87 → 0.83 (Q3, report only); campaigns 300 days longer (1,427); 24 of the 45 first wipes still at ring 9.
+
+Step 02 outcome: engineer opus, reviewer opus, verdict clean, 1 review round; runs: `long` 100 seed 1 #1289, 50-campaign #1288 (hash identical), `npm test` #1301 (load timeouts, passing alone #1304). Commits `9f612614`, `69e5f91a`; review follow-up: the raided-route test and a doc comment (tsc + `scripts/simulate.test.ts` #1306, 294 passed).

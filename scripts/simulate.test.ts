@@ -1018,6 +1018,20 @@ describe('the stage 18 careful margin', () => {
     expect(nextTarget(world, party)).toBe(pushing)
   })
 
+  it('answers a raided route only with a careful nest while one is left', () => {
+    // The threat 9 nest raids the road (it stands on it); the threat 7 nest, farther from the party, raids nothing.
+    const { world, party } = withNests(far(), 9, [[9, 2], [7, 9]])
+    const raider = world.locations.find((l): l is MonsterLocation => l.id === 'nest_9')!
+    world.routes = [{ id: 'route_millbrook', partner: 'millbrook', road: [{ ...raider.position }], opened: 0, raidedDays: 0, raided: false }]
+    expect(routeRaiders(world)).toEqual([raider])
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    // A careful nest that raids the route is taken before a nearer careful one that does not.
+    const { world: w2, party: p2 } = withNests(far(), 9, [[5, 2], [7, 9]])
+    const careful = w2.locations.find((l): l is MonsterLocation => l.id === 'nest_7')!
+    w2.routes = [{ id: 'route_millbrook', partner: 'millbrook', road: [{ ...careful.position }], opened: 0, raidedDays: 0, raided: false }]
+    expect(nextTarget(w2, p2)?.id).toBe('nest_7')
+  })
+
   it('with the Source near, keeps no margin: the nearest at its level', () => {
     const { world, party } = withNests(campaignGame(1, parseArgs(['--campaign', '--near-source'])), 9, [[9, 2], [7, 9]])
     expect(nextTarget(world, party, 20)?.id).toBe('nest_9')

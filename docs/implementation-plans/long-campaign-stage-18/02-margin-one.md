@@ -151,10 +151,10 @@ One `yomi-measure` brief, label `s18-02`, in this worktree only, one run at a ti
 
 ## Completion criteria
 
-- [ ] V in the tree with `CAREFUL_MARGIN_FAR` 1, tests for S18-A4's R1 cases; guard unedited, hash identical (S18-A1).
-- [ ] The V1a brief run; the working and the "Trials" row in `log.md`.
-- [ ] Kept and committed, or stopped (patch saved, tree clean, figures committed).
-- [ ] The index's row 02 `done (kept; the Source x)` or `blocked (…)` with the commits.
+- [x] V in the tree with `CAREFUL_MARGIN_FAR` 1, tests for S18-A4's R1 cases; guard unedited, hash identical (S18-A1).
+- [x] The V1a brief run; the working and the "Trials" row in `log.md`.
+- [x] Kept and committed, or stopped (patch saved, tree clean, figures committed).
+- [x] The index's row 02 `done (kept; the Source x)` or `blocked (…)` with the commits.
 
 ## Execution record
 
@@ -162,4 +162,4 @@ One `yomi-measure` brief, label `s18-02`, in this worktree only, one run at a ti
 - `npm test` #1284: 3254 passed, 1 timeout in `src/game/loot.test.ts` (alone #1287: 31 passed). 50-campaign #1288: hash `459aaf71…a913`, identical. `long` 100 seed 1 #1289 (21m32s): the Source 64 (out of days 1, encampment 0); first vanguard 0.99, 0.97, 0.83; kit 1.96. Every V1a clause passes: **kept** (working in `log.md`, "Step 02").
 - Departure: measured with `runlog` by the engineer instead of `yomi-measure`, to give run IDs; same commands. Seed 2 not run (rise 14, decision 5 not triggered).
 - For step 03: V1a's kept figures are the Source 64, first vanguard 0.99 and 0.97 (floors for V1b: 0.97 and 0.95).
-
+- Review round 1 (clean): added the raided-route test (`answers a raided route only with a careful nest while one is left`; fails with `upTo` in the raided choice), and `CAREFUL_MARGIN_FAR`'s doc comment states the rule without step names.
