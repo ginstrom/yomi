@@ -1075,7 +1075,6 @@ export class WorldScene extends Phaser.Scene {
     const messageY = timeY - BUTTON_H / 2 - 26
     this.messageText.setPosition(centreX, messageY)
     this.fitStatus()
-    this.layoutForecastTip()
     this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
     this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
     this.outcomeShade.setSize(width, height)
@@ -1096,6 +1095,8 @@ export class WorldScene extends Phaser.Scene {
       width: Math.max(0, width - PARTY_PANEL_W - PARTY_LIST_W),
       height: Math.max(0, footerTop - HEADER_BOTTOM),
     }
+    // After the view, which the tooltip stays inside.
+    this.layoutForecastTip()
     // A resize keeps a pan, pulled back within the map's edges.
     this.applyOrigin()
   }

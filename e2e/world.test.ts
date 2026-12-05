@@ -947,6 +947,14 @@ describe('the world map', () => {
         await game.press('Escape')
         const weak = await hoverTip(await game.waitFor('World', (w) => w.autoLabel.includes('a hero dies')))
         expectBetweenColumns(weak)
+
+        // A resize while hovered places the tip against the new view, not the last one.
+        const [other] = [[840, 560], [1280, 800]].filter(([w]) => w !== width)
+        await game.resize(other[0], other[1])
+        const resized = await game.waitFor('World', (w) => w.view.width === other[0] - 160 && w.forecastTip !== null)
+        const button = resized.buttons.autoResolve
+        const wanted = Math.max(resized.view.x + 8, Math.min(button.x - resized.forecastTip!.width / 2, resized.view.x + resized.view.width - 8 - resized.forecastTip!.width))
+        expect(resized.forecastTip!.x).toBeCloseTo(wanted, 0)
       })
     }
 
