@@ -116,3 +116,7 @@ With the Node 26 prefix and runlog (`--label "step 05 engineer"`):
 2. Recipient kept across a filter change and a Buy→Sell→Buy round trip: asserted in "buys a sword into the second hero’s pack…".
 
 Screenshots retaken (#1336): `05-buy-picker.png` (all lines but Pierces, Strength last kept with "…"), `05-buy-offer-refusal.png` (header, Strength at 10 px, price; refusal, Equip it, greyed Buy).
+
+### Review round 2 (reviewer opus): clean
+
+Verified at a9879da4 against #1332/#1335/#1337/#1338. Commits: e4c41f8c (step), 897f4bdc (hash record), a9879da4 (round 1 fixes).
