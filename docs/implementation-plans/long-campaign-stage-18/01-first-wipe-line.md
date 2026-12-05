@@ -100,3 +100,5 @@ Check also that `logs/guard-50.txt` has no `First vanguard wiped:` line.
 ## Execution record
 
 No deviations. Red: 4 new tests failed before the code. `npm test` #1271 (3249 passed). 50-campaign check #1273: hash `459aaf71…a913` identical, no first-wipe line. `running.md` 6,800 of 8,000 bytes. Guard (`GUARD_RECORDS`, `GUARD_EVENTS_SHA256`) unedited.
+
+Review: clean in 1 round (reviewer opus); reruns #1274, #1279, #1281 under load. Commit `c9f112ff`.

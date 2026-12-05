@@ -174,7 +174,7 @@ Stop and bring the figures to the orchestrator when any of the following happens
 
 | Step | Task | Outcome | Depends on | Engineer / reviewer | Expected | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | [The first-wipe line](01-first-wipe-line.md) | W (S18-R4, A4's line); 50-campaign check identical | — | sonnet / opus | 1 to 1.5 h | done |
+| 01 | [The first-wipe line](01-first-wipe-line.md) | W (S18-R4, A4's line); 50-campaign check identical | — | sonnet / opus | 1 to 1.5 h | done (`c9f112ff`) |
 | 02 | [V1a: the margin of 1](02-margin-one.md) | V with `CAREFUL_MARGIN_FAR` 1 (S18-R1, A1, A4); the V1a brief; kept or stop | 01 | opus / opus | 2 to 3 h (+1 h with seed 2) | pending |
 | 03 | [V1b: 2 from threat 9](03-margin-two-from-nine.md) | `CAREFUL_MARGIN_FAR` 2; the V1b brief; kept or reverted to V1a | 02 | sonnet / opus | 1.5 to 2.5 h (+1 h with seed 2) | pending |
 | 04 | [The final measures](04-final-measures.md) | A (S18-A2, A3); `long` 500 both seeds, waiting; `bands.md` "Now"; stop (c) or (d) to the user, or met | 03 | sonnet / opus | 2.5 to 3.5 h (runs 2 to 2.5) | pending |

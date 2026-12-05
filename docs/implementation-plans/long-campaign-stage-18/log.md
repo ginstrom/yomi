@@ -24,3 +24,5 @@ Written 2026-12-06 against `6bb4d464` from the approved design (`8c885a64`; the 
 ### Step 01
 
 The first-wipe line: `firstWipe`, `noteFirstWipe`, `firstWipeLine` (report only, never with `--near-source`). 50-campaign check (runlog #1273): hash identical, no `First vanguard wiped:` line in `logs/guard-50.txt`. `npm test` #1271: 3249 passed.
+
+Step 01 outcome: engineer sonnet, reviewer opus, verdict clean, 1 review round; runs: `npm test` #1271 (green), reviewer reruns #1274, #1279, #1281 (split under load), 50-campaign #1273 (hash identical, verified by the reviewer). Commit `c9f112ff`.
