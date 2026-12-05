@@ -368,15 +368,21 @@ describe('words', () => {
     })
 
     it('is as before when every death was in a lost trial', () => {
-      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 0), NAMES)).not.toContain('won with a hero dead')
+      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 0), NAMES)).toBe(
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25%: Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
+      )
     })
 
     it('is as before when every death was in a won trial', () => {
-      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 10), NAMES)).not.toContain('won with a hero dead')
+      expect(forecastHint(f(30, 10, 0, [10, 0, 0], 10), NAMES)).toBe(
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 75% of them, and a hero dies in about 25%: Aldric about 25%; 0.3 heroes lost on average. Your own play may do better.',
+      )
     })
 
     it('is as before with no death', () => {
-      expect(forecastHint(f(36, 0, 0, [0, 0, 0], 0), NAMES)).not.toContain('(the')
+      expect(forecastHint(f(36, 0, 0, [0, 0, 0], 0), NAMES)).toBe(
+        'Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in under 5%. Your own play may do better.',
+      )
     })
 
     it('leaves the label alone', () => {
@@ -384,7 +390,7 @@ describe('words', () => {
     })
 
     it('counts a stalled trial without a death in neither share', () => {
-      // 5 stalled, none dead; 10 lost with a death, 5 won with a death: lost share is heroLost - wonLost = 5 (of 40 -> 15%).
+      // 5 stalled, none dead; 15 trials with a death, 5 of them won: the lost share is heroLost - wonLost = 10 (25%), the won 5 (15%).
       expect(forecastHint(f(20, 15, 5, [15, 0, 0], 5), NAMES)).toContain('(the 25% lost, and 15% won with a hero dead)')
     })
   })

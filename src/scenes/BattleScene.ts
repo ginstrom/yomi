@@ -263,6 +263,8 @@ const LUNGE_MS = 70
 /** The header's round text and hint line, from the window's top. */
 const ROUND_Y = 16
 const HINT_Y = 38
+const HINT_LINE_SPACING = -2
+const HINT_TIGHT_LINE_SPACING = -5
 
 export class BattleScene extends Phaser.Scene {
   private gameState!: GameState
@@ -463,7 +465,7 @@ export class BattleScene extends Phaser.Scene {
         fontFamily: 'monospace',
         fontSize: '13px',
         color: '#9e9e9e',
-        lineSpacing: -2,
+        lineSpacing: HINT_LINE_SPACING,
       })
       .setScrollFactor(0)
 
@@ -1424,7 +1426,11 @@ export class BattleScene extends Phaser.Scene {
 
   /** Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window. */
   private liftHint(): void {
-    const over = Math.min(ROUND_Y, Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM))
+    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM)
+    // The longest estimate (a split death figure with a stall clause) runs to four lines, more than the lift can clear: close the lines up by a few pixels instead of moving anything else.
+    this.hintText.setLineSpacing(HINT_LINE_SPACING)
+    if (overrun() > ROUND_Y) this.hintText.setLineSpacing(HINT_TIGHT_LINE_SPACING)
+    const over = Math.min(ROUND_Y, overrun())
     this.hintText.setY(HINT_Y - over)
     this.roundText.setY(ROUND_Y - over)
   }
