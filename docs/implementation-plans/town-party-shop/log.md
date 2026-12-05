@@ -18,3 +18,5 @@ Findings of the final verification, fixed after step 06:
 6. **Manual:** the Sell paragraph says nothing the post offers on the Buy tab has runes, though it buys runed gear.
 
 Screenshots: `trading-post` and its siblings retaken on the host (`manual:screenshots -t "the trading post and the workshop"`, runlog #1364): byte-identical, as the three-hero shots have room for every filter at an equal share and open no panel; `crafting*` noise reverted.
+
+Runs at f0aef92e: npm test #1369 green (3295); e2e encampment+exchange+character #1371 green (77). An earlier npm test #1366 (uncommitted tree, load average near 20) timed out 17 tests in `TradingPostScene.test.ts` and `loot.test.ts`; those files passed alone at f0aef92e (#1368).
