@@ -41,6 +41,33 @@ export function headerLines(lines: readonly string[], width: number, maxLines = 
   return wrapped.map((w, i) => (i === cut ? kept(count) : w)).flat()
 }
 
+/** A header text's font size and line spacing. */
+export interface HintStyle {
+  readonly fontSize: string
+  readonly lineSpacing: number
+}
+
+/**
+ * The battle's hint styles, tried in order: 13px with its normal spacing, then
+ * 12px for the longest estimate (a split death figure and a stall clause, four
+ * lines in the least window), closed up by one pixel more only if 12px still
+ * runs past. Never tighter, so the lines never overlap.
+ */
+export const HINT_STYLES: readonly HintStyle[] = [
+  { fontSize: '13px', lineSpacing: -2 },
+  { fontSize: '12px', lineSpacing: -2 },
+  { fontSize: '12px', lineSpacing: -3 },
+]
+
+/**
+ * The first of `HINT_STYLES` whose lift past the header's foot (`lift`, which
+ * measures the hint in that style) is at most `room`, or the last when none
+ * is; styles after the one chosen are not measured.
+ */
+export function fitHint(lift: (style: HintStyle) => number, room: number): HintStyle {
+  return HINT_STYLES.find((style) => lift(style) <= room) ?? HINT_STYLES[HINT_STYLES.length - 1]
+}
+
 /** The width assumed for a character when text measures as 0 wide (jsdom, which has no fonts). */
 export const FALLBACK_CHAR_WIDTH = 8
 

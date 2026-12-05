@@ -9,7 +9,7 @@ import { seedSight } from '../../src/game/vision.ts'
 import { ABANDON_AFTER } from '../../src/game/trade.ts'
 import { craftTier } from '../../src/game/crafting.ts'
 import { type Expedition } from '../../src/game/expedition.ts'
-import { newGame, partyById, type GameState } from '../../src/game/gameState.ts'
+import { newGame, partyById, takeLoot, type GameState } from '../../src/game/gameState.ts'
 import { partyLimit } from '../../src/game/guildHall.ts'
 import { advance, exchange, orderAction, passDay, setOrder, startTravel, wipeParty, type DayReport, type ExchangeMove } from '../../src/game/company.ts'
 import { MATERIALS_PER_GOLD, TIER_TWO_LEVEL } from '../../src/game/tradingPost.ts'
@@ -20,7 +20,7 @@ import { parseRuneKey } from '../../src/inventory/runes.ts'
 import { hasCaster, takeRunes, takeTrophies } from '../../src/game/loot.ts'
 import { visitGuildHall, formGuard } from './hall.ts'
 import { type CliArgs, playerPlan, startingParty, fight } from './battle.ts'
-import { NEAR_SOURCE, type CampaignOutcome, type CampaignRecord, type Role, kitNote, noteMarks, type Campaign, lowestLevel, socketsFilled } from './record.ts'
+import { NEAR_SOURCE, type CampaignOutcome, type CampaignRecord, type Role, countLoot, kitNote, noteMarks, type Campaign, lowestLevel, socketsFilled } from './record.ts'
 import { nextTarget } from './targets.ts'
 import { visitFacilities } from './facilities.ts'
 import { craftGear, fieldCraft } from './gear.ts'
@@ -185,6 +185,11 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
   noteMarks(record, members, battles.length, game.world.workshop)
   // The hides and scales of the kinds `TROPHIES` names (wolves and worg riders from stage 11's ring 7, wyverns from ring 9, basilisks from ring 12, young dragons from ring 15, elder wyrms from ring 18), to the stock.
   takeTrophies(game, encounter.kinds)
+  // A player's party takes a beaten nest's loot (BattleScene); the careful company does too in the long campaign,
+  // and sells it at its next home visit. The early measures (--near-source) leave it: their bands were tuned without it.
+  if (!run.args.nearSource) {
+    countLoot(record, takeLoot(party, target))
+  }
   clearLocation(game, target.id)
   return 'won'
 }
@@ -534,7 +539,9 @@ export function waitingIncome(seed: number, args: CliArgs, days: number): number
  * spends what that brought with `autoAdvance`, and camps where it won until
  * its wounds are healed, again whenever an event breaks camp. The campaign
  * ends when the Source is beaten, a battle is not won, the encampment falls,
- * or `MAX_CAMPAIGN_DAYS` pass. Item loot is left alone: the heroes keep their
+ * or `MAX_CAMPAIGN_DAYS` pass. Item loot is taken into the baggage after each
+ * win and sold at the next home visit, never worn (with `--near-source` it is
+ * left alone, as the early bands were tuned without it): the heroes keep their
  * starting gear, bettered at the trading post and by crafting; rune loot is
  * taken after each win (`takeRunes`) and embedded at the workshop.
  */

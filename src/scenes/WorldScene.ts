@@ -227,6 +227,8 @@ export class WorldScene extends Phaser.Scene {
   private forecastResult: Forecast | null = null
   /** Whether the pointer is over the Auto-resolve button, whose hover puts the estimate in the hint. */
   private autoHovered = false
+  /** The message the tooltip was last placed against: a changed message re-places it. */
+  private tipMessage = ''
   /** The party's portraits down the left. */
   private column!: PartyColumn
   /** The party member marked in the column, whose panel C or a click on its portrait opens. */
@@ -530,6 +532,7 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    if (this.autoHovered && this.messageText.text !== this.tipMessage) this.layoutForecastTip()
     if (this.walking) {
       this.applyOrigin()
       return
@@ -648,6 +651,7 @@ export class WorldScene extends Phaser.Scene {
       view: this.view,
       message: this.messageText.text,
       hint: this.hintText.text,
+      messageRect: this.messageText.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
       forecastTip: this.forecastTipBox.visible ? this.rectOf(this.forecastTipBox) : null,
       forecastTipText: this.forecastTipBox.visible ? this.forecastTipText.text : '',
       statusRect: this.statusText.getBounds(),
@@ -1018,6 +1022,9 @@ export class WorldScene extends Phaser.Scene {
     return Math.max(MIN_FOOTER_BUTTON_W, label.length * LABEL_CHAR_W + LABEL_PAD)
   }
 
+  /** The width of the widest Auto-resolve label: the monster row is laid out for it, so the buttons before it never move as the estimate arrives. */
+  private static readonly AUTO_ROW_W = WorldScene.footerWidth(forecastLabel({ samples: 1, wins: 1, heroLost: 1, wonLost: 1, stalled: 0, fallen: [1] }, false))
+
   private createButton(label: string, onClick: () => void, width = WorldScene.footerWidth(label)): Phaser.GameObjects.Container {
     const bg = this.add
       .rectangle(0, 0, width, BUTTON_H, 0x2b6cb0)
@@ -1057,16 +1064,17 @@ export class WorldScene extends Phaser.Scene {
     for (const [all, y] of rows) {
       const row = all.filter((button) => button.visible)
       // A row centred under the map, its buttons FOOTER_GAP apart.
-      let x = centreX - (row.reduce((sum, button) => sum + button.width, 0) + (row.length - 1) * FOOTER_GAP) / 2
+      // The monster row is centred as if its Auto-resolve button had its widest label; the button keeps its own width at the slot's left edge.
+      const slotW = (button: Phaser.GameObjects.Container): number => (button === this.buttons[3] ? WorldScene.AUTO_ROW_W : button.width)
+      let x = centreX - (row.reduce((sum, button) => sum + slotW(button), 0) + (row.length - 1) * FOOTER_GAP) / 2
       for (const button of row) {
         button.setPosition(x + button.width / 2, y)
-        x += button.width + FOOTER_GAP
+        x += slotW(button) + FOOTER_GAP
       }
     }
     const messageY = timeY - BUTTON_H / 2 - 26
     this.messageText.setPosition(centreX, messageY)
     this.fitStatus()
-    this.layoutForecastTip()
     this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
     this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
     this.outcomeShade.setSize(width, height)
@@ -1087,6 +1095,8 @@ export class WorldScene extends Phaser.Scene {
       width: Math.max(0, width - PARTY_PANEL_W - PARTY_LIST_W),
       height: Math.max(0, footerTop - HEADER_BOTTOM),
     }
+    // After the view, which the tooltip stays inside.
+    this.layoutForecastTip()
     // A resize keeps a pan, pulled back within the map's edges.
     this.applyOrigin()
   }
@@ -1302,19 +1312,23 @@ export class WorldScene extends Phaser.Scene {
     return { x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
-  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered, flush right of the window when it would overflow. */
+  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered (and above the message line while that holds text), flush right of the map's view (left of the party list) when it would overflow. */
   private layoutForecastTip(): void {
     const shown = this.autoHovered && this.buttons[3].visible
     this.forecastTipBox.setVisible(shown)
     this.forecastTipText.setVisible(shown)
     if (!shown) return
-    const { width } = this.scale
     const button = this.buttons[3]
     this.forecastTipText.setText(forecastHint(this.forecastResult, this.expedition().members.map((m) => m.name)))
     const height = this.forecastTipText.height + 2 * INFO_PAD
     this.forecastTipBox.setSize(FORECAST_TIP_W, height)
-    const x = Math.max(PARTY_PANEL_W + 8, Math.min(button.x - FORECAST_TIP_W / 2, width - 20 - FORECAST_TIP_W))
-    const y = button.y - BUTTON_H / 2 - 8 - height
+    // Inside the map's view, clear of the party's column and the party list, each by 8 px.
+    const left = this.view.x + 8
+    const x = Math.max(left, Math.min(button.x - FORECAST_TIP_W / 2, this.view.x + this.view.width - 8 - FORECAST_TIP_W))
+    // Above the message line too (the day's news, the points prompt), whenever there is one.
+    this.tipMessage = this.messageText.text
+    const aboveButton = button.y - BUTTON_H / 2 - 8 - height
+    const y = this.tipMessage ? Math.min(aboveButton, this.messageText.getBounds().top - 8 - height) : aboveButton
     this.forecastTipBox.setPosition(x, y)
     this.forecastTipText.setPosition(x + INFO_PAD, y + INFO_PAD)
   }

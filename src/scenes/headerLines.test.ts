@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { headerLines, heldStock, wrapLine } from './headerLines.ts'
+import { HINT_STYLES, fitHint, headerLines, heldStock, wrapLine } from './headerLines.ts'
 
 const STOCK = 'Stock: gold 12, iron 6, timber 4, stone 3, silver 2'
 
@@ -47,5 +47,36 @@ describe('heldStock', () => {
     expect(heldStock({ gold: 5, iron: 0, stone: 3 }, (m) => m)).toBe('gold 5, stone 3')
     expect(heldStock({ iron: 0 }, (m) => m)).toBe('')
     expect(heldStock({}, (m) => m)).toBe('')
+  })
+})
+
+describe('fitHint', () => {
+  // A style's lift needed past the header's foot, by font and spacing: what the battle's hint measures.
+  const lifts = (byStyle: Record<string, number>) => (style: (typeof HINT_STYLES)[number]) => byStyle[`${style.fontSize}/${style.lineSpacing}`] ?? 0
+
+  it('keeps the hint at 13px with its normal spacing when the lift clears it', () => {
+    expect(fitHint(lifts({ '13px/-2': 16 }), 16)).toEqual({ fontSize: '13px', lineSpacing: -2 })
+  })
+
+  it('drops to 12px with the normal spacing when 13px runs past the lift', () => {
+    expect(fitHint(lifts({ '13px/-2': 21, '12px/-2': 14 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -2 })
+  })
+
+  it('closes 12px up by one more pixel only when 12px with the normal spacing still runs past', () => {
+    expect(fitHint(lifts({ '13px/-2': 21, '12px/-2': 17.3, '12px/-3': 14.3 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -3 })
+  })
+
+  it('never closes the lines up past one pixel: the tightest style stands when nothing fits', () => {
+    expect(fitHint(lifts({ '13px/-2': 40, '12px/-2': 40, '12px/-3': 40 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -3 })
+    expect(Math.min(...HINT_STYLES.map((s) => s.lineSpacing))).toBe(-3)
+  })
+
+  it('tries the styles in order, measuring each only until one fits', () => {
+    const tried: string[] = []
+    fitHint((style) => {
+      tried.push(`${style.fontSize}/${style.lineSpacing}`)
+      return tried.length === 2 ? 0 : 30
+    }, 16)
+    expect(tried).toEqual(['13px/-2', '12px/-2'])
   })
 })
