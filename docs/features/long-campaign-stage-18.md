@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-05): "Please work through the open github issues". Issue #27: long campaigns reach the Source 264/500 (seed 1) and 256/500 (seed 2) after stage 17; goal about two in three (~333). Workshop at 10 fell to 0.8 (accepted in stage 17, Q3 a); runes at 10 ~0.
-- Slug `long-campaign-stage-18` · Size: medium (design, no architecture, as stages 15–17). Phase: implementation. Plan `docs/implementation-plans/long-campaign-stage-18/index.md` (5aaf0e8e), 6 steps in order here; history in its `log.md`.
+- Slug `long-campaign-stage-18` · Size: medium (design, no architecture, as stages 15–17). Phase: PR open, https://github.com/ginstrom/yomi/pull/39 (ready; closes #27). Met outright: Source 349 (#1325) and 360 (#1341) of 500; every band in. Overall review clean (#1365, #1367); pre-PR ready (`.git/pr-review/long-campaign-stage-18.md`); main merged in 12ae5643. Plan `docs/implementation-plans/long-campaign-stage-18/index.md` (5aaf0e8e), 6 steps in order here; history in its `log.md`.
 - Branch `long-campaign-stage-18` off main b4a6307c, worktree `/Users/ryan/personal/yomi-worktrees/long-campaign-stage-18`. Simulator runs only here, one at a time.
 - Gates: user approves the design; only the user changes a band or accepts an out-of-band figure.
 - Previous stage: `docs/features/long-campaign-stage-17.md`.
