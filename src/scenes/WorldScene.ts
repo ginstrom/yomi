@@ -1594,6 +1594,8 @@ export class WorldScene extends Phaser.Scene {
     this.walkingOrder = { party: this.selectedParty, order }
     // A journey brings the view back to the party.
     this.panOrigin = null
+    // Until the first step, the map shows what it knew before the walk, not the journey's end.
+    this.walkView = { seen: this.knownSeen, visible: this.visible }
     this.messageText.setText('')
     this.refreshWalking()
     const token = this.selectedToken()
@@ -1629,6 +1631,7 @@ export class WorldScene extends Phaser.Scene {
     this.visible = this.walkView.visible
     this.refreshBlight()
     this.refreshLocations()
+    this.refreshInfo()
   }
 
   /** While the party walks, nothing else can be done and its hex is not yet where it stands. */
