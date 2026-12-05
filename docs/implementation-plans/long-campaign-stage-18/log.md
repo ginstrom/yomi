@@ -7,6 +7,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 | Step | 50-campaign hash | Note |
 | --- | --- | --- |
 | start | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | stage 16 step 02, identical through stage 17 (21 of 50, 257 days); refactor guard green |
+| 01 | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` | identical (runlog #1273); refactor guard unedited, green (`npm test` #1271, 3249 passed) |
 
 ## Trials
 
@@ -19,3 +20,7 @@ This log holds the runs, trials, hashes and review summaries, step by step. The 
 ### Plan
 
 Written 2026-12-06 against `6bb4d464` from the approved design (`8c885a64`; the user's answers Q1 (c), Q2, Q3 keep 18, Q4 320/333 on both seeds, Q5 the reserve withdrawn). Six steps; 05 runs only on the user's answer after step 04.
+
+### Step 01
+
+The first-wipe line: `firstWipe`, `noteFirstWipe`, `firstWipeLine` (report only, never with `--near-source`). 50-campaign check (runlog #1273): hash identical, no `First vanguard wiped:` line in `logs/guard-50.txt`. `npm test` #1271: 3249 passed.

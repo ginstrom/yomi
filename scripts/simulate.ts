@@ -825,6 +825,21 @@ export function costLine(records: readonly CampaignRecord[]): string {
 }
 
 /**
+ * The summary's stage 18 line: how many campaigns lost their first vanguard
+ * at each threat, then those that never did.
+ */
+export function firstWipeLine(records: readonly CampaignRecord[]): string {
+  const byThreat = new Map<number, number>()
+  let never = 0
+  for (const r of records) {
+    if (r.firstWipe) byThreat.set(r.firstWipe.threat, (byThreat.get(r.firstWipe.threat) ?? 0) + 1)
+    else never++
+  }
+  const cells = [...byThreat.entries()].sort((a, b) => a[0] - b[0]).map(([t, n], i) => (i === 0 ? `threat ${t} ${n}` : `${t} ${n}`))
+  return `First vanguard wiped: ${cells.join(', ') || '—'}; never ${never}`
+}
+
+/**
  * The summary's kit lines, two a mark some campaign reached: each role's mean
  * main-hand tier and runes worn then, against `expectedKit`'s tier and runes;
  * then the same over the forge-ready campaigns only, n of the N reaching it.
@@ -1013,6 +1028,7 @@ function main(): void {
   console.table(summary.byThreat.map((row) => ({ ...row, winRate: Number(row.winRate.toFixed(3)) })))
   for (const line of generationLines(records)) console.log(line)
   console.log(costLine(records))
+  if (!args.nearSource) console.log(firstWipeLine(records))
   const { playerTechniques, enemyTechniques, ...scalars } = tally.summary(battles)
   console.table(scalars)
   printTechniques(playerTechniques, enemyTechniques)

@@ -59,11 +59,12 @@ import {
   tierUpLines,
   generationLines,
   costLine,
+  firstWipeLine,
   kitMeanLine,
   lootLine,
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
-import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
+import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, noteFirstWipe, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
 import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
@@ -3947,6 +3948,45 @@ describe('the stage 16 cost of the first vanguard\'s won battles', () => {
     b.byGeneration = { 7: { first: [1, 1], later: [0, 0], guard: [0, 0] } }
     countCost(b, 'vanguard', 7, 0)
     expect(costLine([a, b])).toBe("First vanguard's cost: threat 7 0.20 of battles won with a hero dead, 0.60 heroes a won battle; 9 0.00, —")
+  })
+})
+
+describe('the stage 18 first-wipe line', () => {
+  const far = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1']))
+  const near = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1', '--near-source']))
+
+  it('records the first vanguard wipe\'s threat and day, once, and no guard\'s', () => {
+    const run = far()
+    noteFirstWipe(run, 'guard', 3)
+    expect('firstWipe' in run.record).toBe(false)
+    run.game.world.turn = 41
+    noteFirstWipe(run, 'vanguard', 9)
+    expect(run.record.firstWipe).toEqual({ threat: 9, day: 41 })
+    noteFirstWipe(run, 'vanguard', 12)
+    expect(run.record.firstWipe).toEqual({ threat: 9, day: 41 })
+  })
+
+  it('does not record a vanguard wipe after one has been counted', () => {
+    const run = far()
+    run.record.roles.vanguard.wipes++
+    noteFirstWipe(run, 'vanguard', 9)
+    expect('firstWipe' in run.record).toBe(false)
+  })
+
+  it('sets nothing with --near-source, so the refactor guard\'s records keep their keys', () => {
+    const run = near()
+    noteFirstWipe(run, 'vanguard', 9)
+    expect('firstWipe' in run.record).toBe(false)
+  })
+
+  it('prints the count by threat, ascending, then those never wiped', () => {
+    const at = (threat: number) => {
+      const record = far().record
+      record.firstWipe = { threat, day: 1 }
+      return record
+    }
+    expect(firstWipeLine([at(9), at(3), far().record])).toBe('First vanguard wiped: threat 3 1, 9 1; never 1')
+    expect(firstWipeLine([far().record, far().record])).toBe('First vanguard wiped: —; never 2')
   })
 })
 

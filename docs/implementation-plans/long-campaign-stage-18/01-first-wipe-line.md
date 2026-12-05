@@ -93,8 +93,10 @@ Check also that `logs/guard-50.txt` has no `First vanguard wiped:` line.
 
 ## Completion criteria
 
-- [ ] W's field, helper, line and tests in (S18-R4, A4's line); the guard unedited and the hash identical (S18-A1).
-- [ ] `simulator.md` and `running.md` name the line; `running.md` under its cap.
-- [ ] Committed; `log.md` "Step 01" and the guard row written; the index's row 01 `done` with the commit.
+- [x] W's field, helper, line and tests in (S18-R4, A4's line); the guard unedited and the hash identical (S18-A1).
+- [x] `simulator.md` and `running.md` name the line; `running.md` under its cap.
+- [x] Committed; `log.md` "Step 01" and the guard row written; the index's row 01 `done` with the commit.
 
 ## Execution record
+
+No deviations. Red: 4 new tests failed before the code. `npm test` #1271 (3249 passed). 50-campaign check #1273: hash `459aaf71…a913` identical, no first-wipe line. `running.md` 6,800 of 8,000 bytes. Guard (`GUARD_RECORDS`, `GUARD_EVENTS_SHA256`) unedited.
