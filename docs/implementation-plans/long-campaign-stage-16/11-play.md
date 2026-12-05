@@ -64,3 +64,28 @@ Walk design §7's five play-script sections in the dev build and note what was s
 - [ ] Commit `Stage 16 step 11: the play script` (`log.md`, this file and the index only). The index's row 11 shows `done` with the commit.
 
 ## Execution record
+
+2026-12-05, engineer (model unset).
+
+**What was done.** Design §7's five sections were walked on the dev build at `152761c`, with `?seed=42` throughout. The build was driven by Playwright in headless Chromium from scripts written for this step on `e2e/driver.ts`'s pattern (stage 15's scripts were gone with its worktree): Vite on 5186, CDP on 9186. Every section began from a new game. Notes are in `log.md` "Step 11: the play script". Evidence and scripts (git-ignored) are in `logs/s16-11/`.
+
+**Outcome.**
+- Section 1: `Damage: 1d8+7` at 8, `1d8+8` at 9 (hover `+1 from level` and the rule), `1d8+10` at 13 (`+3 from level`).
+- Section 2: four real threat-7 nests at level 8, with labels and hovers verbatim. At the Wildland Bandits the two heroes named first fell and the third lived.
+- Section 3: 4, 4 and 3 foes.
+- Section 4: the Horror's armour class is 70 in the state, and 44% to hit from Brenna's 114. The hover shows no armour class.
+- Section 5 (for step 12):
+  - ring 7 was first fought on day 438 (rings 1 to 5 on days 5, 26, 203, 366, 379; ring 9 on day 601);
+  - two threat-7 wins at over 95%, which named no one and lost no one;
+  - the first hero lost was Garrick on day 639 (threat 9), named first in the hover at 45%;
+  - the section stopped on day 762, at home, with four heroes at 10 and a recruit at 3.
+- **Defects:** none in stage 16's changes.
+
+**Deviations.**
+- Section 2 took all four threat-7 nests of the map (no Salamander Pool stood at 7), each from a new game.
+- Section 3 added a control at threat 8 or 6 for each encounter.
+- Section 5 was played by a scripted player with stated rules, not hand-steered. Its gear buying was crude (duplicate buys on days 151 and 326, fixed after day 389), which is disclosed in the notes.
+
+**Checks.**
+- The server and Chromium were stopped. Ports 5186 and 9186 were free afterwards, and no process of this step was left.
+- No simulation was run, and no code changed.

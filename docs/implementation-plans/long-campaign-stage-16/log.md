@@ -305,3 +305,133 @@ Waiting check (`long --waiting`, 100): income 2.5 a day campaigning, 0.8 waiting
 Note for step 12 (`game.md` "Scaling"): the ring cells the sweep does not run (WP6, OC10, BW11, BW14, BL11, BL14, GO14, GO17, CU14, LC17, LC20, EW20, SG20-18, SG20) were last measured in stage 12 and are no longer listed in "Now"; stage 16 history is the Source of 100 from 10 to 43, and of 500 from 60 and 48 to 189 and 199.
 
 Step 10 outcome: engineer sonnet, reviewer opus; verdict clean after 1 review round (one record finding fixed); final measures recorded (`260002d`); `npm test` #1055 at `260002d`.
+
+### Step 11: the play script
+
+2026-12-05, head `152761c`, clean tree. Kept state, all of it: B1 (the damage line, constants unchanged: step 07 skipped), B2 (Worg Riders and Wolf Pack 4 at threat 9, Bandit Camp 3 at threat 7), B3 (the far Horror's armour class 70), F1 (the estimate's hover names the heroes at risk) and B1-P (the Character tab's `Damage:` hover). The dev build (Vite's dev server from `createServer`, port 5186, no watch; headless Chromium from Playwright, CDP 9186, under `caffeinate -i`) was driven by scripts of my own written for this step on the pattern of `e2e/driver.ts` (clicks at the scenes' probes, console lines typed into `#yomi-debug input`), as stage 15's scripts were gone with its worktree. `?seed=42` for every section, the ready-made party, tutorial unticked, 10× life speed (20× in section 5). Each section began from a new game (localStorage cleared). Every note is marked **(observed)**: shown on screen, in a probe or in the save; or **(inferred)**: my reading. Evidence (git-ignored) is in `logs/s16-11/`.
+
+#### 1. The damage line (B1, B1-P)
+
+- **(observed)** Aldric's Character tab, `Damage:` line and its hover (`s1-level*-panel.png`, `s1-level*-hover.png`, probe dumps `s1-level*-inventory-probe.json`):
+
+  | Level | `Damage:` | Hover (the probe's `tooltip`, verbatim) |
+  | --- | --- | --- |
+  | 1 | `1d8+7` | `From level 9, weapon blows do 1 more damage, and 1 more every second level.` |
+  | 8 (`level 8 all auto`) | `1d8+7` | the same, one line |
+  | 9 (`level 9 all auto`) | `1d8+8` (1 more) | `+1 from level` / `From level 9, weapon blows do 1 more damage, and 1 more every second level.` |
+  | 13 (`level 13 all auto`) | `1d8+10` | `+3 from level` / the same rule line |
+
+- **(observed)** Pointing away hid the tooltip each time (`tooltip` empty). The hover zone (`damageLine`) was 790,414 227×14 on a 1280×800 window; the tooltip drew above the line, over Resistance and To Hit, and inside the panel (`s1-level13-hover.png`).
+- **(inferred)** Strength did not move between levels 8 and 13 (Aldric's plan puts no point in it), so the `+1` and `+3` are the line alone, as `levelDamage` gives.
+
+#### 2. Who is at risk (F1)
+
+A new game, `level 8 all auto` (Aldric, Brenna, Delwyn at 8, starting gear), then `goto` each real threat-7 location of seed 42's map. No Salamander Pool stood at threat 7 on this map; the Ogre Camp (Ashen Hill Ogres) was taken first, and the other three, each from a new game, gave fuller comparisons. The estimate was read after it arrived and the row had re-centred (the known re-centre of step 09).
+
+| Nest | Label (observed) | Hover, verbatim (observed) | Auto-resolved (observed) |
+| --- | --- | --- | --- |
+| Ashen Hill Ogres (`ogre_camp` 7) | `Auto-resolve (win 5%, a hero dies >95%)` | `Estimate from 40 trial battles with the AI playing your side: it wins about 5% of them, and a hero dies in over 95%: Aldric over 95%, Brenna about 95%, Delwyn about 95%; 2.9 heroes lost on average. Your own play may do better.` | lost in 13 rounds; all three fell |
+| Greyfang Pack (`wolf_pack` 7) | `Auto-resolve (win <5%, a hero dies >95%)` | `Estimate from 40 trial battles with the AI playing your side: it wins under 5% of them, and a hero dies in over 95%: Aldric over 95%, Brenna over 95%, Delwyn over 95%; 3.0 heroes lost on average. Your own play may do better.` | lost in 7 rounds; all three fell |
+| Wildland Bandits (`bandit_camp` 7) | `Auto-resolve (win 20%, a hero dies 90%)` | `Estimate from 40 trial battles with the AI playing your side: it wins about 20% of them, and a hero dies in about 90%: Delwyn about 90%, Aldric about 85%, Brenna about 80%; 2.5 heroes lost on average. Your own play may do better.` | won in 22 rounds; **Aldric and Delwyn fell**, Brenna left at 2 of 46 |
+| Hollow Riders (`worg_riders` 7) | `Auto-resolve (win <5%, a hero dies >95%)` | as the Greyfang Pack's, word for word | lost in 11 rounds; all three fell |
+
+- **(observed)** The forecasts behind them (`s2-*-world-before.json`): ogres `fallen [40, 38, 38]`, 2 wins; bandits `[34, 32, 36]`, 8 wins, `heroLost` 36. The names come most falls first (Delwyn 36, Aldric 34, Brenna 32), and the average is the summed `fallen` over 40 (102/40 = 2.55, printed 2.5; 116/40 = 2.9).
+- **(observed)** Who fell against who was named: at the bandits the two named first (Delwyn, Aldric) fell and the third (Brenna, 80%) lived; elsewhere all three were named over or about 95% and all three fell.
+- **(inferred)** A level 8 party of three in starting gear is far below a ring-7 nest, as stage 15 found (10% at level 9). The hover says so plainly; a careful player would not auto-resolve any of these. The script's "auto-resolve" was done to compare names against falls.
+- **(observed)** The world map's tooltip sits above the Auto-resolve button and overlaps the message line ("Delwyn has points to spend …") while it shows (`s2-wildland_bandits-hover.png`); it is a hover and goes with the pointer.
+
+#### 3. The outliers (B2)
+
+Each from a new game, `fight <encounter> <threat>`, the foes counted from the Battle probe at the first turn (`s3-*.png`, `s3-*.json`) **(observed)**:
+
+| Fight | Foes |
+| --- | --- |
+| `fight worg_riders 9` | **4**: chief, wolf, rider, wolf2 (103, 83, 103, 83 hp) |
+| `fight worg_riders 8` (check) | 3 |
+| `fight wolf_pack 9` | **4**: leader, grey, lean, scarred (83 hp each) |
+| `fight wolf_pack 8` (check) | 4 |
+| `fight bandit_camp 7` | **3**: Bandit Captain, Bandit Archer, Hedge-Mage (71, 42, 41 hp); no Crossbowman |
+| `fight bandit_camp 6` (check) | 4 (with the Crossbowman) |
+
+The battle's opening line read `Bandit Captain, Bandit Archer and Hedge-Mage block Aldric, Brenna and Delwyn's path. Battle begins!` (`s3-bandit_camp-7.png`).
+
+#### 4. The far Source (B3)
+
+A new game, `level 18 all auto`, then tier 4 gear by `give` (each worn item's family in adamant, wyrmwood or adamantweave by its kind: Aldric `adamant_breastplate`, `adamant_longsword`, `wyrmwood_shield`; Brenna and Delwyn `adamant_breastplate` and `wyrmwood_bow` / `wyrmwood_wand`), each worn by clicks (baggage, backpack, slot), then `fight source_guardians 20`.
+
+- **(observed)** Character tab after: Aldric `Armor Class 46`, `To Hit 105%`, `Damage 1d8+18`; Brenna `33`, `114%`, `1d6+13`; Delwyn `22`, `105%`, `1d6+11` (`s4-*-character.png`).
+- **(observed)** The foes: Blight Horror 171 hp, **armour class 70** in the Battle probe's state; Blight Acolyte and Blight Zealot 109 hp, 82 (`s4-battle-start.json`).
+- **(observed)** On hover the foe panel names the Horror's abilities (Blight Breath, Claws: `claw 2d8, claw 2d8, pierces 21`) and no armour class. With Brenna selected, the chance on the Horror's nameplate read **44%** and on the Acolyte's 32% (`s4-hero_2-hover-horror.png`). **(inferred)** 114 − 70 = 44 and 114 − 82 = 32: the Horror's 70 shows through the chance to hit, not as a number.
+- **(observed)** Button `Auto (<5%, dies >95%)`; its hover (the hint line), verbatim: `Estimate from 40 trial battles with the AI playing your side: it wins under 5% of them, and a hero dies in over 95%: Aldric over 95%, Brenna over 95%, Delwyn over 95%; 3.0 heroes lost on average. Your own play may do better.` (`s4-auto-hover.png`).
+- **(inferred)** Three heroes at 18 in plain tier 4 gear (no grade, rune or perk tuning, no fourth or fifth member) are not the simulator's ready party of five, so the hopeless estimate says nothing against B3's measured 0.85. The section checks the number and the hover, not the balance.
+
+#### 5. A stretch of play (new game, no debug command)
+
+A scripted careful player, by clicks only (`scripts/play5.mjs`, `page.ts`; the play log has no console line from `=== S5 START`) **(observed)**. Its rules:
+- spend points as the build plan would (`autoAdvance` worked out on a copy of the hero, then the same raises and nodes clicked in the panel);
+- wear a find or a purchase when a crude score of the kit rises;
+- camp until healed below 80% hit points;
+- fight by the world map's Auto-resolve at a forecast of 80% or better, else scout and leave (no battle was refused);
+- go after sighted nests up to the lowest member's level, or one above, else explore the nearest unseen hex of such a ring;
+- go home after 120 days or with nothing to do. At home: sell every spare item, buy the best gear per gold and two rumours, raise the guild hall to 3, and hire to the hall's limit.
+
+It is cruder than stage 15's hand-steered player. It bought the same item six times on days 151 and 326 (six Iron Tower Shields for Delwyn, six Iron Helms; fixed in the harness after day 389). It put iron plate and a tower shield on the caster. It never raised the trading post (no stone). The stretch ran from day 1 to day 762 in about 45 minutes of wall time.
+
+**By ring (observed):**
+
+| Ring (threat) | First battle, day | Party after (levels) |
+| --- | --- | --- |
+| 1 | 5 | 2, 2, 2 |
+| 2 | 26 | 3, 3, 3; Garrick hired at hall 2 on day 151 (joined at 2) |
+| 3 | 203 | 5, 5, 5, 4 |
+| 4 | 366 | 6 (Durgan, hired at hall 3 on day 326, at 5) |
+| 5 | 379 | 6, then 7 on day 384 |
+| **7** | **438** (Wildland Bandits, `bandit_camp`); a second on day 573 (Greyfang Pack, `wolf_pack`) | 7, then 8 |
+| 9 | 601 (Ironhold Company), 630 (Cinder Roost), 639 (Ogre Camp, a spawned nest) | 9, then 10 |
+
+**Each estimate before a battle at threat 7 or more (observed; label and hover verbatim; screenshots `s5-day<N>-<location>-hover.png` and `-result.png`):**
+
+| Day, nest | Party | Label | Hover | Who fell |
+| --- | --- | --- | --- | --- |
+| 438, Wildland Bandits (7; three bandits since B2) | Aldric 7, Brenna 7, Delwyn 7, Garrick 7, Durgan 6 | `Auto-resolve (win >95%)` | `Estimate from 40 trial battles with the AI playing your side: it wins over 95% of them, and a hero dies in under 5%. Your own play may do better.` | none (101 HP lost: Durgan 35, Garrick 32, Delwyn 20, Aldric 14) |
+| 573, Greyfang Pack (7) | 8, 8, 8, 8, Durgan 7 | `Auto-resolve (win >95%)` | the same words | none (61 HP: Durgan 23, Garrick 21, Aldric 17) |
+| 601, Ironhold Company (`bandit_company` 9) | all 8 | `Auto-resolve (win 90%, a hero dies 60%)` | `Estimate from 40 trial battles with the AI playing your side: it wins about 90% of them, and a hero dies in about 60%: Durgan about 40%, Delwyn about 30%, Brenna about 30%; 1.4 heroes lost on average. Your own play may do better.` | none (163 HP: Durgan 61, Delwyn 41, Garrick 40, Brenna 21) |
+| 630, Cinder Roost (`wyvern_roost` 9) | 9, 9, 9, 9, Durgan 8 | `Auto-resolve (win >95%, a hero dies 15%)` | `Estimate from 40 trial battles with the AI playing your side: it wins over 95% of them, and a hero dies in about 15%: Garrick about 10%, Durgan about 10%; 0.2 heroes lost on average. Your own play may do better.` | none (103 HP: Aldric 46, Garrick 44, Durgan 13) |
+| 639, Ogre Camp (`ogre_camp` 9, spawned) | all 9 | `Auto-resolve (win 85%, a hero dies 55%)` | `Estimate from 40 trial battles with the AI playing your side: it wins about 85% of them, and a hero dies in about 55%: Garrick about 45%, Durgan about 45%, Aldric about 25%; 1.4 heroes lost on average. Your own play may do better.` | **Garrick** (named first, 45%); 179 HP: Garrick 70, Durgan 61, Aldric 48 |
+
+Below threat 7 one hover named a hero **(observed)**: day 203, Bandit Camp at 3, `Auto-resolve (win >95%, a hero dies 25%)`, `… and a hero dies in about 25%: Garrick about 25%; 0.3 heroes lost on average. …`. Garrick, the level-4 recruit in front, took all 23 HP the battle cost and did not fall.
+
+**The section's figures (observed):**
+- Ring 7 was reached on **day 438**, and two threat-7 battles were won there with no hero lost, at forecasts over 95% that named no one.
+- The first hero lost was Garrick, on **day 639**, at a threat-9 Ogre Camp. The hover had named him first ("about 45%") and put 1.4 heroes lost on average. The hall stood at **3**. Maren was hired to replace him on day 709 and joined at **3**, the hall's level.
+- The section stopped on **day 762** at home (Oakvale, threat 1): Aldric, Brenna, Delwyn and Durgan at 10, Maren at 3, all at full health. The stock was 507 gold, 259 iron, 120 mithril and 114 crystal; the guild hall stood at 3 and the trading post at 1.
+
+**Inferred:**
+- Wherever someone fell (section 2's bandits, the day-639 ogres), the fallen were among the named and led the list. Where nobody fell, the names were the heroes who took the most damage, Garrick and Durgan in front, with one exception: at the Cinder Roost Aldric took the most (46) but was not named. The hover told a careful player who was at risk before the one death of the stretch. My player's 80% rule ignored it.
+- With five heroes and B2's three-bandit camp, threat 7 cost nothing in this game, where stage 15's four heroes lost two at their first threat-7 battle (day 537). The players and the parties differ, so this is one game, not a measure.
+- Recruits join at the hall's level (3 here) while the best hero is at 10. This is the stage 15 seasoned rule (2 below the best only from hall 4), not a stage 16 matter.
+
+### Defects and other findings
+
+- **No defect found in stage 16's changes.**
+  - B1's damage and B1-P's hover matched the contract at 8, 9 and 13.
+  - F1's names, their order, the figures and the average matched the counts in every probe dump.
+  - B2's counts were as kept. B3's armour class was 70 in the state, and the 44% to hit agrees with it.
+- **(observed; noted, not a defect)** The foe hover panel shows no armour class, so design §7's "note the Horror's armour class on hover (70)" is read through the chance on the nameplate with a hero selected, or from the probe.
+- Known, not re-reported:
+  - the "The Ogre Camp are beaten." plural for a singular name (stage 11's log);
+  - the world map's row re-centring when the estimate arrives (step 09). My script waited it out;
+  - the debug `fight` below the band floor (stage 15).
+- The page logged no error, failed request or uncaught exception (`server.log`: `READY` and four WebGL "GPU stall due to ReadPixels" performance warnings from the screenshots).
+
+### Evidence and environment
+
+- `logs/s16-11/` (git-ignored):
+  - `play.log`, `server.log`, and the scripts (`scripts/server.mjs`, `lib.mjs`, `s1.mjs` to `s4b.mjs`, `play5.mjs`, `page.ts`);
+  - section 1: `s1-level{1,8,9,13}-{panel,hover}.png` and the probe dumps;
+  - section 2: `s2a-ashen-*` and `s2-<location>-{hover,result}.png`, with the `-world-before.json` and `-battle-over.json` dumps;
+  - section 3: `s3-<encounter>-<threat>.png` and `.json`;
+  - section 4: `s4-*-character.png`, `s4-battle-start.{png,json}`, `s4-auto-hover.png`, `s4-hover-*.png`, `s4-hero_2-hover-horror.png`;
+  - section 5: `s5-day*-{hover,result}.png`, `s5-state.json`.
+- About 1 h 40 min of wall time. The long play runs went through runlog (label `s16-11`).
+- The server and its Chromium were stopped; nothing listened on 5186 or 9186 afterwards. No simulation was run, and no code, test, doc or manual was changed.
