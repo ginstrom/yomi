@@ -21,6 +21,11 @@ describe('foeInfoLines', () => {
     expect(foeInfoLines(foe, now).slice(0, 2)).toEqual(['Blight Cultist', 'Armour class 35, resistance 1'])
   })
 
+  it('shows a corroded foe\'s lowered armour class and resistance', () => {
+    const foe = unit({ ac: 20, resistance: 3, statuses: [{ id: 'corroded', turnsLeft: 2 }] })
+    expect(foeInfoLines(foe, statsIn([foe], foe))[1]).toBe('Armour class 15, resistance 1')
+  })
+
   it('gives the armour class under the name, and the resistance when it has any', () => {
     expect(foeInfoLines(unit({ name: 'Blight Horror', ac: 70, resistance: 3 })).slice(0, 2)).toEqual(['Blight Horror', 'Armour class 70, resistance 3'])
     expect(foeInfoLines(unit({ ac: 12, resistance: 0, abilities: ['spider_bite'] })).slice(0, 2)).toEqual(['Giant Spider', 'Armour class 12'])

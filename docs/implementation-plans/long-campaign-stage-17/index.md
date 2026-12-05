@@ -101,7 +101,7 @@ private static readonly AUTO_ROW_W = WorldScene.footerWidth(forecastLabel({ samp
 
 ### U1. Armour class on the foe hover (step 05)
 
-- `foeInfoLines(unit: UnitSnapshot): string[]` (`src/scenes/foeInfo.ts`) returns `[unit.name, <armour line>, …the existing lines]`, where `<armour line>` is `Armour class ${unit.ac}, resistance ${unit.resistance}` when `unit.resistance > 0`, else `Armour class ${unit.ac}`. It never returns `[]`; the doc comment says so.
+- `foeInfoLines(unit: UnitSnapshot, now: Pick<CombatantStats, 'ac' | 'resistance'> = unit): string[]` (`src/scenes/foeInfo.ts`) returns `[unit.name, <armour line>, …the existing lines]`, where `<armour line>` is `Armour class ${now.ac}, resistance ${now.resistance}` when `now.resistance > 0`, else `Armour class ${now.ac}`. The scene passes `statsIn(units, foe)` as `now`, so statuses and auras show (the snapshot's own `ac` is the base). It never returns `[]`; the doc comment says so.
 - The Battle probe's `foeInfo` lists the lines (existing). `e2e/debug.test.ts` waits for `foeInfo.length === 3` at about line 199; that becomes 4.
 - The manual's §5 "Monsters' special attacks", "Hover over a monster" paragraph: the panel opens with the armour class and the resistance, so every monster has one; "so even a monster with no special attack has a panel" goes.
 

@@ -81,3 +81,5 @@ Runs on d20258cd: `npm test` #1127 (3231 passed), `npm run build` #1128, `e2e/de
 Screenshots to retake in step 10: `battle-attack.png`, `battle-salamander`, `battle-dragon` (all hover a foe; `e2e/manual.shots.ts`).
 
 Review round 1 (found, fixed): the snapshot's `ac` is base, so Shielded, Marked, Cursed, Corroded and auras did not show. `foeInfoLines(unit, now = unit)` now takes the current figures; `BattleScene.refreshFoeInfo` passes `statsIn(units, foe)`. Test: a shielded foe shows the raised figure. Stale BattleScene comments fixed. The contract's one-argument form still works (default).
+
+Review round 2 (clean, polish): manual wording now "its current armour class (statuses and auras counted)"; index U1 amended to the two-argument form; added a Corroded case (armour 20 to 15, resistance 3 to 1) to foeInfo.test.ts.
