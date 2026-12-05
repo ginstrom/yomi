@@ -102,3 +102,5 @@ Refactor guard unedited, green; the 50-campaign hash identical to the last refer
 ## Execution record
 
 Measured on head `4c2b0200`; figures and tables are in `log.md` "Step 08". The 50-campaign hash was identical, so `standard` did not run. `long` 100 (about 500 s), `long` 500 seeds 1 and 2 (1,622 s; about 18 min), `long --waiting` (about 285 s), all under `logs/s17-08-*`. No band out, no keep figure failed, no flag. `bands.md` is 7,890 bytes. The trimmed history is noted in `log.md` for step 10.
+
+Review round 1 (opus; found 6, fixed 6, disputed 0): record-only fixes in f799ca6a (kit wording, stage 16 days and dead from its 500 runs, seed 1 first vanguard, index commit, `bands.md` workshop and BC5 text, wall-times line); `npm test` #1160. Round 2: checked by the orchestrator, clean.
