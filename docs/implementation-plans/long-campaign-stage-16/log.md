@@ -302,4 +302,6 @@ Long 500: seed 1 189 of 500 (37.8%), 1210 days, 6.7 heroes dead, 221 fought the 
 
 Waiting check (`long --waiting`, 100): income 2.5 a day campaigning, 0.8 waiting at home: waiting earns less (stage 15: 2.2 against 0.9). No `out of days` in `one`, `company`, `rl10`.
 
-Note for step 12 (`game.md` "Scaling"): stage 16 history is the Source of 100 from 10 to 43, and of 500 from 60 and 48 to 189 and 199.
+Note for step 12 (`game.md` "Scaling"): the ring cells the sweep does not run (WP6, OC10, BW11, BW14, BL11, BL14, GO14, GO17, CU14, LC17, LC20, EW20, SG20-18, SG20) were last measured in stage 12 and are no longer listed in "Now"; stage 16 history is the Source of 100 from 10 to 43, and of 500 from 60 and 48 to 189 and 199.
+
+Step 10 outcome: engineer sonnet, reviewer opus; verdict clean after 1 review round (one record finding fixed); final measures recorded (`260002d`); `npm test` #1055 at `260002d`.

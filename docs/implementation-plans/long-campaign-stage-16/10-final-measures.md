@@ -139,3 +139,5 @@ The Source, the kit and the ring cells are reported, not stops.
 ## Execution record
 
 Runs, figures and the `bands.md` edit are in `log.md` "Step 10" (runlog #1008 to #1052). No code changed. SG10 moved 0 to 1 (allowed); the ring cells above 475 and below 300 are reported there. `bands.md` is 7,968 of 8,000 bytes.
+
+Review: round 1 (opus), one record finding fixed; npm test #1055 at 260002d.
