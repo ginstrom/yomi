@@ -4,6 +4,9 @@ The detail behind `art/CLAUDE.md`, which keeps the contracts, and the `yomi-spri
 --project art` prints the file format, the palette and the canvas classes;
 this file says how the game uses them.
 
+Yomi will keep its 2D sprite pipeline. Converting sprites to 3D models is out
+of scope for now.
+
 ## Canvases
 
 All sprites share `palette.toml`, a muted Baldur's Gate-style palette.
