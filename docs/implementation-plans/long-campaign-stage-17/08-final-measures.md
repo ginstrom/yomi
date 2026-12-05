@@ -100,3 +100,5 @@ Refactor guard unedited, green; the 50-campaign hash identical to the last refer
 - [ ] Commit `Stage 17 step 08: the final measures`; the index's row 08 shows `done` with the commit.
 
 ## Execution record
+
+Measured on head `4c2b0200`; figures and tables are in `log.md` "Step 08". The 50-campaign hash was identical, so `standard` did not run. `long` 100 (about 500 s), `long` 500 seeds 1 and 2 (1,622 s; about 18 min), `long --waiting` (about 285 s), all under `logs/s17-08-*`. No band out, no keep figure failed, no flag. `bands.md` is 7,890 bytes. The trimmed history is noted in `log.md` for step 10.

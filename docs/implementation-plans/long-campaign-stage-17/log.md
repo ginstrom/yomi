@@ -75,3 +75,46 @@ K1 seed 1 reproduces the prototype (#1096, `p-loot1-long.txt`) line for line.
 **Outcome:** step 06 (U2) done; engineer sonnet, then opus after round 2; reviewer opus; verdict clean after 3 review rounds (round 1: exact hint tests; rounds 1 and 2: the four-line estimate hint at 840 × 560 now falls back to 12px, `fitHint`, instead of overlapping its lines; screenshots `logs/s17-06/hint-fixed-*.png`). Runs #1136 to #1146; 50-campaign hash identical (#1138); final `npm test` #1145 and browser battle #1146 on `e45b5a6e`.
 
 **Outcome:** step 07 (U3) done; engineer sonnet, reviewer opus; verdict clean after 2 review rounds (round 1: the test now uses two parties so the points prompt shows beside Auto-resolve, plus cleanups); runs #1148 to #1157; final `npm test` #1156 and browser `e2e/world.test.ts` #1157 on `f6d63095`; screenshot `logs/s17-07/prompt-840x560.png`.
+
+### Step 08: the final measures
+
+Head `4c2b0200`, clean. Runs through `yomi-measure`, one at a time, `logs/s17-08-*`. 50-campaign check `459aaf71…a913`: **identical** (`guard-50`, about 25 s), so `standard` was not run: the early bands are cited from stage 16 step 10 (`one` 234, 262 days, 1.0 dead; `company` 234; `rl10` 382; GR3 500, BC3 455, BC4 454, BC5 494 accepted, SN5 451, SP5 475, SG7 0, SG10 1 accepted), all in band as there.
+
+`long` 100 seed 1 (`logs/s17-08-long.txt`, about 500 s) matches step 01's K1 row figure for figure: 50 of 100 (1 out of days), `At the Source at 20` 53, 52; `Kit at 10` mean 1.97 (1.99, 1.95, 1.97; 72); first vanguard 0.99, 0.97, 0.87; cost line 0.07, 0.16 (0.09, 0.27); workshop 0.8 at 10; 1,127 days; 6.7 dead; 21.8 recruits. No stage 16 keep figure fails its K1 clause; nothing moved since step 01.
+
+Verbatim from `long` 100:
+- `First vanguard: threat 7 0.99 (800), 9 0.97 (637), 12 0.99 (555), 15 0.99 (398), 18 0.86 (7), 20 0.87 (47); ...`
+- `First vanguard's cost: threat 7 0.07 of battles won with a hero dead, 0.09 heroes a won battle; 9 0.16, 0.27; 12 0.02, 0.02; 15 0.08, 0.08; 18 0.29, 0.50; 20 0.38, 0.85`
+- `Kit at 10, main-hand mean: 1.97 (fighter 1.99, archer 1.95, mage 1.97; 72 campaigns)`
+- `Loot taken: 97.6 items, 1344 gold at the post a campaign`
+
+| R reading | Stage 16 | K1 (step 01) | Final | Kind |
+| --- | --- | --- | --- | --- |
+| Kit at 10 mean | 1.65 (65) | 1.97 (72) | 1.97 | K1's subject; target 2.0 missed by 0.03 |
+| Source of 100 (out of days); at 20 | 43 (0); 45, 44 | 50 (1); 53, 52 | 50 (1); 53, 52 | keep, holds |
+| First vanguard 7, 9, 20 | 0.99, 0.96, 0.85 | 0.99, 0.97, 0.87 | same | keep, holds |
+| Cost line 7, 9 | 0.10, 0.13 (0.15, 0.21) | 0.07, 0.16 (0.09, 0.27) | same | keep (K1 first figure) |
+| Kit at 15 (F, A, M) | 2.5, 2.3, 2.3 | 2.6, 2.5, 2.4 | 2.6, 2.5, 2.4 | report |
+| Workshop at 10; end | 1.2; 2.7 | 0.8; 3.0 | 0.8; 3.0 | report |
+| Runes worn at 10 | 0.4, 0.7, 0.5 | 0.0, 0.1, 0.0 | 0.0, 0.1, 0.0 | report |
+| Post at end | 3.1 | 3.9 | 3.9 | report |
+| Days; dead; recruits | 1,083; 6.5; 20.2 | 1,127; 6.7; 21.8 | same | report |
+| Gold from sales | 1,933 | 3,063 | 3,063 | report |
+| Loot line | none | new | 97.6 items, 1,344 gold | report |
+
+Item 3 (report only):
+
+| Figure | Stage 16 step 10 | Stage 17 final |
+| --- | --- | --- |
+| Source of 500, seed 1 (out of days; fought at 20; at 18+) | 189 (12; 221; 218) | 264 (6; 280; 279) |
+| Source of 500, seed 2 | 199 (6; 242; 238) | 256 (3; 280; 280) |
+| Share fighting the Source at 20 (500) | 44%, 48% | 56%, 56% |
+| Days; heroes dead (100, seed 1) | 1,083; 6.5 | 1,127; 6.7 |
+| Days; heroes dead (500, seed 1; seed 2) | not recorded | 1,211, 7.0; 1,134, 6.5 |
+| FH18K, BCO12K; ten ring cells above 475; SG10 | 246, 231; WP9 498, WR9 497, BC7K 482, SGK20 495, SN7K 490, SN9K 495, BCO9K 499, BW12 480, YD15 488, EW18 486; 1 | cited, not re-run (fixed kits, no battle rule changed; decision 7) |
+
+`long` 500 seed 1 (`logs/s17-08-long500-s1.txt`, 1,622 s): kit mean 1.98; first vanguard 0.99, 0.96, 0.84 (7, 9, 18; 20 0.86); cost line 0.08, 0.13 at 7, 9; loot 96.0 items, 1,380 gold; recruits 24.1. Seed 2 (`logs/s17-08-long500-s2.txt`, about 18 min): kit mean 1.99; first vanguard 0.99, 0.96, 0.86 at 20; cost line 0.06, 0.13; loot 95.4 items, 1,395 gold; recruits 21.1.
+
+Waiting check (`logs/s17-08-long-waiting.txt`, about 285 s): income 2.9 a day campaigning against 0.8 waiting (stage 16: 2.5 against 0.8); holds.
+
+Flags: out of days 1 of 100 (not above 5); no `long` 500 run past its time. Wall times: guard 25 s; `long` 100 about 8 min; 500s 27 and about 18 min. For step 10 (`game.md` "Scaling"): the history trimmed from `bands.md`: stage 16's long line (43, 189, 199; 1,083 days, 6.5 dead; kit 1.65; workshop 2.7, 1.2 at 10; post 3.1; first vanguard 0.99, 0.96, 0.85) and the `rl10` floor 357 accepted in stage 13 step 07.
