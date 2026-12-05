@@ -333,3 +333,67 @@ describe('the trading post’s Sell tab queue', () => {
     expect(done.saleWarning).toBeNull()
   })
 })
+
+describe('the trading post’s Buy tab for a member', () => {
+  /** A post with gold, the Iron Longsword's line selected. */
+  async function buying(change: (game: GameState) => void = () => {}) {
+    const opened = await openPost({ gold: 100 }, 1, change)
+    return { ...opened, probe: await press(opened.scene, row(opened.scene.probe(), 'iron_sword')) }
+  }
+
+  it('buys into the first member’s pack by default, and Equip it puts the item on them', async () => {
+    const { scene, game, probe } = await buying((game) => (game.parties[0].members[0].equipment.mainHand = undefined))
+    const aldric = game.parties[0].members[0]
+    expect(probe.recipient).toBe(0)
+    expect(probe.recipients.map((b) => b.id)).toEqual([0, 1, 2, 'baggage'])
+    expect(probe.details[0]).toBe('Aldric wears nothing there:')
+    expect(probe.wornStrip?.member).toBe(0)
+    expect(probe.wornStrip?.cells.find((c) => c.slot === 'mainHand')).toMatchObject({ itemId: null, marked: true })
+    expect(probe.buttons.equip.visible).toBe(false)
+    const free = aldric.backpack.indexOf(null)
+
+    const bought = await press(scene, probe.buttons.confirm)
+    expect(bought.message).toBe("Bought the Iron Longsword for 12 gold. It is in Aldric's pack.")
+    expect(aldric.backpack[free]?.id).toBe('iron_sword')
+    expect(bought.offer).toBe(`pack:0:${free}`)
+    expect(state(bought.buttons.equip)).toEqual({ visible: true, enabled: true })
+
+    const equipped = await press(scene, bought.buttons.equip)
+    expect(aldric.equipment.mainHand?.id).toBe('iron_sword')
+    expect(equipped.message).toBe('Aldric wears the Iron Longsword now.')
+    expect(equipped.offer).toBeNull()
+    expect(equipped.buttons.equip.visible).toBe(false)
+    expect(equipped.selected).toBe('iron_sword')
+    expect(equipped.details[0]).toBe('Aldric wears the Iron Longsword:')
+    expect(equipped.wornStrip?.cells.find((c) => c.slot === 'mainHand')?.itemId).toBe('iron_sword')
+  })
+
+  it('buys into the baggage or another member as picked, the pick kept across lines, and ends the offer on a new pick', async () => {
+    const { scene, game, probe } = await buying()
+    const bought = await press(scene, probe.buttons.confirm)
+    expect(bought.offer).not.toBeNull()
+    const baggage = await press(scene, bought.recipients.find((b) => b.id === 'baggage')!)
+    expect(baggage.recipient).toBe('baggage')
+    expect(baggage.offer).toBeNull()
+    expect(baggage.wornStrip).toBeNull()
+    expect(baggage.buttons.equip.visible).toBe(false)
+    const again = await press(scene, baggage.buttons.confirm)
+    expect(again.message).toBe('Bought the Iron Longsword for 12 gold. It is in the baggage.')
+    expect(game.parties[0].baggage.map((item) => item.id)).toEqual(['iron_sword'])
+    expect(again.offer).toBeNull()
+
+    const brenna = await press(scene, again.recipients.find((b) => b.id === 1)!)
+    const other = await press(scene, row(brenna, 'iron_dagger'))
+    expect(other.recipient).toBe(1)
+    expect(other.wornStrip?.member).toBe(1)
+  })
+
+  it('greys Buy for a full pack, and a click says why', async () => {
+    const { scene, game, probe } = await buying((game) => game.parties[0].members[0].backpack.fill(STORM_WAND))
+    expect(state(probe.buttons.confirm)).toEqual({ visible: true, enabled: false })
+    const refused = await press(scene, probe.buttons.confirm)
+    expect(refused.message).toBe("Aldric's pack is full.")
+    expect(refused.gold).toBe(100)
+    expect(game.parties[0].baggage).toEqual([])
+  })
+})

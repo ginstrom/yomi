@@ -7,9 +7,11 @@ import { homeParty } from '../game/guildHall.ts'
 import { actingFor } from './encampmentView.ts'
 import { facilities } from '../game/encampment.ts'
 import { hearRumour, rumourRefusal } from '../game/rumours.ts'
-import { placeKey, type ItemPlace } from '../game/itemPlace.ts'
+import { equipFromPack, itemAt, placeKey, type ItemPlace } from '../game/itemPlace.ts'
 import { filterLines, listTag, lostMessage, pruneQueue, queueTotal, queuedLines, saleLines, saleMessage, toggleQueued, wornWarning, type SaleLine, type SellFilter } from './sellQueue.ts'
 import { memberNumbers } from './forgeView.ts'
+import { boughtMessage, buyPreview, equippedMessage, recipients, wornStrip, type Recipient } from './buyView.ts'
+import type { Character } from '../character/character.ts'
 import { materialName, type Material } from '../game/territory.ts'
 import {
   MATERIALS_PER_GOLD,
@@ -157,9 +159,25 @@ const HOVER_BOTTOM = 416
 /** The confirmation's warning lines run from under its heading to above Back and Sell. */
 const WARNING_TOP = GOODS_LIST_TOP + 26
 const WARNING_BOTTOM = CONFIRM_Y - 16 - 8
+/** A Buy gear line's details: "Into:" under the name, then the recipient picker, three 74×20 buttons a row (seven end by y 292), centred from `RECIPIENT_Y`. */
+const INTO_Y = BUY_LIST_TOP + 21
+const RECIPIENT_Y = 238
+const RECIPIENT_W = 74
+const RECIPIENT_H = 20
+const RECIPIENT_ROW_H = 22
+const RECIPIENTS_PER_ROW = 3
+/** Equip it, above Buy, while the Equip offer stands. */
+const EQUIP_Y = CONFIRM_ALL_Y
+/** The worn strip under the Buy list, between its pager (bottom 417) and the message line (top near 446): the member's name, then a 20 px icon a slot on a 24 px pitch, the cells spanning x 100 to 360. */
+const STRIP_Y = 431
+const STRIP_X = 110
+const STRIP_PITCH = 24
 
 /** The buttons that confirm a purchase, a sale or an exchange: each sounds its own outcome. */
-const CONFIRMS: ReadonlyArray<keyof TradingPostProbe['buttons']> = ['confirm', 'confirmAll', 'buyShort', 'exchangeConfirm', 'sellQueue', 'saleConfirm']
+const CONFIRMS: ReadonlyArray<keyof TradingPostProbe['buttons']> = ['confirm', 'confirmAll', 'buyShort', 'exchangeConfirm', 'sellQueue', 'saleConfirm', 'equip']
+
+/** A details button across the column, centred at `y`. */
+const detailsButton = (y: number): Rect => ({ x: DETAILS_X + DETAILS_W / 2, y, width: DETAILS_W, height: 32 })
 
 const FONT = 'monospace'
 const GOLD = '#e8c766'
@@ -183,7 +201,11 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
  * The trading post, entered from the encampment (EncampmentScene) over the
  * paused world map: Buy lists every plain item at the grades the post's
  * level allows, and under its Runes filter the runes it sells; a click on a
- * line shows its stats and price, and a button confirms. Sell lists, by a
+ * line shows its stats and price, and a button confirms. Gear is bought for a
+ * recipient picked in its details (a member's pack, the first member's at
+ * first, or the baggage), compared with what that member wears in its slot,
+ * whose worn gear a strip under the list shows; bought into a pack, Equip it
+ * puts it on them (buyView.ts words it). Sell lists, by a
  * filter, what the baggage holds and each member carries and wears (marked
  * with the wearer), the stock's materials and the rune pouch: a click moves a
  * gear line into the sale queue beside the list and back, and Sell all sells
@@ -192,8 +214,8 @@ const MINIMAP = { x: DETAILS_X, y: ROUTE_TOP, width: DETAILS_W, height: 150 }
  * tradingPost.ts; sellQueue.ts words and orders the Sell tab.
  * Closing it goes back to the encampment. The party's portraits stand down the
  * left: a click on one (or C) opens its character panel over the post, which
- * comes back to the same tab, filter, page, selection and queue, less any
- * queued item that moved there.
+ * comes back to the same tab, filter, page, selection, recipient and queue,
+ * less any queued item, or Equip offer, whose item moved there.
  */
 export class TradingPostScene extends Phaser.Scene {
   private gameState!: GameState
@@ -255,6 +277,16 @@ export class TradingPostScene extends Phaser.Scene {
   private priceColumn: number | null = null
   /** Set by a refused action until the render it leads to, so that a pruned queue's message does not replace the refusal. */
   private refusedNow = false
+  /** Who a gear purchase goes to: a member's pack by index, or the baggage. The first member each time the post opens. */
+  private recipient: Recipient = 0
+  /** The pack place of the last item bought into a pack, which Equip it puts on; ended by another purchase, a new recipient, Equip it, or the item moving (pruned before each render). */
+  private offer: ItemPlace | null = null
+  /** The recipient picker as drawn, for the probe. */
+  private recipientsAt: Array<{ id: Recipient; at: Rect }> = []
+  /** The worn strip as drawn, for the probe; null with none. */
+  private wornStripShown: { member: number; cells: Array<{ at: Point; slot: EquipmentSlot; itemId: string | null; marked: boolean }> } | null = null
+  /** The gear preview's top and bottom in the frame, for the probe; null with none drawn. */
+  private previewBox: { top: number; bottom: number } | null = null
 
   constructor() {
     super('TradingPost')
@@ -284,6 +316,8 @@ export class TradingPostScene extends Phaser.Scene {
     this.confirmingSale = false
     this.hover = null
     this.refusedNow = false
+    this.recipient = this.expedition.members.length ? 0 : 'baggage'
+    this.offer = null
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
     this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
     this.column = new PartyColumn(this, this.expedition.members, (index) => this.openPanel(index))
@@ -343,6 +377,13 @@ export class TradingPostScene extends Phaser.Scene {
       hoverDetails: this.hover ? [...this.hover.lines] : null,
       messageTop: y + (MESSAGE_Y - Math.max(this.messageHeight, 16) / 2) * scale,
       queueTotalBox: this.totalBox ? { top: y + this.totalBox.top * scale, bottom: y + this.totalBox.bottom * scale } : null,
+      recipient: this.recipient,
+      recipients: this.recipientsAt.map(({ id, at }) => ({ ...onScreen(at), visible: true, enabled: true, id })),
+      offer: this.offer ? placeKey(this.offer) : null,
+      wornStrip: this.wornStripShown
+        ? { member: this.wornStripShown.member, cells: this.wornStripShown.cells.map(({ at, slot, itemId, marked }) => ({ ...onScreen(at), slot, itemId, marked })) }
+        : null,
+      previewBox: this.previewBox ? { top: y + this.previewBox.top * scale, bottom: y + this.previewBox.bottom * scale } : null,
       buttons: {
         buyTab: control('buyTab'),
         sellTab: control('sellTab'),
@@ -361,6 +402,7 @@ export class TradingPostScene extends Phaser.Scene {
         saleBack: control('saleBack'),
         queuePrev: control('queuePrev'),
         queueNext: control('queueNext'),
+        equip: control('equip'),
       },
       routes: this.routeLines.map(({ row, line, open, openEnabled, selected }) => ({
         partner: row.partner,
@@ -469,9 +511,15 @@ export class TradingPostScene extends Phaser.Scene {
       const lots = Math.floor(row.amount! / MATERIALS_PER_GOLD)
       return [`The stock holds ${row.label}.`, `The post pays 1 gold for every ${MATERIALS_PER_GOLD}: ${lots} gold for all of it.`]
     }
+    if (this.tab === 'buy' && row.kind === 'item') return buyPreview(row.item!, this.recipientMember())
     const price = this.tab === 'buy' ? `Costs ${row.price} gold.` : `Fetches ${row.price} gold${row.kind === 'rune' ? ' each' : ''}.`
     if (row.kind === 'rune') return [...runeEffectLines(row.rune!), runeSocketLine(), price]
     return [...statLines(row.item!, row.ap), price]
+  }
+
+  /** The member the Buy tab's gear goes to, or null for the baggage. */
+  private recipientMember(): Character | null {
+    return this.recipient === 'baggage' ? null : (this.expedition.members[this.recipient] ?? null)
   }
 
   /** What "Buy what is short" would buy for a post's material: the first facility's shortfall of it; null for a partner's good, or when none is short. */
@@ -489,6 +537,9 @@ export class TradingPostScene extends Phaser.Scene {
     this.queue = kept
     if (dropped > 0 && !this.refusedNow) this.message = lostMessage(dropped)
     this.refusedNow = false
+    // The Equip offer ends once its item has moved (in the character panel); the recipient falls back to the first member should theirs be gone.
+    if (this.offer && !itemAt(this.gameState, this.offer)) this.offer = null
+    if (this.recipient !== 'baggage' && !this.expedition.members[this.recipient]) this.recipient = this.expedition.members.length ? 0 : 'baggage'
     this.frame.removeAll(true)
     // On each render on purpose: render runs only on clicks, the header refresh is cheap, and this catches stock changes from any path (the debug console included).
     notifyStock(this)
@@ -504,6 +555,9 @@ export class TradingPostScene extends Phaser.Scene {
     this.queueShown = []
     this.saleWarningShown = null
     this.totalBox = null
+    this.recipientsAt = []
+    this.wornStripShown = null
+    this.previewBox = null
     // An exchange whose rune has gone from the pouch is over.
     if (this.exchange && pouchCount(this.gameState.runes, this.exchange.give) === 0) this.exchange = null
     this.rowAt = new Map()
@@ -547,6 +601,7 @@ export class TradingPostScene extends Phaser.Scene {
       this.button('next', { x: LIST_X + LIST_W - 60, y: pageY, width: 100, height: 26 }, 'Next', () => this.turnPage(1), this.page < pages - 1)
     }
     const selected = rows.find((row) => row.id === this.selected) ?? null
+    if (this.tab === 'buy' && this.filter.slot !== 'runes' && this.filter.slot !== 'goods') this.drawWornStrip(selected?.item ?? null)
     if (this.tab === 'routes') this.drawRoutes()
     else if (this.tab === 'sell' && !selected) this.drawSale()
     else this.drawDetails(selected)
@@ -675,6 +730,7 @@ export class TradingPostScene extends Phaser.Scene {
       return
     }
     if (this.tab === 'sell' && row.rune && this.exchange?.give === row.rune) return this.drawExchange(this.exchange)
+    if (this.tab === 'buy' && row.kind === 'item') return this.drawGearDetails(row)
     // The summary may wrap to two lines, and the stats go under whatever height it has.
     const summary = this.add.text(DETAILS_X, this.listTop + 24, row.kind === 'item' ? row.detail.split(';')[0] : '', { ...style, color: DIM })
     this.frame.add([
@@ -682,15 +738,8 @@ export class TradingPostScene extends Phaser.Scene {
       summary,
       this.add.text(DETAILS_X, summary.y + Math.max(summary.height, 14) + 8, this.details(row).join('\n'), { ...style, lineSpacing: 4 }),
     ])
-    const at = (y: number): Rect => ({ x: DETAILS_X + DETAILS_W / 2, y, width: DETAILS_W, height: 32 })
-    /** The refusal above the details' top button, its bottom edge `GOODS_REFUSAL_GAP` above that button's centre; once, as the message line says it after a refused click. */
-    const refusalAbove = (refusals: Array<string | null>, topY: number) => {
-      const shown = refusals.find((r) => r !== null)
-      if (!shown || refusals.includes(this.message)) return
-      const text = this.add.text(DETAILS_X, topY - GOODS_REFUSAL_GAP, shown, { ...style, color: REFUSED }).setOrigin(0, 1)
-      this.frame.add(text)
-      this.refusalBox = { top: text.y - text.height, bottom: text.y }
-    }
+    const at = detailsButton
+    const refusalAbove = (refusals: Array<string | null>, topY: number) => this.refusalAbove(refusals, topY)
     if (row.kind === 'rumour') {
       const refusal = rumourRefusal(this.gameState, this.expedition)
       refusalAbove([refusal], CONFIRM_Y)
@@ -709,13 +758,13 @@ export class TradingPostScene extends Phaser.Scene {
       this.button('confirm', at(CONFIRM_ALL_Y), buyLabel(one, row.price), () => this.onBuyGood(row, one), refusals[0] === null)
       if (short) this.button('buyShort', at(SHORT_Y), `Buy ${short.amount} short for ${short.amount * row.price} gold`, () => this.onBuyGood(row, short.amount), shortRefusal === null)
     } else if (this.tab === 'buy') {
-      const refusal = row.rune ? buyRuneRefusal(this.gameState, this.expedition, row.rune) : buyRefusal(this.gameState, this.expedition, row.id)
+      const refusal = buyRuneRefusal(this.gameState, this.expedition, row.rune!)
       if (refusal && refusal !== this.message) {
         const text = this.add.text(DETAILS_X, REFUSAL_Y, refusal, { ...style, color: REFUSED })
         this.frame.add(text)
         this.refusalBox = { top: text.y, bottom: text.y + text.height }
       }
-      this.button('confirm', at(CONFIRM_Y), `Buy for ${row.price} gold`, () => (row.rune ? this.onBuyRune(row) : this.onBuy(row)), refusal === null)
+      this.button('confirm', at(CONFIRM_Y), `Buy for ${row.price} gold`, () => this.onBuyRune(row), refusal === null)
     } else if (row.kind === 'rune') {
       this.button('exchange', at(CONFIRM_ALL_Y), 'Exchange two for one', () => this.startExchange(row.rune!))
       this.button('confirm', at(CONFIRM_Y), `Sell one for ${row.price} gold`, () => this.onSellRune(row))
@@ -724,6 +773,79 @@ export class TradingPostScene extends Phaser.Scene {
       this.button('confirm', at(CONFIRM_ALL_Y), `Sell ${MATERIALS_PER_GOLD} for 1 gold`, () => this.onSellMaterial(row, MATERIALS_PER_GOLD))
       this.button('confirmAll', at(CONFIRM_Y), `Sell ${all} for ${all / MATERIALS_PER_GOLD} gold`, () => this.onSellMaterial(row, all))
     }
+  }
+
+  /** The refusal above the details' top button, its bottom edge `GOODS_REFUSAL_GAP` above that button's centre; once, as the message line says it after a refused click. */
+  private refusalAbove(refusals: Array<string | null>, topY: number): void {
+    const shown = refusals.find((r) => r !== null)
+    if (!shown || refusals.includes(this.message)) return
+    const text = this.add.text(DETAILS_X, topY - GOODS_REFUSAL_GAP, shown, { fontFamily: FONT, fontSize: '12px', color: REFUSED, wordWrap: { width: DETAILS_W } }).setOrigin(0, 1)
+    this.frame.add(text)
+    this.refusalBox = { top: text.y - text.height, bottom: text.y }
+  }
+
+  /**
+   * A Buy gear line's details: its name, who it goes to (the picker), how it compares with what the recipient wears in its slot (or its
+   * stats for the baggage) and its price, cut to fit above the refusal, and Buy, with Equip it above while the offer is this item.
+   */
+  private drawGearDetails(row: Row): void {
+    const name = this.add.text(DETAILS_X, this.listTop, row.label, { fontFamily: FONT, fontSize: '14px', color: GOLD })
+    fitText(name, DETAILS_W)
+    this.frame.add([name, this.add.text(DETAILS_X, INTO_Y, 'Into:', { fontFamily: FONT, fontSize: '11px', color: DIM })])
+    const pickerBottom = this.drawRecipients()
+    const refusal = buyRefusal(this.gameState, this.expedition, row.id, this.recipient === 'baggage' ? undefined : this.recipient)
+    const offered = this.offer?.itemId === row.id
+    const topY = offered ? EQUIP_Y : CONFIRM_Y
+    this.refusalAbove([refusal], topY)
+    this.drawPreview(this.details(row), pickerBottom + 6, (this.refusalBox?.top ?? topY - GOODS_REFUSAL_GAP) - 4)
+    if (offered) this.button('equip', detailsButton(EQUIP_Y), 'Equip it', () => this.onEquip())
+    this.button('confirm', detailsButton(CONFIRM_Y), `Buy for ${row.price} gold`, () => this.onBuy(row), refusal === null)
+  }
+
+  /** The recipient picker: a button for each member by name, then Baggage, three to a row; returns the last row's bottom. */
+  private drawRecipients(): number {
+    const pitch = (DETAILS_W - RECIPIENT_W) / (RECIPIENTS_PER_ROW - 1)
+    const list = recipients(this.expedition)
+    list.forEach(({ id, label }, i) => {
+      const at = { x: DETAILS_X + RECIPIENT_W / 2 + pitch * (i % RECIPIENTS_PER_ROW), y: RECIPIENT_Y + Math.floor(i / RECIPIENTS_PER_ROW) * RECIPIENT_ROW_H, width: RECIPIENT_W, height: RECIPIENT_H }
+      this.recipientsAt.push({ id, at })
+      this.filterButton(at, label, () => this.pickRecipient(id), id === this.recipient, 'ui.click', true)
+    })
+    return RECIPIENT_Y + (Math.ceil(list.length / RECIPIENTS_PER_ROW) - 1) * RECIPIENT_ROW_H + RECIPIENT_H / 2
+  }
+
+  /** The preview at 11 px from `top`: while it would pass `bottom`, comparison lines are cut from the end, "…" ending the last kept; the price line stays last. */
+  private drawPreview(lines: string[], top: number, bottom: number): void {
+    const price = lines.at(-1)!
+    const rest = lines.slice(0, -1)
+    const style = { fontFamily: FONT, fontSize: '11px', color: TEXT, wordWrap: { width: DETAILS_W }, lineSpacing: 2 }
+    let text: Phaser.GameObjects.Text | null = null
+    for (let n = rest.length; n >= 0; n--) {
+      text?.destroy()
+      const kept = n === rest.length ? rest : [...rest.slice(0, n - 1), ...(n > 0 ? [`${rest[n - 1]}…`] : [])]
+      text = this.add.text(DETAILS_X, top, [...kept, price].join('\n'), style)
+      if (top + text.height <= bottom) break
+    }
+    this.frame.add(text!)
+    this.previewBox = { top, bottom: top + text!.height }
+  }
+
+  /** What the recipient wears, under the Buy list: their name, then a cell a slot (the item's icon, or a faint square), the selected item's slot outlined in gold. */
+  private drawWornStrip(selected: Item | null): void {
+    const member = this.recipientMember()
+    if (!member || this.recipient === 'baggage') return
+    const name = this.add.text(LIST_X + 4, STRIP_Y, member.name, { fontFamily: FONT, fontSize: '11px', color: DIM }).setOrigin(0, 0.5)
+    fitText(name, STRIP_X - 10 - 2 - (LIST_X + 4))
+    this.frame.add(name)
+    const cells = wornStrip(member, selected?.slot ?? null).map((cell, i) => {
+      const at = { x: STRIP_X + i * STRIP_PITCH, y: STRIP_Y }
+      const worn = member.equipment[cell.slot]
+      if (worn) this.drawIcon(worn, at.x, at.y, false)
+      else this.frame.add(this.add.rectangle(at.x, at.y, 18, 18, 0x1b1712, 0.6).setStrokeStyle(1, 0x3a3024))
+      if (cell.marked) this.frame.add(this.add.rectangle(at.x, at.y, 22, 22).setStrokeStyle(1, 0xc9a227))
+      return { ...cell, at }
+    })
+    this.wornStripShown = { member: this.recipient, cells }
   }
 
   /** The Sell tab's column while no material or rune is selected: the confirmation of a sale with worn gear, else the queue. */
@@ -1171,8 +1293,37 @@ export class TradingPostScene extends Phaser.Scene {
     this.render()
   }
 
+  /** Buys the line's item into the recipient's pack (its first empty space, which becomes the Equip offer) or the baggage. */
   private onBuy(row: Row): void {
-    this.act(buy(this.gameState, this.expedition, row.id), `Bought the ${row.label} for ${row.price} gold. It is in the baggage.`, true)
+    const into = this.recipient === 'baggage' ? undefined : this.recipient
+    const member = into === undefined ? null : this.expedition.members[into]
+    const index = member ? member.backpack.indexOf(null) : -1
+    const refusal = buy(this.gameState, this.expedition, row.id, into)
+    if (!refusal) this.offer = member ? { from: 'backpack', party: this.expedition.id, member: into!, index, itemId: row.id } : null
+    this.act(refusal, boughtMessage(row.item!, row.price, member), true)
+  }
+
+  /** A new recipient for gear, which ends the Equip offer. */
+  private pickRecipient(id: Recipient): void {
+    if (id !== this.recipient) this.offer = null
+    this.recipient = id
+    this.render()
+  }
+
+  /** Puts the offer's item on its member, the item replaced going into the pack (or the baggage, should it be full); the line stays selected. */
+  private onEquip(): void {
+    const offer = this.offer
+    if (offer?.from !== 'backpack') return
+    const member = this.expedition.members[offer.member]
+    const before = { ...member.equipment }
+    const loose = this.expedition.baggage.length
+    const refusal = equipFromPack(this.gameState, offer)
+    playCue(this, refusalCue(refusal, 'ui.gear'))
+    this.offer = null
+    this.message = refusal ?? equippedMessage(member, before, member.equipment, this.expedition.baggage.slice(loose).map((item) => item.id))
+    this.refusedNow = refusal !== null
+    this.column.refresh(null)
+    this.render()
   }
 
   /** Buys `amount` of the good into the stock, from the post or its partner; the line stays selected. */

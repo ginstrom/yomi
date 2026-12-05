@@ -345,6 +345,19 @@ export interface TradingPostProbe {
   messageTop: number
   /** The total's line on screen, top and bottom: the queue's "Total: N gold", or the confirmation's "The sale fetches N gold."; null with neither drawn. */
   queueTotalBox: { top: number; bottom: number } | null
+  /** Who a gear purchase on the Buy tab goes to: a member's index (their pack), or 'baggage'. The first member each time the post opens; kept across lines, filters, tabs and the character panel. */
+  recipient: number | 'baggage'
+  /** The recipient picker, while a gear line is selected on the Buy tab (else empty): each member in party order (id: index), then Baggage. */
+  recipients: Array<ButtonProbe & { id: number | 'baggage' }>
+  /** The Equip offer's place key (`pack:<member>:<index>`) after a purchase into a pack, until another purchase, a new recipient, Equip it or the item moving; else null. */
+  offer: string | null
+  /**
+   * Under the Buy list, while a member is the recipient and the filter is a gear slot: what that member wears, slot by slot in
+   * EQUIPMENT_SLOT_ORDER, each cell's centre on screen, the item's id (null for an empty slot) and whether it is the selected item's slot; else null.
+   */
+  wornStrip: { member: number; cells: Array<{ x: number; y: number; slot: EquipmentSlot; itemId: string | null; marked: boolean }> } | null
+  /** The Buy tab's gear preview (the comparison with what the recipient wears, and the price), top and bottom on screen; null with none drawn. */
+  previewBox: { top: number; bottom: number } | null
   /** One for each slot the post sells for, in the order mainHand, offHand, armor, head, gloves, boots; empty on the Sell tab. */
   slotButtons: Array<ButtonProbe & { slot: EquipmentSlot }>
   /** The Buy tab's Runes filter, after the slot buttons; not visible on the Sell tab. */
@@ -363,6 +376,7 @@ export interface TradingPostProbe {
    * (Goods). On the Sell tab a rune's `exchange` opens its exchange, whose `exchangeConfirm` and `exchangeBack` sit where `confirm` was.
    * `sellQueue` ("Sell all for N gold", greyed while the queue is empty) sells the queue at once, or, with worn gear queued, gives the
    * column to the confirmation, whose `saleConfirm` sells and `saleBack` (or Esc) goes back. `queuePrev` and `queueNext` page the queue past six lines.
+   * `equip` ("Equip it", above `confirm`) puts the item of the Equip offer on its member while that item's line is selected.
    */
   buttons: {
     buyTab: ButtonProbe
@@ -382,6 +396,7 @@ export interface TradingPostProbe {
     saleBack: ButtonProbe
     queuePrev: ButtonProbe
     queueNext: ButtonProbe
+    equip: ButtonProbe
   }
   /**
    * The Routes tab's lines, one for each contacted partner in contact order (empty on the other tabs): the
