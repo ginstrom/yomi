@@ -88,3 +88,4 @@ All with `PATH=/opt/homebrew/opt/node@26/bin:$PATH` and through runlog (`/Users/
 - 50-campaign check: baseline (runlog #1216) and after (#1225) both `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913`: identical.
 - `npm test` under outside load (#1217, #1226) failed only on 5 s timeouts (50 tests, then `loot.test.ts` rune roll alone); every file passed rerun alone (#1221, #1222 scenes, `TradingPostScene.test.ts` #1224-ish alone, `loot.test.ts` alone). `scripts/simulate.test.ts` passed unrecorded (in #1221). `tsc` clean.
 - Deviations: none. Later steps: `sellItems` removes in the order backpack, worn, baggage (highest index first); `sellItemsRefusal` checks away first, then empty list.
+- Review round 1 (sonnet): clean; `npm test` passed in full (#1228 at 4a413af9). One nit fixed: reflowed the `tradingPost.ts` doc comment.

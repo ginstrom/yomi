@@ -14,8 +14,10 @@ import { encampmentName, type WorldState } from './worldMap.ts'
 /**
  * The trading post at the encampment (docs/designs/expeditions-and-encampment.md
  * §4.2): it sells plain items, up to the grade its level allows, into the
- * baggage, and buys whatever the party carries (the screen's sale can include what it wears, `sellItems`), and the
- * stock's materials at a poor rate, and sells the home materials (`POST_MATERIALS`) back at `MATERIAL_PRICE` gold a unit from level 1. From level 4 it is a market, and brings
+ * baggage, and buys whatever the party carries (the screen's sale can include
+ * what it wears, `sellItems`), and the stock's materials at a poor rate, and
+ * sells the home materials (`POST_MATERIALS`) back at `MATERIAL_PRICE` gold a
+ * unit from level 1. From level 4 it is a market, and brings
  * gold every yield day (`MARKET_INCOME`, territory.ts). It also sells runes into the pouch (rank 1
  * from level 2, rank 2 from level 4, six kinds) and buys any from it. It
  * exchanges two runes of a rank for one shop rune of it (`exchangeRunes`). From level 5 (the Market Hall) it
