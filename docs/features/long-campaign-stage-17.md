@@ -25,3 +25,4 @@
 | 2026-12-05 | Q5: keep 2.0 at level 10 as the target | user (default) | — | — |
 | 2026-12-05 | Accept the plan's departures (U2's lost share is heroLost − wonLost; Source 40–42 stops; E1 always stops for the user; manual sentences in the rule's step) | orchestrator | — | Each follows the design's rules or its keep clauses |
 | 2026-12-05 | Steps run in order in the one worktree | orchestrator | scene steps in parallel worktrees | As stage 16: shared tree, measured steps |
+| 2026-12-05 | U1's hover shows the foe's current armour class and resistance (`statsIn`: statuses and auras), not the base figures | orchestrator | base figures as the contract's `unit.ac` | The design's reason (§5.5): the figure compared with the chance to hit; view only, no rule changes |
