@@ -1311,18 +1311,19 @@ export class WorldScene extends Phaser.Scene {
     return { x: box.x, y: box.y, width: box.width, height: box.height }
   }
 
-  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered (and above the message line while that holds text), flush right of the window when it would overflow. */
+  /** The estimate's tooltip: just above the Auto-resolve button while it is hovered (and above the message line while that holds text), flush right of the map's view (left of the party list) when it would overflow. */
   private layoutForecastTip(): void {
     const shown = this.autoHovered && this.buttons[3].visible
     this.forecastTipBox.setVisible(shown)
     this.forecastTipText.setVisible(shown)
     if (!shown) return
-    const { width } = this.scale
     const button = this.buttons[3]
     this.forecastTipText.setText(forecastHint(this.forecastResult, this.expedition().members.map((m) => m.name)))
     const height = this.forecastTipText.height + 2 * INFO_PAD
     this.forecastTipBox.setSize(FORECAST_TIP_W, height)
-    const x = Math.max(PARTY_PANEL_W + 8, Math.min(button.x - FORECAST_TIP_W / 2, width - 20 - FORECAST_TIP_W))
+    // Inside the map's view, clear of the party's column and the party list, each by 8 px.
+    const left = this.view.x + 8
+    const x = Math.max(left, Math.min(button.x - FORECAST_TIP_W / 2, this.view.x + this.view.width - 8 - FORECAST_TIP_W))
     // Above the message line too (the day's news, the points prompt), whenever there is one.
     this.tipMessage = this.messageText.text
     const aboveButton = button.y - BUTTON_H / 2 - 8 - height

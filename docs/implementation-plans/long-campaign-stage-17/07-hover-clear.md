@@ -81,3 +81,9 @@ Refactor guard unedited, green; hash identical (no check needed: scene files onl
 - Round 1 (found, fixed): the first test used one party, where the standing line replaces the prompt, and wrongly concluded the prompt never shows beside Auto-resolve. With two parties `selectParty` leaves the message alone, so party_2 on a monster hex shows the monster row beside party_1's empty line or its points prompt. The test now uses `company` (party_2 at the raiders, party_1 at home): empty line gives the 8 px gap; after `level 3 all` on party_1 the prompt shows with party_2 selected and the hover sits above it, top >= 0 (#1155). Screenshot (not committed): logs/s17-07/prompt-840x560.png.
 - `npm test` run #1150: one timeout in `loot.test.ts` under load; alone #1152 passes. Build #1151 passes.
 - Round 2: review clean, no findings. Final runs on `f6d63095`: `npm test` #1156, `e2e/world.test.ts` #1157.
+
+### Fix: D1, found in step 09
+
+- Defect: at 840 × 560 with the longest Auto-resolve label the estimate's hover ran under the party list and lost its right-hand words. `layoutForecastTip` clamped x to the window's width, ignoring the list (U3's lift had made the overlap whole).
+- Fix (test first): the x clamp is now the map's `view` (right of the party's column, left of the party list), 8 px in from each edge; U3's vertical rule is unchanged. Test: `e2e/world.test.ts` S17-A8 gains `expectBetweenColumns` (tip inside the probe's `view`) at the empty line, the points prompt and, after `hp 1 all`, the "a hero dies" label; red first (right edge 817 > 760 at 840 × 560), green after. `docs/reference/scenes.md`'s clause updated. No probe change (`view` already is the map area).
+- Screenshot (not committed): `logs/s17-d1/hover-840x560.png`, the tip whole at 352–752 clear of the list.

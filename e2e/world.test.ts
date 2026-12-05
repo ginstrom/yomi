@@ -890,6 +890,13 @@ describe('the world map', () => {
     }
     const BLOCKED = 'Second Company stands before the Goblin Raiders: scout, wait or attack.'
 
+    /** The hover's words stay on the map: right of the party's column and left of the party list (the probe's `view`). */
+    const expectBetweenColumns = (w: WorldProbe): void => {
+      const tip = w.forecastTip!
+      expect(tip.x).toBeGreaterThanOrEqual(w.view.x)
+      expect(tip.x + tip.width).toBeLessThanOrEqual(w.view.x + w.view.width)
+    }
+
     for (const [width, height] of [[840, 560], [1280, 800]]) {
       it(`keeps the estimate's tooltip above the message line, empty or with the points prompt, at ${width}×${height} (S17-A8)`, async () => {
         const game = await games.open()
@@ -912,6 +919,7 @@ describe('the world map', () => {
         const bare = await hoverTip(await selectSecond())
         expect(bare.messageRect).toBeNull()
         expect(bare.forecastTip!.y + bare.forecastTip!.height).toBe(bare.buttons.autoResolve.y - BUTTON_HALF_HEIGHT - 8)
+        expectBetweenColumns(bare)
         await game.hover({ x: 0, y: 0 })
         await game.waitFor('World', (w) => w.forecastTip === null)
 
@@ -929,6 +937,16 @@ describe('the world map', () => {
         const tip = hovered.forecastTip!
         expect(tip.y).toBeGreaterThanOrEqual(0)
         expect(tip.y + tip.height).toBeLessThanOrEqual(hovered.messageRect!.y)
+        expectBetweenColumns(hovered)
+
+        // The longest label ("win N%, a hero dies >95%": a wide button, so a tip centred far to the right): still clear of the party list.
+        await game.hover({ x: 0, y: 0 })
+        await game.press('Shift+Backquote')
+        await game.page.locator('#yomi-debug input').fill('hp 1 all')
+        await game.press('Enter')
+        await game.press('Escape')
+        const weak = await hoverTip(await game.waitFor('World', (w) => w.autoLabel.includes('a hero dies')))
+        expectBetweenColumns(weak)
       })
     }
 
