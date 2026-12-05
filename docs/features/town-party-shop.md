@@ -17,3 +17,6 @@
 |---|---|---|---|---|
 | 2026-12-05 | Worktree and PR per issue group, off main | user | one branch; commit on main | Another session may be using main |
 | 2026-12-05 | One design for #22–#24, approved by the user before planning | user | waive gate | Linked shop and party UI |
+| 2026-12-05 | Approve the design (29b8e8b0) as written, its §8 assumptions included | user | changes first | — |
+| 2026-12-05 | Buy goes to the first member by default | user | baggage; last viewed | Recommended |
+| 2026-12-05 | A full pack refuses the purchase | user | fall back to baggage | Recommended |
