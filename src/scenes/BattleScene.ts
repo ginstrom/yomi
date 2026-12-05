@@ -93,6 +93,7 @@ import { trophiesLine } from './forgeView.ts'
 import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 import { battleCost, costLines } from './battleCost.ts'
 import { HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
+import { HINT_STYLES, fitHint } from './headerLines.ts'
 import { plateNames } from './plateNames.ts'
 import { showStory, type StoryAnchors } from './StoryScene.ts'
 import { storyFor, type StoryItem } from '../story/story.ts'
@@ -263,8 +264,6 @@ const LUNGE_MS = 70
 /** The header's round text and hint line, from the window's top. */
 const ROUND_Y = 16
 const HINT_Y = 38
-const HINT_LINE_SPACING = -2
-const HINT_TIGHT_LINE_SPACING = -5
 
 export class BattleScene extends Phaser.Scene {
   private gameState!: GameState
@@ -463,9 +462,9 @@ export class BattleScene extends Phaser.Scene {
     this.hintText = this.add
       .text(20, HINT_Y, '', {
         fontFamily: 'monospace',
-        fontSize: '13px',
+        fontSize: HINT_STYLES[0].fontSize,
         color: '#9e9e9e',
-        lineSpacing: HINT_LINE_SPACING,
+        lineSpacing: HINT_STYLES[0].lineSpacing,
       })
       .setScrollFactor(0)
 
@@ -1424,12 +1423,17 @@ export class BattleScene extends Phaser.Scene {
     this.liftHint()
   }
 
-  /** Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window. */
+  /**
+   * Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window.
+   * A hint the lift can't clear (the longest estimate, four lines at 13px) takes the smaller font (`fitHint`); every hint set starts again at 13px.
+   */
   private liftHint(): void {
     const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM)
-    // The longest estimate (a split death figure with a stall clause) runs to four lines, more than the lift can clear: close the lines up by a few pixels instead of moving anything else.
-    this.hintText.setLineSpacing(HINT_LINE_SPACING)
-    if (overrun() > ROUND_Y) this.hintText.setLineSpacing(HINT_TIGHT_LINE_SPACING)
+    const style = fitHint((s) => {
+      this.hintText.setFontSize(s.fontSize).setLineSpacing(s.lineSpacing)
+      return overrun()
+    }, ROUND_Y)
+    this.hintText.setFontSize(style.fontSize).setLineSpacing(style.lineSpacing)
     const over = Math.min(ROUND_Y, overrun())
     this.hintText.setY(HINT_Y - over)
     this.roundText.setY(ROUND_Y - over)
