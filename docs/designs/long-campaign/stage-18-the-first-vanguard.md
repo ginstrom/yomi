@@ -36,7 +36,7 @@ It proposes (ranked by expected effect, then risk to the bands):
 
 **What this stage can move, said plainly.** V1 alone reads 136 of 200 in the prototype, about 340 of 500 if it holds: the vision's two in three, by the simulated player's choice and no rule. One seed of 200 has a standard error of about 7 campaigns, so the plan measures it on 500 from both seeds before claiming the target. The early bands cannot move (V1 is gated by the far Source, as stage 12 step 07's lowest-threat rule is).
 
-**Status:** draft for the user's approval; Q1 decides player-side (recommended) or rules. Written to the recommended answers.
+**Status:** done (see [Implementation notes](#implementation-notes)); approved by the user 2026-12-06. Answers: Q1 (c), V1 as the simulated player's margin, game rules only as a fallback (not needed); Q2 recorded in `simulator.md`; Q3 the ready level stays 18; Q4 two in three met at 320 of 500 on both seeds, outright at 333; Q5 the reserve withdrawn, recorded in `levers.md`.
 
 ## 2. Scope
 
@@ -276,3 +276,42 @@ Each change is measured on `long` 100 from seed 1 after the 50-campaign check, t
 - **The measure's two players** widen: the long campaign's player now differs from the early one in loot and the margin. `simulator.md` says so.
 
 **Evidence** (outside git, in the worktree's ignored `logs/s18-design/`): `diag.ts` (the trace script), `an.py` (its analysis), `diag-s1-200.jsonl` (runlog #1209, the trace on main), `proto-targets.ts` and `proto-hall.ts` (the scratch copy's two changed files, `P_MARGIN`, `P_MARGIN9`, `P_RESERVE`), `margin1-s1-200.jsonl`, `m1r3-s1-200.jsonl` and `m1m9-s1-200.jsonl` (the prototypes; runlog #1 to #3 of the scratch copy's own store, as it is not a git tree).
+
+## Implementation notes
+
+Built as six steps (`docs/implementation-plans/long-campaign-stage-18/`; every figure is in its `log.md`, seed 1, `long` of 100 campaigns unless marked, one simulation at a time; the decisions are in `docs/features/long-campaign-stage-18.md`). The rules are in `docs/reference/game.md` ("Scaling") and `docs/reference/simulator.md` ("Campaigns"). Step 05 (the rule-lever fallback) was skipped: the measures met two in three outright. `SAVE_VERSION` 37 and `LOG_SCHEMA_VERSION` 27 did not move; no band, rule, scene, sprite or sound changed, and the manual is unchanged.
+
+**What was built and kept.**
+- **W, the first-wipe line:** `CampaignRecord.firstWipe` (`{ threat, day }`), set by `noteFirstWipe` in `wipe` before the wipe counters rise, and the summary line `First vanguard wiped: threat 3 n, ...; never n` (`firstWipeLine`), report only; absent with `--near-source`, so the refactor guard's records keep their keys.
+- **V1, the careful margin:** with the Source far, `nextTarget` takes a nest of threat 3 or more only at the party's lowest level less `carefulMargin(threat)` (`CAREFUL_MARGIN` 1; `CAREFUL_MARGIN_FAR` 2 from `CAREFUL_FAR_FROM` 9; threats up to `CAREFUL_FREE_THREAT` 2 free) while such a nest is left, else today's choice; never with `--near-source`.
+- **Not built:** V2 (withdrawn, Q5), V3 (the ready level 19) and the rule levers: stop rules (c) and (d) never fired.
+
+**The trials** (`long`, 100 from seed 1).
+
+| Change | The Source of 100 (out of days) | First vanguard at 7; 9; 20 | `Kit at 10` mean | First wipes at 9 (never wiped of 100) | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Start (stage 17 step 08) | 50 (1) | 0.99; 0.97; 0.87 | 1.97 | 50 of 200 (85) | |
+| V1a, margin 1 | 64 (1) | 0.99; 0.97; 0.83 | 1.96 | 24 (55) | kept: the Source +14, every other clause met |
+| V1b, margin 2 from threat 9 | 70 (0) | 1.00; 0.97; 0.90 | 1.96 | 22 (62) | kept: +6 on V1a |
+
+**The guard references.** The 50-campaign hash stayed `459aaf71...a913` (21 of 50, 257 days) at steps 01 to 04, so the early campaigns were not re-run; the refactor guard was unedited and green.
+
+**The final figures** (step 04, `long` 500 from seeds 1 and 2, against stage 17's).
+
+| Reading | Stage 17 | Stage 18 |
+| --- | --- | --- |
+| The Source of 500 (out of days; encampment lost), seed 1; seed 2 | 264 (6); 256 (3) | **349** (3; 0); **360** (5; 0) |
+| At the Source at 20 | 280; 280 | 377; 401 |
+| `Kit at 10` mean | 1.98; 1.99 | 1.97; 1.98 |
+| First vanguard at 7; 9; 20 | 0.99; 0.96; 0.86 (seed 1) | 1.00; 0.97; 0.86 (seed 1); 1.00; 0.98; 0.83 (seed 2) |
+| Cost line at 7; 9 | 0.08; 0.13 | 0.04; 0.09 |
+| Days; heroes dead | 1,211; 7.0 | 1,419; 6.3 (seed 1) |
+| Waiting check | 2.9 against 0.8 | 3.4 against 0.8 |
+
+**Item 3 (the vision's two in three), stated plainly:** 349 of 500 (69.8%) and 360 (72.0%) beat the Source, met outright (333 on both) and past two in three on both seeds. First wipes: 122 and 104 of 500 at threat 9, 294 and 303 never wiped. Seed 2's `long` 500 ran 1h05m against the 60 minute stop rule (e) under machine load and finished normally; the user accepted it as timing only.
+
+**Play (step 06; inferred, as the change is the simulated player's and no rule moved).** Dev build at `?seed=42`, driven headless: a new game, `level 3 all auto`, a Bandit Gang (`spawn bandit_camp 32 36`, threat 3) and the party at 31,36. The Auto-resolve button read `Auto-resolve (win 85%, a hero dies 50%)`; its hover: "Estimate from 40 trial battles with the AI playing your side: it wins about 85% of them, and a hero dies in about 50% (the 15% lost, and 35% won with a hero dead): Delwyn about 45%, Aldric about 25%, Brenna about 15%; 0.8 heroes lost on average. Your own play may do better." After `level 4 all auto` (standing in for a level on a goblin nest) it read `Auto-resolve (win >95%, a hero dies 20%)`; hover: "... it wins over 95% of them, and a hero dies in about 20% (all in battles won): Delwyn about 20%, Aldric about 5%; 0.2 heroes lost on average. Your own play may do better." The step is what V1 has the careful player wait for: at threat 3 a level 3 party's win chance is 85% (the design's 0.9) with a hero dying half the time, a level 4 party's over 95%. No defect found.
+
+**Follow-ups.**
+- The early player's loot and margin (stage 17 Q2, now wider): the early bands are tuned without either.
+- The first vanguard at 20 sits at 0.83 to 0.86 (reported, Q3); 24 and 20 of 100 first wipes still fall at ring 9.

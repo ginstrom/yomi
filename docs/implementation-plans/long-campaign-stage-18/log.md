@@ -147,3 +147,7 @@ Kit at 10, main-hand mean: 1.98 (fighter 2.00, archer 1.96, mage 1.99; 474 campa
 Waiting (`logs/s18-04-long-waiting.txt`): `Waiting check: income 3.4 a day campaigning, 0.8 waiting at home: waiting earns less`
 
 Verdict by rule A: Source 349 and 360 are both at least 333 (met outright, no stop (c) or (d)); first vanguard at 7 and 9 1.00, 0.97 and 1.00, 0.98 (at least 0.97 and 0.95); `Kit at 10` 1.97, 1.98 (at least 1.90); out of days 3 and 5 (at most 25); encampment lost 0 and 0 (at most 10); waiting earns less (3.4 against 0.8); hash identical. Stop (e): seed 2 ran 1h05m, progressing, loaded machine (reported). **Met outright.**
+
+### Step 06
+
+The play script (inferred; the dev build at `?seed=42`, headless, a scratch browser test not kept): a new game, `level 3 all auto`, `spawn bandit_camp 32 36` (threat 3), the party at 31,36. Level 3: label `Auto-resolve (win 85%, a hero dies 50%)`; hover "Estimate from 40 trial battles with the AI playing your side: it wins about 85% of them, and a hero dies in about 50% (the 15% lost, and 35% won with a hero dead): Delwyn about 45%, Aldric about 25%, Brenna about 15%; 0.8 heroes lost on average. Your own play may do better." After `level 4 all auto`: label `Auto-resolve (win >95%, a hero dies 20%)`; hover "... it wins over 95% of them, and a hero dies in about 20% (all in battles won): Delwyn about 20%, Aldric about 5%; 0.2 heroes lost on average. Your own play may do better." No defect; no console error or failed request.

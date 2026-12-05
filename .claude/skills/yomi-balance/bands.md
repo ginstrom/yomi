@@ -87,4 +87,4 @@ The early measures (`one`, `company`, `rl10`, `rl10-one`, `rl12`) run with `--ne
 
 ## History
 
-Skill trees: the Measurements table of `docs/implementation-plans/skill-trees/index.md`. The long campaign: `docs/reference/game.md`, "Scaling", History (stage 9's first figure to stage 17's); each plan's `log.md` has its own runs.
+Skill trees: the Measurements table of `docs/implementation-plans/skill-trees/index.md`. The long campaign: `docs/reference/game.md`, "Scaling", History (stage 9's first figure to stage 18's); each plan's `log.md` has its own runs.

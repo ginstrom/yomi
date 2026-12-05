@@ -71,3 +71,5 @@ Walk design §7's play script and note it (inferred) in the design's Implementat
 - [ ] Commit `Stage 18 step 06: play script and document`; the index's row 06 `done` with the commit.
 
 ## Execution record
+
+Step 06: the play script walked headless (notes in `log.md` and the design's Implementation notes; no defect). Documents: `simulator.md` (the margin and Q2's two players in "Campaigns"), `game.md` (the stage 18 block and History), `levers.md` (a stage 18 line with Q5; 7,938 of 8,000 after trimming two older lines), `bands.md` (checked: "Now" current, History pointer to stage 18's; 7,928), `running.md` (step 01's line checked, current), `scripts/CLAUDE.md` (checked: states the margin), the design (Status, Implementation notes), the stages index (row 18 and the late-game line). Checked, no change: `src/game/CLAUDE.md`, `src/scenes/CLAUDE.md`, the manual (no rule or screen moved). Gate: `npm test` (runlog #1362, 3257 passed).

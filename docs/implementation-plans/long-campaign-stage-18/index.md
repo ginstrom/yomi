@@ -179,7 +179,7 @@ Stop and bring the figures to the orchestrator when any of the following happens
 | 03 | [V1b: 2 from threat 9](03-margin-two-from-nine.md) | `CAREFUL_MARGIN_FAR` 2; the V1b brief; kept or reverted to V1a | 02 | sonnet / opus | 1.5 to 2.5 h (+1 h with seed 2) | done (kept; the Source 70) |
 | 04 | [The final measures](04-final-measures.md) | A (S18-A2, A3); `long` 500 both seeds, waiting; `bands.md` "Now"; stop (c) or (d) to the user, or met | 03 | sonnet / opus | 2.5 to 3.5 h (runs 2 to 2.5) | done (met outright: 349, 360) |
 | 05 | [Fallback trials (only on the user's answer)](05-fallback.md) | V3 (ready 19) after stop (c) or (d); a rule lever (WP7, OC9, seasoned recruits) only after stop (c); as the user names; measured, reverted, to the user | 04 | opus / opus | 0, or per trial | skipped (met outright) |
-| 06 | [Play script and document](06-play-and-document.md) | design §7 (inferred); reference docs, balance skill, CLAUDE.md lines, design's Implementation notes, stages index row 18; manual checked | 04 (and 05) | sonnet / opus | 2 to 3 h | pending |
+| 06 | [Play script and document](06-play-and-document.md) | design §7 (inferred); reference docs, balance skill, CLAUDE.md lines, design's Implementation notes, stages index row 18; manual checked | 04 (and 05) | sonnet / opus | 2 to 3 h | done (Stage 18 step 06) |
 
 **Tiers.** "opus" means leave the model unset; "sonnet" means `model: "sonnet"`. Each task file's Difficulty line gives the reasons. Expected times cover the engineer and one review round, with M's run times.
 
