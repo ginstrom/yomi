@@ -51,7 +51,7 @@ export function describeWorldEvent(event: WorldEvent, known?: Known): string {
     case 'sighted':
       return event.source
         ? `You have found the heart of the blight, ${midSentence(event.name)} (threat ${event.threat}). Destroy it to end the blight.`
-        : `You sight a ${event.name} (threat ${event.threat}).`
+        : `You sight ${theName(event.name)} (threat ${event.threat}).`
     case 'site_threatened':
       return `${event.name} is under threat: the blight takes it in ${event.days} ${event.days === 1 ? 'day' : 'days'}.`
     case 'site_captured':

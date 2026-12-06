@@ -530,6 +530,27 @@ describe('a hero’s panel', () => {
     expect(after.message).toBe(after.party[0].canAdvance ? 'Aldric has points to spend: click the portrait marked "+".' : '')
   })
 
+  it('opens Skills at the first click on an unselected portrait marked "+", as the prompt says (#34)', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await debugCommand(game, `xp ${xpToNextLevel(1)} Brenna`)
+    const world = await game.waitFor('World', (w) => w.party[1].canAdvance)
+    expect(world.party.map((member) => member.active)).toEqual([true, false, false])
+    expect(world.message).toBe('Brenna has points to spend: click the portrait marked "+".')
+
+    await game.click(world.party[1])
+    await game.waitForScenes(['Inventory'], ['World'])
+    const panel = await game.waitFor('Inventory', (p) => p.tab === 'skills')
+    expect(panel.party.map((member) => member.active)).toEqual([false, true, false])
+    await game.press('Escape')
+    await game.waitForScenes(['World'])
+    // Brenna is marked now; a hero with nothing to spend is still marked by the first click, not opened.
+    expect((await game.waitFor('World')).party.map((member) => member.active)).toEqual([false, true, false])
+    await game.click(world.party[2])
+    await game.waitFor('World', (w) => w.party[2].active)
+    expect(await game.scenes()).toEqual({ running: ['World'], paused: [] })
+  })
+
   it('says the prompt to spend points once per gain, not after every overlay (R3)', async () => {
     const game = await games.open()
     await game.newGame()

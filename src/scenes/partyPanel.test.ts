@@ -53,6 +53,12 @@ describe('portraitClick', () => {
   it('opens the panel at once of a member that cannot be made active', () => {
     expect(portraitClick(1, 0, false)).toBe('open')
   })
+
+  it('opens the panel at once of a member marked "+", selected or not, as the prompt to spend points says (#34)', () => {
+    expect(portraitClick(1, 0, true, true)).toBe('open')
+    expect(portraitClick(1, 1, true, true)).toBe('open')
+    expect(portraitClick(1, 0, true, false)).toBe('activate')
+  })
 })
 
 describe('hpBarColor', () => {

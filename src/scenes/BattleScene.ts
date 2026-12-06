@@ -46,6 +46,7 @@ import {
 import { buttonProbe, type BattleProbe } from '../testHook.ts'
 import { noStrikeHint, planAttack, type AttackPlan } from './attackPlan.ts'
 import { FLOOR_SQUASH_Y, HEX_SIZE, boardHexAt, boardHexCenter, boardPixelSize, curvedArrow } from './boardGeometry.ts'
+import { pickedHex } from './boardPick.ts'
 import { CURSORS, spellCursor } from './cursors.ts'
 import {
   AREA_SWEEP_MS,
@@ -90,7 +91,7 @@ import { PartyColumn } from './PartyColumn.ts'
 import { UnitFigure } from './UnitFigure.ts'
 import { CHEST_POINT, SPRITE_ATLAS, heroLook, pointFromAnchor, spriteAnim, spriteFrame } from './unitLook.ts'
 import { trophiesLine } from './forgeView.ts'
-import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
+import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleOverHeader, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 import { battleCost, costLines } from './battleCost.ts'
 import { HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { HINT_STYLES, fitHint } from './headerLines.ts'
@@ -551,9 +552,9 @@ export class BattleScene extends Phaser.Scene {
     for (const part of [this.resultShade, this.bannerText, this.resultText, this.menuButton]) part.setVisible(false)
 
     this.layout()
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this)
       this.input.setDefaultCursor('default')
       stopMusic('music_battle')
       // Leaving mid-battle (e.g. "New" from the pause menu) still yields a complete log.
@@ -703,6 +704,16 @@ export class BattleScene extends Phaser.Scene {
       figureAlpha: Object.fromEntries([...this.units].map(([id, unit]) => [id, unit.figure.figureAlpha()])),
       result: this.resultText.visible ? this.resultText.text.split('\n') : [],
       foeInfo: this.foeInfo,
+      hovered: this.hovered,
+      chests: Object.fromEntries(
+        this.engine
+          .getState()
+          .units.filter((u) => u.hp > 0)
+          .map((u) => {
+            const at = this.chest(u.id)
+            return [u.id, { x: this.unitLayer.x + at.x * this.unitLayer.scale, y: this.unitLayer.y + at.y * this.unitLayer.scale }]
+          }),
+      ),
       party: this.column.probe(),
       looks: Object.fromEntries(
         [...this.heroes.keys()].flatMap((id) => {
@@ -856,6 +867,18 @@ export class BattleScene extends Phaser.Scene {
     const origin = { x: this.floorLayer.x, y: this.floorLayer.y }
     const h = boardHexAt({ x: screenX, y: screenY }, origin, this.floorLayer.scale)
     return this.board.contains(h) ? h : null
+  }
+
+  /**
+   * The hex the pointer at a screen position picks (`pickedHex`): the front-most
+   * standing unit whose figure is drawn there, else the floor's hex.
+   */
+  private pickAt(screenX: number, screenY: number): Hex | null {
+    const covering = this.engine
+      .getState()
+      .units.filter((u) => u.hp > 0 && this.units.get(u.id)!.figure.covers(screenX, screenY))
+      .map((u) => ({ at: u.position, feetY: this.units.get(u.id)!.container.y }))
+    return pickedHex(this.hexAt(screenX, screenY), covering)
   }
 
   private hexPolygon(h: Hex): Phaser.Math.Vector2[] {
@@ -1144,7 +1167,7 @@ export class BattleScene extends Phaser.Scene {
   private updateRoundText(): void {
     const state = this.engine.getState()
     if (state.phase === 'over') {
-      this.roundText.setText(`Battle over — ${state.round} rounds fought`)
+      this.roundText.setText(battleOverHeader(state.round))
       return
     }
     this.roundText.setText(`Round ${state.round} — ${state.phase === 'player' ? 'your turn' : "enemy's turn"}`)
@@ -1259,6 +1282,23 @@ export class BattleScene extends Phaser.Scene {
 
   // ---- hover --------------------------------------------------------------
 
+  /**
+   * Lays the screen out again, then takes the hover preview from where the
+   * pointer now is: the board has moved under a pointer that has not, and
+   * Phaser reports no move for it.
+   */
+  private onResize(): void {
+    this.layout()
+    if (this.scene.isPaused()) return
+    const pointer = this.input.activePointer
+    const inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x < this.scale.width && pointer.y < this.scale.height
+    if (!inside) {
+      this.setHovered(null)
+      return
+    }
+    this.onPointerMove(pointer, this.input.hitTestPointer(pointer))
+  }
+
   private onPointerMove(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     if (over.length > 0) {
       // Buttons set their own cursor; leaving one restores this default.
@@ -1273,7 +1313,7 @@ export class BattleScene extends Phaser.Scene {
       }
       return
     }
-    this.setHovered(this.hexAt(pointer.x, pointer.y))
+    this.setHovered(this.pickAt(pointer.x, pointer.y))
   }
 
   private setHovered(at: Hex | null): void {
@@ -2237,7 +2277,7 @@ export class BattleScene extends Phaser.Scene {
       this.closeSkillMenu()
       return
     }
-    const clicked = this.hexAt(pointer.x, pointer.y)
+    const clicked = this.pickAt(pointer.x, pointer.y)
     if (!clicked) return
     const intent = this.boardIntent(clicked)
     if (intent.kind === 'select') {

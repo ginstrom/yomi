@@ -104,7 +104,7 @@ When the game is won or lost a screen covers the map: End (to `Menu`, the save k
 
 ## The party column
 
-The party's portraits run down the left of `World`, `Battle`, `Inventory`, `Encampment` and `TradingPost` alike (`PartyColumn`, placed by `partyPanel.ts`), so they seem to stay put under the panel. One member is the active one, marked in gold: in battle the selected unit, on the world map only the member a panel opens for. A click on a portrait makes its member active and a click on the active member's opens its panel (`portraitClick`); in battle a member that cannot be selected (spent, fallen, or during the enemy's turn) has its panel opened at once. In `Encampment` and `TradingPost` no member is marked, and a click on a portrait opens its panel at once. A click on a portrait beside the open panel turns the panel to that member.
+The party's portraits run down the left of `World`, `Battle`, `Inventory`, `Encampment` and `TradingPost` alike (`PartyColumn`, placed by `partyPanel.ts`), so they seem to stay put under the panel. One member is the active one, marked in gold: in battle the selected unit, on the world map only the member a panel opens for. A click on a portrait makes its member active and a click on the active member's opens its panel (`portraitClick`); in battle a member that cannot be selected (spent, fallen, or during the enemy's turn) has its panel opened at once, and on the world map so does a member marked "+" with points to spend, as the prompt to spend them says to click it. In `Encampment` and `TradingPost` no member is marked, and a click on a portrait opens its panel at once. A click on a portrait beside the open panel turns the panel to that member.
 
 ## The battle screen
 
@@ -185,6 +185,7 @@ Pure helpers (no runtime Phaser import, tested in the `domain` project):
 - `boardGeometry.ts`: hex ↔ screen for a `BoardLayout`; the battlefield's is squashed to look like a floor, the world map's is flat with smaller hexes.
 - `attackPlan.ts`: what clicking a foe does, and the hint when it does nothing.
 - `moveReach.ts`: what a move destination would leave to strike with (`reachFrom`: AP left, the weapon and each foe-targeted spell the unit knows and has the mana for, with the foes each reaches), its hover line (`reachLine`), the destinations a spell could be cast from (`castableFrom`), and the move legend (`moveLegend`).
+- `boardPick.ts`: the battle hex the pointer picks: the front-most standing unit whose figure is drawn under it (`UnitFigure.covers`, a pixel test), else the floor's hex; hover and click both use it.
 - `battleCost.ts`: what a won battle cost each hero in hit points (`battleCost`, from the log's start and the final units) and the result screen's sentence for it (`costLines`).
 - `battleSetup.ts`: which encounter and threat a `Battle` start asks for (a monster location's, or else the data's); the seed a battle's log started with, which seeds the runes a win finds; the names the victory screen's "Found:" line lists; and auto-resolve's result line (`autoResolvedLine`) and hand-back line (`AUTO_DRAG_ON_LINE`).
 - `storyAudio.ts`: which line a cutscene beat speaks, its cache key and files, the lines of a cutscene to load, the delay and fade, and the duck constants, which are `soundPlayer.ts`'s.
