@@ -86,7 +86,7 @@ export const OUTLINED_REASON = 'No foe in range: outlined hexes reach one'
 | 07 | [Cutscene copy and narration](07-cutscenes-voiced.md) | R1, R2, R5 (cutscenes); lines voiced (Q3) | none | `story.test.ts`, `audio.test.ts` | sonnet / sonnet | done (37fde07b) |
 | 08 | [Simulator pacing line](08-pacing-line.md) | C7; R13 | 02 (hash reference) | no | sonnet / sonnet | done (`a81e9671`) |
 | 09 | [First-run journey in the browser](09-first-run-e2e.md) | design §7 e2e "first run"; full browser suite | 03, 05, 06, 07 | `story.test.ts`, whole suite | sonnet / opus | done (`f2429c6d`) |
-| 10 | [Manual, screenshots and final pass](10-manual-and-final.md) | Manual ch. 1, Monsters, Selecting and moving; `world-confront.png`, `battle-move.png` retaken, a scouted-lair shot added; R14 checks; docs sweep | 01–09 | `manual.shots.ts` | sonnet / sonnet | done (`ead0cd78`) |
+| 10 | [Manual, screenshots and final pass](10-manual-and-final.md) | Manual ch. 1, Monsters, Selecting and moving; `world-confront.png`, `battle-move.png` retaken, a scouted-lair shot added; R14 checks; docs sweep | 01–09 | `manual.shots.ts` | sonnet / sonnet | done (`c5e4ffa0`) |
 
 ## Execution order
 
