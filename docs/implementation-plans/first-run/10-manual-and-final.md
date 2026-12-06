@@ -33,8 +33,13 @@ Steps 01–09 done.
 
 ## Completion criteria
 
-- [ ] Manual sections rewritten; two shots retaken, one added, all inspected.
-- [ ] Docs sweep done; 50-check identical; `npm test` passes.
-- [ ] Commit `First run step 10: manual and final pass`; index status `done` with the hash.
+- [x] Manual sections rewritten; two shots retaken, one added, all inspected.
+- [x] Docs sweep done; 50-check identical; `npm test` passes.
+- [x] Commit `First run step 10: manual and final pass`; index status `done` with the hash.
 
 ## Execution record
+
+- Manual: chapter 1 (intro scene's objective; the tutorial's tips by moment), Monsters (Scout, Wait, the roster on the lair's hover, new `world-scouted.png`), Selecting and moving (weapon-attack legend, "From here:" line), Skills: spells and techniques (spell row outlines). Text follows `first-run` as it stands, which includes PR #41 (#34, #36); **#41 is still unmerged to main**. Step 06's `world_level` tip rechecked: matches #34 (click the portrait marked "+").
+- Screenshots: `e2e/manual.shots.ts` gained the scout step (`world-scouted`) and `battle-move` now selects Delwyn and hovers a hex four toward the nearest foe so the "From here:" line shows. `npm run manual:screenshots` (runlog #1510, 13 passed) rewrote 31 images; the 5 whose only change was under 300 bytes of noise (crafting, crafting-runes, guild-hall, guild-hall-parties, trading-post-routes-page2) were reverted. All 26 kept images and the new one were viewed: the new legend and hint text on every battle shot, the sighting line "You sight the Kobold Scouts" on world shots, the Scout/Wait footer text on world-confront and world-estimate; no layout break.
+- Docs sweep: grep of CLAUDE.md files, `.claude/`, `docs/reference/` for "learns nothing", "placeholder", "faint: too few AP to attack", `SAVE_VERSION` 37, `intro.opening`, `source.sighted`: nothing stale (earlier steps had updated them); the remaining hits are accurate (Wait learns nothing; no placeholders in story).
+- Checks: 50-campaign hash identical (runlog #1511); `npm test` 3377 passed (#1512), guard unrecorded. The browser suite was not rerun: no test or scene text changed in this step.

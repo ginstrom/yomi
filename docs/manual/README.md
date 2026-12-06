@@ -35,9 +35,9 @@ Either choice takes you to the roster, which has one row for each place in the p
 
 ![Pre-rolled characters](images/party-prerolls.png)
 
-A pre-rolled hero who is already in the party is greyed out, because every name in the party must be unique. Under the rows is the name of your encampment: type to change it (Backspace removes letters). The **Tutorial** box, ticked to begin with, shows tips as you meet each part of the game: each tip shows once, **Got it** (or Enter) moves on, and **Turn tutorial off** stops them; the menu's Options turn them back on, going on from where they stopped. When the party is ready, press **Begin**.
+A pre-rolled hero who is already in the party is greyed out, because every name in the party must be unique. Under the rows is the name of your encampment: type to change it (Backspace removes letters). The **Tutorial** box, ticked to begin with, shows tips as you meet each part of the game: each tip shows once, at the moment you can try what it says, **Got it** (or Enter) moves on, and **Turn tutorial off** stops them. On the map the tips cover travelling, your party's portraits, a march that stopped on something new, a lair, the first win and a hero's new level; in battle they cover selecting and moving, spells (for a hero who has them), flanking and, in the first round, ending the turn after your heroes have spent their action points, and at the encampment, its buildings; the menu's Options turn them back on, going on from where they stopped. When the party is ready, press **Begin**.
 
-Now and then the story is told in a scene over the game. Click, or press Space or Enter, to read on, and Esc to skip the rest of it. The game takes the first empty save slot, or asks which slot to overwrite if all three are full.
+Now and then the story is told in a scene over the game. Click, or press Space or Enter, to read on, and Esc to skip the rest of it. The first scene, when the map opens, tells why you set out: the blight comes out of the east, your encampment is the last settlement standing, and goblin raiders have made camp four days' walk east, so they are your first objective. Break their camp and the land around it comes clean. The game takes the first empty save slot, or asks which slot to overwrite if all three are full.
 
 ---
 
@@ -196,7 +196,11 @@ When you walk onto a monster lair, the footer offers four actions:
 
 - **Attack** starts a battle.
 - **Auto-resolve** fights the battle for you at once, your heroes played by the same rules as the monsters. The result is final, and heroes who fall are dead, as in any battle. The button carries the AI's chance of winning, and the chance a hero dies when its trial battles saw one, as in "Auto-resolve (win 90%, a hero dies 25%)" (hover it to see which heroes are at risk); see [Auto-resolve](#auto-resolve) in the Battle chapter.
-- **Scout** and **Wait** each pass one day and let you leave the lair. Scout currently gives the same information you had when you arrived.
+- **Scout** and **Wait** each pass one day and let you leave the lair. **Scout** shows who holds it: the message names the foes and one threat to prepare for, as in "You scout the Goblin Raiders: a Goblin and a Kobold. The Kobold is hard to hit (armour class 20): each ally beside it gives +10, and a blow from its side or rear adds more." The warning is the first of these that fits, judged from the foes' stats: a healer to strike first, a strike over an area, a ward against an element, a foe that regenerates, a foe that shoots or casts from a distance, a foe hard to hit, armour that stops much of a weapon hit, and otherwise the hardest hitter. **Wait** rests the party as a day's camp does, some hit points back and all mana ("You wait a day before the Goblin Raiders, resting: 12 hp healed, mana restored."), and tells you nothing. Hover either button to read what it does; once a lair is scouted the Scout button's hover says so ("Already scouted. Scouting again passes a day and learns nothing new."), and scouting it again passes the day and says nothing has changed.
+
+![A scouted lair: hovering it lists its foes](images/world-scouted.png)
+
+The roster stays on the lair. Hover the lair's hex, as you can from the map at any time once you have sighted it, and the panel lists each kind of foe with its hit points, armour class, resistance (when it has any) and how it fights, as in "Kobold: 7 hp, armour class 20, melee" or "Goblin ×2: …"; a lair you have not scouted says "Not scouted." The list stays until the lair is cleared, and it is saved with the game.
 
 ![Hovering Auto-resolve shows the estimate](images/world-estimate.png)
 
@@ -308,12 +312,12 @@ The log at the bottom records every roll. The header tells you whose turn it is.
 
 Click a hero (their figure or the hex at their feet), or their portrait, to select them. Pointing at any visible part of a unit, a head that rises over the hex behind included, means that unit, for a hero or a foe alike; where figures overlap, the one in front. The selected hero is marked in gold. The board then shows where they can go:
 
-- **Blue** hexes are in reach. **Faint blue** means the move leaves too few AP for the equipped weapon. A cheaper spell or technique may still be available.
+- **Blue** hexes are in reach. **Faint blue** means the move leaves too few AP for a weapon attack with the equipped weapon (the shading says nothing about spells). A cheaper spell or technique may still be available.
 - An **orange edge** marks a destination where the planned path would provoke a free attack (see [Zones of control and free attacks](#zones-of-control-and-free-attacks)).
 
 ![Hovering a hex shows the path](images/battle-move.png)
 
-Hover over a hex to see the path, then click to move there. Each hex costs **1 AP**. A hero usually has **8 AP** a turn (5 plus half their Agility). Facing is automatic: a unit turns as it moves, attacks and casts.
+Hover over a hex to see the path, then click to move there. The line under the turn tells what the move would leave: "From here: 4 AP left. Magic Arrow (4 AP) reaches Goblin, Kobold. Wand (5 AP): too few AP." It lists up to three spells and then the weapon, each with the foes it would reach from there, "too few AP" when the move leaves too little, or "no foe in reach". For a hero with a spell that strikes a foe, the legend adds "Hover a hex for spell reach." Each hex costs **1 AP**. A hero usually has **8 AP** a turn (5 plus half their Agility). Facing is automatic: a unit turns as it moves, attacks and casts.
 
 ### Auto-resolve
 
@@ -412,6 +416,8 @@ Once picked, a skill asks for its target, even when there is only one:
 - Any other area (Volley) asks for a hex within reach. Hovering over one outlines the area and shows the odds for every unit inside, your own heroes included: a volley hits everyone under it.
 
 Press **Cancel** or **Esc** to back out. Spells are aimed the same way (see chapter 6).
+
+Hover a spell's row in the list to see where it can be cast from: if no foe is in range from where the hero stands, the hex edges are outlined for each destination from which the spell would reach a foe, and the row reads "No foe in range: outlined hexes reach one". Move there and cast, or pick another action.
 
 **Taunt** lays Taunted (**T** on the nameplate) on every foe within 2 hexes for a turn: they strike anyone but the taunter at −25, and it ends at once if the taunter falls. A hero with **Rooted** who ends a turn without moving stands rooted (**R**: +10 armour class, +2 resistance) through the enemy's turn, until they take a step or their next turn ends; standing still again renews it. **Pinned** foes (**N**), struck by Pin or Pinning Shot, cannot move, though they still attack and cast. Hunter's Mark leaves a foe **Marked** (**Y**, −10 armour class, easier for everyone to hit), and Hamstring leaves one **Slowed** (**L**, 3 AP fewer next turn). The table of lasting effects in chapter 6 lists them all. Foes that know techniques use them too: bandits grow into them as they level, the Captain taunting and pinning, the Brute power-attacking and cleaving, archers taking aimed shots.
 

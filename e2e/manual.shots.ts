@@ -110,6 +110,13 @@ describe('the manual’s screenshots', () => {
     await game.waitFor('World', (w) => w.forecastTip !== null)
     await shot(game, 'world-estimate')
     await game.hover({ x: 0, y: 0 })
+    // Scouted: the lair's hover lists who holds it, and the message says what to prepare for.
+    await game.click(near.buttons.scout)
+    const scouted = await game.waitFor('World', (w) => w.scouted)
+    await game.hover(worldHexOnScreen(scouted, RAIDERS.position))
+    await game.waitFor('World', (w) => w.info.startsWith('Goblin Raiders'))
+    await shot(game, 'world-scouted')
+    await game.hover({ x: 0, y: 0 })
 
     await game.click(near.buttons.attack)
     await game.waitForScenes(['Battle'])
@@ -121,8 +128,17 @@ describe('the manual’s screenshots', () => {
     const hero = battle.state.units.find((u) => u.id === 'hero_1')!
     const foes = battle.state.units.filter((u) => u.side === 'enemy')
     const nearest = foes.reduce((a, b) => (hexDistance(hero.position, b.position) < hexDistance(hero.position, a.position) ? b : a))
-    await game.hover(battleHexOnScreen(battle, offsetToHex(5, 4)))
-    await game.waitFor('Battle', (b) => b.forecast !== null)
+    // The mage, four hexes toward the nearest foe: the path, and the "From here:" line of what would reach whom.
+    await game.click(battle.party[2])
+    await game.waitFor('Battle', (b) => b.selected === 'hero_3')
+    const caster = battle.state.units.find((u) => u.id === 'hero_3')!
+    const casterFoe = foes.reduce((a, b) => (hexDistance(caster.position, b.position) < hexDistance(caster.position, a.position) ? b : a))
+    let step = caster.position
+    for (let i = 0; i < 4; i++) {
+      step = hexNeighbors(step).reduce((a, b) => (hexDistance(b, casterFoe.position) < hexDistance(a, casterFoe.position) ? b : a))
+    }
+    await game.hover(battleHexOnScreen(battle, step))
+    await game.waitFor('Battle', (b) => b.reachHint !== null)
     await shot(game, 'battle-move')
     // The archer, who can walk into range of a foe and still shoot it this turn: the path and the crossed swords.
     await game.click(battle.party[1])
