@@ -16,7 +16,7 @@ const yielded: WorldEvent = { type: 'yield', site: 'encampment', name: 'Oakvale'
 
 describe('describeWorldEvent', () => {
   it('tells each event, and nothing of a level changing or of a spawn, which is told when sighted', () => {
-    expect(describeWorldEvent(sighted)).toBe('You sight a Kobold Nest (threat 2).')
+    expect(describeWorldEvent(sighted)).toBe('You sight the Kobold Nest (threat 2).')
     expect(describeWorldEvent({ ...sighted, name: 'The Blight Source', threat: 5, source: true })).toBe(
       'You have found the heart of the blight, the Blight Source (threat 5). Destroy it to end the blight.',
     )
@@ -26,6 +26,12 @@ describe('describeWorldEvent', () => {
     expect(describeWorldEvent(yielded)).toBe('Oakvale yields 2 gold.')
     expect(describeWorldEvent({ type: 'encampment_lost', name: 'Oakvale' })).toBe('The blight has taken Oakvale.')
     expect(describeWorldEvent(level)).toBe('')
+  })
+
+  it('names a sighted plural or proper encounter with its own article', () => {
+    expect(describeWorldEvent({ ...sighted, name: 'Kobold Scouts', threat: 1 })).toBe('You sight the Kobold Scouts (threat 1).')
+    expect(describeWorldEvent({ ...sighted, name: 'Ironhold Company', threat: 7 })).toBe('You sight the Ironhold Company (threat 7).')
+    expect(describeWorldEvent({ ...sighted, name: 'The Grey Ruin', threat: 15 })).toBe('You sight the Grey Ruin (threat 15).')
   })
 
   it('tells an improvement built and one razed with its site', () => {

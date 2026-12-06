@@ -90,7 +90,7 @@ import { PartyColumn } from './PartyColumn.ts'
 import { UnitFigure } from './UnitFigure.ts'
 import { CHEST_POINT, SPRITE_ATLAS, heroLook, pointFromAnchor, spriteAnim, spriteFrame } from './unitLook.ts'
 import { trophiesLine } from './forgeView.ts'
-import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
+import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleOverHeader, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 import { battleCost, costLines } from './battleCost.ts'
 import { HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { HINT_STYLES, fitHint } from './headerLines.ts'
@@ -1144,7 +1144,7 @@ export class BattleScene extends Phaser.Scene {
   private updateRoundText(): void {
     const state = this.engine.getState()
     if (state.phase === 'over') {
-      this.roundText.setText(`Battle over — ${state.round} rounds fought`)
+      this.roundText.setText(battleOverHeader(state.round))
       return
     }
     this.roundText.setText(`Round ${state.round} — ${state.phase === 'player' ? 'your turn' : "enemy's turn"}`)

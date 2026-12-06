@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../game/gameState.ts'
 import { BattleEngine } from '../engine/battleEngine.ts'
-import { AUTO_DRAG_ON_LINE, autoResolvedLine, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
+import { AUTO_DRAG_ON_LINE, autoResolvedLine, battleOverHeader, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 
 describe('chooseBattle', () => {
   const { world } = newGame(undefined, null, 7)
@@ -71,6 +71,13 @@ describe('autoResolvedLine', () => {
   it('counts the rounds, one round in the singular', () => {
     expect(autoResolvedLine(1)).toBe('Auto-resolved in 1 round.')
     expect(autoResolvedLine(4)).toBe('Auto-resolved in 4 rounds.')
+  })
+})
+
+describe('battleOverHeader', () => {
+  it('counts the rounds fought, one round in the singular', () => {
+    expect(battleOverHeader(1)).toBe('Battle over — 1 round fought')
+    expect(battleOverHeader(3)).toBe('Battle over — 3 rounds fought')
   })
 })
 
