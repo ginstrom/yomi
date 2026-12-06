@@ -525,7 +525,11 @@ export class BattleScene extends Phaser.Scene {
     )
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.setHovered(null))
     // A paused battle (inventory or menu open) mustn't leave its board cursor on the overlay.
-    this.events.on(Phaser.Scenes.Events.PAUSE, () => this.setHovered(null))
+    // Nor a hovered Skills row's outlines, whose pointerout an overlay keeps from coming.
+    this.events.on(Phaser.Scenes.Events.PAUSE, () => {
+      this.setHovered(null)
+      this.outlineSpellReach([])
+    })
     // The menu pauses the theme; the options there may have changed its volume.
     this.events.on(Phaser.Scenes.Events.RESUME, () => resumeMusic())
     // The character panel tells the member it last showed; the menu tells nothing.

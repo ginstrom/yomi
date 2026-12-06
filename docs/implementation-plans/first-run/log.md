@@ -32,3 +32,4 @@ Log `logs/fr02-after-long.txt`.
 - Outcome: step 02 done; engineer opus, reviewer opus; review clean, round 1; runs #1419 (guard 295 passed, unrecorded), #1421, #1422 (`npm test` 3337 passed).
 - Outcome: step 03 done; engineer sonnet-tier brief, reviewer opus; review clean after 2 rounds; runs #1434 (`npm test` 3340 passed), #1435 (debug e2e), #1429 and #1433 (world e2e 72/72). Decision: Wait's message omits the hp part when nothing healed (orchestrator-directed; design §6.4 gives both forms).
 - Outcome: step 04 done; engineer sonnet-tier brief, reviewer sonnet; review clean, round 1 (tests tightened after it); runs #1436 (`npm test` 3351 passed), #1437 (review), #1438 (tsc), #1439 (moveReach tests, 13 passed).
+- Outcome: step 05 done; engineer opus, reviewer opus; review clean, round 1; runs #1444–#1451 (#1446 `npm test` 26 load timeouts, passed alone in #1448; #1445 and #1449 battle e2e). Follow-up: spell outlines also clear when the scene pauses.
