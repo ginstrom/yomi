@@ -71,7 +71,15 @@ Step 05 (same file `BattleScene.ts`, run after it). The `battle_spells` copy ref
 
 ## Completion criteria
 
-- [ ] C5 implemented; tips and copy as above (deviations recorded).
-- [ ] Tests pass; commit `First run step 06: tutorial tips and the battle_acted moment`; index status `done` with the hash.
+- [x] C5 implemented; tips and copy as above (deviations recorded).
+- [x] Tests pass; commit `First run step 06: tutorial tips and the battle_acted moment`; index status `done` with the hash.
 
 ## Execution record
+
+Engineer, 2026-12-06, on the `play-fixes` merge.
+
+- **What now works.** C5: `battle_turn` carries `party`, `battle_acted {round, heroes, canAct}` is raised by `BattleScene.continueBattle` whenever control returns within a turn (heroes: standing player units; canAct: `actableUnits().length`) and shown with `showStory`, unsaved. `TUTORIAL` holds the eleven tips in the table's order with the approved copy; no placeholder text remains in it. Docs: `src/story/CLAUDE.md`, `docs/reference/scenes.md`, `.claude/skills/yomi-add-content/story.md`.
+- **Tests.** `src/story/story.test.ts` (first, red then green): each tip at its moment, `world_stopped` (not the Source, needs a travel order), `battle_spells` (fighting party only), `battle_end_turn` on `battle_acted` and the round-2 fallback, `world_victory`, `world_level`, no `[Placeholder]` in `TUTORIAL`. `e2e/story.test.ts`: new test, a hero walks out of points in round 1 and the End-turn tip shows before End Turn.
+- **Runs.** #1455 `e2e/story.test.ts` 10 passed; #1456 `e2e/battle.test.ts` 35 passed (log in the runlog index); #1457 `npm test` on head 4c67855a: tsc clean, 3370 passed, no timeouts. Guard green, unrecorded.
+- **Deviations.** (1) `world_level` copy: "Open their panel and press P ..." became "Click their portrait marked +, then press P for the skill trees, or S to raise skills.", to agree with `play-fixes` (one click on a portrait marked "+" opens Skills); the rest as approved. (2) The existing e2e tutorial tests walked with `game.travelTo`; the new `world_stopped` tip now pauses the map when a sighting stops the march, so `e2e/story.test.ts` has a local `walkToRaiders` that skips that tip. No other e2e file runs the tutorial. (3) Copy checked against the game: Next day, M, P, S, Magic Arrow 4 AP / 5 hexes, flank +10 and arc 5/10 match; the "8 AP" figure was not re-derived (the battle e2e shows a hero with 8 AP).
+- **For later steps.** Step 07 extends the placeholder test to `CUTSCENES`. A new tip raised during a world march (like `world_stopped`) interrupts `travelTo` in tutorial journeys: step 09 should walk as `walkToRaiders` does.
