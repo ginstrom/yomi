@@ -395,7 +395,7 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(1, 0)
     this.hintText = this.add.text(20, 44, '', { fontFamily: 'monospace', fontSize: '13px', color: '#9e9e9e' })
     this.messageText = this.add
-      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '15px', color: '#cfd8dc' })
+      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '15px', color: '#cfd8dc', align: 'center' })
       .setOrigin(0.5)
     this.infoBox = this.add.rectangle(0, 0, INFO_W, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0).setStrokeStyle(1, 0x616161)
     this.infoText = this.add.text(0, 0, '', {
@@ -1113,7 +1113,11 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const messageY = timeY - BUTTON_H / 2 - 26
-    this.messageText.setPosition(centreX, messageY)
+    // Wrapped to the map's width, so a long message (a scout's roster and warning) runs to a second line, not off the canvas.
+    // Centred on that view (the party column is narrower than the party list is wide).
+    const viewW = width - PARTY_PANEL_W - PARTY_LIST_W
+    this.messageText.setWordWrapWidth(viewW - 40)
+    this.messageText.setPosition(PARTY_PANEL_W + viewW / 2, messageY)
     this.fitStatus()
     this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
     this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
