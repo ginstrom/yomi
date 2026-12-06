@@ -551,9 +551,9 @@ export class BattleScene extends Phaser.Scene {
     for (const part of [this.resultShade, this.bannerText, this.resultText, this.menuButton]) part.setVisible(false)
 
     this.layout()
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this)
       this.input.setDefaultCursor('default')
       stopMusic('music_battle')
       // Leaving mid-battle (e.g. "New" from the pause menu) still yields a complete log.
@@ -703,6 +703,7 @@ export class BattleScene extends Phaser.Scene {
       figureAlpha: Object.fromEntries([...this.units].map(([id, unit]) => [id, unit.figure.figureAlpha()])),
       result: this.resultText.visible ? this.resultText.text.split('\n') : [],
       foeInfo: this.foeInfo,
+      hovered: this.hovered,
       party: this.column.probe(),
       looks: Object.fromEntries(
         [...this.heroes.keys()].flatMap((id) => {
@@ -1258,6 +1259,23 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // ---- hover --------------------------------------------------------------
+
+  /**
+   * Lays the screen out again, then takes the hover preview from where the
+   * pointer now is: the board has moved under a pointer that has not, and
+   * Phaser reports no move for it.
+   */
+  private onResize(): void {
+    this.layout()
+    if (this.scene.isPaused()) return
+    const pointer = this.input.activePointer
+    const inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x < this.scale.width && pointer.y < this.scale.height
+    if (!inside) {
+      this.setHovered(null)
+      return
+    }
+    this.onPointerMove(pointer, this.input.hitTestPointer(pointer))
+  }
 
   private onPointerMove(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
     if (over.length > 0) {

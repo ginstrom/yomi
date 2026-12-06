@@ -585,6 +585,34 @@ describe('a battle', () => {
   })
 })
 
+describe('the hover preview after a resize', () => {
+  const games = useGames()
+
+  it('follows the pointer where it now is on the board, not the hex it was over before the resize (#35)', async () => {
+    const game = await games.open()
+    const start = await game.enterBattle()
+    const self = hero(start)
+    const foe = start.state.units
+      .filter((u) => u.side === 'enemy' && u.hp > 0)
+      .reduce((a, b) => (hexDistance(self.position, b.position) < hexDistance(self.position, a.position) ? b : a))
+    const pointer = battleHexOnScreen(start, foe.position)
+    await game.hover(pointer)
+    const before = await game.settled('Battle', (b) => b.foeInfo.length > 0)
+    expect(before.hovered).toEqual(foe.position)
+    expect(before.hint).toBe('Too few AP to reach and strike')
+
+    // The board shrinks and moves under a pointer that has not moved.
+    await game.resize(900, 600)
+    const after = (await game.probe('Battle'))!
+    const foeNow = battleHexOnScreen(after, foe.position)
+    expect(Math.hypot(foeNow.x - pointer.x, foeNow.y - pointer.y)).toBeGreaterThan(40 * after.scale)
+    expect(after.hovered).not.toEqual(foe.position)
+    const foeHovered = after.state.units.some((u) => u.side === 'enemy' && u.hp > 0 && after.hovered !== null && u.position.q === after.hovered.q && u.position.r === after.hovered.r)
+    expect(after.foeInfo.length > 0).toBe(foeHovered)
+    if (!foeHovered) expect(after.hint).not.toBe('Too few AP to reach and strike')
+  })
+})
+
 describe('auto-resolve on the battle screen', () => {
   const games = useGames()
 

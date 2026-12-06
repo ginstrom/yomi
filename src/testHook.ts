@@ -549,6 +549,8 @@ export interface BattleProbe {
   /** The hint's bounds on screen. */
   hintBounds: Rect
   selected: UnitId | null
+  /** The board hex the pointer is taken to be on, which its hover preview (highlight, foe info, hint, cursor) and a click there act on; null off the board. */
+  hovered: Hex | null
   /** Where the board's top-left corner is on screen and how far it is scaled; with BATTLE_LAYOUT, that places every hex. */
   origin: Point
   scale: number
