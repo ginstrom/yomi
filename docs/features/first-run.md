@@ -12,3 +12,9 @@
 - Sibling: `play-fixes` (#31, #34–#37).
 - Open questions: none. Answered 2026-12-06 (all recommendations): Q1 Wait rests like a camp day (measure before/after; bands to the user); Q2 #33 option A, B only if a playtest of A misses; Q3 voice new/changed narrator lines; Q4 keep scouted roster on hover (SAVE_VERSION 38).
 - Tiers: designer opus; planner opus.
+
+## Decision log
+
+- 2026-12-06: one design for #29, #30, #32, #33; the designer drafts the copy, the user edits (user).
+- 2026-12-06: design approved, copy as drafted; Q1 Wait rests like a camp day; Q2 option A only; Q3 voice; Q4 keep the scouted roster, SAVE_VERSION 38 (user).
+- 2026-12-06: plan b906bb6d, 10 steps; tiers as the plan index suggests (orchestrator).
