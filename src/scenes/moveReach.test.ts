@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GOBLIN_STATS, KOBOLD_STATS, type CombatantStats } from '../combat/combat.ts'
 import { BattleEngine, type UnitSetup } from '../engine/battleEngine.ts'
-import { hex } from '../grid/hex.ts'
+import { hex, hexDistance } from '../grid/hex.ts'
 import { OUTLINED_REASON, castableFrom, knowsFoeSpell, moveLegend, reachFrom, reachLine } from './moveReach.ts'
 import { skillMenuRows } from './skillMenu.ts'
 
@@ -51,17 +51,38 @@ describe('reachFrom and reachLine', () => {
     expect(reachLine(reach)).toBe('From here: 8 AP left. Magic Arrow (4 AP): no foe in reach. Weapon (5 AP): no foe in reach.')
   })
 
-  it('lists castable spells first', () => {
-    const { state, self, rows } = setup({ magic: { maxMana: 12, skill: 60, spells: ['magic_arrow', 'flame_arrow'] } })
-    // At 4 AP Magic Arrow (4) fits; Flame Arrow, if costlier, would not.
-    const reach = reachFrom(state, self, hex(4, 5), 4, rows)
-    const flags = reach.spells.map((s) => s.castable)
-    expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)))
+  it('lists castable spells first, whatever their order in the spell list', () => {
+    // Magic Arrow (range 5) precedes Ice Lance (range 6) in the list; from here only the lance reaches a foe.
+    const { state, self, rows } = setup({ magic: { maxMana: 12, skill: 60, spells: ['magic_arrow', 'ice_lance'] } })
+    const to = [hex(0, 6), hex(0, 5), hex(0, 4), hex(1, 6), hex(0, 7)].find(
+      (h) => hexDistance(h, hex(6, 4)) === 6 && hexDistance(h, hex(6, 5)) === 6,
+    ) ?? hex(0, 4)
+    const reach = reachFrom(state, self, to, 4, rows)
+    expect(reach.spells.map((s) => [s.spell, s.castable])).toEqual([
+      ['ice_lance', true],
+      ['magic_arrow', false],
+    ])
+  })
+
+  it('has a castable weapon when a foe is within its range and the AP covers it', () => {
+    const { state, self, rows } = setup()
+    const reach = reachFrom(state, self, hex(5, 4), 5, rows)
+    expect(reach.weapon).toEqual({ name: 'Wand', cost: 5, castable: true, foes: ['Goblin'] })
+    expect(reachLine(reach)).toContain('Wand (5 AP) reaches Goblin.')
+  })
+
+  it('keeps a spell greyed for "Needs N AP" in the list (real rows, the unit short of AP)', () => {
+    const { state, self, rows } = setup({ actionPoints: 3 })
+    expect(rows.find((r) => r.kind === 'spell' && r.id === 'magic_arrow')?.why).toBe('Needs 4 AP')
+    const reach = reachFrom(state, self, hex(4, 5), 3, rows)
+    expect(reach.spells.map((s) => [s.spell, s.castable])).toEqual([['magic_arrow', false]])
   })
 
   it('excludes a spell the unit lacks the mana for', () => {
     const { state, self, rows } = setup({ magic: { maxMana: 2, skill: 60, spells: ['magic_arrow'] } })
-    expect(reachFrom(state, self, hex(4, 5), 4, rows).spells).toEqual([])
+    // The row is enabled (as if it were a stale menu), so only reachFrom's own mana check excludes the spell.
+    const enabled = rows.map((r) => ({ ...r, enabled: true, why: undefined }))
+    expect(reachFrom(state, self, hex(4, 5), 4, enabled).spells).toEqual([])
   })
 
   it('excludes a spell whose row is greyed for another reason, and one with no row', () => {
@@ -98,6 +119,7 @@ describe('reachFrom and reachLine', () => {
     const reach = reachFrom(state, self, hex(4, 4), 8, rows)
     expect(reach.spells[0].foes).toHaveLength(5)
     expect(reachLine(reach)).toContain('Magic Arrow (4 AP) reaches Goblin, Kobold, Imp a +2 more.')
+    expect(rows.find((r) => r.kind === 'spell' && r.id === 'magic_arrow')?.enabled).toBe(false)
   })
 })
 

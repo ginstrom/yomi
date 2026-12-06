@@ -31,3 +31,4 @@ Logs `logs/first-run-02-{before,after}-{one,company,rl10,guard50}`. The `one`, `
 Log `logs/fr02-after-long.txt`.
 - Outcome: step 02 done; engineer opus, reviewer opus; review clean, round 1; runs #1419 (guard 295 passed, unrecorded), #1421, #1422 (`npm test` 3337 passed).
 - Outcome: step 03 done; engineer sonnet-tier brief, reviewer opus; review clean after 2 rounds; runs #1434 (`npm test` 3340 passed), #1435 (debug e2e), #1429 and #1433 (world e2e 72/72). Decision: Wait's message omits the hp part when nothing healed (orchestrator-directed; design §6.4 gives both forms).
+- Outcome: step 04 done; engineer sonnet-tier brief, reviewer sonnet; review clean, round 1 (tests tightened after it); runs #1436 (`npm test` 3351 passed), #1437 (review), #1438 (tsc), #1439 (moveReach tests, 13 passed).
