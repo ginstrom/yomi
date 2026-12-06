@@ -55,7 +55,16 @@ export const OUTLINED_REASON = 'No foe in range: outlined hexes reach one'
 
 ## Completion criteria
 
-- [ ] R10–R12 on screen; C6 battle probe fields.
-- [ ] Tests pass; commit `First run step 05: spell reach on the battle board`; index status `done` with the hash.
+- [x] R10–R12 on screen; C6 battle probe fields.
+- [x] Tests pass; commit `First run step 05: spell reach on the battle board`; index status `done` with the hash.
 
 ## Execution record
+
+Engineer (opus), 2026-12-06, built on the `play-fixes` merge (e82bda63).
+
+- **What now works.** R10: `refreshHighlights` takes the legend from `moveLegend(knowsFoeSpell(self))`. R11: `refreshHover`'s `move` case sets `reachHint` (`reachLine(reachFrom(…))`, `apAfter = self.ap - previewMove.apCost`, rows from `skillMenuRows(self, legal, units)` where the unit stands); `showHint` puts it under the base hint (grey, through `fitHint`). It is cleared at the top of every `refreshHover`, so it follows `boardPick`'s picked hex, and in `onPointerMove`'s over-a-button branch beside `hoverHint`; a resize recomputes it through #35's path. R12: a spell row's `pointerover` outlines `castableFrom` over the legal moves on a new `spellOutlineMarks` graphics in the floor layer; the greyed "No foe in range" reason becomes `OUTLINED_REASON` when any exist (hover and a number-key press on the greyed row); `pointerout`, `closeSkillMenu`, and a resize that leaves the pointer off every row clear them. C6 probe fields `reachHint`, `spellOutlines`.
+- **Tests.** `src/scenes/BattleScene.test.ts`: a headless Phaser battle over jsdom (as `TradingPostScene.test.ts`), seed 1, Delwyn selected by a board press: legend, the exact line at offset (5, 5) ("From here: 5 AP left. Magic Arrow (4 AP) reaches Goblin, Kobold. Wand of Sparks (5 AP) reaches Goblin."), cleared off the board, Magic Arrow's row outlines (5, 5) with `OUTLINED_REASON`, cleared on pointerout. Red first on the old legend. `e2e/battle.test.ts` "spell reach while planning a move": the same through the browser, plus the resize (line gone with its hex or following the new one, back on the next hover) and the hint inside the header at 840×560.
+- **Runs.** #1444 new e2e alone, 1 passed. #1445 `e2e/battle.test.ts` + `e2e/debug.test.ts`, 47 passed (a small refactor of `castableHexes` landed mid-run; rerun on the head below). Head runs: see the report lines appended below.
+- **Deviations.** Outlines are drawn on their own graphics, not `hoverMarks`: `onPointerMove` clears `hoverMarks` on every move over the Skills list. `onResize` gained three lines (the hit test shared, the outline clear); `onPointerMove`'s button branch one condition; neither restructured. The reference's "usual hint kept to one line at 840" now reads "inside the header", since a caster's legend wraps to two lines.
+- **Likely conflict hunks** (for later merges of `play-fixes` or main): `onResize`, the button branch of `onPointerMove`, `refreshHover`'s head and `move` case, `showHint`.
+- **For later steps.** Step 06 edits `BattleScene.ts` next to these; `showHint` now composes `baseHint` and `reachHint`. Step 10's `battle-move.png` will show the new legend.

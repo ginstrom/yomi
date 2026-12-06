@@ -47,6 +47,7 @@ import { buttonProbe, type BattleProbe } from '../testHook.ts'
 import { noStrikeHint, planAttack, type AttackPlan } from './attackPlan.ts'
 import { FLOOR_SQUASH_Y, HEX_SIZE, boardHexAt, boardHexCenter, boardPixelSize, curvedArrow } from './boardGeometry.ts'
 import { pickedHex } from './boardPick.ts'
+import { OUTLINED_REASON, castableFrom, knowsFoeSpell, moveLegend, reachFrom, reachLine } from './moveReach.ts'
 import { CURSORS, spellCursor } from './cursors.ts'
 import {
   AREA_SWEEP_MS,
@@ -329,6 +330,8 @@ export class BattleScene extends Phaser.Scene {
   private highlights!: Phaser.GameObjects.Graphics
   /** What a click on the hovered hex would do: a path arrow, an outline, red for an attack. */
   private hoverMarks!: Phaser.GameObjects.Graphics
+  /** Apart from `hoverMarks`, which a pointer over the Skills list clears. */
+  private spellOutlineMarks!: Phaser.GameObjects.Graphics
   /** The board hex under the pointer, or null when it is off the board or over a button or the log. */
   private hovered: Hex | null = null
   /** A marker on each hex with items lying on it; in the floor layer, so units stand over them. */
@@ -355,6 +358,10 @@ export class BattleScene extends Phaser.Scene {
   /** The header hint for what the unit is doing, and the warning shown instead while the pointer is over a foe no click can strike. */
   private baseHint = ''
   private hoverHint: string | null = null
+  /** The "From here:" line (`reachLine`) added under the hint while a move destination is hovered. */
+  private reachHint: string | null = null
+  /** The destinations from which the spell of the hovered Skills row could be cast, outlined on `spellOutlineMarks`. */
+  private spellOutlines: Hex[] = []
   /** The victory or defeat screen: a shade over the battle, a banner, a line under it and one button. */
   private resultShade!: Phaser.GameObjects.Rectangle
   private bannerText!: Phaser.GameObjects.Text
@@ -436,6 +443,8 @@ export class BattleScene extends Phaser.Scene {
     this.targeting = null
     this.skillMenu = null
     this.hovered = null
+    this.reachHint = null
+    this.spellOutlines = []
 
     this.floorLayer = this.add.container(0, 0)
     this.buildFloor(board)
@@ -443,6 +452,8 @@ export class BattleScene extends Phaser.Scene {
     this.floorLayer.add(this.highlights)
     this.hoverMarks = this.add.graphics()
     this.floorLayer.add(this.hoverMarks)
+    this.spellOutlineMarks = this.add.graphics()
+    this.floorLayer.add(this.spellOutlineMarks)
     this.groundMarks = this.add.container(0, 0)
     this.floorLayer.add(this.groundMarks)
     this.unitLayer = this.add.container(0, 0)
@@ -705,6 +716,8 @@ export class BattleScene extends Phaser.Scene {
       result: this.resultText.visible ? this.resultText.text.split('\n') : [],
       foeInfo: this.foeInfo,
       hovered: this.hovered,
+      reachHint: this.reachHint,
+      spellOutlines: this.spellOutlines,
       chests: Object.fromEntries(
         this.engine
           .getState()
@@ -1232,7 +1245,7 @@ export class BattleScene extends Phaser.Scene {
           ? `Choose a foe to attack (${self.attackApCost} AP). Esc or Cancel to go back.`
           : actable.length === 0
             ? 'No action points left. Press End Turn.'
-            : `${statuses}Blue: move (faint: too few AP to attack), orange edge: free attack. Click a foe to attack.`
+            : `${statuses}${moveLegend(self !== undefined && knowsFoeSpell(self))}`
     )
     this.showHint()
 
@@ -1292,11 +1305,14 @@ export class BattleScene extends Phaser.Scene {
     if (this.scene.isPaused()) return
     const pointer = this.input.activePointer
     const inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x < this.scale.width && pointer.y < this.scale.height
+    const over = inside ? this.input.hitTestPointer(pointer) : []
+    // A spell's outlines stay only while the pointer is still on a Skills row.
+    if (!this.skillMenu?.rows.some(({ bg }) => over.includes(bg))) this.outlineSpellReach([])
     if (!inside) {
       this.setHovered(null)
       return
     }
-    this.onPointerMove(pointer, this.input.hitTestPointer(pointer))
+    this.onPointerMove(pointer, over)
   }
 
   private onPointerMove(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
@@ -1306,9 +1322,10 @@ export class BattleScene extends Phaser.Scene {
       this.hovered = null
       this.hoverMarks.clear()
       this.refreshFoeInfo()
-      // The warning for a foe belongs to the foe: leaving it for a button or portrait takes it away.
-      if (this.hoverHint !== null) {
+      // The warning for a foe, and a destination's reach, belong to the hex: leaving it for a button or portrait takes them away.
+      if (this.hoverHint !== null || this.reachHint !== null) {
         this.hoverHint = null
+        this.reachHint = null
         this.showHint()
       }
       return
@@ -1374,6 +1391,7 @@ export class BattleScene extends Phaser.Scene {
    */
   private refreshHover(): void {
     this.hoverHint = null
+    this.reachHint = null
     this.hoverMarks.clear()
     this.hoverLabels.removeAll(true)
     this.refreshFoeInfo()
@@ -1389,6 +1407,7 @@ export class BattleScene extends Phaser.Scene {
       case 'move':
         this.input.setDefaultCursor(CURSORS.move)
         this.markDestination(selectedAt(), intent.action.to)
+        this.reachHint = this.reachFromHint(intent.action)
         break
       case 'attack': {
         this.input.setDefaultCursor(intent.plan.attack ? CURSORS.attack : CURSORS.attackDisabled)
@@ -1490,7 +1509,40 @@ export class BattleScene extends Phaser.Scene {
       this.showForecastHint()
       return
     }
-    this.setHint(this.hoverHint ?? this.baseHint, this.hoverHint ? '#ffb74d' : '#9e9e9e')
+    if (this.hoverHint !== null) this.setHint(this.hoverHint, '#ffb74d')
+    else this.setHint(this.reachHint === null ? this.baseHint : `${this.baseHint}\n${this.reachHint}`, '#9e9e9e')
+  }
+
+  /** What the selected unit could strike from the move's destination, with the AP it would have left there (`reachLine`). */
+  private reachFromHint(move: MoveAction): string {
+    const units = this.engine.getState().units
+    const self = units.find((u) => u.id === move.unit)!
+    const apAfter = self.ap - this.engine.previewMove(move.unit, move.to)!.apCost
+    return reachLine(reachFrom(units, self, move.to, apAfter, this.skillRowsOf(self)))
+  }
+
+  /** The Skills rows of `self` where it stands now, which tell which of its spells a move could bring into use. */
+  private skillRowsOf(self: UnitSnapshot): SkillMenuRow[] {
+    return skillMenuRows(self, this.engine.legalActions(self.id), this.engine.getState().units)
+  }
+
+  /** The selected unit's legal destinations from which the spell of `row` could be cast (`castableFrom`: none for a spell not aimed at a foe, or an ability). */
+  private castableHexes(row: SkillMenuRow): Hex[] {
+    const self = this.engine.getState().units.find((u) => u.id === this.selected)
+    if (!self || row.kind !== 'spell') return []
+    const moves = this.engine
+      .legalActions(self.id)
+      .filter((a): a is MoveAction => a.type === 'move')
+      .map((a) => ({ to: a.to, apCost: this.engine.previewMove(a.unit, a.to)!.apCost }))
+    return castableFrom(this.engine.getState().units, self, moves, this.skillRowsOf(self), row.id)
+  }
+
+  /** Outlines `hexes` in the spell colour, in place of any outlined before; none clears them. */
+  private outlineSpellReach(hexes: Hex[]): void {
+    this.spellOutlines = hexes
+    this.spellOutlineMarks.clear()
+    this.spellOutlineMarks.lineStyle(3, SPELL_HIGHLIGHT, 1)
+    for (const h of hexes) this.spellOutlineMarks.strokePoints(this.hexPolygon(h), true)
   }
 
   /** The panel of a hovered standing foe, beside its hex: its armour class, abilities, spells and wards. */
@@ -2378,10 +2430,14 @@ export class BattleScene extends Phaser.Scene {
         .setAlpha(enabled ? 1 : 0.5)
       bg.on('pointerover', () => {
         if (enabled) bg.setFillStyle(0x3182ce)
-        this.setHint(this.skillRowHint(row), enabled ? '#9e9e9e' : '#ffb74d')
+        // A foe spell's row outlines where a move would let it be cast from.
+        const outlines = this.castableHexes(row)
+        this.outlineSpellReach(outlines)
+        this.setHint(this.skillRowHint(row, outlines.length > 0), enabled ? '#9e9e9e' : '#ffb74d')
       })
       bg.on('pointerout', () => {
         bg.setFillStyle(enabled ? 0x2b6cb0 : 0x424242)
+        this.outlineSpellReach([])
         // The row's hint gives way to the one the turn had.
         this.showHint()
       })
@@ -2393,11 +2449,14 @@ export class BattleScene extends Phaser.Scene {
     this.setButtonLabel(this.castButton, 'Cancel')
   }
 
-  /** "Pin: A weapon blow; …", and before it for a greyed row why it cannot be used now. */
-  private skillRowHint(row: SkillMenuRow): string {
+  /**
+   * "Pin: A weapon blow; …", and before it for a greyed row why it cannot be used now: for a spell
+   * with no foe in range, that the outlined hexes reach one when there are any (`outlined`).
+   */
+  private skillRowHint(row: SkillMenuRow, outlined: boolean): string {
     const what = `${skillName(row)}: ${skillDescription(row)}`
     if (row.enabled) return what
-    const why = row.why ?? 'Not now'
+    const why = outlined && row.why === 'No foe in range' ? OUTLINED_REASON : (row.why ?? 'Not now')
     return `${skillName(row)}: ${why}. ${skillDescription(row)}`
   }
 
@@ -2405,6 +2464,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.skillMenu) return
     this.skillMenu.container.destroy()
     this.skillMenu = null
+    this.outlineSpellReach([])
     this.setButtonLabel(this.castButton, this.skillsLabel())
     this.showHint()
   }
@@ -2415,7 +2475,7 @@ export class BattleScene extends Phaser.Scene {
     if (!entry) return
     if (!entry.row.enabled) {
       playCue(this, 'ui.error')
-      this.setHint(this.skillRowHint(entry.row), '#ffb74d')
+      this.setHint(this.skillRowHint(entry.row, this.castableHexes(entry.row).length > 0), '#ffb74d')
       return
     }
     playCue(this, 'ui.click')
