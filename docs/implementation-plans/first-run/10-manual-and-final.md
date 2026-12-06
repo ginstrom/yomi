@@ -45,3 +45,4 @@ Steps 01–09 done.
 - Checks: 50-campaign hash identical (runlog #1511); `npm test` 3377 passed (#1512), guard unrecorded. The browser suite was not rerun: no test or scene text changed in this step.
 
 - Review fixes: wrap fix above (runlogs #1514 `npm test` 3377 passed, #1516 world e2e 73 passed, #1517 story e2e 11 passed, #1518 screenshots 13 passed; #1515 was the first world run, failing on the 1211.5 > 1200 right-edge assertion before the message was centred on the view); manual: spell outlines for any foe spell's row, "Wand of Sparks (5 AP)", End-turn tip "once a hero has spent their action points".
+- Review fixes 2: the message wraps symmetric about the buttons centre, keeps its bottom fixed with the footer bar reaching up for extra lines; world e2e checks bounds and time-row clearance at 1280 and 840x560. Runs #1520 tsc, #1521 `npm test` 3377 passed, #1522 world e2e (stale-probe test bug), #1523, #1524 world e2e 73 passed, #1525 screenshots 13 passed.

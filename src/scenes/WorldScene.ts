@@ -248,6 +248,10 @@ export class WorldScene extends Phaser.Scene {
   private hoveredParty: string | null = null
   /** What last happened, above the buttons. */
   private messageText!: Phaser.GameObjects.Text
+  /** Where a one-line message is centred; a longer one grows upward from the same bottom. */
+  private messageBaseY = 0
+  private footerTop = 0
+  private messageX = 0
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
   /** The line telling the threat a party stands before, as last shown on selecting or opening: replaced when another party is selected. */
@@ -562,6 +566,7 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    this.placeMessage()
     if (this.autoHovered && this.messageText.text !== this.tipMessage) this.layoutForecastTip()
     if (this.walking) {
       this.applyOrigin()
@@ -1082,6 +1087,15 @@ export class WorldScene extends Phaser.Scene {
     return this.add.container(0, 0, [bg, text]).setSize(width, BUTTON_H).setData('bg', bg).setData('text', text)
   }
 
+  /** Keeps the message's bottom where a one-line message's is, the footer bar reaching up to hold its extra lines, so it never meets the button rows. */
+  private placeMessage(): void {
+    const lines = Math.max(1, this.messageText.getWrappedText().length)
+    const extra = this.messageText.text ? (this.messageText.height * (lines - 1)) / lines : 0
+    this.messageText.setPosition(this.messageX, this.messageBaseY - extra / 2)
+    const top = Math.min(this.footerTop, this.messageText.y - this.messageText.height / 2 - 6)
+    this.footerBar.setPosition(PARTY_PANEL_W, top).setSize(this.scale.width - PARTY_PANEL_W, this.scale.height - top)
+  }
+
   // ---- layout ---------------------------------------------------------------
 
   /**
@@ -1113,11 +1127,11 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const messageY = timeY - BUTTON_H / 2 - 26
-    // Wrapped to the map's width, so a long message (a scout's roster and warning) runs to a second line, not off the canvas.
-    // Centred on that view (the party column is narrower than the party list is wide).
-    const viewW = width - PARTY_PANEL_W - PARTY_LIST_W
-    this.messageText.setWordWrapWidth(viewW - 40)
-    this.messageText.setPosition(PARTY_PANEL_W + viewW / 2, messageY)
+    // Wrapped to a width symmetric about the buttons' centre that stays inside the map's view, so a long message (a scout's roster and warning) runs to more lines, not off the canvas.
+    this.messageText.setWordWrapWidth(2 * (width - PARTY_LIST_W - centreX) - 40)
+    this.messageBaseY = messageY
+    this.messageX = centreX
+    this.placeMessage()
     this.fitStatus()
     this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
     this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
@@ -1129,6 +1143,7 @@ export class WorldScene extends Phaser.Scene {
     this.menuButton.setPosition(centreX, middleY + 50)
 
     const footerTop = messageY - 20
+    this.footerTop = footerTop
     this.headerBar.setSize(width, HEADER_BOTTOM)
     this.footerBar.setPosition(PARTY_PANEL_W, footerTop).setSize(width - PARTY_PANEL_W, height - footerTop)
     this.column.layout(height)

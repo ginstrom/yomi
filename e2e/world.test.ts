@@ -417,14 +417,21 @@ describe('the world map', () => {
     expect(scouted.message).toContain('armour class 20')
     expect(scouted.scoutHint).toContain('Already scouted')
     // The long message wraps inside the map's view, clear of the buttons.
-    const lines = scouted.messageRect!
-    expect(lines.x).toBeGreaterThanOrEqual(scouted.view.x)
-    expect(lines.x + lines.width).toBeLessThanOrEqual(scouted.view.x + scouted.view.width)
-    expect(lines.y + lines.height).toBeLessThanOrEqual(scouted.buttons.scout.y - 20)
-
+    const fits = (w: WorldProbe): void => {
+      const lines = w.messageRect!
+      expect(lines.x).toBeGreaterThanOrEqual(w.view.x)
+      expect(lines.x + lines.width).toBeLessThanOrEqual(w.view.x + w.view.width)
+      // Clear of the time row's slot too (52 px above this row, 22 px of button above its centre), which it would meet were the message to grow down.
+      expect(lines.y + lines.height).toBeLessThanOrEqual(w.buttons.scout.y - 52 - 22)
+    }
+    fits(scouted)
     await game.hover(worldHexOnScreen(scouted, RAIDERS.position))
     const listed = await game.waitFor('World', (w) => w.info.includes('Kobold: 7 hp, armour class 20'))
     expect(listed.info).not.toContain('Not scouted.')
+
+    // Also at the minimum size, where a long message takes more lines.
+    await game.resize(840, 560)
+    fits(await game.waitFor('World', (w) => w.view.width < 800))
   })
 
   it('holds the party among monsters until it answers them', async () => {
