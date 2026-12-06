@@ -105,6 +105,16 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
   return best
 }
 
+/** With the Source far, nests of this threat or lower need no margin: the ready-made party starts at level 1 among them. */
+export const CAREFUL_FREE_THREAT = 2
+/** With the Source far, the levels the careful party keeps above a nest's threat while such a nest is left. */
+export const CAREFUL_MARGIN = 1
+/** The margin a far-Source party keeps over a nest's threat from `CAREFUL_FAR_FROM` on. */
+export const CAREFUL_MARGIN_FAR = 2
+/** The lowest nest threat at which the far-Source party keeps `CAREFUL_MARGIN_FAR`. */
+export const CAREFUL_FAR_FROM = 9
+export const carefulMargin = (threat: number): number => (threat >= CAREFUL_FAR_FROM ? CAREFUL_MARGIN_FAR : CAREFUL_MARGIN)
+
 /**
  * Where a careful party goes next. First the nest pushing hardest on the held
  * site nearest to falling, if the party is up to its threat; then the nearest
@@ -113,6 +123,11 @@ export function towerErrand(world: WorldState, party: Expedition): Hex | null {
  * with the Source far (above `NEAR_SOURCE`'s threat) the nearest of the lowest
  * threat left (stage 12 step 07), with it near the nearest of all; and the Source once every member has `readyLevel`
  * (`SOURCE_READY_LEVEL` unless told otherwise) or nothing else is left.
+ * With the Source far, each of the first three choices is made among the nests
+ * the party has a margin over (`carefulMargin`: 1 below threat 9, 2 from 9 on;
+ * threat at most its lowest level less the margin, or at most
+ * `CAREFUL_FREE_THREAT`) while such a nest is left, otherwise among all it is
+ * up to; never with `--near-source`. It draws nothing.
  */
 export function nextTarget(world: WorldState, party: Expedition, readyLevel = SOURCE_READY_LEVEL, taken: ReadonlySet<string> = new Set()): MonsterLocation | null {
   const members = party.members
@@ -124,23 +139,26 @@ export function nextTarget(world: WorldState, party: Expedition, readyLevel = SO
   const free = every.filter((l) => !taken.has(l.id))
   const nests = free.length > 0 ? free : every
   const upTo = nests.filter((l) => l.threat <= Math.max(1, lowestLevel(members)))
+  const far = source !== null && source.threat > NEAR_SOURCE.threat
+  // With the Source far, the careful party keeps a margin over a nest's threat while such a nest is left.
+  const careful = far ? upTo.filter((l) => l.threat <= CAREFUL_FREE_THREAT || l.threat <= lowestLevel(members) - carefulMargin(l.threat)) : upTo
+  const pick = careful.length > 0 ? careful : upTo
   const threatened = sites(world)
     .filter((site) => world.threatened.includes(site.id))
     .map((site) => ({ site, days: daysToFall(world, [presenceOf(party)], site) ?? Infinity }))
     .sort((a, b) => a.days - b.days)
   for (const { site } of threatened) {
     const push = (l: MonsterLocation) => monsterStrength(l) - hexDistance(l.position, site.position)
-    const pushing = upTo.filter((l) => push(l) > 0)
+    const pushing = pick.filter((l) => push(l) > 0)
     if (pushing.length > 0) return pushing.reduce((a, b) => (push(b) > push(a) ? b : a))
   }
   const near = (a: MonsterLocation, b: MonsterLocation) => (hexDistance(party.position, b.position) < hexDistance(party.position, a.position) ? b : a)
-  const raiding = routeRaiders(world).filter((l) => upTo.includes(l))
+  const raiding = routeRaiders(world).filter((l) => pick.includes(l))
   if (raiding.length > 0) return raiding.reduce(near)
   // None at its level: with the Source far (above `NEAR_SOURCE`'s threat), the lowest threat left, so a party of
   // recruits clears ring 7 before ring 9 (stage 12 step 07); with it near, the nearest, as before.
-  const far = source !== null && source.threat > NEAR_SOURCE.threat
   const lowest = Math.min(...nests.map((l) => l.threat))
-  const pool = upTo.length > 0 ? upTo : far ? nests.filter((l) => l.threat === lowest) : nests
+  const pool = upTo.length > 0 ? pick : far ? nests.filter((l) => l.threat === lowest) : nests
   if (pool.length === 0) return null
   return pool.reduce(near)
 }

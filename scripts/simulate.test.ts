@@ -59,12 +59,13 @@ import {
   tierUpLines,
   generationLines,
   costLine,
+  firstWipeLine,
   kitMeanLine,
   lootLine,
 } from './simulate.ts'
 import { canReinforce, decide, planOf, roleOf, setVanguard, decideGuard, guardChoice, takenTargets } from './campaign/decide.ts'
-import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
-import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget } from './campaign/targets.ts'
+import { campaignGame, tally, runCampaign, waitingIncome, yieldValue, vanguardTallies, countGeneration, countCost, noteFirstWipe, carryOut, takeDays, startCampaign, finishCampaign, IDLE_DAYS, advanceLimit, needsDecision, playRound, strongestParty } from './campaign/run.ts'
+import { IMPROVE_ERRAND_RADIUS, FORT_FIRST_DAYS, improveErrand, CONTACT_DETOUR, contactErrand, routeRaiders, TOWER_ERRAND_RADIUS, towerErrand, nextTarget, CAREFUL_FREE_THREAT, carefulMargin } from './campaign/targets.ts'
 import { materialNeeds, routeChoices, lodgeCap, visitFacilities } from './campaign/facilities.ts'
 import { craftGear, TIER_UP_SLOTS, tierUpGear, PREFERRED_MODIFIERS, expectedGear, armourScore, forgeChoice, forgeGear, forgeErrand, FORGE_SLOTS, HAMMER_RESISTANCE, leadFoeResistance, wantsFamily, fieldCraft } from './campaign/gear.ts'
 import { exchangeForSockets, UNUSED_RUNES, RUNE_ORDER, runecraftGear } from './campaign/runes.ts'
@@ -956,6 +957,93 @@ describe('nextTarget', () => {
     world.locations.push(at(7, 9), at(9, 2))
     for (const member of party.members) member.level = 4
     expect(nextTarget(world, party, 10)?.id).toBe('nest_9')
+  })
+})
+
+describe('the stage 18 careful margin', () => {
+  /** A world with only the nests given (threat, q offset from the party), the party at `level`, nothing threatened. */
+  const withNests = (game: GameState, level: number, nests: Array<[threat: number, q: number]>) => {
+    const { world } = game
+    const party = game.parties[0]
+    world.locations = world.locations.filter((l) => l.kind !== 'monsters' || l.source)
+    world.threatened = []
+    for (const [threat, q] of nests) {
+      world.locations.push({
+        id: `nest_${threat}`, kind: 'monsters', name: 'Nest', position: { q: party.position.q + q, r: party.position.r }, encounter: 'wolf_pack', threat, loot: [],
+      })
+    }
+    for (const member of party.members) member.level = level
+    return { world, party }
+  }
+  const far = () => newGame(readyMadeParty(), null, 1)
+  const drop = (world: GameState['world'], id: string) => (world.locations = world.locations.filter((l) => l.id !== id))
+
+  it('keeps a margin of 1 at threat 3 and 2 from threat 9 on', () => {
+    expect([3, 8, 9, 12].map(carefulMargin)).toEqual([1, 1, 2, 2])
+    expect(CAREFUL_FREE_THREAT).toBe(2)
+  })
+
+  it('with the Source far, takes a farther nest it has a margin over before one at its level, and the one at its level when none is left', () => {
+    const { world, party } = withNests(far(), 10, [[9, 2], [7, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    drop(world, 'nest_7')
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+  })
+
+  it('takes a threat 9 nest at lowest level 11, not 10', () => {
+    const { world, party } = withNests(far(), 11, [[9, 2], [7, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+  })
+
+  it('needs no margin at threats 1 and 2', () => {
+    const { world, party } = withNests(far(), 3, [[3, 2], [2, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_2')
+    drop(world, 'nest_2')
+    expect(nextTarget(world, party)?.id).toBe('nest_3')
+  })
+
+  it('does not take a threat 12 nest at level 13 while a careful one is left, but at 14 or when none is', () => {
+    const { world, party } = withNests(far(), 13, [[12, 2], [9, 9]])
+    expect(nextTarget(world, party)?.id).toBe('nest_9')
+    drop(world, 'nest_9')
+    expect(nextTarget(world, party)?.id).toBe('nest_12')
+    const { world: w2, party: p2 } = withNests(far(), 14, [[12, 2], [9, 9]])
+    expect(nextTarget(w2, p2)?.id).toBe('nest_12')
+  })
+
+  it('answers a threatened site only with a careful nest while one is left', () => {
+    const { world, party } = withNests(far(), 9, [[7, 30]])
+    const goldSeam = world.locations.find((l) => l.id === 'gold_seam')!
+    const pushing: MonsterLocation = {
+      id: 'pushing', kind: 'monsters', name: 'Pushing', position: { q: goldSeam.position.q + 1, r: goldSeam.position.r }, encounter: 'wolf_pack', threat: 9, loot: [],
+    }
+    world.locations.push(pushing)
+    world.held.push('gold_seam')
+    world.threatened = ['gold_seam']
+    const careful = world.locations.find((l): l is MonsterLocation => l.id === 'nest_7')!
+    expect(monsterStrength(careful) - hexDistance(careful.position, goldSeam.position)).toBeLessThanOrEqual(0)
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    drop(world, 'nest_7')
+    expect(nextTarget(world, party)).toBe(pushing)
+  })
+
+  it('answers a raided route only with a careful nest while one is left', () => {
+    // The threat 9 nest raids the road (it stands on it); the threat 7 nest, farther from the party, raids nothing.
+    const { world, party } = withNests(far(), 9, [[9, 2], [7, 9]])
+    const raider = world.locations.find((l): l is MonsterLocation => l.id === 'nest_9')!
+    world.routes = [{ id: 'route_millbrook', partner: 'millbrook', road: [{ ...raider.position }], opened: 0, raidedDays: 0, raided: false }]
+    expect(routeRaiders(world)).toEqual([raider])
+    expect(nextTarget(world, party)?.id).toBe('nest_7')
+    // A careful nest that raids the route is taken before a nearer careful one that does not.
+    const { world: w2, party: p2 } = withNests(far(), 9, [[5, 2], [7, 9]])
+    const careful = w2.locations.find((l): l is MonsterLocation => l.id === 'nest_7')!
+    w2.routes = [{ id: 'route_millbrook', partner: 'millbrook', road: [{ ...careful.position }], opened: 0, raidedDays: 0, raided: false }]
+    expect(nextTarget(w2, p2)?.id).toBe('nest_7')
+  })
+
+  it('with the Source near, keeps no margin: the nearest at its level', () => {
+    const { world, party } = withNests(campaignGame(1, parseArgs(['--campaign', '--near-source'])), 9, [[9, 2], [7, 9]])
+    expect(nextTarget(world, party, 20)?.id).toBe('nest_9')
   })
 })
 
@@ -3947,6 +4035,45 @@ describe('the stage 16 cost of the first vanguard\'s won battles', () => {
     b.byGeneration = { 7: { first: [1, 1], later: [0, 0], guard: [0, 0] } }
     countCost(b, 'vanguard', 7, 0)
     expect(costLine([a, b])).toBe("First vanguard's cost: threat 7 0.20 of battles won with a hero dead, 0.60 heroes a won battle; 9 0.00, —")
+  })
+})
+
+describe('the stage 18 first-wipe line', () => {
+  const far = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1']))
+  const near = () => startCampaign(0, 1, parseArgs(['--campaign', '--parties', '1', '--near-source']))
+
+  it('records the first vanguard wipe\'s threat and day, once, and no guard\'s', () => {
+    const run = far()
+    noteFirstWipe(run, 'guard', 3)
+    expect('firstWipe' in run.record).toBe(false)
+    run.game.world.turn = 41
+    noteFirstWipe(run, 'vanguard', 9)
+    expect(run.record.firstWipe).toEqual({ threat: 9, day: 41 })
+    noteFirstWipe(run, 'vanguard', 12)
+    expect(run.record.firstWipe).toEqual({ threat: 9, day: 41 })
+  })
+
+  it('does not record a vanguard wipe after one has been counted', () => {
+    const run = far()
+    run.record.roles.vanguard.wipes++
+    noteFirstWipe(run, 'vanguard', 9)
+    expect('firstWipe' in run.record).toBe(false)
+  })
+
+  it('sets nothing with --near-source, so the refactor guard\'s records keep their keys', () => {
+    const run = near()
+    noteFirstWipe(run, 'vanguard', 9)
+    expect('firstWipe' in run.record).toBe(false)
+  })
+
+  it('prints the count by threat, ascending, then those never wiped', () => {
+    const at = (threat: number) => {
+      const record = far().record
+      record.firstWipe = { threat, day: 1 }
+      return record
+    }
+    expect(firstWipeLine([at(9), at(3), far().record])).toBe('First vanguard wiped: threat 3 1, 9 1; never 1')
+    expect(firstWipeLine([far().record, far().record])).toBe('First vanguard wiped: —; never 2')
   })
 })
 

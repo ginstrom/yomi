@@ -142,6 +142,8 @@ export interface CampaignRecord {
   lootTaken?: number
   /** Stage 17, report only: those items' price at the post (`salePrice`); absent until the first item. */
   lootGold?: number
+  /** Report only: the threat and day (`world.turn`) of the first vanguard's wipe (none before it); absent if it was never wiped, and always with `--near-source`. */
+  firstWipe?: { threat: number; day: number }
   /** By role: battles fought, battles lost (each a party wiped), and each party's member levels at the end, in list order. */
   roles: Record<Role, { battles: number; wipes: number; finalLevels: number[][] }>
   /** Parties wiped out in a lost battle, of any role. */

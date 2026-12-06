@@ -130,6 +130,13 @@ export function countCost(record: CampaignRecord, role: Role, threat: number, de
   pair[1] += dead
 }
 
+/** The first-wipe line's record: the first vanguard's wipe (threat and day), noted before the wipe counters rise; never with `--near-source`, so the refactor guard's records keep their keys. */
+export function noteFirstWipe(run: CampaignRun, role: Role, threat: number): void {
+  const { record } = run
+  if (run.args.nearSource || role !== 'vanguard' || record.roles.vanguard.wipes > 0 || record.firstWipe) return
+  record.firstWipe = { threat, day: run.game.world.turn }
+}
+
 /**
  * Fights `target`, which the party confronts: the battle logged, and on a win
  * the party's wounds, rewards and runes taken and the location cleared
@@ -203,6 +210,7 @@ function fightAt(run: CampaignRun, party: Expedition, target: MonsterLocation): 
 function wipe(run: CampaignRun, party: Expedition, target: MonsterLocation): 'wiped' | 'fallen' {
   const { game, record } = run
   const role = roleOf(run, party)
+  noteFirstWipe(run, role, target.threat)
   record.wipes++
   record.roles[role].wipes++
   if (role === 'vanguard') {
