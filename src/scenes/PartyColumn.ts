@@ -45,7 +45,7 @@ export class PartyColumn {
   private readonly edge: Phaser.GameObjects.Rectangle
   private readonly tiles: Tile[]
   /** Everything the column drew, for `destroy`. */
-  private readonly objects: Phaser.GameObjects.GameObject[] = []
+  private readonly objects: Array<Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform> = []
   private active: number | null = null
   private hovered: number | null = null
   private offset = 0
@@ -103,7 +103,7 @@ export class PartyColumn {
   /** The column reaches from the header to the bottom of a window `height` tall; `offset` lowers it, with its portraits, where the header is taller (a battle's hint in a narrow window). */
   layout(height: number, offset = 0): void {
     const columnHeight = Math.max(0, height - HEADER_BOTTOM - offset)
-    for (const object of this.objects) if (object !== this.bg && object !== this.edge) (object as unknown as Phaser.GameObjects.Components.Transform).y += offset - this.offset
+    for (const object of this.objects) if (object !== this.bg && object !== this.edge) object.y += offset - this.offset
     this.offset = offset
     this.bg.setY(HEADER_BOTTOM + offset).setSize(PARTY_PANEL_W, columnHeight)
     this.edge.setY(HEADER_BOTTOM + offset).setSize(1, columnHeight)
