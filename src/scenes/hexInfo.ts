@@ -43,7 +43,7 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
     if (location.kind === 'monsters') {
       if (location.source) lines.push('The Source of the blight: beat it to win.')
       lines.push(`Monsters, threat ${location.threat}: foes of level ${location.threat}.`)
-      lines.push(...(world.scouted.includes(location.id) ? scoutLines(scoutReport(world, party, location)) : ['Not scouted.']))
+      lines.push(...(world.scouted.includes(location.id) ? scoutLines(scoutReport(party, location)) : ['Not scouted.']))
     } else if (location.kind === 'partner') {
       lines.push(...partnerInfoLines(world, location, inSight))
     } else {

@@ -1821,7 +1821,7 @@ export class WorldScene extends Phaser.Scene {
     if (!here) return
     // Read before acting: scouting marks the lair, and the message differs the second time.
     const again = this.world.scouted.includes(here.id)
-    const scouted = scoutReport(this.world, this.expedition(), here)
+    const scouted = scoutReport(this.expedition(), here)
     const report = this.actDay({ kind: how })
     if (!report) return
     const healed = report.parties.find((day) => day.party === this.expedition().id)?.rested ?? 0

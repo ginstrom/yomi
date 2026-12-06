@@ -131,7 +131,7 @@ describe('hexInfo', () => {
       const { game, world, party, lair } = sighted()
       world.scouted.push(lair.id)
       const { lines } = info(game, lair.position)
-      const roster = scoutLines(scoutReport(world, party, lair))
+      const roster = scoutLines(scoutReport(party, lair))
       expect(lines).not.toContain('Not scouted.')
       const at = lines.findIndex((line) => line.startsWith('Monsters, threat'))
       expect(lines.slice(at + 1, at + 1 + roster.length)).toEqual(roster)

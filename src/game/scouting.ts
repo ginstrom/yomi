@@ -32,7 +32,7 @@ const SCOUTED_HINT = 'Already scouted. Scouting again passes a day and learns no
 type Foe = CombatantStats
 
 /** Builds ENCOUNTERS[location.encounter](partyFighters(party), location.threat) and reads its enemy stat blocks; foes grouped by name in slot order; draws no random number. */
-export function scoutReport(_world: WorldState, party: Expedition, location: MonsterLocation): ScoutReport {
+export function scoutReport(party: Expedition, location: MonsterLocation): ScoutReport {
   const { setup } = ENCOUNTERS[location.encounter](partyFighters(party.members), location.threat)
   const enemies = setup.units.filter((u) => u.side === 'enemy').map((u) => u.stats)
   const foes: ScoutFoe[] = []
