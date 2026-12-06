@@ -4,6 +4,7 @@ import { MAX_SHRINE_LEVEL, describeCost, nextImprovement } from '../game/buildin
 import { presences, type Expedition, type PartyPresence } from '../game/expedition.ts'
 import type { GameState } from '../game/gameState.ts'
 import { MAX_GUILD_HALL_LEVEL } from '../game/guildHall.ts'
+import { scoutLines, scoutReport } from '../game/scouting.ts'
 import { YIELD_DAYS, daysToFall, improvementName, siteImprovement, siteYield, withArticle } from '../game/territory.ts'
 import { UNEXPLORED } from '../game/vision.ts'
 import { ENCAMPMENT_ID, locationAt, routeTo, type WorldState } from '../game/worldMap.ts'
@@ -42,6 +43,7 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
     if (location.kind === 'monsters') {
       if (location.source) lines.push('The Source of the blight: beat it to win.')
       lines.push(`Monsters, threat ${location.threat}: foes of level ${location.threat}.`)
+      lines.push(...(world.scouted.includes(location.id) ? scoutLines(scoutReport(world, party, location)) : ['Not scouted.']))
     } else if (location.kind === 'partner') {
       lines.push(...partnerInfoLines(world, location, inSight))
     } else {

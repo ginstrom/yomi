@@ -12,6 +12,7 @@ import { SAVE_FAILED_MESSAGE, SAVE_WARNED_KEY, deleteSlot, saveGame } from '../g
 import { craftTier } from '../game/crafting.ts'
 import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForecastStart, workFor, type Forecast } from '../game/forecast.ts'
 import { isContacted, isSilent, partners } from '../game/trade.ts'
+import { WAIT_HINT, describeScout, describeWait, scoutHint, scoutReport } from '../game/scouting.ts'
 import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
 import { UNEXPLORED, knownBlightedShare, visibleHexes } from '../game/vision.ts'
 import { walkSight, type WalkSightNow } from './walkSight.ts'
@@ -23,14 +24,13 @@ import {
   locationAt,
   monstersHere,
   routeTo,
-  theName,
   midSentence,
-  theNameCapital,
   walkTo,
   worldActive,
   type Walked,
   type Lingering,
   type LocationKind,
+  type MonsterLocation,
   type WorldLocation,
   type WorldState,
 } from '../game/worldMap.ts'
@@ -232,6 +232,8 @@ export class WorldScene extends Phaser.Scene {
   private forecastResult: Forecast | null = null
   /** Whether the pointer is over the Auto-resolve button, whose hover puts the estimate in the hint. */
   private autoHovered = false
+  /** Which of Scout and Wait the pointer is over, whose hover puts its cost and effect in the footer hint. */
+  private lingerHovered: Lingering | null = null
   /** The message the tooltip was last placed against: a changed message re-places it. */
   private tipMessage = ''
   /** The party's portraits down the left. */
@@ -349,6 +351,7 @@ export class WorldScene extends Phaser.Scene {
     this.forecastRuns = 0
     this.forecastResult = null
     this.autoHovered = false
+    this.lingerHovered = null
     this.hovered = null
     this.panOrigin = null
     this.press = null
@@ -420,6 +423,17 @@ export class WorldScene extends Phaser.Scene {
       this.autoHovered = false
       this.refreshHint()
     })
+    for (const [i, how] of (['scout', 'wait'] as const).entries()) {
+      const bg = this.buttons[i].getData('bg') as Phaser.GameObjects.Rectangle
+      bg.on('pointerover', () => {
+        this.lingerHovered = how
+        this.refreshHint()
+      })
+      bg.on('pointerout', () => {
+        if (this.lingerHovered === how) this.lingerHovered = null
+        this.refreshHint()
+      })
+    }
     this.timeButtons = [
       this.createButton('Next day', () => this.onNextDay()),
       this.createButton('Until something happens', () => this.onUntilSomething()),
@@ -665,6 +679,9 @@ export class WorldScene extends Phaser.Scene {
       view: this.view,
       message: this.messageText.text,
       hint: this.hintText.text,
+      scoutHint: this.here() ? scoutHint(this.world, this.here()!) : '',
+      waitHint: WAIT_HINT,
+      scouted: !!this.here() && this.world.scouted.includes(this.here()!.id),
       messageRect: this.messageText.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
       forecastTip: this.forecastTipBox.visible ? this.rectOf(this.forecastTipBox) : null,
       forecastTipText: this.forecastTipBox.visible ? this.forecastTipText.text : '',
@@ -1403,16 +1420,25 @@ export class WorldScene extends Phaser.Scene {
     return width
   }
 
+  /** The lair the selected party stands before, if any. */
+  private here(): MonsterLocation | null {
+    return monstersHere(this.world, this.expedition())
+  }
+
   /** The header's hint: what the selected party may do where it stands, or whom a click on the hovered hex sends it to meet. */
   private refreshHint(): void {
     this.layoutForecastTip()
     const expedition = this.expedition()
     const meeting = this.hovered && !this.walking ? meetTarget(this.gameState, expedition, this.hovered) : null
+    const lair = monstersHere(this.world, expedition)
+    const lingering = this.lingerHovered && lair && this.buttons[0].visible ? this.lingerHovered : null
     this.hintText.setText(
-      meeting && expedition.confronting === null
+      lingering && lair
+        ? lingering === 'scout' ? scoutHint(this.world, lair) : WAIT_HINT
+        : meeting && expedition.confronting === null
         ? `Meet ${meeting.name}: click to send the party to it.`
         : expedition.confronting !== null
-          ? 'Monsters! Scout them, wait, attack or auto-resolve.'
+          ? 'Monsters! Scout (a day: learn who they are), wait (a day: rest), attack or auto-resolve.'
           : monstersHere(this.world, expedition)
             ? // A click away works only while no other party's monsters hold up the days.
               `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
@@ -1756,12 +1782,13 @@ export class WorldScene extends Phaser.Scene {
     if (this.scene.isPaused() || this.walking || this.outcomeShade.visible) return
     const here = monstersHere(this.world, this.expedition())
     if (!here) return
+    // Read before acting: scouting marks the lair, and the message differs the second time.
+    const again = this.world.scouted.includes(here.id)
+    const scouted = scoutReport(this.world, this.expedition(), here)
     const report = this.actDay({ kind: how })
     if (!report) return
-    this.ownDays(
-      how === 'scout' ? `You scout ${theName(here.name)}, but learn nothing new.` : `You wait a turn. ${theNameCapital(here.name)} do not stir.`,
-      [report],
-    )
+    const healed = report.parties.find((day) => day.party === this.expedition().id)?.rested ?? 0
+    this.ownDays(how === 'scout' ? describeScout(scouted, here.name, again) : describeWait(here.name, healed), [report])
   }
 
   /** A day's rest where the party stands: what `rest` heals each member (a tenth of their maximum, more with the infirmary), and every caster's mana back. */

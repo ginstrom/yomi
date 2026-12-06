@@ -65,9 +65,9 @@ export function scoutLines(report: ScoutReport): string[] {
 /** Wait's hover. Wait rests the party as a camp day does (`rest`), though camping is refused before a lair. */
 export const WAIT_HINT = 'Wait: spend a day in sight of the lair, resting as in camp (some hp, all mana), and you may then walk away. You learn nothing.'
 
-/** "You wait a day before the Goblin Raiders, resting: 12 hp healed, mana restored." */
+/** "You wait a day before the Goblin Raiders, resting: 12 hp healed, mana restored."; an unhurt party (nothing healed) hears "resting: mana restored." */
 export function describeWait(locationName: string, healed: number): string {
-  return `You wait a day before ${theName(locationName)}, resting: ${healed} hp healed, mana restored.`
+  return `You wait a day before ${theName(locationName)}, resting: ${healed > 0 ? `${healed} hp healed, ` : ''}mana restored.`
 }
 
 /** Scout's hover: the first text, or the "Already scouted" one when `world.scouted` holds the lair. */

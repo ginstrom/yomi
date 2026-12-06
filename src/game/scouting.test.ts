@@ -140,7 +140,8 @@ describe('scoutHint', () => {
 describe('Wait’s words', () => {
   it('tells the day’s rest before the lair, through its name', () => {
     expect(describeWait('Goblin Raiders', 12)).toBe('You wait a day before the Goblin Raiders, resting: 12 hp healed, mana restored.')
-    expect(describeWait('The Blight Source', 0)).toBe('You wait a day before the Blight Source, resting: 0 hp healed, mana restored.')
+    // An unhurt party heals nothing: the message leaves the hp out, as Camp's does.
+    expect(describeWait('The Blight Source', 0)).toBe('You wait a day before the Blight Source, resting: mana restored.')
   })
 
   it('hovers as a rest that learns nothing', () => {

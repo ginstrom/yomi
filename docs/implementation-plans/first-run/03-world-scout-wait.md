@@ -62,3 +62,10 @@ export function scoutHint(world: WorldState, location: MonsterLocation): string
 - [ ] Index status `done` with the hash.
 
 ## Execution record
+
+Engineer (sonnet-tier brief). Runlog (label first-run-03-eng): world e2e whole #1424 (70/72; the two failures were old tests expecting the old words, updated), reruns of those two plus the new test 3/3, `debug.test.ts` #1426 12/12, `npm test` see the log entry for this step.
+
+- Domain: `describeWait` leaves the hp part out when nothing healed ("resting: mana restored."), test first (step 02 carry-over).
+- `hexInfo`: scouted lair lists `scoutLines` (viewing party), else "Not scouted."; cleared lair shows neither (no longer a location). Tests in `hexInfo.test.ts`.
+- `WorldScene`: `onLinger` builds nothing itself; `again` read before the day; Scout/Wait hover sets the footer hint (`lingerHovered`, as `refreshHint`); confronting footer line changed; probe `scoutHint`, `waitHint`, `scouted`.
+- Deviations: `WorldScene.test.ts` is only a registration smoke test (no scene runs under jsdom), so the hint and flag assertions live in the new `e2e/world.test.ts` test instead. Two existing e2e tests changed: the pointer stays on Scout after the click so the hint is "Already scouted" until the pointer leaves (the test now hovers a hex); and the wait message regex follows the new words.

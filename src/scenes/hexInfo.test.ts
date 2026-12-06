@@ -3,8 +3,11 @@ import { boardHex, boardIndex } from '../game/blight.ts'
 import { newExpedition, presences } from '../game/expedition.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
 import { readyMadeParty } from '../game/party.ts'
+import { clearLocation } from '../game/worldMap.ts'
+import { scoutLines, scoutReport } from '../game/scouting.ts'
 import { UNEXPLORED, visibleHexes } from '../game/vision.ts'
 import { roadTo } from '../game/trade.ts'
+import type { MonsterLocation } from '../game/worldMap.ts'
 import { ENCAMPMENT_ID } from '../game/worldMap.ts'
 import type { Hex } from '../grid/hex.ts'
 import { hexInfo } from './hexInfo.ts'
@@ -106,6 +109,43 @@ describe('hexInfo', () => {
     const { title, lines } = info(game, monsters.position)
     expect(title).toBe(monsters.name)
     expect(lines.some((line) => line.startsWith('Monsters, threat'))).toBe(true)
+  })
+
+  describe('a sighted lair and Scout', () => {
+    function sighted() {
+      const { game, world, party } = solo()
+      const lair = world.locations.find((l): l is MonsterLocation => l.id === 'goblin_raiders' && l.kind === 'monsters')!
+      world.seen[boardIndex(world.board, lair.position)] = 2
+      world.sighted.push(lair.id)
+      return { game, world, party, lair }
+    }
+
+    it('says "Not scouted." until the lair is scouted', () => {
+      const { game, lair } = sighted()
+      const { lines } = info(game, lair.position)
+      expect(lines).toContain('Not scouted.')
+      expect(lines.some((line) => line.startsWith('Kobold:'))).toBe(false)
+    })
+
+    it('lists the roster under the threat line once scouted', () => {
+      const { game, world, party, lair } = sighted()
+      world.scouted.push(lair.id)
+      const { lines } = info(game, lair.position)
+      const roster = scoutLines(scoutReport(world, party, lair))
+      expect(lines).not.toContain('Not scouted.')
+      const at = lines.findIndex((line) => line.startsWith('Monsters, threat'))
+      expect(lines.slice(at + 1, at + 1 + roster.length)).toEqual(roster)
+      expect(roster.some((line) => line.startsWith('Kobold: 7 hp, armour class 20'))).toBe(true)
+    })
+
+    it('shows neither once the lair is cleared', () => {
+      const { game, world, lair } = sighted()
+      world.scouted.push(lair.id)
+      clearLocation(game, lair.id)
+      const { lines } = info(game, lair.position)
+      expect(lines).not.toContain('Not scouted.')
+      expect(lines.some((line) => line.startsWith('Kobold:'))).toBe(false)
+    })
   })
 
   it('tells the blight out of sight as last seen', () => {

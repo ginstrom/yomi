@@ -165,6 +165,12 @@ export interface WorldProbe {
   messageRect: Rect | null
   /** The header's hint under the turn: what the selected party may do, or "Meet <name>: …" while the pointer is over another party's hex. */
   hint: string
+  /** Scout's hover text for the lair the selected party stands before (empty with none): the first text, or the "Already scouted" one. */
+  scoutHint: string
+  /** Wait's hover text. */
+  waitHint: string
+  /** Whether the lair the selected party stands before is scouted; false with none. */
+  scouted: boolean
   /** The estimate's tooltip above the Auto-resolve button while it is hovered, else null. */
   forecastTip: Rect | null
   /** The tooltip's text while it shows, else an empty string. */

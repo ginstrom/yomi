@@ -375,6 +375,34 @@ describe('the world map', () => {
     expect(hovered.info).toContain('Before the Goblin Raiders')
   })
 
+  it('scouts a lair: hovers tell the cost, the message names the foes, the lair hover lists them (R6-R8)', async () => {
+    const game = await games.open()
+    await game.newGame()
+    const among = await game.travelTo(RAIDERS.position)
+    expect(among.hint).toBe('Monsters! Scout (a day: learn who they are), wait (a day: rest), attack or auto-resolve.')
+    expect(among.scouted).toBe(false)
+    expect(among.scoutHint).toContain('Scout: spend a day watching the lair')
+    expect(among.waitHint).toContain('Wait: spend a day in sight of the lair, resting')
+
+    await game.hover(among.buttons.scout)
+    expect((await game.waitFor('World', (w) => w.hint === among.scoutHint)).hint).toBe(among.scoutHint)
+    await game.hover(among.buttons.wait)
+    expect((await game.waitFor('World', (w) => w.hint === among.waitHint)).hint).toBe(among.waitHint)
+
+    await game.hover(worldHexOnScreen(among, RAIDERS.position))
+    expect((await game.waitFor('World', (w) => w.info.startsWith('Goblin Raiders'))).info).toContain('Not scouted.')
+
+    await game.click(among.buttons.scout)
+    const scouted = await game.waitFor('World', (w) => w.scouted)
+    expect(scouted.message).toContain('You scout the Goblin Raiders: a Goblin and a Kobold.')
+    expect(scouted.message).toContain('armour class 20')
+    expect(scouted.scoutHint).toContain('Already scouted')
+
+    await game.hover(worldHexOnScreen(scouted, RAIDERS.position))
+    const listed = await game.waitFor('World', (w) => w.info.includes('Kobold: 7 hp, armour class 20'))
+    expect(listed.info).not.toContain('Not scouted.')
+  })
+
   it('holds the party among monsters until it answers them', async () => {
     const game = await games.open()
     await game.newGame()
@@ -413,7 +441,10 @@ describe('the world map', () => {
 
     await game.click(among.buttons.scout)
     const scouted = await game.waitFor('World', (w) => w.confronting === null)
-    expect(scouted.hint).toContain('click a hex to move away')
+    // The pointer still rests on Scout, whose hover is the hint; off the button the usual hint returns.
+    expect(scouted.hint).toContain('Already scouted')
+    await game.hover(worldHexOnScreen(scouted, earlyHex(11, 19)))
+    expect((await game.waitFor('World', (w) => w.hint.includes('click a hex to move away'))).hint).toContain('click a hex to move away')
     await game.travelTo(earlyHex(11, 19))
   })
 
@@ -1101,7 +1132,7 @@ describe('the world map', () => {
       expect(world.selectedParty).toBe('party_1')
       await game.click(world.buttons.wait)
       const waited = await game.waitFor('World', (w) => w.world.turn > world.world.turn)
-      expect(waited.message).toMatch(/^You wait a turn\. The Goblin Raiders do not stir\. Second Company: arrived/)
+      expect(waited.message).toMatch(/^You wait a day before the Goblin Raiders, resting: (\d+ hp healed, )?mana restored\. Second Company: arrived/)
       expect(waited.selectedParty).toBe('party_2')
       expect(waited.figures.find((f) => f.id === 'party_2')!.at).toEqual(at(10, 19))
     })
