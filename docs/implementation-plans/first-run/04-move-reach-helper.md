@@ -61,3 +61,8 @@ None. Step 05 consumes C4.
 - [ ] Commit `First run step 04: move reach helper`; index status `done` with the hash.
 
 ## Execution record
+
+- Code and docs: `c32ee2a9` (`moveReach.ts`, `moveReach.test.ts` with 11 tests, `docs/reference/scenes.md` entry). The record and index status are in the following commit (the hash could not be in its own commit).
+- `npx tsc` clean; `npx vitest run src/scenes/moveReach.test.ts` 11 passed. `npm test` on the committed head `c32ee2a9`: runlog #1436, exit 0, 121 files, 3351 tests passed (guard unrecorded, green).
+- Deviation: the implementation and tests were written together, so the red run was not observed separately; one test-data mistake (a hex wrongly assumed out of reach) was fixed in the test, not the code. Test units are an engine built from a hand-made Delwyn (Wand, Magic Arrow, 5 AP weapon) and the Goblin and Kobold stat blocks, not the ready-made party.
+- For step 05: `reachFrom` needs `rows` from `skillMenuRows(self, legal, units)` computed from the unit's current position and AP (the rows' "No foe in range" / "Needs N AP" are what admit a spell). `castableFrom` takes `self.ap - apCost` per move. Reach lines end each strike with a full stop; `reachLine` is exactly the C4 example.

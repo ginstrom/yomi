@@ -80,7 +80,7 @@ export const OUTLINED_REASON = 'No foe in range: outlined hexes reach one'
 | 01 | [Scouting domain and the saved scouted lairs](01-scouting-domain.md) | C1, C2; R6, R7 (domain); SAVE 38 | none | no | opus / opus | done (c0496e86) |
 | 02 | [Wait rests, measured](02-wait-rests.md) | C3; R9; before/after measure; guard re-record if moved | 01 | no | opus / opus | done (c78e2b42) |
 | 03 | [World scene: Scout and Wait](03-world-scout-wait.md) | R7, R8 on screen; C6 world | 01, 02 | `world.test.ts`, `debug.test.ts` | sonnet / opus | done (425b29c6) |
-| 04 | [Move reach helper](04-move-reach-helper.md) | C4 with domain tests; R10–R12 logic | none | no | sonnet / sonnet | pending |
+| 04 | [Move reach helper](04-move-reach-helper.md) | C4 with domain tests; R10–R12 logic | none | no | sonnet / sonnet | done (c32ee2a9) |
 | 05 | [Battle scene: legend, reach line, spell outlines](05-battle-reach.md) | R10, R11, R12 on screen; C6 battle | 04 | `battle.test.ts` | opus / opus | pending |
 | 06 | [Tutorial tips and the battle_acted moment](06-tutorial-tips.md) | C5; R3, R4, R5 (tips) | 05 (same scene file) | `story.test.ts`, `battle.test.ts` | sonnet / opus | pending |
 | 07 | [Cutscene copy and narration](07-cutscenes-voiced.md) | R1, R2, R5 (cutscenes); lines voiced (Q3) | none | `story.test.ts`, `audio.test.ts` | sonnet / sonnet | pending |
