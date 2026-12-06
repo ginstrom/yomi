@@ -343,6 +343,8 @@ export class WorldScene extends Phaser.Scene {
     this.board = new HexBoard(this.world.board)
     // Phaser reuses the scene instance on restart, so field initializers don't run again.
     this.walking = false
+    // A walk dropped midway (a slot loaded from the menu over it) leaves no order line behind.
+    this.walkingOrder = null
     this.walkView = null
     this.forecaster = null
     this.forecastKey = null
@@ -1879,10 +1881,13 @@ export class WorldScene extends Phaser.Scene {
     this.scene.start('Battle', { game: this.gameState, location: here.id, party: this.selectedParty, auto: true })
   }
 
-  /** A click on a portrait marks that member, and a click on the one marked opens its panel. */
+  /** A click on a portrait marks that member, and a click on the one marked, or on one marked "+", opens its panel. */
   private onPortrait(index: number): void {
-    if (portraitClick(index, this.active) === 'open') {
-      this.openPanel(index)
+    const member = this.selectedMembers()[index]
+    if (portraitClick(index, this.active, true, member !== undefined && canAdvance(member)) === 'open') {
+      this.active = index
+      // While the party walks no panel opens; the gold mark still moves to the hero clicked.
+      if (!this.openPanel(index)) this.column.refresh(this.active)
       return
     }
     this.active = index
@@ -1906,14 +1911,14 @@ export class WorldScene extends Phaser.Scene {
   /**
    * Opens a party member's panel over the map, where its skill points and
    * perks are spent, on the skills if it has any to spend. Not while the
-   * party walks.
+   * party walks. Returns whether it opened.
    */
-  private openPanel(index: number): void {
-    if (this.scene.isPaused() || this.walking) return
+  private openPanel(index: number): boolean {
+    if (this.scene.isPaused() || this.walking) return false
     const expedition = this.expedition()
     const party = expedition.members
     const character = party[index]
-    if (!character) return
+    if (!character) return false
     const tab = canAdvance(character) ? 'skills' : 'character'
     // Gear is changed freely here, and the ground is the party's baggage, through which items
     // pass between members. The panel edits the characters and the baggage in place.
@@ -1922,6 +1927,7 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('Inventory', { members, index, tab, canAdvance: true, resume: 'World', groundTitle: 'Baggage', exchange })
     this.scene.bringToTop('Inventory')
     this.scene.pause()
+    return true
   }
 
   /** The Exchange overlay over the map, while another party stands on the selected party's hex; it resumes the map when it closes. */

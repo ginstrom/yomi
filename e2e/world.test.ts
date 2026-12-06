@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { earlyHex, type WorldState, type WorldStatus } from '../src/game/worldMap.ts'
 import { roadTo } from '../src/game/trade.ts'
+import { xpToNextLevel } from '../src/character/progression.ts'
 import { hexDistance, offsetToHex, type Hex } from '../src/grid/hex.ts'
 import { WORLD_LAYOUT, boardHexCenter, boardPixelSize, type Point } from '../src/scenes/boardGeometry.ts'
 import { clampOrigin, mapOrigin, pannedOrigin } from '../src/scenes/mapScroll.ts'
@@ -348,6 +349,24 @@ describe('the world map', () => {
     const arrived = await game.waitFor('World', (w) => !w.walking && w.world.turn !== start.world.turn)
     expect(arrived.partyAt).toEqual(to)
     expect(arrived.origin).toEqual(following(arrived))
+  })
+
+  it('marks a hero whose "+" portrait is clicked while the party walks, opening no panel (#34)', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await game.press('Shift+Backquote')
+    await game.page.locator('#yomi-debug input').fill(`xp ${xpToNextLevel(1)} Brenna`)
+    await game.press('Enter')
+    await game.press('Escape')
+    const ready = await game.waitFor('World', (w) => w.party[1].canAdvance && w.party[0].active)
+    await game.setSpeed(0.25)
+    await game.click(worldHexOnScreen(ready, earlyHex(7, 19)))
+    expect((await game.probe('World'))!.walking).toBe(true)
+    await game.click(ready.party[1])
+    const marked = (await game.probe('World'))!
+    expect(marked.walking).toBe(true)
+    expect(marked.party.map((member) => member.active)).toEqual([false, true, false])
+    expect(await game.scenes()).toEqual({ running: ['World'], paused: [] })
   })
 
   it('neither pans nor travels on a drag that starts on the party list', async () => {

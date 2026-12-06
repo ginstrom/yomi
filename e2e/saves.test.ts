@@ -136,6 +136,23 @@ describe('save slots', () => {
     expect(loaded.walkFog).toBe(false)
   })
 
+  it('lists a party loaded from a slot saved mid-walk by its resting order, not as travelling (#37)', async () => {
+    const game = await games.open()
+    const start = await game.newGame()
+    await game.setSpeed(0.25)
+    // Two hexes west: a walk nothing sighted cuts short, so the saved party stands idle where it ends.
+    await game.click(worldHexOnScreen(start, earlyHex(7, 19)))
+    const walking = await game.waitFor('World', (w) => w.walking)
+    expect(walking.parties[0].order).toMatch(/^Travelling/)
+    await game.press('Escape')
+    await game.waitForScenes(['Menu'], ['World'])
+    await game.click((await openLoad(game)).slots[0])
+    await game.waitForScenes(['World'])
+    const loaded = await game.waitFor('World')
+    expect(loaded).toMatchObject({ walking: false, partyAt: earlyHex(7, 19) })
+    expect(loaded.parties[0].order).toBe('Idle')
+  })
+
   it('keeps one resume listener on the map however often it restarts', async () => {
     const game = await games.open()
     await game.newGame()
