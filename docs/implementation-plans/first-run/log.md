@@ -4,3 +4,18 @@
 
 - 50-campaign check (`--campaign --battles 50 --seed 1 --parties 1 --ready-level 7 --near-source`): before (b906bb6d, docs-only past 701eb92c) runlog #1391 `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913`; after runlog #1400, identical.
 - Outcome: step 01 done; engineer opus, reviewer opus; review clean, round 1 (non-blocking fixes applied); runs #1400 (50-check identical), #1401 (guard 295 passed, unrecorded), #1407 (review), #1409 (fix tests).
+
+## Step 02: Wait rests, measured
+
+Before at 8b17b923 (clean), after at c78e2b42 (the rule), `yomi-measure`, seed 1, 500 campaigns each:
+
+| Figure | Before | After | Band |
+| --- | --- | --- | --- |
+| `one` | 234 | 234 | 215–250 |
+| `company` | 234 | 234 | 220–260 |
+| `rl10` | 382 | 382 | 370–420 |
+| Heroes dead (`one`) | 1.0 | 1.0 | ≤ 2.0 |
+| Days (`one`) | 262 | 262 | 243–297 |
+| 50-campaign check | `459aaf71…a913` | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` (identical) | — |
+
+Logs `logs/first-run-02-{before,after}-{one,company,rl10,guard50}`. The `one`, `company` and `rl10` `.jsonl` are byte-identical before and after (SHA-256 `e0de715d…`, `377b167f…`, `9bfa0962…`): in these early campaigns no party takes a wait day (the simulator's only wait is a guard's, `decideGuard`, and none waits; no `wait` in the logs). The refactor guard stayed green unrecorded (runlog #1419). Step 08 compares with the hash above. Not measured: the long campaign (not in the step's measures), where guards form and the rule may move play.

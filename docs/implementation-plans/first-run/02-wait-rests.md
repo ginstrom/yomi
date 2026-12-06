@@ -60,3 +60,11 @@ Step 01 (separate `scout`/`wait` cases; `scouting.ts`). Step 03 consumes C3.
 - [ ] Index status `done` with the hash.
 
 ## Execution record
+
+- Baseline (`yomi-measure`, 8b17b923): `one` 234 (262 days, 1.0 dead), `company` 234, `rl10` 382, 50-check `459aaf71…a913`; identical to the recorded figures.
+- Tests first: `company.test.ts` "rests by waiting, as a camp day would, where camping is refused" (red: `rested` 0, then green), "rests nothing by scouting"; `scouting.test.ts` "Wait’s words" (red: no `describeWait`). The existing wait tests pass unchanged (full-hp party: `rested` 0).
+- Rule: `runAction`'s `wait` runs `rest` (C3 as written); `describeWait`, `WAIT_HINT` in `scouting.ts`. Comments: `linger` (`worldMap.ts`), `decideGuard`. Docs: `game.md` (confronting), `simulator.md` (the guard's wait day), `src/game/CLAUDE.md` (`scouting.ts` line, shortened to stay under the 8 KB cap).
+- `npm test` runlog #1420: tsc clean, 3336 of 3337 passed; the one failure was `claudeMd.test.ts` (`src/game/CLAUDE.md` at 8017 bytes), fixed and rerun alone, 17 passed. Guard runlog #1419, 295 passed, not re-recorded (play did not move).
+- After (`yomi-measure`, c78e2b42): every figure identical, the three `.jsonl` byte-identical, 50-check identical (`log.md`). Recorded figures unchanged, so `bands.md` notes the 50-check identical at this step and `src/game/CLAUDE.md` and `game.md` "Scaling" need no change.
+- Budgets: two measure rounds (three 500-campaign runs and the 50-check each); no other simulation.
+- For step 03: `describeWait(locationName, healed)` writes "0 hp healed" for a full party (C3's one form); the scene may choose to show it so.

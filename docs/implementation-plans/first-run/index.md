@@ -78,7 +78,7 @@ export const OUTLINED_REASON = 'No foe in range: outlined hexes reach one'
 | Step | Task | Outcome | Depends on | Scenes / e2e | Tier (eng / rev) | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | [Scouting domain and the saved scouted lairs](01-scouting-domain.md) | C1, C2; R6, R7 (domain); SAVE 38 | none | no | opus / opus | done (c0496e86) |
-| 02 | [Wait rests, measured](02-wait-rests.md) | C3; R9; before/after measure; guard re-record if moved | 01 | no | opus / opus | in progress |
+| 02 | [Wait rests, measured](02-wait-rests.md) | C3; R9; before/after measure; guard re-record if moved | 01 | no | opus / opus | done (c78e2b42) |
 | 03 | [World scene: Scout and Wait](03-world-scout-wait.md) | R7, R8 on screen; C6 world | 01, 02 | `world.test.ts`, `debug.test.ts` | sonnet / opus | pending |
 | 04 | [Move reach helper](04-move-reach-helper.md) | C4 with domain tests; R10–R12 logic | none | no | sonnet / sonnet | pending |
 | 05 | [Battle scene: legend, reach line, spell outlines](05-battle-reach.md) | R10, R11, R12 on screen; C6 battle | 04 | `battle.test.ts` | opus / opus | pending |
