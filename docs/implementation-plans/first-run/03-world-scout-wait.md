@@ -63,7 +63,7 @@ export function scoutHint(world: WorldState, location: MonsterLocation): string
 
 ## Execution record
 
-Engineer (sonnet-tier brief). Runlog (label first-run-03-eng): world e2e whole #1424 (70/72; the two failures were old tests expecting the old words, updated), reruns of those two plus the new test 3/3, `debug.test.ts` #1426 12/12, `npm test` see the log entry for this step.
+Engineer (sonnet-tier brief). Runlog (label first-run-03-eng): world e2e whole #1424 (70/72; the two failures were old tests expecting the old words, updated), reruns of those two plus the new test 3/3, `debug.test.ts` #1426 12/12, `npm test` #1427 3340/3340 (includes the guard, unrecorded).
 
 - Domain: `describeWait` leaves the hp part out when nothing healed ("resting: mana restored."), test first (step 02 carry-over).
 - `hexInfo`: scouted lair lists `scoutLines` (viewing party), else "Not scouted."; cleared lair shows neither (no longer a location). Tests in `hexInfo.test.ts`.
