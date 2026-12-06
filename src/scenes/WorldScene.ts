@@ -665,6 +665,7 @@ export class WorldScene extends Phaser.Scene {
 
   probe(): WorldProbe {
     const game = this.gameState
+    const lair = this.here()
     const [scout, wait, attack, autoResolve] = this.buttons.map((button) => buttonProbe(button))
     const [nextDay, untilSomething] = this.timeButtons.map((button) => buttonProbe(button))
     const camp = buttonProbe(this.campButtons[0])
@@ -679,9 +680,9 @@ export class WorldScene extends Phaser.Scene {
       view: this.view,
       message: this.messageText.text,
       hint: this.hintText.text,
-      scoutHint: this.here() ? scoutHint(this.world, this.here()!) : '',
+      scoutHint: lair ? scoutHint(this.world, lair) : '',
       waitHint: WAIT_HINT,
-      scouted: !!this.here() && this.world.scouted.includes(this.here()!.id),
+      scouted: !!lair && this.world.scouted.includes(lair.id),
       messageRect: this.messageText.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
       forecastTip: this.forecastTipBox.visible ? this.rectOf(this.forecastTipBox) : null,
       forecastTipText: this.forecastTipBox.visible ? this.forecastTipText.text : '',
@@ -1431,18 +1432,17 @@ export class WorldScene extends Phaser.Scene {
     const expedition = this.expedition()
     const meeting = this.hovered && !this.walking ? meetTarget(this.gameState, expedition, this.hovered) : null
     const lair = monstersHere(this.world, expedition)
-    const lingering = this.lingerHovered && lair && this.buttons[0].visible ? this.lingerHovered : null
+    const lingerHint = lair && this.lingerHovered && this.buttons[0].visible ? (this.lingerHovered === 'scout' ? scoutHint(this.world, lair) : WAIT_HINT) : null
     this.hintText.setText(
-      lingering && lair
-        ? lingering === 'scout' ? scoutHint(this.world, lair) : WAIT_HINT
-        : meeting && expedition.confronting === null
+      lingerHint ??
+        (meeting && expedition.confronting === null
         ? `Meet ${meeting.name}: click to send the party to it.`
         : expedition.confronting !== null
           ? 'Monsters! Scout (a day: learn who they are), wait (a day: rest), attack or auto-resolve.'
-          : monstersHere(this.world, expedition)
+          : lair
             ? // A click away works only while no other party's monsters hold up the days.
               `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
-            : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.',
+            : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.'),
     )
     this.fitStatus()
   }
