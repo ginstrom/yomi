@@ -17,4 +17,5 @@
 
 - 2026-12-06: one design for #29, #30, #32, #33; the designer drafts the copy, the user edits (user).
 - 2026-12-06: design approved, copy as drafted; Q1 Wait rests like a camp day; Q2 option A only; Q3 voice; Q4 keep the scouted roster, SAVE_VERSION 38 (user).
+- 2026-12-06: Wait's message omits the hp part when nothing healed (orchestrator; user may reword).
 - 2026-12-06: plan b906bb6d, 10 steps; tiers as the plan index suggests (orchestrator).

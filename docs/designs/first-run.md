@@ -97,7 +97,7 @@ The `battle_end_turn` fallback covers a player who presses End Turn with every h
   - At threat 1 the Goblin Raiders give rule 6, for the Kobold (armour class 20). That is the positioning lesson #33 needs.
 - `describeScout(report, locationName): string` is the footer message, for example "You scout the Goblin Raiders: a Goblin and a Kobold. The Kobold is hard to hit (armour class 20): …". `scoutLines(report): string[]` gives the hover lines, one per foe: "Kobold: 7 hp, armour class 20, melee".
 - `WorldState.scouted: string[]` (new) lists the lair ids scouted. `runAction`'s `scout` case adds the id. `clearLocation` removes it, as it does `sighted`. Rules and the simulator never read it. Scouting a lair again still passes the day and frees the party, and its message says "Nothing has changed since you last scouted them."
-- **Wait (R9, Q1 (b)).** `runAction`'s `wait` case also runs `rest(world, party)` and records `day.rested`, exactly as a camp day does. Its message is "You wait a day before {the lair}, resting: {n} hp healed, mana restored." If the user chooses Q1 (a), Wait's rule is unchanged.
+- **Wait (R9, Q1 (b)).** `runAction`'s `wait` case also runs `rest(world, party)` and records `day.rested`, exactly as a camp day does. Its message is "You wait a day before {the lair}, resting: {n} hp healed, mana restored.", or, when nothing healed, "You wait a day before {the lair}, resting: mana restored." If the user chooses Q1 (a), Wait's rule is unchanged.
 
 **Scene** (`WorldScene`, `hexInfo.ts`):
 
@@ -184,7 +184,7 @@ It is computed from the events already logged, so it moves no play and changes n
 - Scout hover: "Scout: spend a day watching the lair. You learn who holds it and what to prepare for, and may then walk away." Once scouted: "Already scouted. Scouting again passes a day and learns nothing new."
 - Wait hover (Q1 (b)): "Wait: spend a day in sight of the lair, resting as in camp (some hp, all mana), and you may then walk away. You learn nothing." Under Q1 (a): "Wait: spend a day here without fighting, and you may then walk away. You learn nothing: Scout costs the same day."
 - Scout message: "You scout {the lair}: {roster}. {warning}"
-- Wait message: "You wait a day before {the lair}, resting: {n} hp healed, mana restored."
+- Wait message: "You wait a day before {the lair}, resting: {n} hp healed, mana restored."; when nothing healed, "You wait a day before {the lair}, resting: mana restored."
 
 ## 7. Verification
 
