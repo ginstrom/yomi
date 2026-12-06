@@ -242,7 +242,7 @@ When there are no monsters on your hex, the footer offers:
 
 ## 4. The character panel
 
-Press **C**, or click the portrait of the hero marked in gold, to open the character panel. To open it for another hero, click their portrait once to select them, then click it again or press **C**. On the world map the panel opens to Skills if the hero has points to spend, and to Character otherwise. In battle the panel is for reading and changing gear (see [Changing gear in battle](#changing-gear-in-battle)).
+Press **C**, or click the portrait of the hero marked in gold, to open the character panel. To open it for another hero, click their portrait once to select them, then click it again or press **C**; on the world map one click on a portrait marked **+** opens it at once. On the world map the panel opens to Skills if the hero has points to spend, and to Character otherwise. In battle the panel is for reading and changing gear (see [Changing gear in battle](#changing-gear-in-battle)).
 
 These shortcuts work with the panel open.
 
@@ -533,7 +533,7 @@ Each new level:
 
 From level 9 every hero's weapon blows do 1 more damage, and 1 more every second level after (+6 at levels 19 and 20); bandits grow the same way.
 
-A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it (a party standing among monsters shows its threat line instead); the **+** stays on the portrait until the points are spent. On the world map, select a hero marked **+**, then click their portrait again or press **C** to open Skills and spend the points.
+A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it (a party standing among monsters shows its threat line instead); the **+** stays on the portrait until the points are spent. On the world map, click the portrait of a hero marked **+** to open Skills and spend the points.
 
 ![Skill points ready to spend](images/panel-level-up.png)
 

@@ -1881,9 +1881,11 @@ export class WorldScene extends Phaser.Scene {
     this.scene.start('Battle', { game: this.gameState, location: here.id, party: this.selectedParty, auto: true })
   }
 
-  /** A click on a portrait marks that member, and a click on the one marked opens its panel. */
+  /** A click on a portrait marks that member, and a click on the one marked, or on one marked "+", opens its panel. */
   private onPortrait(index: number): void {
-    if (portraitClick(index, this.active) === 'open') {
+    const member = this.selectedMembers()[index]
+    if (portraitClick(index, this.active, true, member !== undefined && canAdvance(member)) === 'open') {
+      this.active = index
       this.openPanel(index)
       return
     }

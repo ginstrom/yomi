@@ -78,8 +78,10 @@ export function partyColumnBottom(count: number): number {
  * What a click on the `index`th portrait does where the `active` member is the
  * one marked: the first click on a member makes it the active one, and a click
  * on the active member opens its panel. A member that cannot be made active
- * (in battle, one with nothing left to do) has its panel opened at once.
+ * (in battle, one with nothing left to do) has its panel opened at once, and so
+ * does one marked "+" with points to spend (`advances`), as the world map's
+ * prompt to spend them tells the player to click it.
  */
-export function portraitClick(index: number, active: number | null, canActivate = true): 'activate' | 'open' {
-  return index !== active && canActivate ? 'activate' : 'open'
+export function portraitClick(index: number, active: number | null, canActivate = true, advances = false): 'activate' | 'open' {
+  return index !== active && canActivate && !advances ? 'activate' : 'open'
 }

@@ -102,7 +102,7 @@ When the game is won or lost a screen covers the map: End (to `Menu`, the save k
 
 ## The party column
 
-The party's portraits run down the left of `World`, `Battle`, `Inventory`, `Encampment` and `TradingPost` alike (`PartyColumn`, placed by `partyPanel.ts`), so they seem to stay put under the panel. One member is the active one, marked in gold: in battle the selected unit, on the world map only the member a panel opens for. A click on a portrait makes its member active and a click on the active member's opens its panel (`portraitClick`); in battle a member that cannot be selected (spent, fallen, or during the enemy's turn) has its panel opened at once. In `Encampment` and `TradingPost` no member is marked, and a click on a portrait opens its panel at once. A click on a portrait beside the open panel turns the panel to that member.
+The party's portraits run down the left of `World`, `Battle`, `Inventory`, `Encampment` and `TradingPost` alike (`PartyColumn`, placed by `partyPanel.ts`), so they seem to stay put under the panel. One member is the active one, marked in gold: in battle the selected unit, on the world map only the member a panel opens for. A click on a portrait makes its member active and a click on the active member's opens its panel (`portraitClick`); in battle a member that cannot be selected (spent, fallen, or during the enemy's turn) has its panel opened at once, and on the world map so does a member marked "+" with points to spend, as the prompt to spend them says to click it. In `Encampment` and `TradingPost` no member is marked, and a click on a portrait opens its panel at once. A click on a portrait beside the open panel turns the panel to that member.
 
 ## The battle screen
 
