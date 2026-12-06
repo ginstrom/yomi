@@ -18,4 +18,15 @@ Before at 8b17b923 (clean), after at c78e2b42 (the rule), `yomi-measure`, seed 1
 | Days (`one`) | 262 | 262 | 243–297 |
 | 50-campaign check | `459aaf71…a913` | `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913` (identical) | — |
 
-Logs `logs/first-run-02-{before,after}-{one,company,rl10,guard50}`. The `one`, `company` and `rl10` `.jsonl` are byte-identical before and after (SHA-256 `e0de715d…`, `377b167f…`, `9bfa0962…`): in these early campaigns no party takes a wait day (the simulator's only wait is a guard's, `decideGuard`, and none waits; no `wait` in the logs). The refactor guard stayed green unrecorded (runlog #1419). Step 08 compares with the hash above. Not measured: the long campaign (not in the step's measures), where guards form and the rule may move play.
+Logs `logs/first-run-02-{before,after}-{one,company,rl10,guard50}`. The `one`, `company` and `rl10` `.jsonl` are byte-identical before and after (SHA-256 `e0de715d…`, `377b167f…`, `9bfa0962…`): in these early campaigns no party takes a wait day (the simulator's only wait is a guard's, `decideGuard`, and none waits; no `wait` in the logs). The refactor guard stayed green unrecorded (runlog #1419). Step 08 compares with the hash above. The long campaign (`long`, 100 from seed 1, measured by the reviewer) is byte-identical too:
+
+| Figure (`long`) | Before (8b17b923) | After (a99814b9) |
+| --- | --- | --- |
+| Beat the Source | 70 of 100 | 70 of 100 |
+| Days a campaign | 1367 | 1367 |
+| Heroes dead a campaign | 6.3 | 6.3 |
+| `Kit at 10` mean | 1.96 | 1.96 |
+| Fought the Source at 20 | 75 | 75 |
+
+Log `logs/fr02-after-long.txt`.
+- Outcome: step 02 done; engineer opus, reviewer opus; review clean, round 1; runs #1419 (guard 295 passed, unrecorded), #1421, #1422 (`npm test` 3337 passed).
