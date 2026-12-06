@@ -133,8 +133,11 @@ describe('cutscenes and the tutorial', () => {
     const start = battle.state.units.find((u) => u.id === 'hero_1')!
     // A free hex as far as the hero's points reach: one walk spends them all, while the others still can act.
     const occupied = (q: number, r: number) => battle.state.units.some((u) => u.hp > 0 && u.position.q === offsetToHex(q, r).q && u.position.r === offsetToHex(q, r).r)
+    const opening = battle.log.find((e) => e.type === 'battle_start')
+    if (opening?.type !== 'battle_start') throw new Error('the log has no battle_start')
+    const { cols, rows } = opening.board
     const far: Array<[number, number]> = []
-    for (let q = 0; q < 12; q++) for (let r = 0; r < 9; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
+    for (let q = 0; q < cols; q++) for (let r = 0; r < rows; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
     for (const [q, r] of far) {
       await game.click(battleHexOnScreen(battle, offsetToHex(q, r)))
       await game.frames(30)
@@ -147,6 +150,7 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['Battle'])
   })
 
+  // The one full journey, from Begin to the encampment: it runs longer than the default 60 s under load.
   it('first run: the intro, the first tips, a sighting, the lair, Scout, round 1 of the first battle and the encampment, each told at its moment', async () => {
     const game = await games.open({ seed: 1 })
     const seen: string[] = []
@@ -200,8 +204,8 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['Story'], ['Battle'])
     expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'battle_start' })
     await game.press('Enter')
-    const next = await game.settled('Story', (s) => s.kind === 'tip')
-    if (next.id === 'battle_spells') await game.skipStory()
+    expect(await game.settled('Story', (s) => s.kind === 'tip')).toMatchObject({ id: 'battle_spells' })
+    await game.skipStory()
     await game.waitForScenes(['Battle'])
     const battle = await game.waitFor('Battle', (b) => b.playerControl)
     expect(battle.state.round).toBe(1)
@@ -211,7 +215,12 @@ describe('cutscenes and the tutorial', () => {
     for (let q = 0; q < 12; q++) for (let r = 0; r < 9; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
     for (const [q, r] of far) {
       await game.click(battleHexOnScreen(battle, offsetToHex(q, r)))
-      await game.frames(30)
+      // A walk spends the hero's points and the tip follows; an unreachable hex changes nothing, so the wait is bounded.
+      for (let frames = 0; frames < 120; frames++) {
+        const now = await game.probe('Battle')
+        if ((await game.probe('Story'))?.kind === 'tip' || now!.state.units.find((u) => u.id === 'hero_1')!.ap < start.ap) break
+        await game.frames(1)
+      }
       if ((await game.probe('Story'))?.kind === 'tip') break
     }
     expect((await game.settled('Story', (s) => s.kind === 'tip')).id).toBe('battle_end_turn')
@@ -220,15 +229,7 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['Battle'])
 
     // Fight it out (later rounds tell their own tips, skipped as they come), then home to the encampment.
-    const fight = game.fightBattle()
-    fight.catch(() => {})
-    let over = false
-    for (let frames = 0; frames < 6000 && !over; frames++) {
-      if ((await game.scenes()).running.includes('Story')) await game.skipStory()
-      over = (await game.probe('Battle'))?.state.phase === 'over'
-      await game.frames(5)
-    }
-    await fight
+    await game.fightBattle({ skipTips: true })
     const result = await game.waitFor('Battle', (b) => b.buttons.result.visible)
     expect(result.state.winner).toBe('player')
     await game.click(result.buttons.result)
@@ -250,7 +251,7 @@ describe('cutscenes and the tutorial', () => {
     expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'encampment' })
     await game.skipStory()
     await game.waitForScenes(['Encampment'], ['World'])
-  })
+  }, 120_000)
 
   it('offers no tutorial switch in the options without a game under the menu', async () => {
     const game = await games.open()

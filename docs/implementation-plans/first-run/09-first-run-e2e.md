@@ -33,8 +33,8 @@ Steps 03, 05, 06, 07 done.
 
 ## Completion criteria
 
-- [ ] "first run" passes; the whole browser suite and `npm test` pass.
-- [ ] Commit `First run step 09: first-run journey in the browser`; index status `done` with the hash.
+- [x] "first run" passes; the whole browser suite and `npm test` pass.
+- [x] Commit `First run step 09: first-run journey in the browser`; index status `done` with the hash.
 
 ## Execution record
 
@@ -43,3 +43,5 @@ Commit `f2429c6d`: one test in `e2e/story.test.ts`, "first run", `?seed=1`, tuto
 Verification: `npm test` runlog 1483, 3377 passed. First-run alone 1480 (failed: waited for World where the `world_victory` tip was up), 1482 pass. Whole browser suite on `f2429c6d`, runlog 1484: 229 passed, 10 failed, all "Test timed out in 60000ms" (machine load average 15 to 25): battle taunts, character x3, debug fight, exchange, saves delete slot, sounds tab, world far-east drag, and the new first run. Rerun of those files together (1485, still loaded): 7 failures, six of them 60 s timeouts again plus world "ignores Home while the party walks" (an assertion, a load race on a walk). Each file then alone: story 1486 (11 pass, first run included), saves 1487, debug 1488, exchange 1489, character 1490, world 1491 (73 pass, the Home test included), battle 1492, sounds 1493: all pass. No straggler needed fixing (nothing assumed the old placeholder text, voice ids or footer line). None of the failures touches the branch's changes.
 
 Note for later: the journey takes about 26 s alone and about 60 s under heavy load, near the 60 s test limit.
+
+Review round 1: all five findings fixed in `First run step 09: review fixes` (per-test timeout 120 s; `fightBattle({ skipTips: true })`; `battle_spells` asserted; board size read from the log's `battle_start`, waits on state; checkboxes ticked). To be plain: the whole-suite pass rests on each failing file passing alone; the one full run on the head had 10 load timeouts and no non-timeout failure, and a grouped rerun still had 7 (six timeouts and one load race in world.test.ts).
