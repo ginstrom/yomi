@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame } from './gameState.ts'
 import { readyMadeParty } from './party.ts'
-import { describeScout, scoutHint, scoutLines, scoutReport, type ScoutReport } from './scouting.ts'
+import { describeScout, plural, scoutHint, scoutLines, scoutReport, type ScoutReport } from './scouting.ts'
 import type { MonsterLocation } from './worldMap.ts'
 
 function lair(id: string, threat?: number) {
@@ -37,6 +37,12 @@ describe('scoutReport', () => {
     const report = scoutReport(world, party, location)
     expect(report.foes[0].name).toBe('Salamander')
     expect(report.warning).toBe("The Salamander's Fire Spit hits everyone near its mark: don't stand bunched up.")
+  })
+
+  it('calls a ward of 99 immunity, never "does little" (the Stone Golem and poison)', () => {
+    const { world, party, location } = lair('grey_ruin')
+    const report = scoutReport(world, party, location)
+    expect(report.warning).toBe('Poison cannot hurt the Stone Golem: bring other damage.')
   })
 
   it('warns of regeneration at the Troll Lair', () => {
@@ -92,6 +98,19 @@ describe('describeScout', () => {
 
   it('says nothing has changed when scouted again', () => {
     expect(describeScout(RAIDERS, 'The Blight Source', true)).toBe('You scout the Blight Source again. Nothing has changed since you last scouted them.')
+  })
+})
+
+describe('plural', () => {
+  it('makes the head noun plural', () => {
+    expect(['Goblin', 'Grey Wolf', 'Bandit Crossbowman', 'Lich', 'Goblin Shaman', 'Hedge-Mage', 'Worg Rider Chief', 'Kobold Sneak'].map(plural)).toEqual([
+      'Goblins', 'Grey Wolves', 'Bandit Crossbowmen', 'Liches', 'Goblin Shamans', 'Hedge-Mages', 'Worg Rider Chiefs', 'Kobold Sneaks',
+    ])
+  })
+
+  it('is what describeScout counts a group with', () => {
+    const wolves: ScoutReport = { foes: [{ name: 'Grey Wolf', count: 3, hp: 20, ac: 20, resistance: 0, style: 'melee', range: 1 }], warning: 'W.' }
+    expect(describeScout(wolves, 'Wolf Pack', false)).toBe('You scout the Wolf Pack: 3 Grey Wolves. W.')
   })
 })
 

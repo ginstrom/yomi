@@ -28,7 +28,7 @@ export interface ScoutReport { foes: ScoutFoe[]; warning: string }
 const SCOUT_HINT = 'Scout: spend a day watching the lair. You learn who holds it and what to prepare for, and may then walk away.'
 const SCOUTED_HINT = 'Already scouted. Scouting again passes a day and learns nothing new.'
 
-/** A foe of the battle: its slot's name and its stat block. */
+/** A foe of the battle: its stat block, whose `name` is its slot's. */
 type Foe = CombatantStats
 
 /** Builds ENCOUNTERS[location.encounter](partyFighters(party), location.threat) and reads its enemy stat blocks; foes grouped by name in slot order; draws no random number. */
@@ -48,7 +48,7 @@ export function scoutReport(_world: WorldState, party: Expedition, location: Mon
 export function describeScout(report: ScoutReport, locationName: string, again: boolean): string {
   const lair = theName(locationName)
   if (again) return `You scout ${lair} again. Nothing has changed since you last scouted them.`
-  const roster = report.foes.map((f) => (f.count === 1 ? withArticle(f.name) : `${f.count} ${f.name}s`))
+  const roster = report.foes.map((f) => (f.count === 1 ? withArticle(f.name) : `${f.count} ${plural(f.name)}`))
   return `You scout ${lair}: ${joinAnd(roster)}. ${report.warning}`
 }
 
@@ -71,6 +71,22 @@ export function scoutHint(world: WorldState, location: MonsterLocation): string 
 export function markScouted(world: WorldState, party: Expedition): void {
   const lair = monstersHere(world, party)
   if (lair && !world.scouted.includes(lair.id)) world.scouted.push(lair.id)
+}
+
+/**
+ * A foe name's plural, its last word's (the head noun's): "Grey Wolves",
+ * "Bandit Crossbowmen", "Liches", "Goblin Shamans" (a shaman is no man). English enough for the
+ * catalog's names, which have no plural of their own.
+ */
+export function plural(name: string): string {
+  const words = name.split(' ')
+  const head = words.pop()!
+  const many = /[^a]man$/.test(head) ? head.replace(/man$/, 'men')
+    : /lf$/.test(head) ? head.replace(/lf$/, 'lves')
+    : /(s|x|ch|sh)$/.test(head) ? `${head}es`
+    : /[^aeiou]y$/.test(head) ? head.replace(/y$/, 'ies')
+    : `${head}s`
+  return [...words, many].join(' ')
 }
 
 function joinAnd(parts: readonly string[]): string {
@@ -104,6 +120,9 @@ function strongestWard(foe: Foe): { element: Element; ward: number } | null {
   return best ? { element: best[0], ward: best[1] } : null
 }
 
+/** A ward this strong stops any hit of its element: the catalog's way of writing immune (the Salamander's fire, the Stone Golem's poison). */
+const IMMUNE_WARD = 99
+
 const maxRoll = (roll: DamageRoll): number => roll.count * roll.sides + roll.bonus
 
 /** The most one blow of the foe can deal: its weapon, or a strike of its abilities (their own dice, or the weapon's with a bonus). */
@@ -130,7 +149,9 @@ function warningFor(foes: readonly Foe[]): string {
   }
   for (const foe of foes) {
     const ward = strongestWard(foe)
-    if (ward) return `${capital(ward.element)} does little to the ${foe.name} (ward ${ward.ward}): bring other damage.`
+    if (!ward) continue
+    if (ward.ward >= IMMUNE_WARD) return `${capital(ward.element)} cannot hurt the ${foe.name}: bring other damage.`
+    return `${capital(ward.element)} does little to the ${foe.name} (ward ${ward.ward}): bring other damage.`
   }
   const regenerates = foes.find((f) => (f.regeneration ?? 0) > 0)
   if (regenerates) return `The ${regenerates.name} regenerates: finish it in one turn, or sear it with fire.`

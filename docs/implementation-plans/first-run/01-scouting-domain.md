@@ -77,7 +77,7 @@ None. Step 02 adds `describeWait` and `WAIT_HINT` to the same module; step 03 dr
 ## Completion criteria
 
 - [x] C1 and C2 as written, with tests above passing.
-- [ ] `npm test` passes (all but the pre-existing `records.test.ts` failure on `docs/features/first-run.md`); guard unrecorded; 50-check identical.
+- [x] `npm test` passes (records fixed by `9b1d1d99`); guard unrecorded; 50-check identical.
 - [x] Docs updated; commit `First run step 01: scouting domain and saved scouted lairs`.
 - [x] Index status `done` with the hash.
 
@@ -90,3 +90,4 @@ None. Step 02 adds `describeWait` and `WAIT_HINT` to the same module; step 03 dr
 - **Docs.** `docs/reference/game.md` (WorldState, Scouting paragraph, `clearLocation`, confronting line, `SAVE_VERSION` 38); `src/game/CLAUDE.md` (knowledge-only contract, module line; trimmed elsewhere to stay under 8,000 bytes: the scaling figures now point to `yomi-balance`, where they are). `day-action.md` needed no change.
 - **Runs.** Baseline 50-campaign check before the change: runlog #1391, `459aaf71…a913`. After: #1400, `459aaf71…a913`, identical. `npm test`: #1396, 19 failed under load: 18 `TradingPostScene.test.ts` timeouts (plus one TypeError in a timed-out test's leftover timer) and `scripts/records.test.ts` ("docs/features/first-run.md: no ## Decision log heading"). Rerun alone, #1398: `TradingPostScene.test.ts` passes; `records.test.ts` still fails: pre-existing, from the feature record committed at `b906bb6d`, not this step's file (left for the orchestrator). Guard `scripts/simulate.test.ts`: #1401, 295 passed, unrecorded (GUARD_RECORDS untouched).
 - **For later steps.** `world.scouted` must be read by the scene before acting (`describeScout(..., again)`). `scouting.ts` imports `worldMap.ts` and is imported by `company.ts`: call across only inside functions.
+- **Review round 1** (clean; runs #1403, #1405, #1407; four non-blocking findings, all fixed): a ward of 99 (`IMMUNE_WARD`) now reads "Poison cannot hurt the Stone Golem: bring other damage." (test at the Grey Ruin); `plural` pluralises the head noun ("Grey Wolves", "Bandit Crossbowmen", "Liches", "Goblin Shamans"), used by `describeScout` (tests); the `Foe` comment fixed; "near home" restored in `src/game/CLAUDE.md` (7,997 bytes). `records.test.ts` now passes (the record's Decision log, `9b1d1d99`), so the `npm test` criterion holds. Runs: #1409 (scouting, records, claudeMd tests: 41 passed).
