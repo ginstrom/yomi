@@ -4,6 +4,7 @@ import { xpToNextLevel } from '../src/character/progression.ts'
 import { hexDistance, offsetToHex } from '../src/grid/hex.ts'
 import { itemById } from '../src/inventory/inventory.ts'
 import { FORECAST_SAMPLES, forecastHint, forecastLabel } from '../src/game/forecast.ts'
+import { boardHexAt } from '../src/scenes/boardGeometry.ts'
 import { HEADER_BOTTOM } from '../src/scenes/partyPanel.ts'
 import { AUTO_DRAG_ON_LINE, autoResolvedLine } from '../src/scenes/battleSetup.ts'
 import { GEAR_SPRITES } from '../src/scenes/unitLook.ts'
@@ -582,6 +583,37 @@ describe('a battle', () => {
     const to = offsetToHex(5, 4)
     await game.click(battleHexOnScreen(battle, to))
     expect(hero(await game.awaitTurn())).toMatchObject({ position: to })
+  })
+})
+
+describe('picking a unit by its figure', () => {
+  const games = useGames()
+
+  it('takes the pointer on a foe’s body above its hex for that foe, in the hover and the click alike (#31)', async () => {
+    const game = await games.open()
+    const start = await game.enterBattle()
+    const self = hero(start)
+    const foe = start.state.units
+      .filter((u) => u.side === 'enemy' && u.hp > 0)
+      .reduce((a, b) => (hexDistance(self.position, b.position) < hexDistance(self.position, a.position) ? b : a))
+    const chest = start.chests[foe.id]
+    // The chest is drawn over the floor of another hex, one no unit stands on.
+    const floor = boardHexAt(chest, start.origin, start.scale)
+    expect(floor).not.toEqual(foe.position)
+    expect(start.state.units.some((u) => u.position.q === floor.q && u.position.r === floor.r)).toBe(false)
+
+    await game.hover(chest)
+    const hovered = await game.settled('Battle', (b) => b.foeInfo.length > 0)
+    expect(hovered.hovered).toEqual(foe.position)
+    expect(hovered.hint).toBe('Too few AP to reach and strike')
+
+    // Out of reach: the click is refused, and the hero stays where it was with its AP.
+    await game.click(chest)
+    await game.frames(4)
+    const after = (await game.probe('Battle'))!
+    expect(after.playerControl).toBe(true)
+    expect(hero(after)).toMatchObject({ position: self.position, ap: self.ap })
+    expect(after.log.length).toBe(start.log.length)
   })
 })
 

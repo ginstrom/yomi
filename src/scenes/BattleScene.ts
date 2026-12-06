@@ -46,6 +46,7 @@ import {
 import { buttonProbe, type BattleProbe } from '../testHook.ts'
 import { noStrikeHint, planAttack, type AttackPlan } from './attackPlan.ts'
 import { FLOOR_SQUASH_Y, HEX_SIZE, boardHexAt, boardHexCenter, boardPixelSize, curvedArrow } from './boardGeometry.ts'
+import { pickedHex } from './boardPick.ts'
 import { CURSORS, spellCursor } from './cursors.ts'
 import {
   AREA_SWEEP_MS,
@@ -704,6 +705,15 @@ export class BattleScene extends Phaser.Scene {
       result: this.resultText.visible ? this.resultText.text.split('\n') : [],
       foeInfo: this.foeInfo,
       hovered: this.hovered,
+      chests: Object.fromEntries(
+        this.engine
+          .getState()
+          .units.filter((u) => u.hp > 0)
+          .map((u) => {
+            const at = this.chest(u.id)
+            return [u.id, { x: this.unitLayer.x + at.x * this.unitLayer.scale, y: this.unitLayer.y + at.y * this.unitLayer.scale }]
+          }),
+      ),
       party: this.column.probe(),
       looks: Object.fromEntries(
         [...this.heroes.keys()].flatMap((id) => {
@@ -857,6 +867,18 @@ export class BattleScene extends Phaser.Scene {
     const origin = { x: this.floorLayer.x, y: this.floorLayer.y }
     const h = boardHexAt({ x: screenX, y: screenY }, origin, this.floorLayer.scale)
     return this.board.contains(h) ? h : null
+  }
+
+  /**
+   * The hex the pointer at a screen position picks (`pickedHex`): the front-most
+   * standing unit whose figure is drawn there, else the floor's hex.
+   */
+  private pickAt(screenX: number, screenY: number): Hex | null {
+    const covering = this.engine
+      .getState()
+      .units.filter((u) => u.hp > 0 && this.units.get(u.id)!.figure.covers(screenX, screenY))
+      .map((u) => ({ at: u.position, feetY: this.units.get(u.id)!.container.y }))
+    return pickedHex(this.hexAt(screenX, screenY), covering)
   }
 
   private hexPolygon(h: Hex): Phaser.Math.Vector2[] {
@@ -1291,7 +1313,7 @@ export class BattleScene extends Phaser.Scene {
       }
       return
     }
-    this.setHovered(this.hexAt(pointer.x, pointer.y))
+    this.setHovered(this.pickAt(pointer.x, pointer.y))
   }
 
   private setHovered(at: Hex | null): void {
@@ -2255,7 +2277,7 @@ export class BattleScene extends Phaser.Scene {
       this.closeSkillMenu()
       return
     }
-    const clicked = this.hexAt(pointer.x, pointer.y)
+    const clicked = this.pickAt(pointer.x, pointer.y)
     if (!clicked) return
     const intent = this.boardIntent(clicked)
     if (intent.kind === 'select') {

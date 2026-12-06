@@ -201,6 +201,23 @@ export class UnitFigure extends Phaser.GameObjects.Container {
     return this
   }
 
+  /** Whether any of the figure's sprites draws a visible pixel at the screen point (`x`, `y`), wherever it leans or faces. */
+  covers(x: number, y: number): boolean {
+    const point = new Phaser.Math.Vector2()
+    for (const sprite of this.layers()) {
+      if (!sprite.visible || sprite.alpha === 0) continue
+      sprite.getWorldTransformMatrix().applyInverse(x, y, point)
+      const { realWidth: width, realHeight: height } = sprite.frame
+      const fx = Math.floor(point.x + sprite.displayOriginX)
+      const fy = Math.floor(point.y + sprite.displayOriginY)
+      if (fx < 0 || fy < 0 || fx >= width || fy >= height) continue
+      // A flipped sprite is drawn mirrored within its frame.
+      const px = sprite.flipX ? width - 1 - fx : fx
+      if ((this.scene.textures.getPixelAlpha(px, fy, sprite.texture.key, sprite.frame.name) ?? 0) > 0) return true
+    }
+    return false
+  }
+
   private layers(): Phaser.GameObjects.Sprite[] {
     return [...this.under, this.base, ...this.over]
   }

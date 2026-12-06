@@ -306,7 +306,7 @@ The log at the bottom records every roll. The header tells you whose turn it is.
 
 ### Selecting and moving
 
-Click the hex at a hero's feet, or their portrait, to select them. The selected hero is marked in gold. The board then shows where they can go:
+Click a hero (their figure or the hex at their feet), or their portrait, to select them. Pointing at any visible part of a unit, a head that rises over the hex behind included, means that unit, for a hero or a foe alike; where figures overlap, the one in front. The selected hero is marked in gold. The board then shows where they can go:
 
 - **Blue** hexes are in reach. **Faint blue** means the move leaves too few AP for the equipped weapon. A cheaper spell or technique may still be available.
 - An **orange edge** marks a destination where the planned path would provoke a free attack (see [Zones of control and free attacks](#zones-of-control-and-free-attacks)).
