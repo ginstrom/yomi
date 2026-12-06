@@ -13,7 +13,7 @@ A new player's first hour has four problems:
 
 This design aims to make one fresh game, from Begin through the first battle and the first visit home, teach each action at the moment the player can try it, with every choice informed.
 
-**Status: draft for approval.** All player-facing copy is in §6, and the user will edit it at the approval gate. Four questions are open (§8). None blocks the design's shape: Q1 blocks only Wait's rule (R9), Q2 only #33's trial (R15), Q3 only the voiced lines' render step, and Q4 only the lair hover (R7).
+**Status: approved by the user 2026-12-06, copy as drafted.** Answers (§8): Q1 (b) Wait rests like a camp day, measured before and after; Q2 option A now, B only if a playtest of A misses; Q3 voice the new and changed narrator lines; Q4 keep the scouted roster on the lair hover (SAVE_VERSION 38).
 
 ## 2. Requirements
 
