@@ -17,7 +17,7 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 type ShapeKeys = { [K in keyof Shapes]: KeysOf<Shapes[K]> }
 
 const SAVED = {
-  version: 37,
+  version: 38,
   keys: {
     GameState: ['parties', 'world', 'runes', 'reserves', 'fallen', 'slot', 'story'],
     Character: [
@@ -25,7 +25,7 @@ const SAVED = {
       'mana', 'equipment', 'backpack',
     ],
     WorldState: [
-      'board', 'turn', 'locations', 'blight', 'shift', 'spawnPressure', 'spawns', 'rng', 'seen', 'sighted', 'held',
+      'board', 'turn', 'locations', 'blight', 'shift', 'spawnPressure', 'spawns', 'rng', 'seen', 'sighted', 'scouted', 'held',
       'guildHall', 'towers', 'towersBuilt', 'shrine', 'improvements', 'lodge', 'tradingPost', 'workshop', 'infirmary',
       'threatened', 'stock', 'contacted', 'silent', 'routes', 'routesOpened', 'status',
     ],

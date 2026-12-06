@@ -377,6 +377,8 @@ describe('linger, as it is (characterization)', () => {
     expect(linger(now.game, now.party, how)).toEqual(events)
     expect(now.world.turn).toBe(turn + 1)
     expect(now.party.confronting).toBeNull()
+    // Scouting marks the lair scouted, which nothing did by hand.
+    if (how === 'scout') then.world.scouted = [monsters(then.world)[0].id]
     expect(JSON.stringify(now.game)).toBe(JSON.stringify(then.game))
   })
 
@@ -856,8 +858,8 @@ describe('a seeded session of walks and camps (characterization)', () => {
     // The order is left out: the day loop keeps one past an interrupt, as nothing did before it.
     const { order: _order, ...rest } = party
     // The world as it was before stage 7: its improvements as the outposts list (none here), and no Lodge.
-    // And before stage 8: no contacts, silence or routes.
-    const { improvements, lodge: _lodge, contacted: _contacted, silent: _silent, routes: _routes, routesOpened: _routesOpened, ...kept } = world
+    // And before stage 8: no contacts, silence or routes; and before the first run, no scouted lairs.
+    const { improvements, lodge: _lodge, contacted: _contacted, silent: _silent, routes: _routes, routesOpened: _routesOpened, scouted: _scouted, ...kept } = world
     const before = Object.fromEntries(Object.entries(kept).flatMap(([key, value]) => (key === 'shrine' ? [[key, value], ['outposts', Object.keys(improvements)]] : [[key, value]])))
     const digest = createHash('sha256').update(JSON.stringify({ results, world: before, party: rest })).digest('hex')
     expect(world.turn).toBe(SESSION_TURN)

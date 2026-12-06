@@ -14,7 +14,7 @@ import { readyMadeParty } from './party.ts'
 import { ABANDON_AFTER, roadTo } from './trade.ts'
 import { YIELD_DAYS } from './territory.ts'
 import { parseSave, serializeSave } from './save.ts'
-import { earlyHex, NOTICE_RADIUS, encampment, locationAt, monstersHere, passTurn, routeTo, travel, walkTo, type MonsterLocation, type WorldState } from './worldMap.ts'
+import { clearLocation, earlyHex, NOTICE_RADIUS, encampment, locationAt, monstersHere, passTurn, routeTo, travel, walkTo, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /** A new game on world 1 with the ready-made three: the game, its world and its one party. */
 function fresh() {
@@ -372,7 +372,25 @@ describe('act with one party', () => {
     expect(report.events).toEqual(expected)
     expect(report.parties).toEqual([{ party: party.id, walked: null, rested: 0, cast: 0, made: null }])
     expect(party.confronting).toBeNull()
+    if (kind === 'scout') twin.world.scouted = ['close_nest']
     expect(game.world).toEqual(twin.world)
+  })
+
+  it('remembers a scouted lair once, however often scouted, until it is cleared', () => {
+    const { game, world, party } = confronting()
+    actedDay(game, { kind: 'scout' })
+    expect(world.scouted).toEqual(['close_nest'])
+    actedDay(game, { kind: 'scout' })
+    expect(world.scouted).toEqual(['close_nest'])
+    expect(party.confronting).toBeNull()
+    clearLocation(game, 'close_nest')
+    expect(world.scouted).toEqual([])
+  })
+
+  it('learns nothing by waiting: the lair is not scouted', () => {
+    const { game, world } = confronting()
+    actedDay(game, { kind: 'wait' })
+    expect(world.scouted).toEqual([])
   })
 
   it('camps a day: rests each member, fills the mana, casts nothing', () => {

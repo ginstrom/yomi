@@ -76,9 +76,17 @@ None. Step 02 adds `describeWait` and `WAIT_HINT` to the same module; step 03 dr
 
 ## Completion criteria
 
-- [ ] C1 and C2 as written, with tests above passing.
-- [ ] `npm test` passes; guard unrecorded; 50-check identical.
-- [ ] Docs updated; commit `First run step 01: scouting domain and saved scouted lairs`.
-- [ ] Index status `done` with the hash.
+- [x] C1 and C2 as written, with tests above passing.
+- [ ] `npm test` passes (all but the pre-existing `records.test.ts` failure on `docs/features/first-run.md`); guard unrecorded; 50-check identical.
+- [x] Docs updated; commit `First run step 01: scouting domain and saved scouted lairs`.
+- [x] Index status `done` with the hash.
 
 ## Execution record
+
+- **Built.** `src/game/scouting.ts` (C1 as written, plus `markScouted(world, party)`, Scout's time-free apply, so `company.ts`'s `scout` case calls an apply as `.claude/skills/yomi-add-content/day-action.md` asks). `WorldState.scouted` (C2): `[]` in `newWorld`, added once by the `scout` day action, removed by `clearLocation`; `save.ts` checks a string array; `SAVE_VERSION` 38 (`saveSchema.test.ts` lists `scouted`). `linger`'s comment says what is true now.
+- **Style rule (engineer's call).** `caster` when a damaging hostile spell (`SPELLS[id].hostile`, with `damage`) reaches (`spellRange`) at least as far as the weapon's `attackRange`; else `ranged` when the weapon is not melee (`isMelee`: a spear's reach is melee); else `melee`. `range` is that spell's or the weapon's reach. Rule 2 counts an ability's area unless it is `auto` (Taunt), and a hostile area spell; rule 3 names the foe's strongest ward; rules 6–8 take the first foe in slot order with the highest armour class / resistance / single blow (weapon dice max, or an ability strike's own dice plus `abilityDamageBonus`, or the weapon's plus the strike's `damageBonus`).
+- **scoutLines** adds ", resistance N" when above 0 and "ranged (N hexes)" / "caster (N hexes)" for those styles; the C1 Kobold example is unchanged ("Kobold: 7 hp, armour class 20, melee").
+- **Tests.** `scouting.test.ts` (11: threat 1 rule 6 Kobold AC 20; threat 2 Shaman healer and caster 5; Salamander Pool rule 2 Fire Spit; Troll Lair rule 4; every lair reports; game and RNG unchanged; `describeScout` one/many/again; `scoutLines`; `scoutHint` both forms). `company.test.ts`: scouting twice keeps one entry, `clearLocation` removes it, Wait adds nothing; the existing scout/wait day test expects `scouted` for scout. `save.test.ts`: round trip at 38 with a non-empty `scouted`, missing / non-string unreadable; version list now refuses 37. `worldMap.test.ts`: the linger characterization expects `scouted` for scout; the seeded-session digest leaves `scouted` out, as it does other later keys (hash unchanged).
+- **Docs.** `docs/reference/game.md` (WorldState, Scouting paragraph, `clearLocation`, confronting line, `SAVE_VERSION` 38); `src/game/CLAUDE.md` (knowledge-only contract, module line; trimmed elsewhere to stay under 8,000 bytes: the scaling figures now point to `yomi-balance`, where they are). `day-action.md` needed no change.
+- **Runs.** Baseline 50-campaign check before the change: runlog #1391, `459aaf71…a913`. After: #1400, `459aaf71…a913`, identical. `npm test`: #1396, 19 failed under load: 18 `TradingPostScene.test.ts` timeouts (plus one TypeError in a timed-out test's leftover timer) and `scripts/records.test.ts` ("docs/features/first-run.md: no ## Decision log heading"). Rerun alone, #1398: `TradingPostScene.test.ts` passes; `records.test.ts` still fails: pre-existing, from the feature record committed at `b906bb6d`, not this step's file (left for the orchestrator). Guard `scripts/simulate.test.ts`: #1401, 295 passed, unrecorded (GUARD_RECORDS untouched).
+- **For later steps.** `world.scouted` must be read by the scene before acting (`describeScout(..., again)`). `scouting.ts` imports `worldMap.ts` and is imported by `company.ts`: call across only inside functions.

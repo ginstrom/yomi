@@ -11,6 +11,7 @@ import { naturalHealing } from './infirmary.ts'
 import { MAX_RESERVES, homeParties, noPartyHome, maxParties, partyLimit, rested } from './guildHall.ts'
 import { autoHeal, buryAll } from './party.ts'
 import { applyEmbed, embedRefusal } from './runecraft.ts'
+import { markScouted } from './scouting.ts'
 import { NOTICE_RADIUS, encampment, encampmentName, isNotable, locationAt, monstersHere, passTurn, routeTo, theName, worldActive, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /**
@@ -294,6 +295,9 @@ function runAction(game: GameState, party: Expedition, action: DayAction, done: 
   const { world } = game
   switch (action.kind) {
     case 'scout':
+      markScouted(world, party)
+      party.confronting = null
+      break
     case 'wait':
       party.confronting = null
       break
