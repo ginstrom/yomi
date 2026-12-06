@@ -116,7 +116,7 @@ export const TUTORIAL: TutorialTip[] = [
   {
     id: 'world_level',
     title: 'A new level',
-    // Since play-fixes a click on a portrait marked "+" opens the panel on its skills.
+    // A click on a portrait marked "+" opens the panel on its skills.
     text: 'A hero has points to spend. Click their portrait marked +: raise skills there, or press P for the skill trees.',
     when: (moment, game) =>
       moment.kind === 'world_opened' && game.parties.some((party) => party.members.some((member) => member.perkPoints > 0 || member.skillPoints > 0)),

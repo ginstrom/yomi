@@ -432,6 +432,17 @@ describe('the world map', () => {
     // Also at the minimum size, where a long message takes more lines.
     await game.resize(840, 560)
     fits(await game.waitFor('World', (w) => w.view.width < 800))
+
+    // Wait's long hover hint wraps inside the window at the minimum size, clear of the status text.
+    const least = await game.waitFor('World', (w) => w.view.width < 800)
+    await game.hover(least.buttons.wait)
+    const hinted = await game.waitFor('World', (w) => w.hint === w.waitHint)
+    expect(hinted.hintRect.x).toBeGreaterThanOrEqual(0)
+    expect(hinted.hintRect.x + hinted.hintRect.width).toBeLessThanOrEqual(840)
+    expect(hinted.hintRect.y + hinted.hintRect.height).toBeLessThanOrEqual(64)
+    const status = hinted.statusRect
+    const hint = hinted.hintRect
+    expect(status.x >= hint.x + hint.width || status.y >= hint.y + hint.height || status.x + status.width <= hint.x).toBe(true)
   })
 
   it('holds the party among monsters until it answers them', async () => {

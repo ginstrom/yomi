@@ -265,6 +265,9 @@ const LUNGE_MS = 70
 
 /** The header's round text and hint line, from the window's top. */
 const ROUND_Y = 16
+/** Below this width the header grows by NARROW_HEADER_EXTRA (the board starts lower) to hold a four-line hint. */
+const NARROW_WIDTH = 1000
+const NARROW_HEADER_EXTRA = 18
 const HINT_Y = 38
 
 export class BattleScene extends Phaser.Scene {
@@ -1087,7 +1090,7 @@ export class BattleScene extends Phaser.Scene {
     const bottom = Math.max(board.height, board.height - rowInset + PLATE_BOTTOM)
 
     const freeLeft = PARTY_PANEL_W + BOARD_MARGIN_X
-    const freeTop = HEADER_BOTTOM
+    const freeTop = this.headerFoot()
     const freeW = width - PARTY_PANEL_W - 2 * BOARD_MARGIN_X
     const freeH = logBoxY - BOARD_GAP_ABOVE_LOG - freeTop
     const scale = Math.max(0, Math.min(BOARD_MAX_SCALE, freeW / board.width, freeH / (bottom - top)))
@@ -1486,12 +1489,17 @@ export class BattleScene extends Phaser.Scene {
     this.liftHint()
   }
 
+  /** The header's foot: the usual one, lower in a narrow window, where the legend and the "From here:" line take four lines the usual header cannot hold. */
+  private headerFoot(): number {
+    return HEADER_BOTTOM + (this.scale.width < NARROW_WIDTH ? NARROW_HEADER_EXTRA : 0)
+  }
+
   /**
    * Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window.
    * A hint the lift can't clear (the longest estimate, four lines at 13px) takes the smaller font (`fitHint`); every hint set starts again at 13px.
    */
   private liftHint(): void {
-    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM)
+    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - this.headerFoot())
     const style = fitHint((s) => {
       this.hintText.setFontSize(s.fontSize).setLineSpacing(s.lineSpacing)
       return overrun()

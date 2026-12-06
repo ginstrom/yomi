@@ -696,7 +696,10 @@ describe('spell reach while planning a move', () => {
     const small = await game.settled('Battle', (b) => b.reachHint === hovered.reachHint)
     const { x, width, y, height } = small.hintBounds
     expect(x + width).toBeLessThanOrEqual(840)
-    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM)
+    // Four 13 px lines, kept off each other and the board: the header is 18 px taller here and the board starts below it.
+    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM + 18)
+    const topRow = Math.min(...small.state.units.map((u) => battleHexOnScreen(small, u.position).y - 30))
+    expect(y + height).toBeLessThanOrEqual(Math.max(topRow, HEADER_BOTTOM + 18))
   })
 })
 
@@ -833,7 +836,8 @@ describe('auto-resolve on the battle screen', () => {
     const { x, y, width, height } = hovered.hintBounds
     expect(x).toBeGreaterThanOrEqual(0)
     expect(x + width).toBeLessThanOrEqual(840)
-    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM)
+    // The header is 18 px taller in a window this narrow.
+    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM + 18)
   })
 
   it('hands a battle that drags on past 50 rounds back to the player, who can play on', async () => {

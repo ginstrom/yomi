@@ -5,7 +5,7 @@ import { isMelee } from '../engine/battleEngine.ts'
 import { ENCOUNTERS } from './encounters.ts'
 import type { Expedition } from './expedition.ts'
 import { partyFighters } from './party.ts'
-import { withArticle } from './territory.ts'
+import { capitalised, withArticle } from './territory.ts'
 import { monstersHere, theName, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /**
@@ -145,8 +145,6 @@ function most(foes: readonly Foe[], score: (foe: Foe) => number): Foe {
   return foes.reduce((best, foe) => (score(foe) > score(best) ? foe : best))
 }
 
-const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1)
-
 /** The one threat worth preparing for: the first of the rules, in order, that some foe matches (stat-block fields only). */
 function warningFor(foes: readonly Foe[]): string {
   const healer = foes.find((f) => (f.magic?.spells ?? []).some(isHealing))
@@ -158,8 +156,8 @@ function warningFor(foes: readonly Foe[]): string {
   for (const foe of foes) {
     const ward = strongestWard(foe)
     if (!ward) continue
-    if (ward.ward >= IMMUNE_WARD) return `${capital(ward.element)} cannot hurt the ${foe.name}: bring other damage.`
-    return `${capital(ward.element)} does little to the ${foe.name} (ward ${ward.ward}): bring other damage.`
+    if (ward.ward >= IMMUNE_WARD) return `${capitalised(ward.element)} cannot hurt the ${foe.name}: bring other damage.`
+    return `${capitalised(ward.element)} does little to the ${foe.name} (ward ${ward.ward}): bring other damage.`
   }
   const regenerates = foes.find((f) => (f.regeneration ?? 0) > 0)
   if (regenerates) return `The ${regenerates.name} regenerates: finish it in one turn, or sear it with fire.`

@@ -176,7 +176,7 @@ It is computed from the events already logged, so it moves no play and changes n
 | `battle_end_turn` | Ending the turn | A hero with nothing left to spend loses the white outline. AP left at the end of a turn are lost, so spend each hero's AP, then press End Turn. |
 | `battle_flank` | Flanking | Each ally beside a foe gives +10 to hit it, and a blow to its side or rear adds 5 or 10. A foe that is hard to hit is worth surrounding. Stepping away from a foe beside you gives it a free attack (orange edge). |
 | `world_victory` | After the battle | The lair is broken and the land around it comes clean. Return home to rest at {encampment} and sell what you found, or press on: every lair you break pushes the blight back. |
-| `world_level` | A new level | A hero has points to spend. Open their panel and press P for the skill trees, or S to raise skills. |
+| `world_level` | A new level | A hero has points to spend. Click their portrait marked +: raise skills there, or press P for the skill trees. (Shipped text; it relies on #34, PR #41, where a click on a "+" portrait opens the panel on its skills.) |
 | `encampment` | {encampment} | Your encampment. Click a building to see what it does: the guild hall gathers heroes, the trading post buys and sells, the workshop reworks gear, and the infirmary speeds healing. Nothing here costs a day. Leave returns to the map. |
 
 ### 6.4 Lair hovers and messages

@@ -165,6 +165,8 @@ const BAR_ALPHA = 0.8
 /** The stock panel's font, and the smaller one it takes where its lines would reach the hint (`fitStatus`). */
 const STATUS_FONT = '13px'
 const STATUS_FONT_SMALL = '11px'
+/** Width kept for the status text at the header's right when the hint wraps. */
+const HINT_STATUS_RESERVE = 270
 /** The outcome screen's buttons. */
 const BUTTON_W = 140
 const BUTTON_H = 44
@@ -1130,6 +1132,7 @@ export class WorldScene extends Phaser.Scene {
     // Wrapped to a width symmetric about the buttons' centre that stays inside the map's view, so a long message (a scout's roster and warning) runs to more lines, not off the canvas.
     this.messageText.setWordWrapWidth(2 * (width - PARTY_LIST_W - centreX) - 40)
     this.messageBaseY = messageY
+    this.fitHint()
     this.messageX = centreX
     this.placeMessage()
     this.fitStatus()
@@ -1452,7 +1455,7 @@ export class WorldScene extends Phaser.Scene {
     this.layoutForecastTip()
     const expedition = this.expedition()
     const meeting = this.hovered && !this.walking ? meetTarget(this.gameState, expedition, this.hovered) : null
-    const lair = monstersHere(this.world, expedition)
+    const lair = this.here()
     const lingerHint = lair && this.lingerHovered && this.buttons[0].visible ? (this.lingerHovered === 'scout' ? scoutHint(this.world, lair) : WAIT_HINT) : null
     this.hintText.setText(
       lingerHint ??
@@ -1465,7 +1468,20 @@ export class WorldScene extends Phaser.Scene {
               `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
             : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.'),
     )
+    this.fitHint()
     this.fitStatus()
+  }
+
+  /**
+   * Wraps the hint to the room left of the status text (HINT_STATUS_RESERVE), in a smaller font from just under the turn's
+   * number when it takes two lines, so a long hover hint (Wait's) stays inside the header and the window.
+   */
+  private fitHint(): void {
+    // Only a hover hint (Wait's, longer than the rest) is wrapped; the others keep the header's one line.
+    const hover = this.lingerHovered !== null
+    this.hintText.setWordWrapWidth(hover ? Math.max(200, this.scale.width - 40 - HINT_STATUS_RESERVE) : 0)
+    this.hintText.setFontSize('13px').setLineSpacing(0).setY(44)
+    if (hover && this.hintText.getWrappedText().length > 1) this.hintText.setFontSize('11px').setLineSpacing(-1).setY(38)
   }
 
   /** Draws `route` from the selected party's hex in `color`, its end ringed, red where it ends among sighted monsters; returns whether it does. */
