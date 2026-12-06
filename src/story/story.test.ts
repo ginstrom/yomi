@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { PORTRAIT_IDS } from '../character/portraits.ts'
+import { SPELLS } from '../combat/spells.ts'
+import { partyFighters } from '../game/party.ts'
+import { encampment } from '../game/worldMap.ts'
+import { hexDistance } from '../grid/hex.ts'
 import { newGame } from '../game/gameState.ts'
 import { parseSave, serializeSave } from '../game/save.ts'
 import { CUTSCENES } from './cutscenes.ts'
@@ -198,6 +202,17 @@ describe('the story and the tutorial as written', () => {
     expect(beats[3]!.text).toContain('goblins')
     const source = CUTSCENES.source_sighted.beats as Array<{ line?: string; speaker?: string }>
     expect(source.map((beat) => beat.line)).toEqual(['source.1', undefined])
+  })
+
+  it('states the numbers the game plays by: a hero\'s AP, Magic Arrow\'s cost and reach, the walk to the Goblin Raiders', () => {
+    const game = newGame(undefined, null, 1)
+    const text = (id: string): string => TUTORIAL.find((tip) => tip.id === id)!.text
+    for (const fighter of partyFighters(game.parties[0]!.members)) expect(text('battle_start')).toContain(`out of their ${fighter.stats.actionPoints}.`)
+    const arrow = SPELLS.magic_arrow
+    expect(text('battle_spells')).toContain(`Magic Arrow costs ${arrow.apCost} AP and reaches ${arrow.range} hexes`)
+    const raiders = game.world.locations.find((location) => location.id === 'goblin_raiders')!
+    expect(hexDistance(encampment(game.world).position, raiders.position)).toBe(4)
+    expect(text('world_travel')).toContain('four hexes east')
   })
 
   it('gives every cutscene a beat or more, each with a portrait the game has', () => {
