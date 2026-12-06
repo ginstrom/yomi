@@ -1,4 +1,4 @@
-import { clampHp, maxHp, type Character } from '../character/character.ts'
+import { clampHp, equipFromBackpack, maxHp, type Character } from '../character/character.ts'
 import type { EquipmentSlot, Item } from '../inventory/inventory.ts'
 import type { Expedition } from './expedition.ts'
 import { partyById, type GameState } from './gameState.ts'
@@ -56,6 +56,20 @@ export function removeAt(game: GameState, place: ItemPlace): void {
   if (place.from === 'baggage') party.baggage.splice(place.index, 1)
   else if (place.from === 'worn') changeWorn(party, place.member, (member) => delete member.equipment[place.slot])
   else party.members[place.member].backpack[place.index] = null
+}
+
+/**
+ * Puts the pack item at `place` on its member (`equipFromBackpack`): the
+ * replaced item takes its space, and a hand freed for a two-hander goes to
+ * the pack, or to the party's baggage when the pack is full. Hit points follow
+ * by 'share'. Refused for any place but a pack's, and for a stale one.
+ */
+export function equipFromPack(game: GameState, place: ItemPlace): string | null {
+  if (place.from !== 'backpack') return 'Only an item in a pack can be put on.'
+  const party = partyById(game, place.party)
+  if (!party || !itemAt(game, place)) return STALE
+  equipFromBackpack(party.members[place.member], place.index, party.baggage)
+  return null
 }
 
 /** Changes what member `m` wears, then clamps its hit points against the maximum read before. */

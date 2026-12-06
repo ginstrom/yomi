@@ -5,6 +5,9 @@ import { hexNeighbors, hexToOffset } from '../src/grid/hex.ts'
 import { roadTo } from '../src/game/trade.ts'
 import { boardIndex } from '../src/game/blight.ts'
 import { UNEXPLORED } from '../src/game/vision.ts'
+import { HEADER_BOTTOM, PARTY_PANEL_W } from '../src/scenes/partyPanel.ts'
+import { buyPrice } from '../src/game/tradingPost.ts'
+import { IRON_GREATSWORD } from '../src/inventory/inventory.ts'
 import { useGames, type Game } from './driver.ts'
 
 /** A new game with gold and iron (or `stock`) planted in its stock, reloaded and continued at the encampment. */
@@ -237,9 +240,10 @@ describe('the encampment', () => {
       await game.resize(840, 560)
       const camp = await enter(game)
       expect(camp.facilities).toHaveLength(6)
-      // The frame is 720 by 524, scaled down to fit and centred; the probe's boxes are on screen.
-      const scale = Math.min(1, (840 - 32) / 720, (560 - 32) / 524)
-      const frame = { x: 420, y: 280, width: 720 * scale, height: 524 * scale }
+      // The frame is 720 by 524, scaled down to fit and centred right of the party's column; the probe's boxes are on screen.
+      const scale = Math.min(1, (840 - PARTY_PANEL_W - 32) / 720, (560 - 32) / 524)
+      expect(camp.frameRect).toEqual({ x: PARTY_PANEL_W + (840 - PARTY_PANEL_W - 720 * scale) / 2, y: (560 - 524 * scale) / 2, width: 720 * scale, height: 524 * scale })
+      const frame = { x: camp.frameRect.x + camp.frameRect.width / 2, y: camp.frameRect.y + camp.frameRect.height / 2, width: camp.frameRect.width, height: camp.frameRect.height }
       const boxes = camp.facilities.flatMap((f) => [
         { what: `${f.id} building`, box: f.building, of: f.id },
         { what: `${f.id} label`, box: f.label, of: f.id },
@@ -447,21 +451,27 @@ describe('the encampment', () => {
     const sword = post.rows.find((row) => row.id === 'iron_sword')!
     await game.click(sword)
     const picked = await game.settled('TradingPost', (p) => p.selected === 'iron_sword')
-    expect(picked.details).toContain('Attack: 5 AP, 1 attack a turn')
+    // It goes to the first hero's pack, against the same sword in their hand.
+    const hero = picked.party[0].name
+    expect(picked.recipient).toBe(0)
+    expect(picked.details).toEqual([`${hero} wears the Iron Longsword:`, 'Costs 12 gold.'])
     await game.click(picked.buttons.confirm)
     const bought = await game.settled('TradingPost', (p) => p.gold === 88)
-    expect(bought.message).toBe('Bought the Iron Longsword for 12 gold. It is in the baggage.')
+    expect(bought.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${hero}'s pack.`)
+    expect(bought.offer).toMatch(/^pack:0:\d+$/)
 
     await game.click(bought.buttons.sellTab)
     const selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
-    expect(selling.rows.some((row) => row.id.startsWith('worn'))).toBe(false)
-    await game.click(selling.rows.find((row) => row.id === 'baggage:0')!)
-    const toSell = await game.settled('TradingPost', (p) => p.selected === 'baggage:0')
-    await game.click(toSell.buttons.confirm)
+    // Worn gear is listed too, marked with its wearer.
+    expect(selling.rows.find((row) => row.id === 'worn:0:mainHand')).toMatchObject({ worn: hero })
+    await game.click(selling.rows.find((row) => row.id === bought.offer)!)
+    const toSell = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(toSell.buttons.sellQueue)
     const sold = await game.settled('TradingPost', (p) => p.gold === 94)
-    // The materials come last, on the last page.
-    await game.click(sold.buttons.next)
-    const last = await game.settled('TradingPost', (p) => p.rows.find((row) => row.id === 'material:salt')!.visible)
+    expect(sold.message).toBe('Sold 1 item for 6 gold.')
+    // The materials under their filter.
+    await game.click(sold.sellFilters.find((b) => b.filter === 'materials')!)
+    const last = await game.settled('TradingPost', (p) => p.sellFilter === 'materials')
     await game.click(last.rows.find((row) => row.id === 'material:salt')!)
     const salt = await game.settled('TradingPost', (p) => p.selected === 'material:salt')
     await game.click(salt.buttons.confirmAll)
@@ -493,9 +503,10 @@ describe('the encampment', () => {
     const steel = hammers.rows.find((row) => row.id === 'steel_war_hammer')!
     await game.click(steel)
     const picked = await game.settled('TradingPost', (p) => p.selected === 'steel_war_hammer')
-    expect(picked.details).toContain('Strength: 6')
+    expect(picked.details.some((line) => line.startsWith('Strength: 6'))).toBe(true)
     await game.click(picked.buttons.confirm)
     const bought = await game.settled('TradingPost', (p) => p.message.startsWith('Bought the Steel War Hammer'))
+    const hammer = bought.offer!
 
     await game.click(bought.slotButtons.find((b) => b.slot === 'head')!)
     const heads = await game.settled('TradingPost', (p) => p.filter.slot === 'head')
@@ -504,12 +515,14 @@ describe('the encampment', () => {
     await game.click(heads.rows.find((row) => row.id === 'steel_helm')!)
     const helm = await game.settled('TradingPost', (p) => p.selected === 'steel_helm')
     await game.click(helm.buttons.confirm)
-    await game.settled('TradingPost', (p) => p.message.startsWith('Bought the Steel Helm'))
+    const helmet = (await game.settled('TradingPost', (p) => p.message.startsWith('Bought the Steel Helm'))).offer!
 
     await game.click(bought.buttons.sellTab)
     const selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
     expect(selling.slotButtons).toEqual([])
-    expect(selling.rows.map((row) => row.id)).toEqual(expect.arrayContaining(['baggage:0', 'baggage:1']))
+    // Both went into the first hero's pack.
+    expect([hammer, helmet].every((key) => key.startsWith('pack:0:'))).toBe(true)
+    expect(selling.rows.map((row) => row.id)).toEqual(expect.arrayContaining([hammer, helmet]))
   })
 
   it('buys Lesser runes under the post\'s Runes filter and sells one from the pouch', async () => {
@@ -1225,4 +1238,538 @@ describe('the encampment', () => {
     expect(worst.routeStack).not.toBeNull()
     expect(worst.routeStack!.bottom).toBeLessThan(worst.routeStack!.messageTop)
   })
+})
+
+/** From the encampment into the trading post, through its details. */
+async function enterPost(game: Game, camp: EncampmentProbe) {
+  await game.click(facility(camp, 'trading_post'))
+  const shown = await game.settled('Encampment', (c) => c.selected === 'trading_post')
+  await game.click(shown.buttons.open)
+  await game.waitForScenes(['TradingPost'], ['World'])
+  return game.settled('TradingPost')
+}
+
+describe('the party’s column in town', () => {
+  const games = useGames()
+
+  it('opens a hero’s panel over the encampment from a portrait and by C, and comes back to the facility shown with the change', async () => {
+    const game = await games.open()
+    const world = await richAtHome(game, undefined, undefined, { 'parties.0.members.0.skillPoints': 1 })
+    let camp = await enter(game)
+    expect(camp.party.map((portrait) => portrait.name)).toEqual(world.party.map((portrait) => portrait.name))
+    expect(camp.party.map((portrait) => portrait.canAdvance)).toEqual([true, false, false])
+    await game.click(facility(camp, 'shrine'))
+    camp = await game.settled('Encampment', (c) => c.selected === 'shrine')
+
+    // One click opens the panel at once, on the skills of a hero with a point to spend.
+    await game.click(camp.party[0])
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    const skills = await game.settled('Inventory', (p) => p.tab === 'skills')
+    expect(skills.party.map((member) => member.active)).toEqual([true, false, false])
+    await game.click(Object.values(skills.skills).find((skill) => skill.canRaise)!)
+    await game.settled('Inventory', (p) => p.skillPoints === 0)
+    // Gear changes freely, the baggage the ground: the weapon in hand stowed.
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory')
+    expect(pack.exchangeButton.visible).toBe(false)
+    const weapon = pack.equipment.mainHand.item!
+    await game.click(pack.equipment.mainHand)
+    await game.settled('Inventory', (p) => p.equipment.mainHand.item === null)
+
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    const back = await game.settled('Encampment', (c) => !c.party[0].canAdvance)
+    expect(back.selected).toBe('shrine')
+
+    // C opens the panel again on the hero last shown, who is as the panel left them.
+    await game.click(back.party[2])
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    await game.settled('Inventory', (p) => p.party[2].active)
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    await game.settled('Encampment')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'Encampment'])
+    expect((await game.settled('Inventory')).party.map((member) => member.active)).toEqual([false, false, true])
+    await game.click((await game.settled('Inventory')).party[0])
+    await game.press('i')
+    const again = await game.settled('Inventory', (p) => p.party[0].active && p.tab === 'inventory')
+    expect(again.equipment.mainHand.item).toBeNull()
+    expect(again.backpack.map((slot) => slot.item)).toContain(weapon)
+    await game.press('Escape')
+    await game.waitForScenes(['Encampment'], ['World'])
+    expect((await game.settled('Encampment')).selected).toBe('shrine')
+  })
+
+  it('opens a hero’s panel over the trading post, and comes back to the same tab, page and line, the change listed', async () => {
+    const game = await games.open()
+    const stock = { gold: 100, iron: 4, timber: 4, silver: 4, stone: 4, salt: 4, copper: 4, crystal: 4, peat: 4 }
+    await richAtHome(game, stock)
+    const post = await enterPost(game, await enter(game))
+    expect(post.party).toHaveLength(3)
+    await game.click(post.buttons.sellTab)
+    const selling = await game.settled('TradingPost', (p) => p.tab === 'sell')
+    expect(selling.rows.some((row) => row.id.startsWith('baggage:'))).toBe(false)
+    // The materials come last, a page or more on.
+    let turned = selling
+    expect(turned.buttons.next.visible).toBe(true)
+    while (!turned.rows.find((row) => row.id === 'material:salt')!.visible) {
+      const first = turned.rows.find((row) => row.visible)!.id
+      await game.click(turned.buttons.next)
+      turned = await game.settled('TradingPost', (p) => p.rows.find((row) => row.visible)!.id !== first)
+    }
+    await game.click(turned.rows.find((row) => row.id === 'material:salt')!)
+    const picked = await game.settled('TradingPost', (p) => p.selected === 'material:salt')
+
+    // A portrait opens the panel; a pack item put in the baggage there is listed on the Sell tab after.
+    await game.click(picked.party[1])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.party[1].active)
+    expect(pack.ground).toEqual([])
+    await game.drag(pack.backpack[0], pack.grids.ground)
+    await game.settled('Inventory', (p) => p.ground.length === 1)
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const back = await game.settled('TradingPost')
+    expect(back).toMatchObject({ tab: 'sell', selected: 'material:salt' })
+    expect(back.rows.some((row) => row.id === 'baggage:0')).toBe(true)
+    expect(back.rows.find((row) => row.id === 'material:salt')!.visible).toBe(true)
+
+    // C opens it on the hero last shown; closing keeps the post as it was.
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    expect((await game.settled('Inventory')).party.map((member) => member.active)).toEqual([false, true, false])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    const again = await game.settled('TradingPost')
+    expect(again).toMatchObject({ tab: 'sell', selected: 'material:salt' })
+    expect(again.rows.filter((row) => row.visible).map((row) => row.id)).toEqual(back.rows.filter((row) => row.visible).map((row) => row.id))
+
+    // The Buy tab's filter is kept too.
+    await game.click(again.buttons.buyTab)
+    const buying = await game.settled('TradingPost', (p) => p.tab === 'buy')
+    await game.click(buying.slotButtons.find((b) => b.slot === 'armor')!)
+    await game.settled('TradingPost', (p) => p.filter.slot === 'armor')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    expect((await game.settled('TradingPost')).filter).toEqual({ slot: 'armor', family: null })
+  })
+
+  it('lays the encampment and the trading post out right of the column at 840 by 560 and at 1920 by 1080', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    for (const [width, height] of [[840, 560], [1920, 1080]] as const) {
+      await game.resize(width, height)
+      const camp = await enter(game)
+      expect(camp.party).toHaveLength(3)
+      expect(camp.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
+      for (const portrait of camp.party) expect(portrait.x).toBeLessThan(camp.frameRect.x)
+      expect(camp.frameRect.x + camp.frameRect.width).toBeLessThanOrEqual(width)
+      // The whole header band is covered at every size, so no header line shows beside the frame.
+      expect(camp.headerCover).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
+      const post = await enterPost(game, camp)
+      expect(post.frameRect.x).toBeGreaterThanOrEqual(PARTY_PANEL_W)
+      for (const portrait of post.party) expect(portrait.x).toBeLessThan(post.frameRect.x)
+      expect(post.frameRect.x + post.frameRect.width).toBeLessThanOrEqual(width)
+      expect(post.headerCover).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
+      await game.click(post.buttons.close)
+      await game.waitForScenes(['Encampment'], ['World'])
+      const camp2 = await game.settled('Encampment')
+      await game.click(camp2.buttons.leave)
+      await game.waitForScenes(['World'])
+    }
+  })
+})
+
+/** A new game whose party is made six by copies of its three heroes under new names (and `stock` planted, if given), reloaded and continued at the encampment. */
+async function sixAtHome(game: Game, stock?: Record<string, number>) {
+  await game.newGame()
+  await game.page.evaluate((stock) => {
+    const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+    const members = saved.game.parties[0].members
+    for (const [i, name] of ['Edric', 'Fenna', 'Garran'].entries()) members.push({ ...structuredClone(members[i]), name })
+    if (stock) saved.game.world.stock = stock
+    localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+  }, stock)
+  const menu = await game.reload()
+  await game.click(menu.buttons.continue)
+  await game.waitForScenes(['World'])
+  return game.settled('World')
+}
+
+describe('the trading post’s sale queue', () => {
+  const games = useGames()
+
+  /** The trading post's Sell tab. */
+  async function sellTab(game: Game) {
+    const post = await enterPost(game, await enter(game))
+    await game.click(post.buttons.sellTab)
+    return game.settled('TradingPost', (p) => p.tab === 'sell')
+  }
+
+  it('queues worn and carried gear, sells it all at once, and asks once before selling what is worn', async () => {
+    const game = await games.open()
+    await richAtHome(game, { gold: 10 }, undefined, { 'parties.0.baggage': ['iron_sword'] })
+    let post = await sellTab(game)
+    const hero = post.party[0].name
+    const worn = post.rows.find((row) => row.id === 'worn:0:mainHand')!
+    expect(worn).toMatchObject({ kind: 'item', worn: hero, owner: `worn by ${hero}` })
+    const baggage = post.rows.find((row) => row.id === 'baggage:0')!
+    expect(baggage).toMatchObject({ worn: null, owner: 'baggage' })
+
+    await game.click(worn)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(post.rows.find((row) => row.id === 'baggage:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+    expect(post.queue.map((q) => [q.key, q.wearer])).toEqual([['worn:0:mainHand', hero], ['baggage:0', null]])
+    expect(post.queueTotal).toBe(worn.price + baggage.price)
+    expect(post.rows.some((row) => row.id === 'baggage:0' || row.id === 'worn:0:mainHand')).toBe(false)
+    // A click on a queued line puts it back in the list.
+    await game.click(post.queue[1])
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    expect(post.rows.find((row) => row.id === 'baggage:0')!.visible).toBe(true)
+    await game.click(post.rows.find((row) => row.id === 'baggage:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    expect(post.saleWarning).toEqual([`${hero} loses the ${worn.label}.`])
+    expect(post.buttons.sellQueue.visible).toBe(false)
+    await game.click(post.buttons.saleBack)
+    post = await game.settled('TradingPost', (p) => p.saleWarning === null)
+    expect(post.queue.map((q) => q.key)).toEqual(['worn:0:mainHand', 'baggage:0'])
+    expect(post.gold).toBe(10)
+    // Esc goes back too.
+    await game.click(post.buttons.sellQueue)
+    await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    await game.press('Escape')
+    post = await game.settled('TradingPost', (p) => p.saleWarning === null)
+    expect(post.queue).toHaveLength(2)
+
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    await game.click(post.buttons.saleConfirm)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 0)
+    const total = worn.price + baggage.price
+    expect(post.gold).toBe(10 + total)
+    expect(post.message).toBe(`Sold 2 items for ${total} gold.`)
+    expect(await game.page.evaluate(() => window.__yomi!.audioLog().map((entry) => entry.cue))).toContain('world.coins')
+
+    // The hero's hand is empty in the character panel.
+    await game.click(post.party[0])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory')
+    expect(pack.equipment.mainHand.item).toBeNull()
+  })
+
+  it('sells a queue of carried gear only at once, with no warning', async () => {
+    const game = await games.open()
+    await richAtHome(game, { gold: 10 })
+    let post = await sellTab(game)
+    await game.click(post.sellFilters.find((b) => typeof b.filter === 'object' && b.filter.member === 1)!)
+    post = await game.settled('TradingPost', (p) => typeof p.sellFilter === 'object')
+    const packed = post.rows.filter((row) => row.id.startsWith('pack:1:')).slice(0, 2)
+    for (const [i, row] of packed.entries()) {
+      await game.click(post.rows.find((r) => r.id === row.id)!)
+      post = await game.settled('TradingPost', (p) => p.queue.length === i + 1)
+    }
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 0)
+    expect(post.saleWarning).toBeNull()
+    expect(post.gold).toBe(10 + packed[0].price + packed[1].price)
+    expect(post.message).toBe(`Sold 2 items for ${packed[0].price + packed[1].price} gold.`)
+  })
+
+  it('keeps the tab, filter and queue across the character panel, less a queued item moved there', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await sellTab(game)
+    await game.click(post.sellFilters.find((b) => typeof b.filter === 'object' && b.filter.member === 1)!)
+    post = await game.settled('TradingPost', (p) => typeof p.sellFilter === 'object')
+    await game.click(post.rows.find((row) => row.id === 'pack:1:0')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.click(post.rows.find((row) => row.id === 'pack:1:1')!)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 2)
+
+    // The first queued item goes to the baggage in the panel.
+    await game.click(post.party[1])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.party[1].active)
+    await game.drag(pack.backpack[0], pack.grids.ground)
+    await game.settled('Inventory', (p) => p.ground.length === 1)
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost')
+    expect(post).toMatchObject({ tab: 'sell', sellFilter: { member: 1 }, message: 'The sale lost 1 item that moved.' })
+    expect(post.queue.map((q) => q.key)).toEqual(['pack:1:1'])
+  })
+
+  it('shows a gear line’s details in a pane while it is hovered, and draws no more for it', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await sellTab(game)
+    const line = post.rows.find((row) => row.id === 'worn:0:mainHand')!
+    await game.hover(line)
+    post = await game.settled('TradingPost', (p) => p.hoverDetails !== null)
+    expect(post.hoverDetails![0]).toBe(line.label)
+    expect(post.hoverDetails![1]).toBe(`worn by ${post.party[0].name}`)
+    expect(post.hoverDetails!.at(-1)).toBe(`Fetches ${line.price} gold.`)
+    // No render loop: the frames go on, and what the probe shows stays put.
+    const shown = JSON.stringify(post)
+    await game.hover({ x: line.x + 1, y: line.y })
+    expect(JSON.stringify(await game.settled('TradingPost'))).toBe(shown)
+    // Off the line, the pane goes.
+    await game.hover({ x: post.frameRect.x + post.frameRect.width / 2, y: post.frameRect.y + 10 })
+    expect((await game.settled('TradingPost')).hoverDetails).toBeNull()
+    // A queued line has the pane too.
+    await game.click(line)
+    post = await game.settled('TradingPost', (p) => p.queue.length === 1)
+    await game.hover(post.queue[0])
+    expect((await game.settled('TradingPost', (p) => p.hoverDetails !== null)).hoverDetails!.at(-1)).toBe(`Fetches ${line.price} gold.`)
+  })
+
+  it('fits ten filters, a paged queue and a long warning above Sell all and the message at 840 by 560', async () => {
+    const game = await games.open()
+    await sixAtHome(game)
+    await game.resize(840, 560)
+    let post = await sellTab(game)
+    const frame = post.frameRect
+    expect(post.sellFilters).toHaveLength(10)
+    for (const button of post.sellFilters) {
+      expect(button.x - button.width! / 2).toBeGreaterThanOrEqual(frame.x)
+      expect(button.x + button.width! / 2).toBeLessThanOrEqual(frame.x + frame.width)
+    }
+    for (const [a, b] of post.sellFilters.slice(0, -1).map((button, i) => [button, post.sellFilters[i + 1]])) {
+      expect(a.x + a.width! / 2).toBeLessThan(b.x - b.width! / 2)
+    }
+
+    // Seven worn items: six queue lines on a page, the pager and the total above Sell all.
+    for (let n = 0; n < 7; n++) {
+      const worn = post.rows.find((row) => row.visible && row.worn !== null)
+      if (!worn) {
+        const first = post.rows.find((row) => row.visible)!.id
+        await game.click(post.buttons.next)
+        post = await game.settled('TradingPost', (p) => p.rows.find((row) => row.visible)!.id !== first)
+        n--
+        continue
+      }
+      await game.click(worn)
+      post = await game.settled('TradingPost', (p) => p.queue.length === n + 1)
+    }
+    expect(post.queue.filter((q) => q.visible)).toHaveLength(6)
+    expect(post.buttons.queueNext).toMatchObject({ visible: true, enabled: true })
+    const sellTop = post.buttons.sellQueue.y - 16
+    const lastLine = post.queue.filter((q) => q.visible).at(-1)!
+    expect(lastLine.y + 15).toBeLessThan(post.buttons.queueNext.y - 10)
+    expect(post.buttons.queueNext.y + 10).toBeLessThan(post.queueTotalBox!.top)
+    expect(post.queueTotalBox!.bottom).toBeLessThan(sellTop)
+    expect(post.buttons.sellQueue.y + 16).toBeLessThan(post.messageTop)
+    await game.click(post.buttons.queueNext)
+    post = await game.settled('TradingPost', (p) => p.queue.at(-1)!.visible)
+    expect(post.queue.filter((q) => q.visible)).toHaveLength(1)
+
+    // The warning names six and "…and 1 more.", above Back and Sell.
+    await game.click(post.buttons.sellQueue)
+    post = await game.settled('TradingPost', (p) => p.saleWarning !== null)
+    expect(post.saleWarning).toHaveLength(7)
+    expect(post.saleWarning!.at(-1)).toBe('…and 1 more.')
+    expect(post.queueTotalBox!.bottom).toBeLessThan(post.buttons.saleConfirm.y - 16)
+    expect(post.buttons.saleConfirm.y + 16).toBeLessThan(post.messageTop)
+  })
+
+  for (const [width, height] of [[840, 560], [1920, 1080]] as const) {
+    it(`shows every Sell filter's label whole with six heroes at ${width} by ${height}`, async () => {
+      const game = await games.open()
+      await sixAtHome(game)
+      await game.resize(width, height)
+      const post = await sellTab(game)
+      expect(post.sellFilters.map((b) => b.label)).toEqual(['All', 'Baggage', ...post.party.map((p) => p.name), 'Materials', 'Runes'])
+      const frame = post.frameRect
+      for (const button of post.sellFilters) {
+        expect(button.label.endsWith('…')).toBe(false)
+        expect(button.x - button.width! / 2).toBeGreaterThanOrEqual(frame.x)
+        expect(button.x + button.width! / 2).toBeLessThanOrEqual(frame.x + frame.width)
+      }
+    })
+  }
+})
+
+describe('buying at the trading post for a member', () => {
+  const games = useGames()
+
+  /** The trading post's Buy tab, the Iron Longsword's line selected. */
+  async function swordPicked(game: Game) {
+    const post = await enterPost(game, await enter(game))
+    await game.click(post.rows.find((row) => row.id === 'iron_sword')!)
+    return game.settled('TradingPost', (p) => p.selected === 'iron_sword')
+  }
+
+  const cues = (game: Game) => game.page.evaluate(() => window.__yomi!.audioLog().map((entry) => entry.cue))
+
+  it('buys a sword into the second hero’s pack, puts it on with Equip it, and goes on buying', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await swordPicked(game)
+    expect(post.recipients.map((b) => b.id)).toEqual([0, 1, 2, 'baggage'])
+    const hero = post.party[1].name
+    await game.click(post.recipients.find((b) => b.id === 1)!)
+    post = await game.settled('TradingPost', (p) => p.recipient === 1)
+    expect(post.wornStrip?.member).toBe(1)
+    expect(post.wornStrip?.cells.map((c) => c.slot)).toEqual(['head', 'neck', 'armor', 'cloak', 'mainHand', 'offHand', 'gloves', 'belt', 'boots', 'ring1', 'ring2'])
+    expect(post.wornStrip?.cells.filter((c) => c.marked).map((c) => c.slot)).toEqual(['mainHand'])
+    expect(post.details[0]).toMatch(new RegExp(`^${hero} wears (the .+|nothing there):$`))
+
+    await game.click(post.buttons.confirm)
+    post = await game.settled('TradingPost', (p) => p.gold === 88)
+    expect(post.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${hero}'s pack.`)
+    expect(post.offer).toMatch(/^pack:1:\d+$/)
+    expect(post.buttons.equip).toMatchObject({ visible: true, enabled: true })
+
+    await game.click(post.buttons.equip)
+    post = await game.settled('TradingPost', (p) => p.offer === null)
+    expect(await cues(game)).toContain('ui.gear')
+    expect(post.message).toMatch(new RegExp(`^${hero} wears the Iron Longsword now`))
+    expect(post.wornStrip?.cells.find((c) => c.slot === 'mainHand')?.itemId).toBe('iron_sword')
+    expect(post.details).toContain(`${hero} wears the Iron Longsword:`)
+    expect(post.buttons.equip.visible).toBe(false)
+    expect(post.selected).toBe('iron_sword')
+
+    await game.click(post.buttons.confirm)
+    post = await game.settled('TradingPost', (p) => p.gold === 76)
+    expect(post.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${hero}'s pack.`)
+    expect(post.buttons.equip.visible).toBe(true)
+
+    // The pick is kept across a filter and a round trip through the Sell tab.
+    await game.click(post.slotButtons.find((b) => b.slot === 'armor')!)
+    post = await game.settled('TradingPost', (p) => p.filter.slot === 'armor')
+    expect(post.recipient).toBe(1)
+    await game.click(post.buttons.sellTab)
+    post = await game.settled('TradingPost', (p) => p.tab === 'sell')
+    await game.click(post.buttons.buyTab)
+    post = await game.settled('TradingPost', (p) => p.tab === 'buy')
+    expect(post.recipient).toBe(1)
+    expect(post.wornStrip?.member).toBe(1)
+  })
+
+  it('greys Buy for a full pack, and a click says why', async () => {
+    const game = await games.open()
+    await richAtHome(game, undefined, undefined, { 'parties.0.members.0.backpack': Array(12).fill('iron_dagger') })
+    const post = await swordPicked(game)
+    expect(post.buttons.confirm).toMatchObject({ visible: true, enabled: false })
+    await game.click(post.buttons.confirm)
+    const refused = await game.settled('TradingPost', (p) => p.message !== '')
+    expect(refused.message).toBe(`${post.party[0].name}'s pack is full.`)
+    expect(refused.gold).toBe(100)
+    expect((await cues(game)).at(-1)).toBe('ui.error')
+  })
+
+  it('keeps the recipient across the character panel, and ends the offer of an item moved there', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await swordPicked(game)
+    await game.click(post.recipients.find((b) => b.id === 1)!)
+    post = await game.settled('TradingPost', (p) => p.recipient === 1)
+    await game.click(post.buttons.confirm)
+    post = await game.settled('TradingPost', (p) => p.offer !== null)
+    const index = Number(post.offer!.split(':')[2])
+
+    await game.click(post.party[1])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('i')
+    const pack = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.party[1].active)
+    await game.drag(pack.backpack[index], pack.grids.ground)
+    await game.settled('Inventory', (p) => p.ground.length === 1)
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost')
+    // The offer ended with its item moved, and the message no longer says it is in the pack.
+    expect(post).toMatchObject({ recipient: 1, offer: null, selected: 'iron_sword', message: '' })
+    expect(post.buttons.equip.visible).toBe(false)
+  })
+
+  it('buys for the hero whose portrait was last opened in the shop, the picker still choosing', async () => {
+    const game = await games.open()
+    await richAtHome(game)
+    let post = await swordPicked(game)
+    expect(post.recipient).toBe(0)
+    const third = post.party[2].name
+
+    await game.click(post.party[2])
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost', (p) => p.recipient === 2)
+    expect(post.wornStrip?.member).toBe(2)
+    expect(post.details[0]).toMatch(new RegExp(`^${third} wears`))
+
+    // The picker still chooses; C opens the panel on the hero last shown, and the recipient follows it back.
+    await game.click(post.recipients.find((b) => b.id === 'baggage')!)
+    post = await game.settled('TradingPost', (p) => p.recipient === 'baggage')
+    await game.press('c')
+    await game.waitForScenes(['Inventory'], ['World', 'TradingPost'])
+    await game.press('Escape')
+    await game.waitForScenes(['TradingPost'], ['World'])
+    post = await game.settled('TradingPost', (p) => p.recipient === 2)
+    await game.click(post.buttons.confirm)
+    post = await game.settled('TradingPost', (p) => p.gold === 88)
+    expect(post.message).toBe(`Bought the Iron Longsword for 12 gold. It is in ${third}'s pack.`)
+  })
+
+  for (const [width, height] of [[840, 560], [1920, 1080]] as const) {
+    it(`fits six heroes and Baggage, a long comparison, a two-line refusal and Equip it in the Buy details at ${width} by ${height}`, async () => {
+      const game = await games.open()
+      const price = buyPrice(IRON_GREATSWORD)!
+      await sixAtHome(game, { gold: price + Math.floor(price / 2) })
+      await game.resize(width, height)
+      let post = await enterPost(game, await enter(game))
+      const scale = post.frameRect.width / 720
+      const frame = post.frameRect
+      const strip = (p: typeof post) => {
+        // Between the pager (or the list) and the message line.
+        const pagerBottom = p.buttons.prev.visible ? p.buttons.prev.y + 13 * scale : Math.max(...p.rows.filter((r) => r.visible).map((r) => r.y + 12 * scale))
+        for (const cell of p.wornStrip!.cells) {
+          expect(cell.y - 10 * scale).toBeGreaterThanOrEqual(pagerBottom)
+          expect(cell.y + 10 * scale).toBeLessThanOrEqual(p.messageTop)
+          expect(cell.x - 10 * scale).toBeGreaterThanOrEqual(frame.x)
+        }
+      }
+      strip(post)
+      await game.click(post.familyButtons.find((b) => b.family === 'greatsword')!)
+      post = await game.settled('TradingPost', (p) => p.filter.family === 'greatsword')
+      await game.click(post.rows.find((row) => row.id === 'iron_greatsword')!)
+      post = await game.settled('TradingPost', (p) => p.selected === 'iron_greatsword')
+      expect(post.recipients).toHaveLength(7)
+      // Brenna falls short of the greatsword's strength: that line survives every cut, beside the header and the price.
+      await game.click(post.recipients.find((b) => b.id === 1)!)
+      post = await game.settled('TradingPost', (p) => p.recipient === 1)
+      const shortfall = post.details.find((line) => line.startsWith('Strength:'))!
+      expect(shortfall).toContain('you have')
+      expect(post.previewBox!.lines.some((line) => line.startsWith(shortfall))).toBe(true)
+      await game.click(post.buttons.confirm)
+      post = await game.settled('TradingPost', (p) => p.offer !== null && p.refusalBox !== null)
+      expect(post.buttons.equip.visible).toBe(true)
+      // The preview runs from under the picker to above the refusal, which wraps to two lines above Equip it.
+      expect(post.refusalBox!.bottom - post.refusalBox!.top).toBeGreaterThan(20 * scale)
+      expect(post.previewBox!.bottom).toBeLessThanOrEqual(post.refusalBox!.top)
+      expect(post.refusalBox!.bottom).toBeLessThanOrEqual(post.buttons.equip.y - 16 * scale)
+      expect(post.buttons.equip.y + 16 * scale).toBeLessThanOrEqual(post.buttons.confirm.y - 16 * scale)
+      const pickerBottom = Math.max(...post.recipients.map((b) => b.y + 10 * scale))
+      expect(post.previewBox!.top).toBeGreaterThanOrEqual(pickerBottom)
+      for (const button of post.recipients) {
+        expect(button.x - 37 * scale).toBeGreaterThanOrEqual(frame.x)
+        expect(button.x + 37 * scale).toBeLessThanOrEqual(frame.x + frame.width)
+        expect(button.y - 10 * scale).toBeGreaterThanOrEqual(frame.y)
+      }
+      expect(post.details.at(-1)).toBe(`Costs ${price} gold.`)
+      expect(post.previewBox!.lines[0]).toBe(post.details[0])
+      expect(post.previewBox!.lines.some((line) => line.startsWith(shortfall))).toBe(true)
+      expect(post.previewBox!.lines.at(-1)).toBe(`Costs ${price} gold.`)
+      strip(post)
+    })
+  }
 })

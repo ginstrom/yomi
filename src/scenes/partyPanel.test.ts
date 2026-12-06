@@ -10,6 +10,7 @@ import {
   portraitClick,
   portraitKey,
   portraitRect,
+  townHeaderCover,
 } from './partyPanel.ts'
 
 describe('the party column’s layout', () => {
@@ -61,5 +62,11 @@ describe('hpBarColor', () => {
     expect(hpBarColor(0.3)).toBe(0xfb8c00)
     expect(hpBarColor(0.2)).toBe(0xe53935)
     expect(hpBarColor(0)).toBe(0xe53935)
+  })
+})
+
+describe('the town screens’ cover over the map’s header', () => {
+  it('covers the whole header band at every window size', () => {
+    for (const width of [840, 1280, 1920]) expect(townHeaderCover(width)).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
   })
 })

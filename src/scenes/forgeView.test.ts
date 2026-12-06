@@ -3,7 +3,7 @@ import { trophiesFor } from '../game/loot.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
 import type { ItemPlace } from '../game/itemPlace.ts'
 import { itemById } from '../inventory/inventory.ts'
-import { FORGE_SLOTS, forgeHint, forgePreview, forgedMessage, forgeRows, temperChoices, temperPreview, trophiesLine } from './forgeView.ts'
+import { FORGE_SLOTS, forgeHint, forgePreview, forgedMessage, forgeRows, temperChoices, temperPreview, trophiesLine, wornComparison } from './forgeView.ts'
 
 function home(workshop: number, stock = { gold: 500, mithril: 20 }): GameState {
   const game = newGame(undefined, null, 1, 'Hearthold')
@@ -67,6 +67,21 @@ describe('the forge preview', () => {
     expect(lines.some((l) => l.startsWith('Damage:'))).toBe(true)
     expect(lines).toContain('The stock holds 20 mithril.')
     expect(lines[lines.length - 1]).toBe('Costs 30 gold, 8 mithril.')
+  })
+})
+
+describe('wornComparison', () => {
+  it('names what the member wears and the changes, or says nothing is worn and gives the stats', () => {
+    const member = home(4).parties[0].members[0]
+    const worn = member.equipment.mainHand!
+    const sword = itemById('mithril_longsword')!
+    const lines = wornComparison(member, sword)
+    expect(lines[0]).toBe(`${member.name} wears the ${worn.name}:`)
+    expect(lines.length).toBeGreaterThan(1)
+    delete member.equipment.mainHand
+    const bare = wornComparison(member, sword)
+    expect(bare[0]).toBe(`${member.name} wears nothing there:`)
+    expect(bare.some((l) => l.startsWith('Damage:'))).toBe(true)
   })
 })
 

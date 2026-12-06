@@ -19,6 +19,8 @@ import { SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { overlayScale } from './overlayScale.ts'
 import { headerLines, measureCharWidth } from './headerLines.ts'
 import { notifyStock } from './stockNotice.ts'
+import { PartyColumn, TownPanel } from './PartyColumn.ts'
+import { COLUMN_COLOR, PARTY_PANEL_W, townHeaderCover } from './partyPanel.ts'
 
 interface EncampmentData {
   game: GameState
@@ -29,7 +31,7 @@ interface EncampmentData {
 }
 
 /**
- * Drawn in a frame of this size, centred over the map and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`).
+ * Drawn in a frame of this size, centred right of the party's column and fitted to the window: scaled down to fit, up in whole steps from 2x (`overlayScale`).
  * 524 high leaves room for a two-line refusal under the details, and is the most that still draws at 2x at 1920 by 1080 ((1080 - 32) / 2).
  */
 const FRAME_W = 720
@@ -79,7 +81,8 @@ const STAKE_EDGE = 0x14100c
  * says which; encampmentView.ts how each is drawn), built or not. A click on
  * one shows what it does and what its next level costs, with a button to buy
  * it, and for the guild hall, trading post and workshop one to go in. Leaving starts the world map again,
- * as the party may have changed under its column.
+ * as the party may have changed under its column. The party's portraits stand down the left, as on the
+ * map: a click on one (or C) opens its character panel over the encampment at once, the baggage its ground.
  */
 export class EncampmentScene extends Phaser.Scene {
   private gameState!: GameState
@@ -89,6 +92,11 @@ export class EncampmentScene extends Phaser.Scene {
   private message = ''
   private bg!: Phaser.GameObjects.Rectangle
   private frame!: Phaser.GameObjects.Container
+  private column!: PartyColumn
+  /** Opaque over the map's whole header band (`townHeaderCover`). */
+  private headerCover!: Phaser.GameObjects.Rectangle
+  /** The character panel over this screen (a portrait or C). */
+  private panel!: TownPanel
   /** Whom the encampment acts for and the stock, under the title. */
   private stockText!: Phaser.GameObjects.Text
   /** The text of the details drawn, line by line, and their font size, for the probe. */
@@ -105,6 +113,10 @@ export class EncampmentScene extends Phaser.Scene {
     super('Encampment')
   }
 
+  preload(): void {
+    PartyColumn.preload(this)
+  }
+
   create(data: EncampmentData): void {
     this.gameState = data.game
     this.expedition = homeParty(data.game, data.party) ?? selectedParty(data.game, data.party)
@@ -112,11 +124,16 @@ export class EncampmentScene extends Phaser.Scene {
     this.hovered = null
     this.message = ''
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0).setInteractive()
+    this.headerCover = this.add.rectangle(0, 0, 1, 1, COLUMN_COLOR).setOrigin(0)
+    this.panel = new TownPanel(this, this.expedition, 'Encampment', () => this.onPanelClosed())
+    this.column = new PartyColumn(this, this.expedition.members, (index) => this.panel.open(index))
     this.frame = this.add.container(0, 0)
     this.render()
     this.layout()
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this))
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
+    })
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
       if (this.selected) this.select(null)
@@ -167,6 +184,9 @@ export class EncampmentScene extends Phaser.Scene {
       pictureTop: onScreen({ x: PICTURE.x, y: PICTURE.y - PICTURE.height / 2 }).y,
       detailsBottom: this.detailsBottom === null ? null : onScreen({ x: 0, y: this.detailsBottom }).y,
       messageRect: this.messageText?.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
+      party: this.column.probe(),
+      frameRect: { ...onScreen({ x: 0, y: 0 }), width: FRAME_W * this.frame.scale, height: FRAME_H * this.frame.scale },
+      headerCover: (({ x, y, width, height }) => ({ x, y, width, height }))(this.headerCover),
     }
   }
 
@@ -347,8 +367,13 @@ export class EncampmentScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale
     this.bg.setSize(width, height)
-    const scale = overlayScale(width, height, FRAME_W, FRAME_H)
-    this.frame.setScale(scale).setPosition((width - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
+    this.column.layout(height)
+    // Right of the party's column, and fitted there, as the character panel is.
+    const free = width - PARTY_PANEL_W
+    const scale = overlayScale(free, height, FRAME_W, FRAME_H)
+    this.frame.setScale(scale).setPosition(PARTY_PANEL_W + (free - FRAME_W * scale) / 2, (height - FRAME_H * scale) / 2)
+    const cover = townHeaderCover(width)
+    this.headerCover.setPosition(cover.x, cover.y).setSize(cover.width, cover.height)
   }
 
   // ---- actions ---------------------------------------------------------------
@@ -376,6 +401,12 @@ export class EncampmentScene extends Phaser.Scene {
     if (!key) return
     this.scene.start(key, { game: this.gameState, party: this.expedition.id })
     this.scene.bringToTop(key)
+  }
+
+  /** Back from the character panel: the portraits and the facilities as the panel left them. */
+  private onPanelClosed(): void {
+    this.column.refresh(null)
+    this.render()
   }
 
   /** Back to the map, started again: the party under its column may have changed, and the map saves as it opens. */

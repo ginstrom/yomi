@@ -33,6 +33,14 @@ export const FRAME_COLOR = 0x6b5a3a
 export const FRAME_HOVER_COLOR = 0xd8c9a3
 export const FRAME_ACTIVE_COLOR = 0xe8c766
 
+/**
+ * What the encampment and the trading post lay opaque over the map's header (in `COLUMN_COLOR`), under their frame: the whole band
+ * at every size, so no header line shows cut off beside the frame or the column.
+ */
+export function townHeaderCover(width: number): Rect {
+  return { x: 0, y: 0, width, height: HEADER_BOTTOM }
+}
+
 /** A hit point bar's fill for the share `ratio` left: green above half, orange above a fifth, else red. */
 export function hpBarColor(ratio: number): number {
   return ratio > 0.5 ? 0x43a047 : ratio > 0.2 ? 0xfb8c00 : 0xe53935

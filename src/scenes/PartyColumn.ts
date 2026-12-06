@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { maxHp, type Character } from '../character/character.ts'
 import { PORTRAIT_IDS } from '../character/portraits.ts'
 import { canAdvance } from '../character/progression.ts'
+import type { Expedition } from '../game/expedition.ts'
 import type { PortraitProbe } from '../testHook.ts'
 import { playCue } from './soundPlayer.ts'
 import {
@@ -147,5 +148,46 @@ export class PartyColumn {
     const active = index === this.active
     const color = active ? FRAME_ACTIVE_COLOR : index === this.hovered ? FRAME_HOVER_COLOR : FRAME_COLOR
     this.tiles[index].frame.setStrokeStyle(active ? 3 : 2, color)
+  }
+}
+
+/**
+ * The character panel over a town screen (the encampment, the trading post): a portrait click (`open`) or C opens
+ * it on a member, on the skills if they have any to spend, the party's baggage the ground; gear, skills and perks
+ * change there as on the map. On close the screen is resumed and `onBack` told the member the panel last showed,
+ * whom C opens it on next. Not while something already lies over the screen.
+ */
+export class TownPanel {
+  /** The member the panel last showed (initially the first). */
+  member = 0
+  private readonly scene: Phaser.Scene
+  private readonly expedition: Expedition
+  private readonly resume: 'Encampment' | 'TradingPost'
+
+  constructor(scene: Phaser.Scene, expedition: Expedition, resume: 'Encampment' | 'TradingPost', onBack: (member: number) => void) {
+    this.scene = scene
+    this.expedition = expedition
+    this.resume = resume
+    // Only the panel resumes with `member`; a story told over the encampment resumes it too, and is not a return.
+    const back = (_sys: Phaser.Scenes.Systems, data?: { member?: number }) => {
+      if (data?.member === undefined) return
+      this.member = data.member
+      onBack(this.member)
+    }
+    scene.events.on(Phaser.Scenes.Events.RESUME, back)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.RESUME, back))
+    scene.input.keyboard?.on('keydown-C', () => this.open(this.member))
+  }
+
+  open(index: number): void {
+    const { scene, expedition } = this
+    if (scene.scene.isPaused()) return
+    const character = expedition.members[index]
+    if (!character) return
+    const members = expedition.members.map((member) => ({ character: member, gearApCost: 0, ground: expedition.baggage }))
+    const tab = canAdvance(character) ? 'skills' : 'character'
+    scene.scene.launch('Inventory', { members, index, tab, canAdvance: true, resume: this.resume, groundTitle: 'Baggage' })
+    scene.scene.bringToTop('Inventory')
+    scene.scene.pause()
   }
 }
