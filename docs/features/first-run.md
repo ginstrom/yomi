@@ -13,7 +13,7 @@
 - Open questions: none. Answered 2026-12-06 (all recommendations): Q1 Wait rests like a camp day (measure before/after; bands to the user); Q2 #33 option A, B only if a playtest of A misses; Q3 voice new/changed narrator lines; Q4 keep scouted roster on hover (SAVE_VERSION 38).
 - Tiers: designer opus; planner opus; steps per plan index (engineers sonnet except 01, 02, 05 opus; reviewers opus except 04, 07, 08 sonnet, and step 10 opus); overall review opus; QA and simulated user sonnet.
 - Verification (2026-12-07): overall review clean (npm test #1527/#1528, build #1529, browser suite #1530 timeouts only, rerun alone #1531); QA pass, 2 minor defects fixed (evidence `.git/pr-review/first-run/evidence/`); simulated user 4/4 goals (evidence `…/evidence/simuser/`); fixes 81891edc, 7481d034, 694933f0 reviewed clean; npm test #1546, #1551; battle e2e #1552.
-- Simulated-user friction awaiting the user's decision (design changes): tips cover the board and stack; "too few AP to reach and strike" only after a click; blight hover ambiguous; optional second lair unmarked; no next objective after the win; VICTORY text overlaps units.
+- Simulated-user friction → issues #42 (tips), #43 (reach warning), #44 (map clarity), #45 (VICTORY banner) (user 2026-12-07): tips cover the board and stack; "too few AP to reach and strike" only after a click; blight hover ambiguous; optional second lair unmarked; no next objective after the win; VICTORY text overlaps units.
 
 ## Decision log
 
@@ -23,3 +23,5 @@
 - 2026-12-06: plan b906bb6d, 10 steps; tiers as the plan index suggests (orchestrator).
 - 2026-12-06: merged origin/play-fixes (PR #41, unmerged) into first-run at e82bda63 so step 05 builds on its battle pick and resize hover (orchestrator). npm test #1440 and rerun #1443: only 5 s timeouts at load ~40. If #41 changes before merge, merge it again.
 - 2026-12-07: `world_level` tip copy changed from §6.3 to "Click their portrait marked +: raise skills there, or press P for the skill trees." to match play-fixes #34; design §6.3 updated; first-run must merge after PR #41 (orchestrator; user may reword).
+- 2026-12-07: go-ahead for pr-reviewer then PR, marked merge after #41; the user listens to the voice lines before merging (user).
+- 2026-12-07: all four simulated-user friction groups become follow-up issues, outside this PR (user).
