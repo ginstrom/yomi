@@ -45,7 +45,7 @@ function fakeSound(key: string, config: Record<string, unknown> = {}): FakeSound
   return sound
 }
 
-function fakeScene(json: Record<string, unknown> = { battle: bankJson('battle'), ui: bankJson('ui'), stings: bankJson('stings') }, audio = ['battle', 'ui', 'stings', 'music_battle', 'music_world_map', 'voice_intro.opening']) {
+function fakeScene(json: Record<string, unknown> = { battle: bankJson('battle'), ui: bankJson('ui'), stings: bankJson('stings') }, audio = ['battle', 'ui', 'stings', 'music_battle', 'music_world_map', 'voice_intro.1']) {
   const sprites: { key: string; marker: string; config: { volume: number; detune: number } }[] = []
   const added: FakeSound[] = []
   const delayed: { ms: number; fn: () => void }[] = []
@@ -210,7 +210,7 @@ describe('voice', () => {
     const { scene, added } = fakeScene()
     expect(player.playVoice(scene, 'voice_missing')).toBe(false)
     expect(player.voicePlaying()).toBe(false)
-    expect(player.playVoice(scene, 'voice_intro.opening')).toBe(true)
+    expect(player.playVoice(scene, 'voice_intro.1')).toBe(true)
     expect(added[0].volume).toBeCloseTo(busVolume('voice'))
     expect(player.voicePlaying()).toBe(true)
     player.stopVoice(0)
@@ -220,12 +220,12 @@ describe('voice', () => {
 
   it('fades a line out before stopping it, and forgets one that ended', () => {
     const { scene, added, tweens } = fakeScene()
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     player.stopVoice(80)
     expect(tweens[0]).toMatchObject({ targets: added[0], volume: 0, duration: 80 })
     tweens[0].onComplete?.()
     expect(added[0].destroyed).toBe(true)
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     added[1].complete?.()
     expect(player.voicePlaying()).toBe(false)
   })
@@ -236,7 +236,7 @@ describe('voice edge cases', () => {
     const settings = await import('./audioSettings.ts')
     settings.setAudioLevel('voice', 0)
     const { scene, added } = fakeScene()
-    expect(player.playVoice(scene, 'voice_intro.opening')).toBe(false)
+    expect(player.playVoice(scene, 'voice_intro.1')).toBe(false)
     expect(added).toEqual([])
     expect(player.voicePlaying()).toBe(false)
   })
@@ -248,7 +248,7 @@ describe('voice edge cases', () => {
 
   it('destroys a fading line when its scene shuts down mid-fade', () => {
     const { scene, added, shutdown } = fakeScene()
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     player.stopVoice(80)
     expect(added[0].destroyed).toBe(false)
     shutdown.forEach((fn) => fn())
@@ -298,7 +298,7 @@ describe('review round 1', () => {
   it('fades a line on the scene it is given, which can outlive the one that played it', () => {
     const first = fakeScene()
     const second = fakeScene()
-    player.playVoice(first.scene, 'voice_intro.opening')
+    player.playVoice(first.scene, 'voice_intro.1')
     player.stopVoice(80, second.scene)
     expect(first.tweens).toHaveLength(0)
     expect(second.tweens[0]).toMatchObject({ targets: first.added[0], volume: 0, duration: 80 })
@@ -310,7 +310,7 @@ describe('a line that runs out mid-fade', () => {
   // held it; a destroyed WebAudioSound throws on the tween's next volume write.
   it('ends the fade with the line: the tween stops, the hook goes, and it is destroyed once', () => {
     const { scene, added, tweens, ramps, shutdown } = fakeScene()
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     player.stopVoice(80)
     const destroy = vi.spyOn(added[0], 'destroy')
     added[0].complete?.()
@@ -323,9 +323,9 @@ describe('a line that runs out mid-fade', () => {
 
   it('leaves the next line playing when the faded one runs out under it', () => {
     const { scene, added, ramps } = fakeScene()
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     player.stopVoice(80)
-    player.playVoice(scene, 'voice_intro.opening')
+    player.playVoice(scene, 'voice_intro.1')
     added[0].complete?.()
     expect(ramps[0].stopped).toBe(true)
     expect(added[1].destroyed).toBe(false)
@@ -335,7 +335,7 @@ describe('a line that runs out mid-fade', () => {
   it('ends the fade on the scene it ran on when the line was played on another', () => {
     const first = fakeScene()
     const second = fakeScene()
-    player.playVoice(first.scene, 'voice_intro.opening')
+    player.playVoice(first.scene, 'voice_intro.1')
     player.stopVoice(80, second.scene)
     first.added[0].complete?.()
     expect(second.ramps[0].stopped).toBe(true)

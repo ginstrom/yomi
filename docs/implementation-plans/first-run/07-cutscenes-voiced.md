@@ -55,3 +55,7 @@ None (parallel-safe in its own worktree). Step 09's journey reads the intro's be
 - [ ] Tests and asset check pass; commit `First run step 07: cutscene copy, voiced`; index status `done` with the hash.
 
 ## Execution record
+
+Rendered with `npm run narration` (runlog 1463): intro.1 8.32 s, intro.2 9.47 s, intro.3 9.62 s, intro.4 7.67 s, source.1 7.45 s, all -18 LUFS-I; old intro.opening and source.sighted files and entries pruned by the tool. Audition without ears: speech rate 2.5 to 3.2 words/s (consistent, no runaway or truncation) and no silence over 0.7 s at -45 dB (ffmpeg silencedetect); no take bumped. Not heard by a person.
+Tests: `npm test` runlog 1464 and 1468 (3371 passed); `e2e/story.test.ts` 1466 (10 passed, after a first run 1465-ish failing on my own helper restarting at beat 0, fixed); `e2e/audio.test.ts` 1467 (5 passed). yomi-asset-check: sprites:check and sounds:check PASS.
+Changes: `[Placeholder]` test in story.test.ts covers CUTSCENES and pins the intro's 5 beats; storyAudio/soundPlayer tests renamed to intro.1; e2e story voice tests now walk five beats (the leader's is beat 4); voice README table and src/story/CLAUDE.md updated.

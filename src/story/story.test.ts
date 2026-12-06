@@ -176,11 +176,28 @@ describe('the story and the tutorial as written', () => {
     })
   })
 
-  it('leaves no placeholder in a tip', () => {
+  it('leaves no placeholder in a tip or a cutscene', () => {
     for (const tip of TUTORIAL) {
       expect(tip.text).not.toContain('[Placeholder]')
       expect(tip.title).not.toContain('[Placeholder]')
     }
+    for (const scene of Object.values(CUTSCENES)) {
+      for (const beat of scene.beats as Array<{ text: string; spoken?: string; speaker?: string }>) {
+        expect(beat.text).not.toContain('[Placeholder]')
+        expect(beat.spoken ?? '').not.toContain('[Placeholder]')
+        expect(beat.speaker ?? '').not.toContain('[Placeholder]')
+      }
+    }
+  })
+
+  it('opens with four narrator beats voiced as intro.1 to intro.4 and a leader beat that is not', () => {
+    const beats = CUTSCENES.intro.beats as Array<{ line?: string; voice?: string; speaker?: string; text: string }>
+    expect(beats.map((beat) => beat.line)).toEqual(['intro.1', 'intro.2', 'intro.3', 'intro.4', undefined])
+    expect(beats.slice(0, 4).every((beat) => beat.voice === 'narrator')).toBe(true)
+    expect(beats[4]).toMatchObject({ speaker: '{leader}' })
+    expect(beats[3]!.text).toContain('goblins')
+    const source = CUTSCENES.source_sighted.beats as Array<{ line?: string; speaker?: string }>
+    expect(source.map((beat) => beat.line)).toEqual(['source.1', undefined])
   })
 
   it('gives every cutscene a beat or more, each with a portrait the game has', () => {

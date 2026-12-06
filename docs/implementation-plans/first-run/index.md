@@ -83,7 +83,7 @@ export const OUTLINED_REASON = 'No foe in range: outlined hexes reach one'
 | 04 | [Move reach helper](04-move-reach-helper.md) | C4 with domain tests; R10–R12 logic | none | no | sonnet / sonnet | done (c32ee2a9) |
 | 05 | [Battle scene: legend, reach line, spell outlines](05-battle-reach.md) | R10, R11, R12 on screen; C6 battle | 04 | `battle.test.ts` | opus / opus | done (fbe09a28) |
 | 06 | [Tutorial tips and the battle_acted moment](06-tutorial-tips.md) | C5; R3, R4, R5 (tips) | 05 (same scene file) | `story.test.ts`, `battle.test.ts` | sonnet / opus | done (4c67855a) |
-| 07 | [Cutscene copy and narration](07-cutscenes-voiced.md) | R1, R2, R5 (cutscenes); lines voiced (Q3) | none | `story.test.ts`, `audio.test.ts` | sonnet / sonnet | pending |
+| 07 | [Cutscene copy and narration](07-cutscenes-voiced.md) | R1, R2, R5 (cutscenes); lines voiced (Q3) | none | `story.test.ts`, `audio.test.ts` | sonnet / sonnet | in progress |
 | 08 | [Simulator pacing line](08-pacing-line.md) | C7; R13 | 02 (hash reference) | no | sonnet / sonnet | pending |
 | 09 | [First-run journey in the browser](09-first-run-e2e.md) | design §7 e2e "first run"; full browser suite | 03, 05, 06, 07 | `story.test.ts`, whole suite | sonnet / opus | pending |
 | 10 | [Manual, screenshots and final pass](10-manual-and-final.md) | Manual ch. 1, Monsters, Selecting and moving; `world-confront.png`, `battle-move.png` retaken, a scouted-lair shot added; R14 checks; docs sweep | 01–09 | `manual.shots.ts` | sonnet / sonnet | pending |

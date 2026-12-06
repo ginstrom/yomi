@@ -48,13 +48,14 @@ describe('cutscenes and the tutorial', () => {
     expect(intro).toMatchObject({ kind: 'cutscene', id: 'intro', beat: 0 })
     expect(intro.beats).toBeGreaterThan(1)
 
-    await game.click(intro.buttons.next)
-    const second = await game.settled('Story', (s) => s.beat === 1)
-    // The leader speaks it, by name.
-    expect(second.speaker).toBe('Aldric')
+    expect(intro.beats).toBe(5)
     for (let beat = 1; beat < intro.beats; beat++) {
-      await game.click((await game.settled('Story', (s) => s.beat === beat)).buttons.next)
+      await game.click((await game.settled('Story', (s) => s.beat === beat - 1)).buttons.next)
+      await game.settled('Story', (s) => s.beat === beat)
     }
+    // The leader speaks the last beat, by name.
+    expect((await game.settled('Story', (s) => s.beat === 4)).speaker).toBe('Aldric')
+    await game.click((await game.settled('Story', (s) => s.beat === 4)).buttons.next)
 
     const tip = await game.settled('Story', (s) => s.kind === 'tip')
     expect(tip.id).toBe('world_travel')
@@ -171,19 +172,30 @@ describe('cutscenes and the tutorial', () => {
 
     const db = (ratio: number) => 20 * Math.log10(ratio)
 
-    it('speaks the intro\'s first beat, which Next cuts, and leaves the leader\'s beat silent', async () => {
+    /** Click Next until the scene is at `beat`. */
+    const nextTo = async (game: Game, beat: number, from = 0) => {
+      for (let at = from; at < beat; at++) {
+        await game.click((await game.waitFor('Story', (s) => s.beat === at)).buttons.next)
+        await game.waitFor('Story', (s) => s.beat === at + 1)
+      }
+    }
+
+    it('speaks each narrator beat of the intro, which Next cuts, and leaves the leader\'s beat silent', async () => {
       const game = await games.open()
       const intro = await beginWithTutorial(game)
-      expect(intro.voice.line).toBe('intro.opening')
+      expect(intro.voice.line).toBe('intro.1')
       await game.waitFor('Story', (s) => s.voice.playing)
-      await game.click(intro.buttons.next)
-      const second = await game.waitFor('Story', (s) => s.beat === 1)
-      expect(second.voice.line).toBeNull()
-      expect(second.voice.playing).toBe(false)
+      await nextTo(game, 1)
+      expect((await game.waitFor('Story', (s) => s.beat === 1)).voice.line).toBe('intro.2')
+      await game.waitFor('Story', (s) => s.voice.playing)
+      await nextTo(game, 4, 1)
+      const last = await game.waitFor('Story', (s) => s.beat === 4)
+      expect(last.voice.line).toBeNull()
+      expect(last.voice.playing).toBe(false)
       await game.frames(20)
       expect((await game.waitFor('Story')).voice.playing).toBe(false)
       const log = await game.page.evaluate(() => window.__yomi!.audioLog())
-      expect(log.filter((entry) => entry.bus === 'voice').map((entry) => entry.cue)).toEqual(['voice_intro.opening'])
+      expect(log.filter((entry) => entry.bus === 'voice').map((entry) => entry.cue)).toEqual(['voice_intro.1', 'voice_intro.2', 'voice_intro.3', 'voice_intro.4'])
     })
 
     it('stops the line on Esc and skips as before', async () => {
@@ -199,22 +211,21 @@ describe('cutscenes and the tutorial', () => {
       const game = await games.open()
       await game.page.route('**/assets/voice/**', (route) => route.fulfill({ status: 404 }))
       const intro = await beginWithTutorial(game)
-      expect(intro.voice.line).toBe('intro.opening')
+      expect(intro.voice.line).toBe('intro.1')
       await game.frames(30)
       expect((await game.waitFor('Story')).voice.playing).toBe(false)
-      await game.click(intro.buttons.next)
-      expect(await game.settled('Story', (s) => s.beat === 1)).toMatchObject({ speaker: 'Aldric' })
+      await nextTo(game, 4)
+      expect(await game.settled('Story', (s) => s.beat === 4)).toMatchObject({ speaker: 'Aldric' })
       // The failed loads are the point of the test, not a problem with the game.
       game.problems.splice(0, game.problems.length, ...game.problems.filter((p) => !p.includes('/assets/voice/') && !p.includes('status of 404')))
     })
 
     it('AC10: ducks the music 10 dB under a line and brings it back when the line is cut', async () => {
       const game = await games.open()
-      const intro = await beginWithTutorial(game)
+      await beginWithTutorial(game)
       await game.waitFor('Story', (s) => s.voice.playing)
       const ducked = await settledMusic(game)
-      await game.click(intro.buttons.next)
-      await game.waitFor('Story', (s) => s.beat === 1)
+      await nextTo(game, 4)
       const restored = await settledMusic(game)
       expect(Math.abs(db(ducked / restored) - -10)).toBeLessThan(1)
     })
@@ -224,7 +235,7 @@ describe('cutscenes and the tutorial', () => {
       await game.page.evaluate(() => localStorage.setItem('yomi.audio', JSON.stringify({ voice: 0 })))
       await game.reload()
       const intro = await beginWithTutorial(game)
-      expect(intro.voice.line).toBe('intro.opening')
+      expect(intro.voice.line).toBe('intro.1')
       const before = await settledMusic(game)
       await game.frames(30)
       expect((await game.waitFor('Story')).voice.playing).toBe(false)
