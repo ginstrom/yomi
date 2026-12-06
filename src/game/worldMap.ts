@@ -526,8 +526,8 @@ function walkOn(game: GameState, party: Expedition, limit: number): Walked {
  * Spends a turn scouting or waiting at the monsters the party stands among,
  * which frees it to travel on: a one-day order on the day loop (`act`).
  * Scouting also marks the lair scouted (`WorldState.scouted`; what it tells
- * is `scouting.ts`'s); waiting does nothing more, and the monsters never
- * answer. Returns the day's events, or null when there are no monsters here
+ * is `scouting.ts`'s); waiting rests the party as a camp day does (`rest`),
+ * and the monsters never answer. Returns the day's events, or null when there are no monsters here
  * or the game is over.
  */
 export function linger(game: GameState, party: Expedition, how: Lingering): WorldEvent[] | null {

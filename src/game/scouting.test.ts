@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame } from './gameState.ts'
 import { readyMadeParty } from './party.ts'
-import { describeScout, plural, scoutHint, scoutLines, scoutReport, type ScoutReport } from './scouting.ts'
+import { WAIT_HINT, describeScout, describeWait, plural, scoutHint, scoutLines, scoutReport, type ScoutReport } from './scouting.ts'
 import type { MonsterLocation } from './worldMap.ts'
 
 function lair(id: string, threat?: number) {
@@ -134,5 +134,16 @@ describe('scoutHint', () => {
     )
     world.scouted.push(location.id)
     expect(scoutHint(world, location)).toBe('Already scouted. Scouting again passes a day and learns nothing new.')
+  })
+})
+
+describe('Wait’s words', () => {
+  it('tells the day’s rest before the lair, through its name', () => {
+    expect(describeWait('Goblin Raiders', 12)).toBe('You wait a day before the Goblin Raiders, resting: 12 hp healed, mana restored.')
+    expect(describeWait('The Blight Source', 0)).toBe('You wait a day before the Blight Source, resting: 0 hp healed, mana restored.')
+  })
+
+  it('hovers as a rest that learns nothing', () => {
+    expect(WAIT_HINT).toBe('Wait: spend a day in sight of the lair, resting as in camp (some hp, all mana), and you may then walk away. You learn nothing.')
   })
 })

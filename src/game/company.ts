@@ -299,7 +299,9 @@ function runAction(game: GameState, party: Expedition, action: DayAction, done: 
       party.confronting = null
       break
     case 'wait':
+      // Wait rests as a camp day does, though camping is refused among monsters (Q1 b).
       party.confronting = null
+      done.day.rested = rest(world, party)
       break
     case 'camp':
       done.day.rested = rest(world, party)

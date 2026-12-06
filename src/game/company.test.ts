@@ -3,7 +3,7 @@ import { maxHp, maxMana } from '../character/character.ts'
 import { hexDistance, hexEquals, offsetToHex, type Hex } from '../grid/hex.ts'
 import { itemById } from '../inventory/inventory.ts'
 import { boardIndex } from './blight.ts'
-import { campUntilHealed, partyWounded } from './camp.ts'
+import { campUntilHealed, canCamp, partyWounded, rest } from './camp.ts'
 import { UNTIL_LIMIT, act, actionBlocked, defaultPartyName, disband, exchange, formParty, heroesLeft, wipeParty, type ExchangeMove, moveHero, renameParty, advance, advanceRefusal, blockingParty, orderAction, partyNoun, passDay, setOrder, startTravel, travelRefusal, worldInterrupt, type DayReport } from './company.ts'
 import { PARTY_NAMES, newExpedition, type Expedition, partyId, presences, type DayAction } from './expedition.ts'
 import { MAX_RESERVES } from './guildHall.ts'
@@ -391,6 +391,31 @@ describe('act with one party', () => {
     const { game, world } = confronting()
     actedDay(game, { kind: 'wait' })
     expect(world.scouted).toEqual([])
+  })
+
+  it('rests by waiting, as a camp day would, where camping is refused', () => {
+    const { game, world, party } = confronting()
+    expect(canCamp(world, party)).toBe(false)
+    party.members[0].hp = 5
+    party.members[2].hp = 3
+    party.members[2].mana = 0
+    const twin = structuredClone(game)
+    const healed = rest(twin.world, twin.parties[0])
+    expect(healed).toBeGreaterThan(0)
+    const report = actedDay(game, { kind: 'wait' })
+    expect(report.parties[0]).toMatchObject({ rested: healed, cast: 0, made: null })
+    expect(party.members.map((m) => m.hp)).toEqual(twin.parties[0].members.map((m) => m.hp))
+    expect(party.members.map((m) => m.mana)).toEqual(party.members.map((m) => maxMana(m)))
+    expect(party.confronting).toBeNull()
+    expect(world.scouted).toEqual([])
+  })
+
+  it('rests nothing by scouting', () => {
+    const { game, party } = confronting()
+    party.members[0].hp = 5
+    const report = actedDay(game, { kind: 'scout' })
+    expect(report.parties[0].rested).toBe(0)
+    expect(party.members[0].hp).toBe(5)
   })
 
   it('camps a day: rests each member, fills the mana, casts nothing', () => {

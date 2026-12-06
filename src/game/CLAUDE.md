@@ -29,7 +29,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 - `territory.ts`: the stock's materials (`materialName`), resources and the encampment held and lost, warnings of a site under threat, yields to the stock, the market's gold among them (`MARKET_INCOME`).
 - `trade.ts`: trade partners, contact and silence (`partnerDay`); trade routes, their roads, security and guards, raids and abandonment (`tradeDay`, run daily by `territory.ts`).
 - `vision.ts`: fog of war.
-- `scouting.ts`: Scout's report of a lair (its roster, one warning) and words.
+- `scouting.ts`: Scout's report (roster, warning); Scout's and Wait's words.
 - `buildings.ts`: the stock's arithmetic, the watchtower and shrine, a held resource's improvements (outpost, works, fort) and the Builders' Lodge that allows them (at 3, roads push).
 - `encampment.ts`: the facilities as the encampment screen shows them; `improveFacility`.
 - `guildHall.ts`: the hall's level and what it allows (party size, parties, company size), recruiting and the reserves, `homeParties` and `homeParty`.
