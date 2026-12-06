@@ -147,6 +147,111 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['Battle'])
   })
 
+  it('first run: the intro, the first tips, a sighting, the lair, Scout, round 1 of the first battle and the encampment, each told at its moment', async () => {
+    const game = await games.open({ seed: 1 })
+    const seen: string[] = []
+
+    // The intro: five beats, the last by the leader.
+    const intro = await beginWithTutorial(game)
+    expect(intro).toMatchObject({ kind: 'cutscene', id: 'intro', beat: 0, beats: 5 })
+    for (let beat = 1; beat < intro.beats; beat++) {
+      await game.click((await game.settled('Story', (s) => s.beat === beat - 1)).buttons.next)
+      await game.settled('Story', (s) => s.beat === beat)
+    }
+    expect((await game.settled('Story', (s) => s.beat === 4)).speaker).toBe('Aldric')
+    await game.click((await game.settled('Story', (s) => s.beat === 4)).buttons.next)
+
+    // The map's tips, then the march toward the Goblin Raiders: a sighting stops it and tells its tip; the lair's tip comes on arrival.
+    const travel = await game.settled('Story', (s) => s.kind === 'tip')
+    seen.push(travel.id!)
+    await game.press('Enter')
+    seen.push((await game.settled('Story', (s) => s.id === 'world_party')).id!)
+    await game.press('Enter')
+    await game.waitForScenes(['World'])
+    for (let tries = 0; tries < 6 && !seen.includes('world_monsters'); tries++) {
+      const world = await game.waitFor('World', (w) => !w.walking)
+      await game.click(worldHexOnScreen(world, RAIDERS.position))
+      const turn = world.world.turn
+      for (let frames = 0; frames < 600; frames++) {
+        const running = (await game.scenes()).running
+        if (running.includes('Story')) break
+        const now = await game.probe('World')
+        if (running.includes('World') && now && !now.walking && now.world.turn !== turn) break
+        await game.frames(1)
+      }
+      if (!(await game.scenes()).running.includes('Story')) continue
+      const tip = await game.settled('Story', (s) => s.kind === 'tip')
+      seen.push(tip.id!)
+      await game.skipStory()
+    }
+    expect(seen).toEqual(['world_travel', 'world_party', 'world_stopped', 'world_monsters'])
+    await game.waitForScenes(['World'])
+
+    // Scout: the message names the Kobold and its armour class, and the lair is marked scouted.
+    const before = await game.waitFor('World', (w) => !w.walking)
+    expect(before.scouted).toBe(false)
+    await game.click(before.buttons.scout)
+    const scouted = await game.waitFor('World', (w) => w.scouted)
+    expect(scouted.message).toContain('Kobold')
+    expect(scouted.message).toContain('armour class 20')
+
+    // The battle: its first tips, then the end-turn tip once a hero is spent and before End Turn.
+    await game.click(scouted.buttons.attack)
+    await game.waitForScenes(['Story'], ['Battle'])
+    expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'battle_start' })
+    await game.press('Enter')
+    const next = await game.settled('Story', (s) => s.kind === 'tip')
+    if (next.id === 'battle_spells') await game.skipStory()
+    await game.waitForScenes(['Battle'])
+    const battle = await game.waitFor('Battle', (b) => b.playerControl)
+    expect(battle.state.round).toBe(1)
+    const start = battle.state.units.find((u) => u.id === 'hero_1')!
+    const occupied = (q: number, r: number) => battle.state.units.some((u) => u.hp > 0 && u.position.q === offsetToHex(q, r).q && u.position.r === offsetToHex(q, r).r)
+    const far: Array<[number, number]> = []
+    for (let q = 0; q < 12; q++) for (let r = 0; r < 9; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
+    for (const [q, r] of far) {
+      await game.click(battleHexOnScreen(battle, offsetToHex(q, r)))
+      await game.frames(30)
+      if ((await game.probe('Story'))?.kind === 'tip') break
+    }
+    expect((await game.settled('Story', (s) => s.kind === 'tip')).id).toBe('battle_end_turn')
+    expect((await game.probe('Battle'))!.state.round).toBe(1)
+    await game.skipStory()
+    await game.waitForScenes(['Battle'])
+
+    // Fight it out (later rounds tell their own tips, skipped as they come), then home to the encampment.
+    const fight = game.fightBattle()
+    fight.catch(() => {})
+    let over = false
+    for (let frames = 0; frames < 6000 && !over; frames++) {
+      if ((await game.scenes()).running.includes('Story')) await game.skipStory()
+      over = (await game.probe('Battle'))?.state.phase === 'over'
+      await game.frames(5)
+    }
+    await fight
+    const result = await game.waitFor('Battle', (b) => b.buttons.result.visible)
+    expect(result.state.winner).toBe('player')
+    await game.click(result.buttons.result)
+    await game.waitForScenes(['Story'], ['World'])
+    expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'world_victory' })
+    await game.skipStory()
+    await game.waitForScenes(['World'])
+    const won = await game.waitFor('World', (w) => !w.walking)
+    await game.click(won.buttons.home)
+    let home = await game.waitFor('World', (w) => !w.walking)
+    for (let days = 0; days < 20 && !home.buttons.enterEncampment.visible; days++) {
+      await game.click(home.buttons.nextDay)
+      await game.skipStory()
+      await game.waitForScenes(['World'])
+      home = await game.waitFor('World', (w) => !w.walking)
+    }
+    await game.click(home.buttons.enterEncampment)
+    await game.waitForScenes(['Story'], ['World', 'Encampment'])
+    expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'encampment' })
+    await game.skipStory()
+    await game.waitForScenes(['Encampment'], ['World'])
+  })
+
   it('offers no tutorial switch in the options without a game under the menu', async () => {
     const game = await games.open()
     await game.click((await game.settled('Menu')).buttons.options)
