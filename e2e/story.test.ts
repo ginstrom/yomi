@@ -25,6 +25,7 @@ describe('cutscenes and the tutorial', () => {
       if (!(await game.scenes()).running.includes('Story')) continue
       const story = await game.settled('Story', (s) => s.kind === 'tip')
       if (story.id === 'world_monsters') return
+      expect(story.id).toBe('world_stopped')
       await game.skipStory()
     }
     throw new Error('the party did not come before the Goblin Raiders')
@@ -140,7 +141,7 @@ describe('cutscenes and the tutorial', () => {
     }
     const tip = await game.settled('Story', (s) => s.kind === 'tip')
     expect(tip.id).toBe('battle_end_turn')
-    expect(battle.state.round).toBe(1)
+    expect((await game.probe('Battle'))!.state.round).toBe(1)
     await game.skipStory()
     await game.waitForScenes(['Battle'])
   })
