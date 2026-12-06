@@ -1041,7 +1041,7 @@ export class BattleScene extends Phaser.Scene {
     const height = this.scale.height
 
     // The party's column takes the left; the board, the log and the buttons share what is right of it.
-    this.column.layout(height)
+    this.column.layout(height, this.headerFoot() - HEADER_BOTTOM)
     const centreX = PARTY_PANEL_W + (width - PARTY_PANEL_W) / 2
     const buttonY = height - 50
     // Attack, Skills, End Turn and Auto, in a row centred where the board is.
@@ -2545,7 +2545,7 @@ export class BattleScene extends Phaser.Scene {
     const centre = (button: Phaser.GameObjects.Container) => (button.visible ? { x: button.x, y: button.y } : undefined)
     const portrait = portraitRect(0)
     return {
-      'battle.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 },
+      'battle.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 + this.headerFoot() - HEADER_BOTTOM },
       'battle.endTurn': centre(this.endTurnButton),
       'battle.cast': centre(this.castButton),
     }

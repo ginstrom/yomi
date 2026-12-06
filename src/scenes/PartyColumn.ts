@@ -48,6 +48,7 @@ export class PartyColumn {
   private readonly objects: Phaser.GameObjects.GameObject[] = []
   private active: number | null = null
   private hovered: number | null = null
+  private offset = 0
 
   /** Queues every portrait's texture; call from a scene's preload(). */
   static preload(scene: Phaser.Scene): void {
@@ -99,11 +100,13 @@ export class PartyColumn {
     this.objects.length = 0
   }
 
-  /** The column reaches from the header to the bottom of a window `height` tall. */
-  layout(height: number): void {
-    const columnHeight = Math.max(0, height - HEADER_BOTTOM)
-    this.bg.setSize(PARTY_PANEL_W, columnHeight)
-    this.edge.setSize(1, columnHeight)
+  /** The column reaches from the header to the bottom of a window `height` tall; `offset` lowers it, with its portraits, where the header is taller (a battle's hint in a narrow window). */
+  layout(height: number, offset = 0): void {
+    const columnHeight = Math.max(0, height - HEADER_BOTTOM - offset)
+    for (const object of this.objects) if (object !== this.bg && object !== this.edge) (object as Phaser.GameObjects.Components.Transform).y += offset - this.offset
+    this.offset = offset
+    this.bg.setY(HEADER_BOTTOM + offset).setSize(PARTY_PANEL_W, columnHeight)
+    this.edge.setY(HEADER_BOTTOM + offset).setSize(1, columnHeight)
   }
 
   /** Redraws every portrait from its character as it now stands, marking the `active` member. */
@@ -129,7 +132,7 @@ export class PartyColumn {
       const { x, y, width, height } = portraitRect(index)
       return {
         x: x + width / 2,
-        y: y + height / 2,
+        y: y + height / 2 + this.offset,
         name: member.name,
         level: member.level,
         canAdvance: canAdvance(member),

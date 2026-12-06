@@ -700,6 +700,8 @@ describe('spell reach while planning a move', () => {
     expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM + 18)
     const topRow = Math.min(...small.state.units.map((u) => battleHexOnScreen(small, u.position).y - 30))
     expect(y + height).toBeLessThanOrEqual(Math.max(topRow, HEADER_BOTTOM + 18))
+    // The party column (opaque, drawn after the hint, its top 8 px above the first portrait's) starts at or below the hint's foot.
+    expect(y + height).toBeLessThanOrEqual(small.party[0].y - 32 - 8)
   })
 })
 
