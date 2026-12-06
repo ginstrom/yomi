@@ -45,3 +45,5 @@ Verification: `npm test` runlog 1483, 3377 passed. First-run alone 1480 (failed:
 Note for later: the journey takes about 26 s alone and about 60 s under heavy load, near the 60 s test limit.
 
 Review round 1: all five findings fixed in `First run step 09: review fixes` (per-test timeout 120 s; `fightBattle({ skipTips: true })`; `battle_spells` asserted; board size read from the log's `battle_start`, waits on state; checkboxes ticked). To be plain: the whole-suite pass rests on each failing file passing alone; the one full run on the head had 10 load timeouts and no non-timeout failure, and a grouped rerun still had 7 (six timeouts and one load race in world.test.ts).
+
+Correction: round 1's board-size fix landed in the older end-turn test, not in "first run"; review round 2 (`First run step 09: review fixes 2`) reads cols/rows from `battle_start` in "first run" too, breaks the outer click loop once hero_1's AP drops, and has `fightBattle({ skipTips })` re-check for a tip after `awaitTurn`.

@@ -287,6 +287,11 @@ export class Game {
       if (skipTips && (await this.scenes()).running.includes('Story')) await this.skipStory()
       const battle = await this.awaitTurn()
       if (battle.state.phase === 'over') return battle
+      // A tip can open as control returns; close it before the next click can land on it.
+      if (skipTips && (await this.scenes()).running.includes('Story')) {
+        await this.skipStory()
+        continue
+      }
       const living = battle.state.units.filter((u) => u.hp > 0)
       const hero = living.find((u) => u.side === 'player' && u.ap > 0 && !spent.has(u.id))
       if (!hero) {

@@ -211,17 +211,21 @@ describe('cutscenes and the tutorial', () => {
     expect(battle.state.round).toBe(1)
     const start = battle.state.units.find((u) => u.id === 'hero_1')!
     const occupied = (q: number, r: number) => battle.state.units.some((u) => u.hp > 0 && u.position.q === offsetToHex(q, r).q && u.position.r === offsetToHex(q, r).r)
+    const opening = battle.log.find((e) => e.type === 'battle_start')
+    if (opening?.type !== 'battle_start') throw new Error('the log has no battle_start')
+    const { cols, rows } = opening.board
     const far: Array<[number, number]> = []
-    for (let q = 0; q < 12; q++) for (let r = 0; r < 9; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
+    for (let q = 0; q < cols; q++) for (let r = 0; r < rows; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
     for (const [q, r] of far) {
       await game.click(battleHexOnScreen(battle, offsetToHex(q, r)))
       // A walk spends the hero's points and the tip follows; an unreachable hex changes nothing, so the wait is bounded.
-      for (let frames = 0; frames < 120; frames++) {
+      let spentNow = false
+      for (let frames = 0; frames < 120 && !spentNow; frames++) {
         const now = await game.probe('Battle')
-        if ((await game.probe('Story'))?.kind === 'tip' || now!.state.units.find((u) => u.id === 'hero_1')!.ap < start.ap) break
-        await game.frames(1)
+        spentNow = (await game.probe('Story'))?.kind === 'tip' || now!.state.units.find((u) => u.id === 'hero_1')!.ap < start.ap
+        if (!spentNow) await game.frames(1)
       }
-      if ((await game.probe('Story'))?.kind === 'tip') break
+      if (spentNow) break
     }
     expect((await game.settled('Story', (s) => s.kind === 'tip')).id).toBe('battle_end_turn')
     expect((await game.probe('Battle'))!.state.round).toBe(1)
