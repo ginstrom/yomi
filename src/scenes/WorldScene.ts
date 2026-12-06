@@ -343,6 +343,8 @@ export class WorldScene extends Phaser.Scene {
     this.board = new HexBoard(this.world.board)
     // Phaser reuses the scene instance on restart, so field initializers don't run again.
     this.walking = false
+    // A walk dropped midway (a slot loaded from the menu over it) leaves no order line behind.
+    this.walkingOrder = null
     this.walkView = null
     this.forecaster = null
     this.forecastKey = null
