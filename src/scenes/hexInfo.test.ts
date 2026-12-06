@@ -180,3 +180,28 @@ describe('hexInfo of a partner and its road (stage 8)', () => {
     expect(info(game).lines.some((l) => l.includes('road'))).toBe(false)
   })
 })
+
+describe('hexInfo of land the view has not revealed', () => {
+  it('describes a hex unexplored when the known levels leave it out, though the world has seen it', () => {
+    const { game, world } = solo()
+    const at = game.parties[0].position
+    const i = boardIndex(world.board, at)
+    expect(world.seen[i]).not.toBe(UNEXPLORED)
+    const known = world.seen.map((level, j) => (j === i ? UNEXPLORED : level))
+    const { title, lines } = hexInfo(game, game.parties[0], new Set(), at, known)
+    expect(title).toBe('Unexplored')
+    expect(lines.join(' ')).not.toMatch(/Blight/)
+  })
+
+  it('hides a sighted lair until the known levels reveal its hex', () => {
+    const { game, world, party } = solo()
+    const monsters = world.locations.find((l) => l.kind === 'monsters' && !l.source)!
+    const i = boardIndex(world.board, monsters.position)
+    world.seen[i] = 2
+    world.sighted.push(monsters.id)
+    const known = world.seen.map((level, j) => (j === i ? UNEXPLORED : level))
+    const { title, lines } = hexInfo(game, party, new Set(), monsters.position, known)
+    expect(title).toBe('Unexplored')
+    expect(lines.some((line) => line.startsWith('Monsters'))).toBe(false)
+  })
+})

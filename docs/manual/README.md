@@ -154,7 +154,7 @@ When another party stands on the selected party's hex, an **Exchange** button ap
 
 ### Fog of war
 
-Black hexes have never been seen. The party sees 5 hexes around it, the encampment 6, a resource you hold 2, and a watchtower 8. Land you have seen but cannot see now is drawn under a veil, showing the state it was in when you last saw it. Once you have spotted a monster lair it stays on your map. Whatever lies at the heart of the blight is as hidden as the rest, until you explore far enough to find it.
+Black hexes have never been seen. On a journey the land is revealed as the party reaches each hex, not when it arrives. The party sees 5 hexes around it, the encampment 6, a resource you hold 2, and a watchtower 8. Land you have seen but cannot see now is drawn under a veil, showing the state it was in when you last saw it. Once you have spotted a monster lair it stays on your map. Whatever lies at the heart of the blight is as hidden as the rest, until you explore far enough to find it.
 
 At the encampment's trading post, a **rumour** (10 gold) tells of the lair nearest the encampment that you have not found: it names the lair, its threat and how many hexes away in which of eight directions (north, north-east, east and so on round the compass: "Travellers tell of the Grey Ruin (threat 15), 101 hexes east of Oakvale."), puts it on your map and shows the land under it as it now is. It never names the Source, and once every lair is known the travellers say so ("Travellers know of no nest you have not found.") and charge nothing. A rumour takes no time.
 
@@ -533,7 +533,7 @@ Each new level:
 
 From level 9 every hero's weapon blows do 1 more damage, and 1 more every second level after (+6 at levels 19 and 20); bandits grow the same way.
 
-A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; the **+** stays on the portrait until the points are spent. On the world map, select a hero marked **+**, then click their portrait again or press **C** to open Skills and spend the points.
+A **+** on a portrait means that hero has points to spend: skill points some skill can take, or perk points enough for a node open to them. The world map says so too ("Aldric has points to spend: click the portrait marked "+"."), once each time a hero gains points (on loading the map or on closing a panel after a level-up), not after every panel; it speaks only of the selected party, so choosing another party brings up that party's prompt or clears it (a party standing among monsters shows its threat line instead); the **+** stays on the portrait until the points are spent. On the world map, select a hero marked **+**, then click their portrait again or press **C** to open Skills and spend the points.
 
 ![Skill points ready to spend](images/panel-level-up.png)
 

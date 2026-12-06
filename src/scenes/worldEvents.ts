@@ -248,6 +248,22 @@ export function advanceMessage(members: readonly Character[]): string {
 }
 
 /**
+ * The message line after the selected party changes, if the line shows nothing
+ * or a line this follows (`ours`: the prompt last shown, the standing line last
+ * shown); null when it shows another message, which stays. As the map opens: nothing once the game is `won`, the party's
+ * `standing` line (its threat) when it stands among monsters, else the prompt
+ * to spend points for the new party's `members` (empty when none can advance).
+ * `prompt` is the new advance prompt, which a standing line is not.
+ */
+export function followedPrompt(shown: string, ours: readonly string[], members: readonly Character[], won: boolean, standing: string | null): { text: string; prompt: string } | null {
+  if (shown !== '' && !ours.includes(shown)) return null
+  if (won) return { text: '', prompt: '' }
+  if (standing !== null) return { text: standing, prompt: '' }
+  const next = advanceMessage(members)
+  return { text: next, prompt: next }
+}
+
+/**
  * The prompt to spend points for the heroes whose points rose since `seen` last
  * noted them (or that `seen` has not met and that can advance), worded as
  * `advanceMessage` words it; empty when none has. `seen` is updated in place:

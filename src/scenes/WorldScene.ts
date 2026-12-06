@@ -14,6 +14,7 @@ import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForeca
 import { isContacted, isSilent, partners } from '../game/trade.ts'
 import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
 import { UNEXPLORED, knownBlightedShare, visibleHexes } from '../game/vision.ts'
+import { walkSight, type WalkSightNow } from './walkSight.ts'
 import {
   encampment,
   encampmentName,
@@ -50,7 +51,7 @@ import { UnitFigure } from './UnitFigure.ts'
 import { heroLook, SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { FRAME_ACTIVE_COLOR, HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
 import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roadsView.ts'
-import { advanceMessage, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
+import { advanceMessage, followedPrompt, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
 import { headerLines, heldStock, measureCharWidth } from './headerLines.ts'
 import { improveLabel } from './improveButton.ts'
 import { hexInfo } from './hexInfo.ts'
@@ -188,6 +189,10 @@ const INFO_MARGIN = 12
 export class WorldScene extends Phaser.Scene {
   private gameState!: GameState
   private board!: HexBoard
+  /** What the map knew when it was last redrawn, from which a walk reveals the land step by step. */
+  private knownSeen: number[] = []
+  /** While a walk plays, the fog as of the hex the party has reached; null otherwise (the world's own). */
+  private walkView: WalkSightNow | null = null
   /** True while the party walks; clicks wait for it to arrive. */
   private walking = false
   /** While a walk plays: the order line the walking party shows, the order it walked by, which the game may already have ended. */
@@ -243,6 +248,8 @@ export class WorldScene extends Phaser.Scene {
   private messageText!: Phaser.GameObjects.Text
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
+  /** The line telling the threat a party stands before, as last shown on selecting or opening: replaced when another party is selected. */
+  private standingLine = ''
   /** Each hero's skill plus perk points when the prompt last noted them (not saved), so the prompt is said once per gain. */
   private promptedFor = new Map<string, number>()
   /** The game `promptedFor` belongs to: another game (a new one, a load) starts it afresh. */
@@ -336,6 +343,7 @@ export class WorldScene extends Phaser.Scene {
     this.board = new HexBoard(this.world.board)
     // Phaser reuses the scene instance on restart, so field initializers don't run again.
     this.walking = false
+    this.walkView = null
     this.forecaster = null
     this.forecastKey = null
     this.forecastRuns = 0
@@ -472,11 +480,12 @@ export class WorldScene extends Phaser.Scene {
       this.setHovered(null)
     })
     // A paused map (menu open) mustn't leave its cursor on the overlay.
-    this.events.on(Phaser.Scenes.Events.PAUSE, () => {
+    const onPause = () => {
       this.endPress()
       this.clearPartyHover()
       this.setHovered(null)
-    })
+    }
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause)
     this.input.keyboard?.on('keydown-ESC', () => this.openMenu())
     this.input.keyboard?.on('keydown-C', () => this.openPanel(this.active))
     this.input.keyboard?.on('keydown-HOME', () => this.centreOnSelected())
@@ -485,7 +494,7 @@ export class WorldScene extends Phaser.Scene {
     // Back from a member's panel, where skill points and perks may have been spent, and
     // which tells the member it last showed. The menu resumes the map too, and tells nothing.
     // Back from field crafting, which hands back what it made and the day that passed (`CraftedData`).
-    this.events.on(Phaser.Scenes.Events.RESUME, (_sys: Phaser.Scenes.Systems, data?: { member?: number; exchanged?: boolean } & Partial<CraftedData>) => {
+    const onResume = (_sys: Phaser.Scenes.Systems, data?: { member?: number; exchanged?: boolean } & Partial<CraftedData>): void => {
       // The menu pauses the theme; the options there may have changed its volume.
       resumeMusic()
       this.active = data?.member ?? this.active
@@ -495,11 +504,15 @@ export class WorldScene extends Phaser.Scene {
       this.promptAdvance()
       this.refresh()
       this.save()
-    })
+    }
+    this.events.on(Phaser.Scenes.Events.RESUME, onResume)
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this)
     this.game.events.on(STOCK_CHANGED, this.refreshStatus, this)
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      // Scene events outlive a restart: the listeners go, or copies pile up.
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause)
+      this.events.off(Phaser.Scenes.Events.RESUME, onResume)
       this.game.events.off(STOCK_CHANGED, this.refreshStatus, this)
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
       this.input.setDefaultCursor('default')
@@ -516,7 +529,8 @@ export class WorldScene extends Phaser.Scene {
       this.promptedFor = new Map()
     }
     this.advancePrompt = this.world.status === 'won' || here ? '' : promptedAdvance(this.expedition().members, this.promptedFor)
-    this.messageText.setText(this.world.status !== 'won' && here ? describeStanding(this.gameState, this.expedition(), here) : this.advancePrompt)
+    this.standingLine = this.world.status !== 'won' && here ? describeStanding(this.gameState, this.expedition(), here) : ''
+    this.messageText.setText(this.standingLine || this.advancePrompt)
     this.refresh()
     // After the first refresh: the view centres on where the party stands.
     this.layout()
@@ -661,6 +675,8 @@ export class WorldScene extends Phaser.Scene {
       autoLabel: (this.buttons[3].getData('text') as Phaser.GameObjects.Text).text,
       outcome: this.outcomeText.visible ? this.outcomeText.text : '',
       visible: [...this.visible].sort((a, b) => a - b),
+      walkFog: this.walkView !== null,
+      resumeListeners: this.events.listenerCount(Phaser.Scenes.Events.RESUME),
       info: this.infoText.visible ? this.infoText.text : '',
       improveLabel: this.improveButton.visible ? (this.improveButton.getData('text') as Phaser.GameObjects.Text).text : null,
       status: this.statusText.text,
@@ -745,7 +761,9 @@ export class WorldScene extends Phaser.Scene {
    */
   private knowledgeOf(location: WorldLocation): 'hidden' | 'remembered' | 'seen' {
     const i = boardIndex(this.world.board, location.position)
-    const known = location.kind === 'monsters' ? this.world.sighted.includes(location.id) : this.world.seen[i] !== UNEXPLORED
+    const seen = this.seenNow()
+    // Sighted is the game's, which the walk has finished; the walk shows a lair only once its hex is revealed.
+    const known = location.kind === 'monsters' ? this.world.sighted.includes(location.id) && seen[i] !== UNEXPLORED : seen[i] !== UNEXPLORED
     if (!known) return 'hidden'
     return this.visible.has(i) ? 'seen' : 'remembered'
   }
@@ -894,7 +912,8 @@ export class WorldScene extends Phaser.Scene {
    * under a veil where out of sight.
    */
   private refreshBlight(): void {
-    const { board, seen } = this.world
+    const { board } = this.world
+    const seen = this.seenNow()
     const drawn = `${seen.join('')}|${[...this.visible].join()}`
     if (drawn === this.drawnBlight) return
     const started = performance.now()
@@ -929,7 +948,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** One hex's marks: black if unexplored, else the fog veil out of sight, the level's tint, or on clear land the front line along its edges with blighted land. */
   private drawHexMarks(g: Phaser.GameObjects.Graphics, i: number): void {
-    const { board, seen } = this.world
+    const { board } = this.world
+    const seen = this.seenNow()
     const size = WORLD_LAYOUT.hexSize
     const level = seen[i]
     const h = boardHex(board, i)
@@ -1158,6 +1178,14 @@ export class WorldScene extends Phaser.Scene {
       this.selectedParty = id
       this.rebuildColumn()
       this.refresh()
+      // The prompt to spend points belongs to the party shown; another message stays.
+      const here = monstersHere(this.world, this.expedition())
+      const followed = followedPrompt(this.messageText.text, [this.advancePrompt, this.standingLine], this.selectedMembers(), this.world.status === 'won', here ? describeStanding(this.gameState, this.expedition(), here) : null)
+      if (followed !== null) {
+        this.advancePrompt = followed.prompt
+        this.standingLine = followed.text === followed.prompt ? '' : followed.text
+        this.messageText.setText(followed.text)
+      }
     }
     this.centreOnSelected()
   }
@@ -1241,6 +1269,7 @@ export class WorldScene extends Phaser.Scene {
       this.partyMark.lineStyle(2, NEUTRAL_RING, 0.9).strokeCircle(c.x, c.y, WORLD_LAYOUT.hexSize * 0.6)
     }
     this.refreshBlight()
+    this.knownSeen = [...world.seen]
     this.refreshRoads()
     this.refreshLocations()
     this.refreshLabels()
@@ -1437,7 +1466,7 @@ export class WorldScene extends Phaser.Scene {
     if (!shown) return
     const { title, lines } = entry
       ? partyListInfo(entry)
-      : hexInfo(this.gameState, this.expedition(), this.visible, this.hovered!)
+      : hexInfo(this.gameState, this.expedition(), this.visible, this.hovered!, this.seenNow())
     this.infoText.setText([title, '', ...lines].join('\n'))
     this.infoBox.setSize(INFO_W, this.infoText.height + 2 * INFO_PAD)
   }
@@ -1565,6 +1594,8 @@ export class WorldScene extends Phaser.Scene {
     this.walkingOrder = { party: this.selectedParty, order }
     // A journey brings the view back to the party.
     this.panOrigin = null
+    // Until the first step, the map shows what it knew before the walk, not the journey's end.
+    this.walkView = { seen: this.knownSeen, visible: this.visible }
     this.messageText.setText('')
     this.refreshWalking()
     const token = this.selectedToken()
@@ -1573,18 +1604,34 @@ export class WorldScene extends Phaser.Scene {
       return
     }
     token.figure.play('walk')
+    // The game has made the whole journey; the fog shows it as the party reaches each hex.
+    const sight = walkSight(this.world, this.presences(), this.gameState.parties.indexOf(this.expedition()), this.knownSeen)
     this.tweens.chain({
       targets: token.body,
       tweens: route.map((h) => {
         const { x, y } = boardHexCenter(h, WORLD_LAYOUT)
         // The party sprite is drawn facing right.
-        return { x, y: y + PARTY_FEET_Y, duration: WALK_STEP_MS, onStart: () => token.figure.faceLeft(x < token.body.x) }
+        return { x, y: y + PARTY_FEET_Y, duration: WALK_STEP_MS, onStart: () => token.figure.faceLeft(x < token.body.x), onComplete: () => this.revealAt(sight, h) }
       }),
       onComplete: () => {
         token.figure.play('idle')
         done()
       },
     })
+  }
+
+  /** What the map shows as known: the world's, or while a walk plays, what the party has reached so far. */
+  private seenNow(): readonly number[] {
+    return this.walkView?.seen ?? this.world.seen
+  }
+
+  /** The party has reached `at`: the land it sees from there appears. */
+  private revealAt(sight: ReturnType<typeof walkSight>, at: Hex): void {
+    this.walkView = sight.step(at)
+    this.visible = this.walkView.visible
+    this.refreshBlight()
+    this.refreshLocations()
+    this.refreshInfo()
   }
 
   /** While the party walks, nothing else can be done and its hex is not yet where it stands. */
@@ -1600,6 +1647,7 @@ export class WorldScene extends Phaser.Scene {
   private endWalk(): void {
     this.walking = false
     this.walkingOrder = null
+    this.walkView = null
     this.panOrigin = null
     this.applyOrigin()
     // The map has scrolled under the pointer, which is over another hex now.

@@ -24,19 +24,20 @@ export interface HexInfo {
  * many days' walk it is for the selected party. Tells nothing the fog hides: a monster location only
  * once sighted, a resource only once its land is explored.
  */
-export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet<number>, at: Hex): HexInfo {
+export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet<number>, at: Hex, known: readonly number[] = game.world.seen): HexInfo {
   const { world } = game
   const present = presences(game.parties)
   const i = boardIndex(world.board, at)
-  const seen = world.seen[i]
+  const seen = known[i]
   const inSight = visible.has(i)
   const lines: string[] = []
   let title = seen === UNEXPLORED ? 'Unexplored' : 'Open land'
 
   const location = locationAt(world, at)
-  const known = location && (location.kind === 'monsters' ? world.sighted.includes(location.id) : seen !== UNEXPLORED)
+  // A lair needs both: sighted is the game's, which a walk shown on the map has already finished.
+  const isKnown = location && seen !== UNEXPLORED && (location.kind !== 'monsters' || world.sighted.includes(location.id))
   const tower = world.towers.find((t) => hexEquals(t.position, at))
-  if (location && known) {
+  if (location && isKnown) {
     title = location.name
     if (location.kind === 'monsters') {
       if (location.source) lines.push('The Source of the blight: beat it to win.')
