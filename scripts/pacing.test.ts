@@ -52,6 +52,31 @@ describe('battlePacing', () => {
   })
 })
 
+describe('battlePacing, what does not count', () => {
+  it('a missed cast or ability is no landed hit even with damage above 0', () => {
+    const p = battlePacing([
+      start,
+      e({ type: 'cast', round: 1, caster: 'b', outcomes: [{ unit: 'g', hit: false, damage: 3 }] }),
+      e({ type: 'ability', round: 1, unit: 'a', outcomes: [{ unit: 'g', hit: false, damage: 2 }] }),
+      e({ type: 'battle_end', round: 1, winner: 'player' }),
+    ])
+    expect(p.firstHit).toEqual([
+      { name: 'Aldric', round: null },
+      { name: 'Brenna', round: null },
+    ])
+  })
+
+  it('a heal cast on an ally is neither damage dealt nor a landed hit', () => {
+    const p = battlePacing([
+      start,
+      e({ type: 'cast', round: 1, caster: 'b', outcomes: [{ unit: 'a', hit: true, damage: 0, healed: 4 }] }),
+      e({ type: 'battle_end', round: 1, winner: 'player' }),
+    ])
+    expect(p.quietRounds).toBe(1)
+    expect(p.firstHit[1]).toEqual({ name: 'Brenna', round: null })
+  })
+})
+
 describe('pacingLine', () => {
   it('formats the means and names the battles a hero never landed in', () => {
     const one = battlePacing([
