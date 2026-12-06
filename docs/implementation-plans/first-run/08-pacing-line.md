@@ -38,7 +38,12 @@ Step 02 (its 50-campaign hash is the reference). Parallel-safe in its own worktr
 
 ## Completion criteria
 
-- [ ] C7 printed for single battles only; test passes; JSONL unchanged.
-- [ ] Docs updated; commit `First run step 08: simulator pacing line`; index status `done` with the hash.
+- [x] C7 printed for single battles only; test passes; JSONL unchanged.
+- [x] Docs updated; commit `First run step 08: simulator pacing line`; index status `done` with the hash.
 
 ## Execution record
+
+- Code: `a81e9671` (`scripts/pacing.ts`: `battlePacing`, `pacingLine`; `scripts/pacing.test.ts`, 4 tests; `simulate.ts` calls both in the single-battle branch only). Docs: `docs/reference/simulator.md`, `.claude/skills/yomi-balance/running.md`.
+- Fields used: `battle_start.units` (id, side, name); `attack` (attacker, defender, hit, damage, bonus[].damage); `cast.outcomes` and `ability.outcomes` (unit, hit, damage); `status_tick` (unit, damage); `unit_down`; `battle_end.round`. A landed hit needs `hit` and damage above 0 on a foe.
+- Run: 500 battles goblin_raid threat 1 level 1 seed 1: figures in `log.md` (rounds, quiet rounds and first foe down equal the design baseline; Delwyn never-landed 133, not 132). 50-campaign check `459aaf71...a913`, identical to step 02 (runlog #1473); no `Pacing` in the campaign output.
+- Deviation: C7's example numbers (1.40, 1.62, 2.10, 132) were illustrative; the real figures differ as logged. Test written alongside the module rather than seeing a red run first.

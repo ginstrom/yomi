@@ -35,3 +35,11 @@ Log `logs/fr02-after-long.txt`.
 - Outcome: step 05 done; engineer opus, reviewer opus; review clean, round 1; runs #1444–#1451 (#1446 `npm test` 26 load timeouts, passed alone in #1448; #1445 and #1449 battle e2e). Follow-up: spell outlines also clear when the scene pauses.
 - Outcome: step 06 done; engineer sonnet-tier brief, reviewer opus; review clean, round 1 (walk helper asserts the skipped tip, stale probe re-read, `world_level` copy reworded); runs #1455–#1459 (#1457 `npm test` 3370 passed; #1455, #1458 story e2e; #1456 battle e2e), then #1460 tsc, #1461 story unit tests 66 passed, #1462 story e2e 10 passed.
 - Outcome: step 07 done; engineer sonnet-tier brief, reviewer sonnet; review clean, round 1; runs #1463–#1471 (#1463 narration render; #1464, #1468, #1469 `npm test` 3371 passed; #1466, #1470 story e2e 10 passed; #1467, #1471 audio e2e 5 passed); asset check passed. Audio not yet auditioned by ear: left for the user.
+
+## Step 08: pacing line
+
+`npm run simulate -- --battles 500 --encounter goblin_raid --threat 1 --party-level 1 --seed 1` (runlog #1472, log `logs/first-run-08.jsonl`; design §3 baseline in brackets):
+
+`Pacing: rounds 2.55; rounds with no damage dealt 12.0%; first foe down in round 1.96; first landed hit by hero: Aldric 2.39 (never in 153 of 500), Brenna 1.42 (never in 22 of 500), Delwyn 1.57 (never in 133 of 500)`
+
+Rounds (2.55), quiet rounds (12.0%) and first foe down (1.96) equal the baseline. Delwyn's never-landed is 133 against the design's 132 (a count by a looser hand-run definition: counting any hit, damage or not, gives 133 too, so the 132 was one off); the per-hero means in C7's example (1.40, 1.62, 2.10) were illustrative. 50-campaign check (runlog #1473): `459aaf7189902618042466d9470efeab113ecbc987d3ce434caa5e9cde1fa913`, identical to step 02's; the campaign `.txt` carries no `Pacing` line.
