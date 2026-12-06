@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-06): "please continue with remaining outstanding work"; user chose "bugs now, designs in parallel" and "designer drafts, you edit" for story copy. Covers the playtest's first-run issues: #29 placeholder story and tutorial copy; #30 Scout learns nothing; #32 spell reach and AP when planning a move; #33 first Goblin Raiders fight's payoff for manual play.
-- Slug `first-run` · Size: medium (one design for all four, no architecture). Phase: implementation done (steps 01-10), verification next (browser suite, the human first-fight playtest of design §7 with seeds 1-5, audio audition by ear). Design approved 2026-12-06 (copy as drafted).
+- Slug `first-run` · Size: medium (one design for all four, no architecture). Phase: verification done at 694933f0; next: the user's go-ahead for pr-reviewer then pr-creator. Must merge after PR #41 (play-fixes, merged in at e82bda63; the `world_level` tip relies on #34). Not yet verified: voice lines by ear; the human first-fight playtest of design §7 (seeds 1-5). Design approved 2026-12-06 (copy as drafted).
 - Design: `docs/designs/first-run.md`. Plan: `docs/implementation-plans/first-run/index.md` (10 steps: 01 scouting domain, 02 Wait rests (measured), 03 world Scout/Wait, 04 move reach helper, 05 battle reach, 06 tips and `battle_acted`, 07 cutscenes voiced, 08 pacing line, 09 first-run e2e, 10 manual and final). First-fight baseline (F1, 500): runlog #1379 (seed 1), #1380 (seed 2).
 - Status thread: C0CMCLX2G8G, ts "1796555093.415049", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796555093415049
 - Branch `first-run` off main 89ebad47, worktree `/Users/ryan/personal/yomi-worktrees/first-run`.
@@ -11,7 +11,9 @@
 - Evidence: playtest record `docs/features/browser-playtest.md` and its issues.
 - Sibling: `play-fixes` (#31, #34–#37).
 - Open questions: none. Answered 2026-12-06 (all recommendations): Q1 Wait rests like a camp day (measure before/after; bands to the user); Q2 #33 option A, B only if a playtest of A misses; Q3 voice new/changed narrator lines; Q4 keep scouted roster on hover (SAVE_VERSION 38).
-- Tiers: designer opus; planner opus.
+- Tiers: designer opus; planner opus; steps per plan index (engineers sonnet except 01, 02, 05 opus; reviewers opus except 04, 07, 08 sonnet, and step 10 opus); overall review opus; QA and simulated user sonnet.
+- Verification (2026-12-07): overall review clean (npm test #1527/#1528, build #1529, browser suite #1530 timeouts only, rerun alone #1531); QA pass, 2 minor defects fixed (evidence `.git/pr-review/first-run/evidence/`); simulated user 4/4 goals (evidence `…/evidence/simuser/`); fixes 81891edc, 7481d034, 694933f0 reviewed clean; npm test #1546, #1551; battle e2e #1552.
+- Simulated-user friction awaiting the user's decision (design changes): tips cover the board and stack; "too few AP to reach and strike" only after a click; blight hover ambiguous; optional second lair unmarked; no next objective after the win; VICTORY text overlaps units.
 
 ## Decision log
 
@@ -20,3 +22,4 @@
 - 2026-12-06: Wait's message omits the hp part when nothing healed (orchestrator; user may reword).
 - 2026-12-06: plan b906bb6d, 10 steps; tiers as the plan index suggests (orchestrator).
 - 2026-12-06: merged origin/play-fixes (PR #41, unmerged) into first-run at e82bda63 so step 05 builds on its battle pick and resize hover (orchestrator). npm test #1440 and rerun #1443: only 5 s timeouts at load ~40. If #41 changes before merge, merge it again.
+- 2026-12-07: `world_level` tip copy changed from §6.3 to "Click their portrait marked +: raise skills there, or press P for the skill trees." to match play-fixes #34; design §6.3 updated; first-run must merge after PR #41 (orchestrator; user may reword).
