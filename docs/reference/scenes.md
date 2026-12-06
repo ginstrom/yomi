@@ -12,7 +12,7 @@ Every scene that acts for a party takes `party?: string` (its id) in its scene d
 
 ## Story
 
-`Story` is the story told at a moment (`tellStory` in `StoryScene.ts`, or `showStory` with what `storyFor` already chose, as `Battle` does so as to save what it shows with the turn). It pauses the scene under it and plays its items: a cutscene a beat at a time (a click, Space or Enter goes on, Esc skips the rest) and a tip as a panel with a ring round its anchor, whose Turn tutorial off drops the tips still waiting. Then it resumes the scene, which saves.
+`Story` is the story told at a moment (`tellStory` in `StoryScene.ts`, or `showStory` with what `storyFor` already chose, as `Battle` does so as to save what it shows with the turn; a `battle_acted` tip, raised when control returns within a turn, is saved with the next turn). It pauses the scene under it and plays its items: a cutscene a beat at a time (a click, Space or Enter goes on, Esc skips the rest) and a tip as a panel with a ring round its anchor, whose Turn tutorial off drops the tips still waiting. Then it resumes the scene, which saves.
 
 A voiced beat (`beatLine`: a `line` the voice manifest has) speaks on the voice bus as it is shown, `LINE_DELAY_MS` after it is drawn, with the music ducked under it. Next cuts the line with a short fade, and Esc stops it and skips. Leaving the story or shutting the scene down stops it and releases the duck. A beat whose file is missing or failed to load, or with the Voice slider at 0, is silent, its text staying as the subtitle. The lines load in `StoryScene.preload` with the backdrops, never in `BootScene`.
 
@@ -148,7 +148,7 @@ Auto's label carries the estimate of auto-resolving from where the battle stands
 
 A battle still going after `AUTO_ROUND_LIMIT` (50) rounds, the press's round included (`autoLastRound`), is handed back: the log says "The battle drags on. It is yours to finish." (`AUTO_DRAG_ON_LINE`) and `continueBattle` goes on as after any action, the enemy's phase played and animated as normal.
 
-A `Battle` started with `auto: true` (the world map's Auto-resolve) adds `playerPolicy: AUTO_POLICY` to `battle_start`'s meta, logs its opening events as lines with nothing played back, and resolves at once in place of the first turn, so no `battle_turn` story moment is raised and the tutorial's battle tips wait for a battle played by hand. A battle taken up from a save ignores `auto`; a debug `fight` auto-resolves like any other (a win clears nothing, as for a played one).
+A `Battle` started with `auto: true` (the world map's Auto-resolve) adds `playerPolicy: AUTO_POLICY` to `battle_start`'s meta, logs its opening events as lines with nothing played back, and resolves at once in place of the first turn, so no `battle_turn` (or `battle_acted`) story moment is raised and the tutorial's battle tips wait for a battle played by hand. A battle taken up from a save ignores `auto`; a debug `fight` auto-resolves like any other (a win clears nothing, as for a played one).
 
 ### Winning
 

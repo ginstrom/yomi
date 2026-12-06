@@ -7,7 +7,8 @@ import { fillText, setTutorial, storyFor, type StoryMoment } from './story.ts'
 import { TUTORIAL } from './tutorial.ts'
 
 const opened: StoryMoment = { kind: 'world_opened' }
-const battleTurn = (round: number): StoryMoment => ({ kind: 'battle_turn', round, encounter: 'goblin_raid', threat: 1 })
+const battleTurn = (round: number, party = 'p1'): StoryMoment => ({ kind: 'battle_turn', round, encounter: 'goblin_raid', threat: 1, party })
+const acted = (round: number, heroes: number, canAct: number): StoryMoment => ({ kind: 'battle_acted', round, heroes, canAct })
 
 describe('storyFor', () => {
   it('plays a cutscene once, the first time its moment comes', () => {
@@ -52,7 +53,110 @@ describe('storyFor', () => {
     const game = newGame(undefined, null, 1, undefined, true)
     expect(storyFor(game, battleTurn(2))).toEqual([])
     expect(storyFor(game, battleTurn(1))).toEqual([{ kind: 'tip', id: 'battle_start' }])
-    expect(storyFor(game, battleTurn(2))).toEqual([{ kind: 'tip', id: 'battle_end_turn' }])
+    expect(storyFor(game, battleTurn(2)).map((item) => item.id)).toEqual(['battle_end_turn', 'battle_flank'])
+  })
+})
+
+describe('the tutorial tips at their moments', () => {
+  const shown = (game: ReturnType<typeof newGame>, moment: StoryMoment) =>
+    storyFor(game, moment).flatMap((item) => (item.kind === 'tip' ? [item.id] : []))
+  const tutored = () => {
+    const game = newGame(undefined, null, 1, undefined, true)
+    game.story.played = ['intro']
+    return game
+  }
+  const sighted = (source?: true): StoryMoment => ({
+    kind: 'world_turn',
+    events: [{ type: 'sighted', location: 'x', name: 'X', at: { q: 1, r: 1 }, threat: 1, ...(source ? { source } : {}) }],
+  })
+  const travelling = (game: ReturnType<typeof newGame>) => {
+    game.parties[0].order = { kind: 'travel', to: { q: 2, r: 0 }, route: [{ q: 2, r: 0 }] }
+  }
+
+  it('says the march stopped only for a sighting that is not the Source, with a travel order standing', () => {
+    const game = tutored()
+    shown(game, opened)
+    travelling(game)
+    expect(shown(game, sighted(true))).toEqual([])
+    game.parties[0].order = { kind: 'idle' }
+    expect(shown(game, sighted())).toEqual([])
+    travelling(game)
+    expect(shown(game, { kind: 'world_turn', events: [] })).toEqual([])
+    expect(shown(game, sighted())).toEqual(['world_stopped'])
+  })
+
+  it('holds world_stopped until the travelling tip has shown', () => {
+    const game = tutored()
+    travelling(game)
+    expect(shown(game, sighted())).toEqual([])
+  })
+
+  it('offers spells only to a party with a hero who knows a foe-targeted spell', () => {
+    const game = tutored()
+    game.parties[0].members.forEach((member) => { member.perks = {} })
+    expect(shown(game, battleTurn(1, game.parties[0].id))).toEqual(['battle_start'])
+    const other = tutored()
+    other.parties[0].members[0].perks = { magic_arrow: 1 }
+    expect(shown(other, battleTurn(1, other.parties[0].id))).toEqual(['battle_start', 'battle_spells'])
+  })
+
+  it('reads the fighting party, not the first', () => {
+    const game = tutored()
+    game.parties[0].members.forEach((member) => { member.perks = {} })
+    const second = structuredClone(game.parties[0])
+    second.id = 'p2'
+    second.members[0].perks = { magic_arrow: 1 }
+    game.parties.push(second)
+    expect(shown(game, battleTurn(1, game.parties[0].id))).toEqual(['battle_start'])
+    expect(shown(game, battleTurn(1, 'p2'))).toEqual(['battle_spells'])
+  })
+
+  it('says to end the turn in round 1 once a hero has spent their points, and only once', () => {
+    const game = tutored()
+    shown(game, battleTurn(1))
+    expect(shown(game, acted(1, 3, 3))).toEqual([])
+    expect(shown(game, acted(1, 3, 2))).toEqual(['battle_end_turn'])
+    expect(shown(game, acted(1, 3, 0))).toEqual([])
+    expect(shown(game, battleTurn(2))).toEqual(['battle_flank'])
+  })
+
+  it('falls back to round 2 for the end-turn tip, and says nothing of flanking in round 1', () => {
+    const game = tutored()
+    expect(shown(game, battleTurn(1))).not.toContain('battle_flank')
+    expect(shown(game, battleTurn(2))).toEqual(['battle_end_turn', 'battle_flank'])
+  })
+
+  it('congratulates a win only after the lair tip and a hero with experience', () => {
+    const game = tutored()
+    shown(game, opened)
+    game.parties[0].members.forEach((member) => { member.xp = 5 })
+    expect(shown(game, opened)).toEqual([])
+    game.parties[0].confronting = 'lair' as never
+    expect(shown(game, { kind: 'world_turn', events: [] })).toEqual(['world_monsters'])
+    game.parties[0].confronting = null
+    expect(shown(game, opened)).toEqual(['world_victory'])
+  })
+
+  it('does not congratulate a party that has won nothing', () => {
+    const game = tutored()
+    shown(game, opened)
+    game.parties[0].members.forEach((member) => { member.xp = 0 })
+    game.parties[0].confronting = 'lair' as never
+    shown(game, { kind: 'world_turn', events: [] })
+    game.parties[0].confronting = null
+    expect(shown(game, opened)).toEqual([])
+  })
+
+  it('points to the level-up when a hero has points to spend', () => {
+    const game = tutored()
+    shown(game, opened)
+    expect(shown(game, opened)).toEqual([])
+    game.parties[0].members[0].skillPoints = 1
+    expect(shown(game, opened)).toEqual(['world_level'])
+    const perks = tutored()
+    shown(perks, opened)
+    perks.parties[0].members[1].perkPoints = 1
+    expect(shown(perks, opened)).toEqual(['world_level'])
   })
 })
 
@@ -70,6 +174,13 @@ describe('the story and the tutorial as written', () => {
     TUTORIAL.forEach((tip, index) => {
       if (tip.after) expect(ids.slice(0, index)).toContain(tip.after)
     })
+  })
+
+  it('leaves no placeholder in a tip', () => {
+    for (const tip of TUTORIAL) {
+      expect(tip.text).not.toContain('[Placeholder]')
+      expect(tip.title).not.toContain('[Placeholder]')
+    }
   })
 
   it('gives every cutscene a beat or more, each with a portrait the game has', () => {

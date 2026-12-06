@@ -1,8 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { RAIDERS, useGames, type Game } from './driver.ts'
+import { hexDistance, offsetToHex } from '../src/grid/hex.ts'
+import { RAIDERS, battleHexOnScreen, useGames, worldHexOnScreen, type Game } from './driver.ts'
 
 describe('cutscenes and the tutorial', () => {
   const games = useGames()
+
+  /**
+   * Walks to the Goblin Raiders as a player would, clicking again whenever a sighting stops the march; the
+   * "march stops" tip that sighting tells is skipped, and the walk ends with the lair's tip showing.
+   */
+  async function walkToRaiders(game: Game): Promise<void> {
+    for (let tries = 0; tries < 6; tries++) {
+      const world = await game.waitFor('World', (w) => !w.walking)
+      await game.click(worldHexOnScreen(world, RAIDERS.position))
+      const turn = world.world.turn
+      // Whichever comes first: a tip over the map, or the map at rest after the march.
+      for (let frames = 0; frames < 600; frames++) {
+        const running = (await game.scenes()).running
+        if (running.includes('Story')) break
+        const now = await game.probe('World')
+        if (running.includes('World') && now && !now.walking && now.world.turn !== turn) break
+        await game.frames(1)
+      }
+      if (!(await game.scenes()).running.includes('Story')) continue
+      const story = await game.settled('Story', (s) => s.kind === 'tip')
+      if (story.id === 'world_monsters') return
+      await game.skipStory()
+    }
+    throw new Error('the party did not come before the Goblin Raiders')
+  }
 
   /** From the main menu: the ready-made party, begun with the tutorial ticked, up to the intro over the paused map. */
   async function beginWithTutorial(game: Awaited<ReturnType<typeof games.open>>) {
@@ -67,7 +93,7 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['World'])
 
     // On again, the tutorial goes on from where it was: the next tip waits for monsters.
-    await game.travelTo(RAIDERS.position)
+    await walkToRaiders(game)
     const monsters = await game.settled('Story', (s) => s.kind === 'tip')
     expect(monsters.id).toBe('world_monsters')
     await game.skipStory()
@@ -78,14 +104,45 @@ describe('cutscenes and the tutorial', () => {
     const game = await games.open()
     await beginWithTutorial(game)
     await game.skipStory()
-    const near = await game.travelTo(RAIDERS.position)
+    await walkToRaiders(game)
     await game.skipStory()
+    const near = await game.waitFor('World', (w) => !w.walking)
     await game.click(near.buttons.attack)
     await game.waitForScenes(['Story'], ['Battle'])
     expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'battle_start' })
     await game.skipStory()
     await game.waitForScenes(['Battle'])
     expect((await game.waitFor('Battle')).playerControl).toBe(true)
+  })
+
+  it('tells the end-turn tip in round 1, once a hero has spent their points and before End Turn is pressed', async () => {
+    const game = await games.open()
+    await beginWithTutorial(game)
+    await game.skipStory()
+    await walkToRaiders(game)
+    await game.skipStory()
+    const near = await game.waitFor('World', (w) => !w.walking)
+    await game.click(near.buttons.attack)
+    await game.waitForScenes(['Story'], ['Battle'])
+    await game.skipStory()
+    await game.waitForScenes(['Battle'])
+    const battle = await game.waitFor('Battle', (b) => b.playerControl)
+    expect(battle.state.round).toBe(1)
+    const start = battle.state.units.find((u) => u.id === 'hero_1')!
+    // A free hex as far as the hero's points reach: one walk spends them all, while the others still can act.
+    const occupied = (q: number, r: number) => battle.state.units.some((u) => u.hp > 0 && u.position.q === offsetToHex(q, r).q && u.position.r === offsetToHex(q, r).r)
+    const far: Array<[number, number]> = []
+    for (let q = 0; q < 12; q++) for (let r = 0; r < 9; r++) if (!occupied(q, r) && hexDistance(start.position, offsetToHex(q, r)) === start.ap) far.push([q, r])
+    for (const [q, r] of far) {
+      await game.click(battleHexOnScreen(battle, offsetToHex(q, r)))
+      await game.frames(30)
+      if ((await game.probe('Story'))?.kind === 'tip') break
+    }
+    const tip = await game.settled('Story', (s) => s.kind === 'tip')
+    expect(tip.id).toBe('battle_end_turn')
+    expect(battle.state.round).toBe(1)
+    await game.skipStory()
+    await game.waitForScenes(['Battle'])
   })
 
   it('offers no tutorial switch in the options without a game under the menu', async () => {

@@ -2520,8 +2520,13 @@ export class BattleScene extends Phaser.Scene {
         round,
         encounter: this.encounterId,
         threat: this.threat,
+        party: this.expedition.id,
       })
       this.save()
+    } else {
+      // Back in the player's hands within the turn: a tip about ending it may show; the next turn's save records it.
+      const heroes = this.engine.getState().units.filter((u) => u.side === 'player' && u.hp > 0).length
+      story = storyFor(this.gameState, { kind: 'battle_acted', round, heroes, canAct: this.actableUnits().length })
     }
     this.setPlayerControl(true)
     showStory(this, this.gameState, story, this.anchors(), this.expedition.id)
