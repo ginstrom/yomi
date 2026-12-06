@@ -11,7 +11,9 @@
 - Open questions: none. #34: engineer picks direct route (prompt click opens Skills) unless it breaks the select-then-open rule elsewhere; report the choice.
 - Tiers (engineer / reviewer): opus / opus (hit-testing and resize are judgement work). Escalations: none.
 - Commits: #36 155e09b6 (sighting uses theName: "You sight the Kobold Scouts"; battleOverHeader "1 round"); #37 be5fd7c4 (create() resets walkingOrder; the save already held the resting order); #34 bd3de934 (a "+" portrait opens Skills at the first click; others keep select-then-open); #35 c27f3623 (on resize the battle re-takes the hover from the pointer); #31 6dc86f55 (pickAt: front-most figure drawn under the pointer, else the floor hex).
+- Review: clean round 1 (#1404, #1406, #1408). Its non-blocking note fixed in 68489679 (a "+" portrait clicked mid-walk moves the gold mark, no panel): red #1410, world e2e #1411 (72 passed).
 - Notes: node@26 PATH prefix (`/opt/homebrew/opt/node@26/bin`); run e2e after scene changes.
 
 ## Decision log
 
+- 2026-12-06 #34: a click on a world-map portrait marked "+" opens Skills at once (selected or not), rather than rewording the prompt: the prompt already says "click", and the encampment's portraits open on one click; portraits without "+" keep select-then-open, and battle is unchanged.
