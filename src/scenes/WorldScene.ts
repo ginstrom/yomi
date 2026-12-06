@@ -254,6 +254,8 @@ export class WorldScene extends Phaser.Scene {
   private messageBaseY = 0
   private footerTop = 0
   private messageX = 0
+  /** What the footer was last placed for, so `update` re-wraps the message only when it or the layout changed. */
+  private placedFor = ''
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
   /** The line telling the threat a party stands before, as last shown on selecting or opening: replaced when another party is selected. */
@@ -1091,11 +1093,15 @@ export class WorldScene extends Phaser.Scene {
 
   /** Keeps the message's bottom where a one-line message's is, the footer bar reaching up to hold its extra lines, so it never meets the button rows. */
   private placeMessage(): void {
+    const { width, height } = this.scale
+    const key = [this.messageText.text, this.messageText.style.wordWrapWidth, this.messageX, this.messageBaseY, this.footerTop, width, height].join('|')
+    if (key === this.placedFor) return
+    this.placedFor = key
     const lines = Math.max(1, this.messageText.getWrappedText().length)
     const extra = this.messageText.text ? (this.messageText.height * (lines - 1)) / lines : 0
     this.messageText.setPosition(this.messageX, this.messageBaseY - extra / 2)
     const top = Math.min(this.footerTop, this.messageText.y - this.messageText.height / 2 - 6)
-    this.footerBar.setPosition(PARTY_PANEL_W, top).setSize(this.scale.width - PARTY_PANEL_W, this.scale.height - top)
+    this.footerBar.setPosition(PARTY_PANEL_W, top).setSize(width - PARTY_PANEL_W, height - top)
   }
 
   // ---- layout ---------------------------------------------------------------
