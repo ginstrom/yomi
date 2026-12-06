@@ -19,3 +19,4 @@
 - 2026-12-06: design approved, copy as drafted; Q1 Wait rests like a camp day; Q2 option A only; Q3 voice; Q4 keep the scouted roster, SAVE_VERSION 38 (user).
 - 2026-12-06: Wait's message omits the hp part when nothing healed (orchestrator; user may reword).
 - 2026-12-06: plan b906bb6d, 10 steps; tiers as the plan index suggests (orchestrator).
+- 2026-12-06: merged origin/play-fixes (PR #41, unmerged) into first-run at e82bda63 so step 05 builds on its battle pick and resize hover (orchestrator). npm test #1440 and rerun #1443: only 5 s timeouts at load ~40. If #41 changes before merge, merge it again.
