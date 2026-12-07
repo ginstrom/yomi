@@ -99,6 +99,8 @@ export interface WorldState {
   seen: number[]
   /** The ids of the monster locations the player has seen; routes keep clear only of these. */
   sighted: string[]
+  /** The ids of the monster locations scouted (scouting.ts), until cleared: knowledge only, which no rule and not the simulator read. */
+  scouted: string[]
   /** The ids of the resources held, the encampment among them while the game lasts. */
   held: string[]
   /** The guild hall's level, 1 to `MAX_GUILD_HALL_LEVEL` (guildHall.ts), which sets the party limit. */
@@ -338,6 +340,7 @@ export function newWorld(
     shift: [],
     seen: [],
     sighted: [],
+    scouted: [],
     spawnPressure: 0,
     spawns: 0,
     rng: seed | 0,
@@ -522,9 +525,10 @@ function walkOn(game: GameState, party: Expedition, limit: number): Walked {
 /**
  * Spends a turn scouting or waiting at the monsters the party stands among,
  * which frees it to travel on: a one-day order on the day loop (`act`).
- * Neither does more yet: scouting learns nothing and the monsters never
- * answer. Returns the day's events, or null when there are no monsters here
- * or the game is over.
+ * Scouting also marks the lair scouted (`WorldState.scouted`; what it tells
+ * is `scouting.ts`'s); waiting rests the party as a camp day does (`rest`),
+ * and the monsters never answer. Returns the day's events, or null when
+ * there are no monsters here or the game is over.
  */
 export function linger(game: GameState, party: Expedition, how: Lingering): WorldEvent[] | null {
   const world = game.world
@@ -542,6 +546,7 @@ export function clearLocation(game: GameState, id: string): void {
   const location = world.locations.find((l) => l.id === id)
   world.locations = world.locations.filter((l) => l.id !== id)
   world.sighted = world.sighted.filter((sighted) => sighted !== id)
+  world.scouted = world.scouted.filter((scouted) => scouted !== id)
   for (const party of game.parties) if (party.confronting === id) party.confronting = null
   if (location?.kind !== 'monsters') return
   cleanse(world, location.position, location.threat)

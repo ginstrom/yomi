@@ -43,6 +43,7 @@ import { type CliArgs, type LoggedEvent, fight, raisedParty, encounterLeadResist
 import { CAMPAIGN_SEED_STEP, SOURCE_READY_LEVEL, NEAR_SOURCE, type CampaignOutcome, type CampaignRecord, type Role, LEVEL_MARKS, type LevelMark, type KitRole, KIT_ROLES, expectedKit } from './campaign/record.ts'
 import { expectedGear } from './campaign/gear.ts'
 import { runCampaign } from './campaign/run.ts'
+import { battlePacing, pacingLine, type BattlePacing } from './pacing.ts'
 
 function parsePlans(flag: string, raw: string): CliArgs['plans'] {
   const plans: CliArgs['plans'] = {}
@@ -933,6 +934,8 @@ function main(): void {
   }
   const destination = out === null ? 'no log' : args.outPath
   let battles = 0
+  // A single battle run's pace (report only); a campaign prints none.
+  const pacing: BattlePacing[] = []
   const log = (events: readonly LoggedEvent[]) => {
     battles++
     if (out !== null) writeSync(out, events.map((event) => JSON.stringify(event)).join('\n') + '\n')
@@ -946,7 +949,11 @@ function main(): void {
       const { battles: fought, record } = runCampaign(run, (baseSeed + run * CAMPAIGN_SEED_STEP) >>> 0, args, battles)
       fought.forEach(log)
       records.push(record)
-    } else log(runBattle(run, (baseSeed + run) >>> 0, args))
+    } else {
+      const events = runBattle(run, (baseSeed + run) >>> 0, args)
+      log(events)
+      pacing.push(battlePacing(events))
+    }
   }
   if (out !== null) closeSync(out)
 
@@ -957,6 +964,8 @@ function main(): void {
     )
     const { playerTechniques, enemyTechniques, ...scalars } = tally.summary(battles)
     console.table(scalars)
+    const pace = pacingLine(pacing)
+    if (pace !== null) console.log(pace)
     printTechniques(playerTechniques, enemyTechniques)
     printTraits(tally.summary(battles))
     return

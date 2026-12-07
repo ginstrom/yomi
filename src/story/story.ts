@@ -23,8 +23,10 @@ export type StoryMoment =
   | { kind: 'world_opened' }
   /** Time passed on the world map (a journey, scouting, waiting, camping, building), with what it brought. */
   | { kind: 'world_turn'; events: WorldEvent[] }
-  /** The player's turn begins in battle, the first included; not again for a turn taken up from a save. */
-  | { kind: 'battle_turn'; round: number; encounter: EncounterId; threat: number }
+  /** The player's turn begins in battle, the first included; not again for a turn taken up from a save. `party`: the fighting expedition's id. */
+  | { kind: 'battle_turn'; round: number; encounter: EncounterId; threat: number; party: string }
+  /** Control returns to the player within a turn already begun (a hero has acted): `heroes` stand, `canAct` of them still can. */
+  | { kind: 'battle_acted'; round: number; heroes: number; canAct: number }
   /** The encampment's screen opens. */
   | { kind: 'encampment_opened' }
 

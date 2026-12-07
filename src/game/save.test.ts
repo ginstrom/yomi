@@ -162,12 +162,27 @@ describe('a save', () => {
     expect(parseSave(broken((hero) => (hero.perkPicks = 2)))).toBeNull()
   })
 
-  it('reads a save of any version but 37 as unreadable: there is no migration (stage 8 decision 15, stages 9, 10 and 11)', () => {
+  it('reads a save of any version but 38 as unreadable: there is no migration (stage 8 decision 15, stages 9, 10 and 11)', () => {
     const saved = JSON.parse(serializeSave({ game: gameUnderWay(), battle: null, savedAt: 5 }))
     expect(parseSave(JSON.stringify(saved))).not.toBeNull()
-    for (const version of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38]) {
+    for (const version of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39]) {
       expect(parseSave(JSON.stringify({ ...saved, version })), `${version}`).toBeNull()
     }
+  })
+
+  it('round-trips the scouted lairs, and reads a save without them, or with one not a string, as unreadable', () => {
+    const game = gameUnderWay()
+    game.world.scouted = ['goblin_raiders', 'kobold_scouts']
+    const raw = serializeSave({ game, battle: null, savedAt: 5 })
+    expect(SAVE_VERSION).toBe(38)
+    expect(parseSave(raw)!.game.world.scouted).toEqual(['goblin_raiders', 'kobold_scouts'])
+    const saved = JSON.parse(raw)
+    delete saved.game.world.scouted
+    expect(parseSave(JSON.stringify(saved))).toBeNull()
+    saved.game.world.scouted = [3]
+    expect(parseSave(JSON.stringify(saved))).toBeNull()
+    saved.game.world.scouted = 'goblin_raiders'
+    expect(parseSave(JSON.stringify(saved))).toBeNull()
   })
 
   it('round-trips the fallen names, and reads a save without them as unreadable', () => {

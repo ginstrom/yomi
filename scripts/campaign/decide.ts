@@ -495,7 +495,7 @@ export function decideGuard(run: CampaignRun, party: Expedition): Decision {
         plan.phase = 'fight'
         continue
       }
-      // Not its to fight: it waits a day, and walks off after.
+      // Not its to fight: it waits a day, resting as in camp, and walks off after.
       if (plan.waitDay === world.turn) return stand()
       plan.waitDay = world.turn
       return { kind: 'act', action: { kind: 'wait' } }

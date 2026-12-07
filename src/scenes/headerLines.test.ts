@@ -55,20 +55,20 @@ describe('fitHint', () => {
   const lifts = (byStyle: Record<string, number>) => (style: (typeof HINT_STYLES)[number]) => byStyle[`${style.fontSize}/${style.lineSpacing}`] ?? 0
 
   it('keeps the hint at 13px with its normal spacing when the lift clears it', () => {
-    expect(fitHint(lifts({ '13px/-2': 16 }), 16)).toEqual({ fontSize: '13px', lineSpacing: -2 })
+    expect(fitHint(lifts({ '13px/0': 16 }), 16)).toEqual({ fontSize: '13px', lineSpacing: 0 })
   })
 
   it('drops to 12px with the normal spacing when 13px runs past the lift', () => {
-    expect(fitHint(lifts({ '13px/-2': 21, '12px/-2': 14 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -2 })
+    expect(fitHint(lifts({ '13px/0': 21, '12px/0': 14 }), 16)).toEqual({ fontSize: '12px', lineSpacing: 0 })
   })
 
   it('closes 12px up by one more pixel only when 12px with the normal spacing still runs past', () => {
-    expect(fitHint(lifts({ '13px/-2': 21, '12px/-2': 17.3, '12px/-3': 14.3 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -3 })
+    expect(fitHint(lifts({ '13px/0': 21, '12px/0': 17.3, '12px/-1': 14.3 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -1 })
   })
 
   it('never closes the lines up past one pixel: the tightest style stands when nothing fits', () => {
-    expect(fitHint(lifts({ '13px/-2': 40, '12px/-2': 40, '12px/-3': 40 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -3 })
-    expect(Math.min(...HINT_STYLES.map((s) => s.lineSpacing))).toBe(-3)
+    expect(fitHint(lifts({ '13px/0': 40, '12px/0': 40, '12px/-1': 40 }), 16)).toEqual({ fontSize: '12px', lineSpacing: -1 })
+    expect(Math.min(...HINT_STYLES.map((s) => s.lineSpacing))).toBe(-1)
   })
 
   it('tries the styles in order, measuring each only until one fits', () => {
@@ -77,6 +77,6 @@ describe('fitHint', () => {
       tried.push(`${style.fontSize}/${style.lineSpacing}`)
       return tried.length === 2 ? 0 : 30
     }, 16)
-    expect(tried).toEqual(['13px/-2', '12px/-2'])
+    expect(tried).toEqual(['13px/0', '12px/0'])
   })
 })

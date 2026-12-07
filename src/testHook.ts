@@ -165,6 +165,12 @@ export interface WorldProbe {
   messageRect: Rect | null
   /** The header's hint under the turn: what the selected party may do, or "Meet <name>: …" while the pointer is over another party's hex. */
   hint: string
+  /** Scout's hover text for the lair the selected party stands before (empty with none): the first text, or the "Already scouted" one. */
+  scoutHint: string
+  /** Wait's hover text. */
+  waitHint: string
+  /** Whether the lair the selected party stands before is scouted; false with none. */
+  scouted: boolean
   /** The estimate's tooltip above the Auto-resolve button while it is hovered, else null. */
   forecastTip: Rect | null
   /** The tooltip's text while it shows, else an empty string. */
@@ -551,6 +557,10 @@ export interface BattleProbe {
   selected: UnitId | null
   /** The board hex the pointer is taken to be on, which its hover preview (highlight, foe info, hint, cursor) and a click there act on; null off the board. */
   hovered: Hex | null
+  /** The "From here:" line (`reachLine`) shown under the hint while a move destination is hovered; null otherwise. */
+  reachHint: string | null
+  /** The hexes outlined while a foe spell's Skills row is hovered: the destinations it could be cast from; else empty. */
+  spellOutlines: Hex[]
   /** Where each standing unit's chest is drawn on screen, a point on its figure that may lie over the hex behind it. */
   chests: Record<UnitId, Point>
   /** Where the board's top-left corner is on screen and how far it is scaled; with BATTLE_LAYOUT, that places every hex. */

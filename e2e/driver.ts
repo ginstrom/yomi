@@ -279,12 +279,19 @@ export class Game {
   /**
    * Fights the battle out as a simple player would: each hero in turn goes for
    * the nearest foe for as long as that does anything, then the turn ends.
+   * With `skipTips`, a tutorial tip over the battle is closed first each time round (the battle stays under its control while a tip is up).
    */
-  async fightBattle(): Promise<BattleProbe> {
+  async fightBattle({ skipTips = false } = {}): Promise<BattleProbe> {
     let spent = new Set<string>()
     for (;;) {
+      if (skipTips && (await this.scenes()).running.includes('Story')) await this.skipStory()
       const battle = await this.awaitTurn()
       if (battle.state.phase === 'over') return battle
+      // A tip can open as control returns; close it before the next click can land on it.
+      if (skipTips && (await this.scenes()).running.includes('Story')) {
+        await this.skipStory()
+        continue
+      }
       const living = battle.state.units.filter((u) => u.hp > 0)
       const hero = living.find((u) => u.side === 'player' && u.ap > 0 && !spent.has(u.id))
       if (!hero) {

@@ -12,6 +12,7 @@ import { SAVE_FAILED_MESSAGE, SAVE_WARNED_KEY, deleteSlot, saveGame } from '../g
 import { craftTier } from '../game/crafting.ts'
 import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForecastStart, workFor, type Forecast } from '../game/forecast.ts'
 import { isContacted, isSilent, partners } from '../game/trade.ts'
+import { WAIT_HINT, describeScout, describeWait, scoutHint, scoutReport } from '../game/scouting.ts'
 import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
 import { UNEXPLORED, knownBlightedShare, visibleHexes } from '../game/vision.ts'
 import { walkSight, type WalkSightNow } from './walkSight.ts'
@@ -23,14 +24,13 @@ import {
   locationAt,
   monstersHere,
   routeTo,
-  theName,
   midSentence,
-  theNameCapital,
   walkTo,
   worldActive,
   type Walked,
   type Lingering,
   type LocationKind,
+  type MonsterLocation,
   type WorldLocation,
   type WorldState,
 } from '../game/worldMap.ts'
@@ -165,6 +165,8 @@ const BAR_ALPHA = 0.8
 /** The stock panel's font, and the smaller one it takes where its lines would reach the hint (`fitStatus`). */
 const STATUS_FONT = '13px'
 const STATUS_FONT_SMALL = '11px'
+/** Width kept for the status text at the header's right when the hint wraps. */
+const HINT_STATUS_RESERVE = 270
 /** The outcome screen's buttons. */
 const BUTTON_W = 140
 const BUTTON_H = 44
@@ -232,6 +234,8 @@ export class WorldScene extends Phaser.Scene {
   private forecastResult: Forecast | null = null
   /** Whether the pointer is over the Auto-resolve button, whose hover puts the estimate in the hint. */
   private autoHovered = false
+  /** Which of Scout and Wait the pointer is over, whose hover puts its cost and effect in the footer hint. */
+  private lingerHovered: Lingering | null = null
   /** The message the tooltip was last placed against: a changed message re-places it. */
   private tipMessage = ''
   /** The party's portraits down the left. */
@@ -246,6 +250,12 @@ export class WorldScene extends Phaser.Scene {
   private hoveredParty: string | null = null
   /** What last happened, above the buttons. */
   private messageText!: Phaser.GameObjects.Text
+  /** Where a one-line message is centred; a longer one grows upward from the same bottom. */
+  private messageBaseY = 0
+  private footerTop = 0
+  private messageX = 0
+  /** What the footer was last placed for, so `update` re-wraps the message only when it or the layout changed. */
+  private placedFor = ''
   /** The prompt to spend points the message line last showed (`advanceMessage`), so that an overlay closing may bring it up to date. */
   private advancePrompt = ''
   /** The line telling the threat a party stands before, as last shown on selecting or opening: replaced when another party is selected. */
@@ -351,6 +361,7 @@ export class WorldScene extends Phaser.Scene {
     this.forecastRuns = 0
     this.forecastResult = null
     this.autoHovered = false
+    this.lingerHovered = null
     this.hovered = null
     this.panOrigin = null
     this.press = null
@@ -392,7 +403,7 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(1, 0)
     this.hintText = this.add.text(20, 44, '', { fontFamily: 'monospace', fontSize: '13px', color: '#9e9e9e' })
     this.messageText = this.add
-      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '15px', color: '#cfd8dc' })
+      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '15px', color: '#cfd8dc', align: 'center' })
       .setOrigin(0.5)
     this.infoBox = this.add.rectangle(0, 0, INFO_W, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0).setStrokeStyle(1, 0x616161)
     this.infoText = this.add.text(0, 0, '', {
@@ -422,6 +433,17 @@ export class WorldScene extends Phaser.Scene {
       this.autoHovered = false
       this.refreshHint()
     })
+    for (const [i, how] of (['scout', 'wait'] as const).entries()) {
+      const bg = this.buttons[i].getData('bg') as Phaser.GameObjects.Rectangle
+      bg.on('pointerover', () => {
+        this.lingerHovered = how
+        this.refreshHint()
+      })
+      bg.on('pointerout', () => {
+        if (this.lingerHovered === how) this.lingerHovered = null
+        this.refreshHint()
+      })
+    }
     this.timeButtons = [
       this.createButton('Next day', () => this.onNextDay()),
       this.createButton('Until something happens', () => this.onUntilSomething()),
@@ -548,6 +570,7 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    this.placeMessage()
     if (this.autoHovered && this.messageText.text !== this.tipMessage) this.layoutForecastTip()
     if (this.walking) {
       this.applyOrigin()
@@ -653,6 +676,7 @@ export class WorldScene extends Phaser.Scene {
 
   probe(): WorldProbe {
     const game = this.gameState
+    const lair = this.here()
     const [scout, wait, attack, autoResolve] = this.buttons.map((button) => buttonProbe(button))
     const [nextDay, untilSomething] = this.timeButtons.map((button) => buttonProbe(button))
     const camp = buttonProbe(this.campButtons[0])
@@ -667,6 +691,9 @@ export class WorldScene extends Phaser.Scene {
       view: this.view,
       message: this.messageText.text,
       hint: this.hintText.text,
+      scoutHint: lair ? scoutHint(this.world, lair) : '',
+      waitHint: WAIT_HINT,
+      scouted: !!lair && this.world.scouted.includes(lair.id),
       messageRect: this.messageText.text ? (({ x, y, width, height }) => ({ x, y, width, height }))(this.messageText.getBounds()) : null,
       forecastTip: this.forecastTipBox.visible ? this.rectOf(this.forecastTipBox) : null,
       forecastTipText: this.forecastTipBox.visible ? this.forecastTipText.text : '',
@@ -1064,6 +1091,19 @@ export class WorldScene extends Phaser.Scene {
     return this.add.container(0, 0, [bg, text]).setSize(width, BUTTON_H).setData('bg', bg).setData('text', text)
   }
 
+  /** Keeps the message's bottom where a one-line message's is, the footer bar reaching up to hold its extra lines, so it never meets the button rows. */
+  private placeMessage(): void {
+    const { width, height } = this.scale
+    const key = [this.messageText.text, this.messageText.style.wordWrapWidth, this.messageX, this.messageBaseY, this.footerTop, width, height].join('|')
+    if (key === this.placedFor) return
+    this.placedFor = key
+    const lines = Math.max(1, this.messageText.getWrappedText().length)
+    const extra = this.messageText.text ? (this.messageText.height * (lines - 1)) / lines : 0
+    this.messageText.setPosition(this.messageX, this.messageBaseY - extra / 2)
+    const top = Math.min(this.footerTop, this.messageText.y - this.messageText.height / 2 - 6)
+    this.footerBar.setPosition(PARTY_PANEL_W, top).setSize(width - PARTY_PANEL_W, height - top)
+  }
+
   // ---- layout ---------------------------------------------------------------
 
   /**
@@ -1095,7 +1135,12 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     const messageY = timeY - BUTTON_H / 2 - 26
-    this.messageText.setPosition(centreX, messageY)
+    // Wrapped to a width symmetric about the buttons' centre that stays inside the map's view, so a long message (a scout's roster and warning) runs to more lines, not off the canvas.
+    this.messageText.setWordWrapWidth(2 * (width - PARTY_LIST_W - centreX) - 40)
+    this.messageBaseY = messageY
+    this.fitHint()
+    this.messageX = centreX
+    this.placeMessage()
     this.fitStatus()
     this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
     this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
@@ -1107,6 +1152,7 @@ export class WorldScene extends Phaser.Scene {
     this.menuButton.setPosition(centreX, middleY + 50)
 
     const footerTop = messageY - 20
+    this.footerTop = footerTop
     this.headerBar.setSize(width, HEADER_BOTTOM)
     this.footerBar.setPosition(PARTY_PANEL_W, footerTop).setSize(width - PARTY_PANEL_W, height - footerTop)
     this.column.layout(height)
@@ -1405,22 +1451,43 @@ export class WorldScene extends Phaser.Scene {
     return width
   }
 
+  /** The lair the selected party stands before, if any. */
+  private here(): MonsterLocation | null {
+    return monstersHere(this.world, this.expedition())
+  }
+
   /** The header's hint: what the selected party may do where it stands, or whom a click on the hovered hex sends it to meet. */
   private refreshHint(): void {
     this.layoutForecastTip()
     const expedition = this.expedition()
     const meeting = this.hovered && !this.walking ? meetTarget(this.gameState, expedition, this.hovered) : null
+    const lair = this.here()
+    const lingerHint = lair && this.lingerHovered && this.buttons[0].visible ? (this.lingerHovered === 'scout' ? scoutHint(this.world, lair) : WAIT_HINT) : null
     this.hintText.setText(
-      meeting && expedition.confronting === null
+      lingerHint ??
+        (meeting && expedition.confronting === null
         ? `Meet ${meeting.name}: click to send the party to it.`
         : expedition.confronting !== null
-          ? 'Monsters! Scout them, wait, attack or auto-resolve.'
-          : monstersHere(this.world, expedition)
+          ? 'Monsters! Scout (a day: learn who they are), wait (a day: rest), attack or auto-resolve.'
+          : lair
             ? // A click away works only while no other party's monsters hold up the days.
               `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
-            : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.',
+            : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.'),
     )
+    this.fitHint()
     this.fitStatus()
+  }
+
+  /**
+   * Wraps the hint to the room left of the status text (HINT_STATUS_RESERVE), in a smaller font from just under the turn's
+   * number when it takes two lines, so a long hover hint (Wait's) stays inside the header and the window.
+   */
+  private fitHint(): void {
+    // Only a hover hint (Wait's, longer than the rest) is wrapped; the others keep the header's one line.
+    const hover = this.lingerHovered !== null
+    this.hintText.setWordWrapWidth(hover ? Math.max(200, this.scale.width - 40 - HINT_STATUS_RESERVE) : 0)
+    this.hintText.setFontSize('13px').setLineSpacing(0).setY(44)
+    if (hover && this.hintText.getWrappedText().length > 1) this.hintText.setFontSize('11px').setLineSpacing(-1).setY(38)
   }
 
   /** Draws `route` from the selected party's hex in `color`, its end ringed, red where it ends among sighted monsters; returns whether it does. */
@@ -1758,12 +1825,13 @@ export class WorldScene extends Phaser.Scene {
     if (this.scene.isPaused() || this.walking || this.outcomeShade.visible) return
     const here = monstersHere(this.world, this.expedition())
     if (!here) return
+    // Read before acting: scouting marks the lair, and the message differs the second time.
+    const again = this.world.scouted.includes(here.id)
+    const scouted = scoutReport(this.expedition(), here)
     const report = this.actDay({ kind: how })
     if (!report) return
-    this.ownDays(
-      how === 'scout' ? `You scout ${theName(here.name)}, but learn nothing new.` : `You wait a turn. ${theNameCapital(here.name)} do not stir.`,
-      [report],
-    )
+    const healed = report.parties.find((day) => day.party === this.expedition().id)?.rested ?? 0
+    this.ownDays(how === 'scout' ? describeScout(scouted, here.name, again) : describeWait(here.name, healed), [report])
   }
 
   /** A day's rest where the party stands: what `rest` heals each member (a tenth of their maximum, more with the infirmary), and every caster's mana back. */

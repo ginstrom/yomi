@@ -1,15 +1,33 @@
 {
   "lines": {
-    "intro.opening": {
-      "durationMs": 2713,
+    "intro.1": {
+      "durationMs": 8321,
       "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
-      "hash": "7779ff5cde691b88449559834311ee327fb3a62981b4cb62d5204d003dcc7df3",
+      "hash": "a6d5a225dc4d812b2308b53a5854e8828c5bc86732fb91f48ce74d304d3a63c8",
       "voice": "narrator"
     },
-    "source.sighted": {
-      "durationMs": 2761,
+    "intro.2": {
+      "durationMs": 9467,
       "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
-      "hash": "3647345d58c3dcc4afa7a4a8980671611ea31a1246e16928f3224a9ff79d2ab1",
+      "hash": "c1cf53928fae5b849ec50d0fe2a64af480365ad337c512d28fef1408b2637d8c",
+      "voice": "narrator"
+    },
+    "intro.3": {
+      "durationMs": 9620,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "b0761945a45d009aa4685fdd8cf043acb3bc7008236d6b4ffffd462ab0f2f201",
+      "voice": "narrator"
+    },
+    "intro.4": {
+      "durationMs": 7670,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "ae559281cd0d222f3c882b35438df05b118d887c3660d708a25ec82ac918e0c4",
+      "voice": "narrator"
+    },
+    "source.1": {
+      "durationMs": 7448,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "7c5f3a03954234e739e5218f29311568439cc2c9ef1b894e2df0bb045cefd26b",
       "voice": "narrator"
     }
   },

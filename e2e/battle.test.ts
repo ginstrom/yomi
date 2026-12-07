@@ -7,6 +7,7 @@ import { FORECAST_SAMPLES, forecastHint, forecastLabel } from '../src/game/forec
 import { boardHexAt } from '../src/scenes/boardGeometry.ts'
 import { HEADER_BOTTOM } from '../src/scenes/partyPanel.ts'
 import { AUTO_DRAG_ON_LINE, autoResolvedLine } from '../src/scenes/battleSetup.ts'
+import { OUTLINED_REASON, moveLegend } from '../src/scenes/moveReach.ts'
 import { GEAR_SPRITES } from '../src/scenes/unitLook.ts'
 import type { BattleProbe } from '../src/testHook.ts'
 import { RAIDERS, battleHexOnScreen, useGames, type Game } from './driver.ts'
@@ -645,6 +646,65 @@ describe('the hover preview after a resize', () => {
   })
 })
 
+describe('spell reach while planning a move', () => {
+  const games = useGames()
+
+  it('tells a hovered destination’s reach, outlines where Magic Arrow reaches a foe from, and drops the line on a resize until the next hover', async () => {
+    const game = await games.open()
+    const start = await game.enterBattle()
+    await game.click(start.party[2])
+    const selected = await game.waitFor('Battle', (b) => b.selected === 'hero_3')
+    expect(selected.hint).toBe(moveLegend(true))
+    expect(selected.reachHint).toBeNull()
+
+    // A blue hex on towards the goblins: Magic Arrow reaches both foes from there.
+    const dest = offsetToHex(5, 5)
+    await game.hover(battleHexOnScreen(selected, dest))
+    const hovered = await game.settled('Battle', (b) => b.reachHint !== null)
+    expect(hovered.hovered).toEqual(dest)
+    expect(hovered.reachHint).toMatch(/^From here: 5 AP left\. Magic Arrow \(4 AP\) reaches Goblin, Kobold\./)
+    expect(hovered.hint).toBe(`${moveLegend(true)}\n${hovered.reachHint}`)
+
+    // No foe is in Magic Arrow's range yet: its row outlines where one would be, and says so.
+    await game.press('m')
+    const list = await game.waitFor('Battle', (b) => b.skillMenu !== null)
+    const arrow = list.skillMenu!.find((row) => row.id === 'magic_arrow')!
+    expect(arrow.enabled).toBe(false)
+    await game.hover(arrow)
+    const outlined = await game.settled('Battle', (b) => b.spellOutlines.length > 0)
+    expect(outlined.spellOutlines).toContainEqual(dest)
+    expect(outlined.hint.startsWith(`Magic Arrow: ${OUTLINED_REASON}.`)).toBe(true)
+    await game.hover(battleHexOnScreen(outlined, dest))
+    const left = await game.settled('Battle', (b) => b.spellOutlines.length === 0)
+    expect(left.reachHint).toBe(hovered.reachHint)
+    await game.press('Escape')
+    await game.waitFor('Battle', (b) => b.skillMenu === null)
+
+    // The board moves under a pointer that has not: the line goes with the hex it was for, or follows the hex now under it.
+    await game.resize(900, 600)
+    const resized = (await game.probe('Battle'))!
+    expect(resized.hovered).not.toEqual(dest)
+    if (resized.reachHint !== null) expect(resized.hint.endsWith(`\n${resized.reachHint}`)).toBe(true)
+    else expect(resized.hint).toBe(moveLegend(true))
+    await game.hover(battleHexOnScreen(resized, dest))
+    expect((await game.settled('Battle', (b) => b.reachHint === hovered.reachHint)).hovered).toEqual(dest)
+
+    // At the least window size the legend and the line stay inside the header.
+    await game.resize(840, 560)
+    const least = (await game.probe('Battle'))!
+    await game.hover(battleHexOnScreen(least, dest))
+    const small = await game.settled('Battle', (b) => b.reachHint === hovered.reachHint)
+    const { x, width, y, height } = small.hintBounds
+    expect(x + width).toBeLessThanOrEqual(840)
+    // Four 13 px lines, kept off each other and the board: the header is 18 px taller here and the board starts below it.
+    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM + 18)
+    const topRow = Math.min(...small.state.units.map((u) => battleHexOnScreen(small, u.position).y - 30))
+    expect(y + height).toBeLessThanOrEqual(Math.max(topRow, HEADER_BOTTOM + 18))
+    // The party column (opaque, drawn after the hint, its top 8 px above the first portrait's) starts at or below the hint's foot.
+    expect(y + height).toBeLessThanOrEqual(small.party[0].y - 32 - 8)
+  })
+})
+
 describe('auto-resolve on the battle screen', () => {
   const games = useGames()
 
@@ -778,7 +838,8 @@ describe('auto-resolve on the battle screen', () => {
     const { x, y, width, height } = hovered.hintBounds
     expect(x).toBeGreaterThanOrEqual(0)
     expect(x + width).toBeLessThanOrEqual(840)
-    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM)
+    // The header is 18 px taller in a window this narrow.
+    expect(y + height).toBeLessThanOrEqual(HEADER_BOTTOM + 18)
   })
 
   it('hands a battle that drags on past 50 rounds back to the player, who can play on', async () => {

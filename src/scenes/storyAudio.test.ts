@@ -19,14 +19,14 @@ describe('beatLine', () => {
     expect(beatLine(leader, manifest)).toBeNull()
   })
   it('reads the shipped manifest by default', () => {
-    expect(beatLine(voiced('intro.opening'))).toBe('intro.opening')
+    expect(beatLine(voiced('intro.1'))).toBe('intro.1')
   })
 })
 
 describe('keys and files', () => {
   it('shapes the cache key and the two files', () => {
-    expect(voiceKey('intro.opening')).toBe('voice_intro.opening')
-    expect(voiceFiles('intro.opening')).toEqual(['assets/voice/intro.opening.opus', 'assets/voice/intro.opening.mp3'])
+    expect(voiceKey('intro.1')).toBe('voice_intro.1')
+    expect(voiceFiles('intro.1')).toEqual(['assets/voice/intro.1.opus', 'assets/voice/intro.1.mp3'])
   })
 })
 

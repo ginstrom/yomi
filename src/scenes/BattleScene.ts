@@ -47,6 +47,7 @@ import { buttonProbe, type BattleProbe } from '../testHook.ts'
 import { noStrikeHint, planAttack, type AttackPlan } from './attackPlan.ts'
 import { FLOOR_SQUASH_Y, HEX_SIZE, boardHexAt, boardHexCenter, boardPixelSize, curvedArrow } from './boardGeometry.ts'
 import { pickedHex } from './boardPick.ts'
+import { OUTLINED_REASON, castableFrom, knowsFoeSpell, moveLegend, reachFrom, reachLine } from './moveReach.ts'
 import { CURSORS, spellCursor } from './cursors.ts'
 import {
   AREA_SWEEP_MS,
@@ -264,6 +265,9 @@ const LUNGE_MS = 70
 
 /** The header's round text and hint line, from the window's top. */
 const ROUND_Y = 16
+/** Below this width the header grows by NARROW_HEADER_EXTRA (the board starts lower) to hold a four-line hint. */
+const NARROW_WIDTH = 1000
+const NARROW_HEADER_EXTRA = 18
 const HINT_Y = 38
 
 export class BattleScene extends Phaser.Scene {
@@ -329,6 +333,8 @@ export class BattleScene extends Phaser.Scene {
   private highlights!: Phaser.GameObjects.Graphics
   /** What a click on the hovered hex would do: a path arrow, an outline, red for an attack. */
   private hoverMarks!: Phaser.GameObjects.Graphics
+  /** Apart from `hoverMarks`, which a pointer over the Skills list clears. */
+  private spellOutlineMarks!: Phaser.GameObjects.Graphics
   /** The board hex under the pointer, or null when it is off the board or over a button or the log. */
   private hovered: Hex | null = null
   /** A marker on each hex with items lying on it; in the floor layer, so units stand over them. */
@@ -355,6 +361,10 @@ export class BattleScene extends Phaser.Scene {
   /** The header hint for what the unit is doing, and the warning shown instead while the pointer is over a foe no click can strike. */
   private baseHint = ''
   private hoverHint: string | null = null
+  /** The "From here:" line (`reachLine`) added under the hint while a move destination is hovered. */
+  private reachHint: string | null = null
+  /** The destinations from which the spell of the hovered Skills row could be cast, outlined on `spellOutlineMarks`. */
+  private spellOutlines: Hex[] = []
   /** The victory or defeat screen: a shade over the battle, a banner, a line under it and one button. */
   private resultShade!: Phaser.GameObjects.Rectangle
   private bannerText!: Phaser.GameObjects.Text
@@ -436,6 +446,8 @@ export class BattleScene extends Phaser.Scene {
     this.targeting = null
     this.skillMenu = null
     this.hovered = null
+    this.reachHint = null
+    this.spellOutlines = []
 
     this.floorLayer = this.add.container(0, 0)
     this.buildFloor(board)
@@ -443,6 +455,8 @@ export class BattleScene extends Phaser.Scene {
     this.floorLayer.add(this.highlights)
     this.hoverMarks = this.add.graphics()
     this.floorLayer.add(this.hoverMarks)
+    this.spellOutlineMarks = this.add.graphics()
+    this.floorLayer.add(this.spellOutlineMarks)
     this.groundMarks = this.add.container(0, 0)
     this.floorLayer.add(this.groundMarks)
     this.unitLayer = this.add.container(0, 0)
@@ -514,7 +528,11 @@ export class BattleScene extends Phaser.Scene {
     )
     this.input.on(Phaser.Input.Events.GAME_OUT, () => this.setHovered(null))
     // A paused battle (inventory or menu open) mustn't leave its board cursor on the overlay.
-    this.events.on(Phaser.Scenes.Events.PAUSE, () => this.setHovered(null))
+    // Nor a hovered Skills row's outlines, whose pointerout an overlay keeps from coming.
+    this.events.on(Phaser.Scenes.Events.PAUSE, () => {
+      this.setHovered(null)
+      this.outlineSpellReach([])
+    })
     // The menu pauses the theme; the options there may have changed its volume.
     this.events.on(Phaser.Scenes.Events.RESUME, () => resumeMusic())
     // The character panel tells the member it last showed; the menu tells nothing.
@@ -705,6 +723,8 @@ export class BattleScene extends Phaser.Scene {
       result: this.resultText.visible ? this.resultText.text.split('\n') : [],
       foeInfo: this.foeInfo,
       hovered: this.hovered,
+      reachHint: this.reachHint,
+      spellOutlines: this.spellOutlines,
       chests: Object.fromEntries(
         this.engine
           .getState()
@@ -1021,7 +1041,7 @@ export class BattleScene extends Phaser.Scene {
     const height = this.scale.height
 
     // The party's column takes the left; the board, the log and the buttons share what is right of it.
-    this.column.layout(height)
+    this.column.layout(height, this.headerFoot() - HEADER_BOTTOM)
     const centreX = PARTY_PANEL_W + (width - PARTY_PANEL_W) / 2
     const buttonY = height - 50
     // Attack, Skills, End Turn and Auto, in a row centred where the board is.
@@ -1070,7 +1090,7 @@ export class BattleScene extends Phaser.Scene {
     const bottom = Math.max(board.height, board.height - rowInset + PLATE_BOTTOM)
 
     const freeLeft = PARTY_PANEL_W + BOARD_MARGIN_X
-    const freeTop = HEADER_BOTTOM
+    const freeTop = this.headerFoot()
     const freeW = width - PARTY_PANEL_W - 2 * BOARD_MARGIN_X
     const freeH = logBoxY - BOARD_GAP_ABOVE_LOG - freeTop
     const scale = Math.max(0, Math.min(BOARD_MAX_SCALE, freeW / board.width, freeH / (bottom - top)))
@@ -1232,7 +1252,7 @@ export class BattleScene extends Phaser.Scene {
           ? `Choose a foe to attack (${self.attackApCost} AP). Esc or Cancel to go back.`
           : actable.length === 0
             ? 'No action points left. Press End Turn.'
-            : `${statuses}Blue: move (faint: too few AP to attack), orange edge: free attack. Click a foe to attack.`
+            : `${statuses}${moveLegend(self !== undefined && knowsFoeSpell(self))}`
     )
     this.showHint()
 
@@ -1292,11 +1312,14 @@ export class BattleScene extends Phaser.Scene {
     if (this.scene.isPaused()) return
     const pointer = this.input.activePointer
     const inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x < this.scale.width && pointer.y < this.scale.height
+    const over = inside ? this.input.hitTestPointer(pointer) : []
+    // A spell's outlines stay only while the pointer is still on a Skills row.
+    if (!this.skillMenu?.rows.some(({ bg }) => over.includes(bg))) this.outlineSpellReach([])
     if (!inside) {
       this.setHovered(null)
       return
     }
-    this.onPointerMove(pointer, this.input.hitTestPointer(pointer))
+    this.onPointerMove(pointer, over)
   }
 
   private onPointerMove(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
@@ -1306,9 +1329,10 @@ export class BattleScene extends Phaser.Scene {
       this.hovered = null
       this.hoverMarks.clear()
       this.refreshFoeInfo()
-      // The warning for a foe belongs to the foe: leaving it for a button or portrait takes it away.
-      if (this.hoverHint !== null) {
+      // The warning for a foe, and a destination's reach, belong to the hex: leaving it for a button or portrait takes them away.
+      if (this.hoverHint !== null || this.reachHint !== null) {
         this.hoverHint = null
+        this.reachHint = null
         this.showHint()
       }
       return
@@ -1374,6 +1398,7 @@ export class BattleScene extends Phaser.Scene {
    */
   private refreshHover(): void {
     this.hoverHint = null
+    this.reachHint = null
     this.hoverMarks.clear()
     this.hoverLabels.removeAll(true)
     this.refreshFoeInfo()
@@ -1389,6 +1414,7 @@ export class BattleScene extends Phaser.Scene {
       case 'move':
         this.input.setDefaultCursor(CURSORS.move)
         this.markDestination(selectedAt(), intent.action.to)
+        this.reachHint = this.reachFromHint(intent.action)
         break
       case 'attack': {
         this.input.setDefaultCursor(intent.plan.attack ? CURSORS.attack : CURSORS.attackDisabled)
@@ -1463,12 +1489,17 @@ export class BattleScene extends Phaser.Scene {
     this.liftHint()
   }
 
+  /** The header's foot: the usual one, lower in a narrow window, where the legend and the "From here:" line take four lines the usual header cannot hold. */
+  private headerFoot(): number {
+    return HEADER_BOTTOM + (this.scale.width < NARROW_WIDTH ? NARROW_HEADER_EXTRA : 0)
+  }
+
   /**
    * Places the hint and the round text: lifted by what the hint's lines run past the header's foot, never above the window.
    * A hint the lift can't clear (the longest estimate, four lines at 13px) takes the smaller font (`fitHint`); every hint set starts again at 13px.
    */
   private liftHint(): void {
-    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - HEADER_BOTTOM)
+    const overrun = (): number => Math.max(0, HINT_Y + this.hintText.height - this.headerFoot())
     const style = fitHint((s) => {
       this.hintText.setFontSize(s.fontSize).setLineSpacing(s.lineSpacing)
       return overrun()
@@ -1490,7 +1521,40 @@ export class BattleScene extends Phaser.Scene {
       this.showForecastHint()
       return
     }
-    this.setHint(this.hoverHint ?? this.baseHint, this.hoverHint ? '#ffb74d' : '#9e9e9e')
+    if (this.hoverHint !== null) this.setHint(this.hoverHint, '#ffb74d')
+    else this.setHint(this.reachHint === null ? this.baseHint : `${this.baseHint}\n${this.reachHint}`, '#9e9e9e')
+  }
+
+  /** What the selected unit could strike from the move's destination, with the AP it would have left there (`reachLine`). */
+  private reachFromHint(move: MoveAction): string {
+    const units = this.engine.getState().units
+    const self = units.find((u) => u.id === move.unit)!
+    const apAfter = self.ap - this.engine.previewMove(move.unit, move.to)!.apCost
+    return reachLine(reachFrom(units, self, move.to, apAfter, this.skillRowsOf(self)))
+  }
+
+  /** The Skills rows of `self` where it stands now, which tell which of its spells a move could bring into use. */
+  private skillRowsOf(self: UnitSnapshot): SkillMenuRow[] {
+    return skillMenuRows(self, this.engine.legalActions(self.id), this.engine.getState().units)
+  }
+
+  /** The selected unit's legal destinations from which the spell of `row` could be cast (`castableFrom`: none for a spell not aimed at a foe, or an ability). */
+  private castableHexes(row: SkillMenuRow): Hex[] {
+    const self = this.engine.getState().units.find((u) => u.id === this.selected)
+    if (!self || row.kind !== 'spell') return []
+    const moves = this.engine
+      .legalActions(self.id)
+      .filter((a): a is MoveAction => a.type === 'move')
+      .map((a) => ({ to: a.to, apCost: this.engine.previewMove(a.unit, a.to)!.apCost }))
+    return castableFrom(this.engine.getState().units, self, moves, this.skillRowsOf(self), row.id)
+  }
+
+  /** Outlines `hexes` in the spell colour, in place of any outlined before; none clears them. */
+  private outlineSpellReach(hexes: Hex[]): void {
+    this.spellOutlines = hexes
+    this.spellOutlineMarks.clear()
+    this.spellOutlineMarks.lineStyle(3, SPELL_HIGHLIGHT, 1)
+    for (const h of hexes) this.spellOutlineMarks.strokePoints(this.hexPolygon(h), true)
   }
 
   /** The panel of a hovered standing foe, beside its hex: its armour class, abilities, spells and wards. */
@@ -2378,10 +2442,14 @@ export class BattleScene extends Phaser.Scene {
         .setAlpha(enabled ? 1 : 0.5)
       bg.on('pointerover', () => {
         if (enabled) bg.setFillStyle(0x3182ce)
-        this.setHint(this.skillRowHint(row), enabled ? '#9e9e9e' : '#ffb74d')
+        // A foe spell's row outlines where a move would let it be cast from.
+        const outlines = this.castableHexes(row)
+        this.outlineSpellReach(outlines)
+        this.setHint(this.skillRowHint(row, outlines.length > 0), enabled ? '#9e9e9e' : '#ffb74d')
       })
       bg.on('pointerout', () => {
         bg.setFillStyle(enabled ? 0x2b6cb0 : 0x424242)
+        this.outlineSpellReach([])
         // The row's hint gives way to the one the turn had.
         this.showHint()
       })
@@ -2393,11 +2461,14 @@ export class BattleScene extends Phaser.Scene {
     this.setButtonLabel(this.castButton, 'Cancel')
   }
 
-  /** "Pin: A weapon blow; …", and before it for a greyed row why it cannot be used now. */
-  private skillRowHint(row: SkillMenuRow): string {
+  /**
+   * "Pin: A weapon blow; …", and before it for a greyed row why it cannot be used now: for a spell
+   * with no foe in range, that the outlined hexes reach one when there are any (`outlined`).
+   */
+  private skillRowHint(row: SkillMenuRow, outlined: boolean): string {
     const what = `${skillName(row)}: ${skillDescription(row)}`
     if (row.enabled) return what
-    const why = row.why ?? 'Not now'
+    const why = outlined && row.why === 'No foe in range' ? OUTLINED_REASON : (row.why ?? 'Not now')
     return `${skillName(row)}: ${why}. ${skillDescription(row)}`
   }
 
@@ -2405,6 +2476,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.skillMenu) return
     this.skillMenu.container.destroy()
     this.skillMenu = null
+    this.outlineSpellReach([])
     this.setButtonLabel(this.castButton, this.skillsLabel())
     this.showHint()
   }
@@ -2415,7 +2487,7 @@ export class BattleScene extends Phaser.Scene {
     if (!entry) return
     if (!entry.row.enabled) {
       playCue(this, 'ui.error')
-      this.setHint(this.skillRowHint(entry.row), '#ffb74d')
+      this.setHint(this.skillRowHint(entry.row, this.castableHexes(entry.row).length > 0), '#ffb74d')
       return
     }
     playCue(this, 'ui.click')
@@ -2456,8 +2528,13 @@ export class BattleScene extends Phaser.Scene {
         round,
         encounter: this.encounterId,
         threat: this.threat,
+        party: this.expedition.id,
       })
       this.save()
+    } else {
+      // Back in the player's hands within the turn: a tip about ending it may show; the next turn's save records it.
+      const heroes = this.engine.getState().units.filter((u) => u.side === 'player' && u.hp > 0).length
+      story = storyFor(this.gameState, { kind: 'battle_acted', round, heroes, canAct: this.actableUnits().length })
     }
     this.setPlayerControl(true)
     showStory(this, this.gameState, story, this.anchors(), this.expedition.id)
@@ -2468,7 +2545,7 @@ export class BattleScene extends Phaser.Scene {
     const centre = (button: Phaser.GameObjects.Container) => (button.visible ? { x: button.x, y: button.y } : undefined)
     const portrait = portraitRect(0)
     return {
-      'battle.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 },
+      'battle.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 + this.headerFoot() - HEADER_BOTTOM },
       'battle.endTurn': centre(this.endTurnButton),
       'battle.cast': centre(this.castButton),
     }

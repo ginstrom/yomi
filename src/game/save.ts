@@ -42,11 +42,13 @@ import { CUTSCENE_IDS } from '../story/cutscenes.ts'
  * Blight Cult and a Dragon Lair; no migration.
  * Version 36 (stage 11, ring 18) does the same for ring 18: the Ashen Court
  * of a Blight Lich, the Last Wyrm and the Blightmarch Drake; no migration.
+ * Version 37 adds `GameState.fallen`. Version 38 (first run) adds the world's
+ * `scouted` lairs; no migration.
  * Rules and item numbers may change
  * freely, as a character stores no derived number and an item is saved by
  * its id.
  */
-export const SAVE_VERSION = 37
+export const SAVE_VERSION = 38
 
 /** One slot's contents. */
 export interface SaveFile {
@@ -235,6 +237,7 @@ export function parseSave(raw: string | null): SaveFile | null {
     const { world } = game
     check(world.board && Array.isArray(world.blight) && Array.isArray(world.shift) && world.blight.length === world.board.cols * world.board.rows)
     check(Array.isArray(world.seen) && world.seen.length === world.blight.length && Array.isArray(world.sighted))
+    check(Array.isArray(world.scouted) && world.scouted.every((id) => typeof id === 'string'))
     check(Array.isArray(world.towers) && typeof world.towersBuilt === 'number')
     check(typeof world.shrine === 'number' && Number.isInteger(world.lodge) && world.lodge >= 0 && world.lodge <= MAX_LODGE_LEVEL)
     check(world.improvements && typeof world.improvements === 'object' && !Array.isArray(world.improvements))

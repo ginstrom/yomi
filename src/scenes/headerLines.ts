@@ -50,13 +50,13 @@ export interface HintStyle {
 /**
  * The battle's hint styles, tried in order: 13px with its normal spacing, then
  * 12px for the longest estimate (a split death figure and a stall clause, four
- * lines in the least window), closed up by one pixel more only if 12px still
+ * lines in the least window), closed up by one pixel only if 12px still
  * runs past. Never tighter, so the lines never overlap.
  */
 export const HINT_STYLES: readonly HintStyle[] = [
-  { fontSize: '13px', lineSpacing: -2 },
-  { fontSize: '12px', lineSpacing: -2 },
-  { fontSize: '12px', lineSpacing: -3 },
+  { fontSize: '13px', lineSpacing: 0 },
+  { fontSize: '12px', lineSpacing: 0 },
+  { fontSize: '12px', lineSpacing: -1 },
 ]
 
 /**

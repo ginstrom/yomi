@@ -8,8 +8,6 @@ import type { StoryMoment } from './story.ts'
  * game at the moments the story calls for (story.ts picks them, and
  * StoryScene shows them). A cutscene is data: when it plays and its beats.
  * Writing one is adding an entry to `CUTSCENES`; nothing else needs to know.
- *
- * The ones here are placeholders, to show the machinery working.
  */
 
 /**
@@ -29,7 +27,7 @@ export interface CutsceneBeat {
    * when the cutscene plays. Without one, the game under the scene shows dimmed.
    */
   backdrop?: string
-  /** A stable id for the spoken line, unique in the game ([a-z0-9_.]+), e.g. 'intro.opening'. Voiced only when set. */
+  /** A stable id for the spoken line, unique in the game ([a-z0-9_.]+), e.g. 'intro.1'. Voiced only when set. */
   line?: string
   /** The voice that speaks it, from audio/voices.toml; required with `line`. Never for a `{leader}` speaker. */
   voice?: VoiceId
@@ -60,13 +58,33 @@ export const CUTSCENES = {
     when: (moment) => moment.kind === 'world_opened',
     beats: [
       {
-        text: '[Placeholder] The opening of the story goes here.',
-        line: 'intro.opening',
+        text: 'Out of the east comes the blight, a little further every day. Where it runs deep the land sickens, and monsters breed in it.',
+        line: 'intro.1',
         voice: 'narrator',
         emotion: 'grave',
-        spoken: '[sigh] The opening of the story goes here.',
       },
-      { speaker: '{leader}', portrait: 'leader', text: '[Placeholder] {encampment} is ours to defend. A line spoken by the party\'s leader.' },
+      {
+        text: '{encampment} is the last settlement still standing. It has a guild hall, a market and walls of a sort, and three heroes it can send out.',
+        line: 'intro.2',
+        voice: 'narrator',
+        spoken: 'This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort, and three heroes it can send out.',
+      },
+      {
+        text: 'No one knows what drives the blight. Somewhere far to the east lies its Source, and until the Source is ended, the blight will keep coming.',
+        line: 'intro.3',
+        voice: 'narrator',
+      },
+      {
+        text: "Nearer home, goblins have come out of the tainted hills. Their raiders have made camp four days' walk east of the walls.",
+        line: 'intro.4',
+        voice: 'narrator',
+        emotion: 'tense',
+      },
+      {
+        speaker: '{leader}',
+        portrait: 'leader',
+        text: '{encampment} is ours to defend. We start with those raiders. Break their camp, and the land around it comes clean.',
+      },
     ],
   },
   /** The Source is found. */
@@ -74,11 +92,15 @@ export const CUTSCENES = {
     when: (moment) => moment.kind === 'world_turn' && moment.events.some((event) => event.type === 'sighted' && event.source),
     beats: [
       {
-        text: '[Placeholder] The Source of the blight comes into sight.',
-        line: 'source.sighted',
+        text: 'There, where the corruption runs deepest, the land itself has turned. This is the Source of the blight.',
+        line: 'source.1',
         voice: 'narrator',
         emotion: 'tense',
-        spoken: 'The Source of the blight comes into sight.',
+      },
+      {
+        speaker: '{leader}',
+        portrait: 'leader',
+        text: 'That is what we came for. Whatever guards it, we go in ready or not at all.',
       },
     ],
   },
