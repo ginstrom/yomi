@@ -52,5 +52,10 @@ export function autoResolvedLine(rounds: number): string {
   return `Auto-resolved in ${rounds} round${rounds === 1 ? '' : 's'}.`
 }
 
+/** The battle header once the battle is over, after `rounds` rounds. */
+export function battleOverHeader(rounds: number): string {
+  return `Battle over — ${rounds} round${rounds === 1 ? '' : 's'} fought`
+}
+
 /** The log's line when auto-resolve reaches its round limit and hands the battle back. */
 export const AUTO_DRAG_ON_LINE = 'The battle drags on. It is yours to finish.'
