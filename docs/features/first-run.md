@@ -3,7 +3,7 @@
 ## State
 
 - Request (2026-12-06): "please continue with remaining outstanding work"; user chose "bugs now, designs in parallel" and "designer drafts, you edit" for story copy. Covers the playtest's first-run issues: #29 placeholder story and tutorial copy; #30 Scout learns nothing; #32 spell reach and AP when planning a move; #33 first Goblin Raiders fight's payoff for manual play.
-- Slug `first-run` · Size: medium (one design for all four, no architecture). Phase: verification done at 694933f0; next: the user's go-ahead for pr-reviewer then pr-creator. Must merge after PR #41 (play-fixes, merged in at e82bda63; the `world_level` tip relies on #34). Not yet verified: voice lines by ear; the human first-fight playtest of design §7 (seeds 1-5). Design approved 2026-12-06 (copy as drafted).
+- Slug `first-run` · Size: medium (one design for all four, no architecture). Phase: handoff. PR #46 https://github.com/ginstrom/yomi/pull/46 open at 94079830 (pre-PR record `.git/pr-review/first-run.md`: ready). Must merge after PR #41 (play-fixes, merged in at e82bda63; the `world_level` tip relies on #34); if #41 changes, merge it again. Waiting on the user: merge #41, listen to the voice lines (intro.1-4, source.1), then merge #46. Not verified: the human first-fight playtest of design §7 (seeds 1-5). No CI workflows run on the repo. Design approved 2026-12-06 (copy as drafted).
 - Design: `docs/designs/first-run.md`. Plan: `docs/implementation-plans/first-run/index.md` (10 steps: 01 scouting domain, 02 Wait rests (measured), 03 world Scout/Wait, 04 move reach helper, 05 battle reach, 06 tips and `battle_acted`, 07 cutscenes voiced, 08 pacing line, 09 first-run e2e, 10 manual and final). First-fight baseline (F1, 500): runlog #1379 (seed 1), #1380 (seed 2).
 - Status thread: C0CMCLX2G8G, ts "1796555093.415049", https://recursiveai.slack.com/archives/C0CMCLX2G8G/p1796555093415049
 - Branch `first-run` off main 89ebad47, worktree `/Users/ryan/personal/yomi-worktrees/first-run`.
@@ -25,3 +25,4 @@
 - 2026-12-07: `world_level` tip copy changed from §6.3 to "Click their portrait marked +: raise skills there, or press P for the skill trees." to match play-fixes #34; design §6.3 updated; first-run must merge after PR #41 (orchestrator; user may reword).
 - 2026-12-07: go-ahead for pr-reviewer then PR, marked merge after #41; the user listens to the voice lines before merging (user).
 - 2026-12-07: all four simulated-user friction groups become follow-up issues, outside this PR (user).
+- 2026-12-07: pre-PR check ready (fixes 709816e6..94079830); pushed and opened PR #46 (user-approved).
