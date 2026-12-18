@@ -34,3 +34,6 @@ tools/audio/tests/fixtures/project/.audition/
 
 # Agent worktrees (whole repository copies)
 .claude/worktrees/
+
+# Cloudflare
+.wrangler

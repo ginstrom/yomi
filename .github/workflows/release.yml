@@ -1,12 +1,16 @@
 name: Deploy Yomi release
 run-name: Deploy Yomi ${{ github.event.release.tag_name }}
 
+# Cloudflare Workers Builds deploys the `production` branch to yomi.ginstrom.com.
+# A published (non-prerelease) release runs the tests, then points `production`
+# at the release commit. Re-running an older release's workflow rolls the site back.
+
 on:
   release:
     types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -17,7 +21,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
@@ -25,12 +28,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Publish dist to Netlify
+      - name: Point the production branch at this release
         env:
-          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          npm exec --yes --package=netlify-cli@27.23.0 -- netlify deploy \
-            --site "$NETLIFY_SITE_ID" --dir dist --prod --no-build \
-            --message "Yomi $RELEASE_TAG ($GITHUB_SHA)"
+          git push --force origin "HEAD:refs/heads/production"
+          echo "production -> $RELEASE_TAG ($GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
