@@ -1,0 +1,14 @@
+// Cloudflare Worker (static assets only) for https://yomi.ginstrom.com.
+// Workers Builds builds the `production` branch (npm run build -> dist/); the release
+// workflow moves that branch to each published, non-prerelease release.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yomi",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    { "pattern": "yomi.ginstrom.com", "custom_domain": true }
+  ]
+}
