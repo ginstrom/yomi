@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { earlyHex, type WorldState, type WorldStatus } from '../src/game/worldMap.ts'
+import { boardIndex } from '../src/game/blight.ts'
 import { roadTo } from '../src/game/trade.ts'
 import { xpToNextLevel } from '../src/character/progression.ts'
 import { hexDistance, offsetToHex, type Hex } from '../src/grid/hex.ts'
@@ -50,6 +51,43 @@ describe('the world map', () => {
     expect(raiders.info).toContain('threat 1')
     await game.hover({ x: 0, y: 0 })
     await game.waitFor('World', (w) => w.info === '')
+  })
+
+  it('shows the risk of leaving Crystal Cave and stops the wait while the party can return', async () => {
+    const game = await games.open()
+    const { world } = await game.newGame()
+    const cave = world.locations.find(l => l.id === 'crystal_cave')!
+    const at = cave.position
+    const i = boardIndex(world.board, at)
+    await game.page.evaluate(({ at, i }) => {
+      const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+      saved.game.parties[0].position = at
+      const world: WorldState = saved.game.world
+      world.locations = world.locations.filter(l => l.kind === 'encampment' || l.id === 'crystal_cave')
+      world.locations.push({ id: 'nest', kind: 'monsters', name: 'Nest', position: { q: at.q + 2, r: at.r }, encounter: 'goblin_raid', threat: 5, loot: [] })
+      world.sighted = ['nest']
+      world.held.push('crystal_cave')
+      world.improvements.crystal_cave = 1
+      world.blight.fill(0)
+      world.seen[i] = world.blight[i] = 1
+      world.shift[i] = 36
+      localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+    }, { at, i })
+    const menu = await game.reload()
+    await game.click(menu.buttons.continue)
+    const start = await game.settled('World')
+    await game.hover(worldHexOnScreen(start, at))
+    await game.waitFor('World', w => w.info.includes('Without your party, loss in ~12 days'))
+    await game.click(worldHexOnScreen(start, { q: at.q - 5, r: at.r }))
+    const warned = await game.settled('World', w => !w.walking && w.message.includes('Crystal Cave is under threat'))
+    expect(warned.message).toContain('Outpost and up to 3 crystal every 5 days')
+    await game.click(warned.buttons.untilSomething)
+    const arrived = await game.settled('World', w => !w.walking && w.partyAt.q === at.q - 5)
+    await game.click(arrived.buttons.untilSomething)
+    const reminder = await game.settled('World', w => w.message.includes('2 days spare'))
+    expect(reminder.message).toContain('Crystal Cave')
+    expect(reminder.message).toContain('Your party needs 5 days')
+    expect(reminder.world.held).toContain(cave.id)
   })
 
   /** A point inside the map's view, clear of the bars and buttons, to press on. */

@@ -5,6 +5,7 @@ import { ENCOUNTER_BANDS, type EncounterId } from './encounters.ts'
 import { ROAD_LODGE_LEVEL } from './buildings.ts'
 import type { PartyPresence } from './expedition.ts'
 import type { ImprovementLevel, Material, YieldSource } from './territory.ts'
+import type { Rescue } from './siteWarnings.ts'
 import type { RaidCause } from './trade.ts'
 import { ENCAMPMENT_ID, threatAt, type MonsterLocation, type WorldState } from './worldMap.ts'
 
@@ -90,7 +91,7 @@ export type WorldEvent =
   | { type: 'level_changed'; at: Hex; from: number; to: number }
   | { type: 'spawned'; location: string; name: string; at: Hex; threat: number }
   | { type: 'sighted'; location: string; name: string; at: Hex; threat: number; source?: true }
-  | { type: 'site_threatened'; site: string; name: string; days: number }
+  | { type: 'site_threatened'; site: string; name: string; days: number; rescue?: Rescue }
   | { type: 'site_captured'; site: string; name: string }
   /** `improvement`: the level razed with the site, if it had one. */
   | { type: 'site_lost'; site: string; name: string; improvement?: ImprovementLevel }

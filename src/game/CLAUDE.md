@@ -26,7 +26,8 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 - `worldMap.ts`: `WorldState` and what changes it (`passTurn`, `travel`, `walkTo`, `followOrder`, `linger`, `clearLocation`), routing and `isNotable`.
 - `camp.ts`: camping, a day's rest, camping until healed.
 - `blight.ts`: each hex's level, the day's contest of influence, growth with time, spawning and cleansing; the `WorldEvent`s a turn returns.
-- `territory.ts`: the stock's materials (`materialName`), resources and the encampment held and lost, warnings of a site under threat, yields to the stock, the market's gold among them (`MARKET_INCOME`).
+- `territory.ts`: materials, holdings, losses, threats and yields (including the market).
+- `siteWarnings.ts`: departure estimates, return walks and reminders.
 - `trade.ts`: trade partners, contact and silence (`partnerDay`); trade routes, their roads, security and guards, raids and abandonment (`tradeDay`, run daily by `territory.ts`).
 - `vision.ts`: fog of war.
 - `scouting.ts`: Scout's report (roster, warning); Scout's and Wait's words.

@@ -11,6 +11,7 @@ import { naturalHealing } from './infirmary.ts'
 import { MAX_RESERVES, homeParties, noPartyHome, maxParties, partyLimit, rested } from './guildHall.ts'
 import { autoHeal, buryAll } from './party.ts'
 import { applyEmbed, embedRefusal } from './runecraft.ts'
+import { partiesWithTime, warnOfReturns } from './siteWarnings.ts'
 import { markScouted } from './scouting.ts'
 import { NOTICE_RADIUS, encampment, encampmentName, isNotable, locationAt, monstersHere, passTurn, routeTo, theName, worldActive, type MonsterLocation, type WorldState } from './worldMap.ts'
 
@@ -485,12 +486,14 @@ export function worldInterrupt(report: DayReport): WorldEvent | null {
 export function passDay(game: GameState): DayReport | null {
   if (advanceRefusal(game) !== null) return null
   const { world } = game
+  const early = partiesWithTime(game)
   const done = game.parties.map((party) => partyDay(game, party))
   // Measured after the day's moves and buildings; the world's day moves no party.
   const present = presences(game.parties)
   const events = done.flatMap(({ built }) => (built ? [built] : []))
   events.push(...passTurn(world, present))
   const partyEvents = game.parties.flatMap((party, i) => afterDay(game, party, done[i]))
+  warnOfReturns(game, early, events)
   return { events, partyEvents, parties: done.map(({ day }) => day), interrupt: interruptOf(game, events, partyEvents, present) }
 }
 

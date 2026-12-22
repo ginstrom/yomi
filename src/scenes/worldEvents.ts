@@ -6,6 +6,7 @@ import type { Expedition } from '../game/expedition.ts'
 import { partyById, type GameState } from '../game/gameState.ts'
 import { midSentence, monstersHere, theName, type MonsterLocation, type WorldState } from '../game/worldMap.ts'
 import { capitalised, isPluralName, withArticle } from '../game/territory.ts'
+import { threatMessage } from './siteWarnings.ts'
 import { knownLocationAt } from './partyList.ts'
 
 /** What a razed improvement is called in the message, by level. */
@@ -53,7 +54,7 @@ export function describeWorldEvent(event: WorldEvent, known?: Known): string {
         ? `You have found the heart of the blight, ${midSentence(event.name)} (threat ${event.threat}). Destroy it to end the blight.`
         : `You sight ${theName(event.name)} (threat ${event.threat}).`
     case 'site_threatened':
-      return `${event.name} is under threat: the blight takes it in ${event.days} ${event.days === 1 ? 'day' : 'days'}.`
+      return threatMessage(event.name, event.days, event.rescue)
     case 'site_captured':
       return `${event.name} is cleansed, and now yours.`
     case 'site_lost':
@@ -108,7 +109,11 @@ export function describeWorldEvent(event: WorldEvent, known?: Known): string {
  * the rest.
  */
 export function describeWorldEvents(events: readonly WorldEvent[], interruptedBy: WorldEvent | null = null, known?: Known): string {
-  if (interruptedBy) return describeWorldEvent(interruptedBy, known)
+  if (interruptedBy) {
+    // A rescue window can close on the same day as a sighting or a raid.
+    const warnings = events.filter((e) => e !== interruptedBy && e.type === 'site_threatened' && e.rescue)
+    return [interruptedBy, ...warnings].map((e) => describeWorldEvent(e, known)).join(' ')
+  }
   const told = events.filter((event) => describeWorldEvent(event, known) !== '' && event.type !== 'yield')
   const last = told.at(-1)
   if (!last) return ''
@@ -160,9 +165,9 @@ export function describePartyEvent(event: PartyEvent, game: GameState): string {
 }
 
 /** What stopped the days, in words, without the party's name; a party that arrived among monsters is told only of coming upon them. */
-function describeInterrupt(interrupt: Interrupt, partyEvents: readonly PartyEvent[], game: GameState): string {
+function describeInterrupt(interrupt: Interrupt, { events, partyEvents }: DayReport, game: GameState): string {
   const { event } = interrupt
-  if (!isPartyEvent(event)) return describeWorldEvent(event, game.world)
+  if (!isPartyEvent(event)) return describeWorldEvents(events, event, game.world)
   const confronting = partyEvents.find((e) => e.type === 'confronting' && e.party === event.party)
   // The party's words, without the name they lead with: `spoken` puts it back with the days.
   const told = describePartyEvent(confronting ?? event, game)
@@ -181,7 +186,7 @@ export function describeDays(reports: readonly DayReport[], game: GameState, lim
   const healed = reports.reduce((sum, report) => sum + report.parties.reduce((s, day) => s + day.rested + day.cast, 0), 0)
   const rest = healed > 0 ? ` Rest heals ${healed} hp.` : ''
   if (last?.interrupt) {
-    return `${spoken(game, last.interrupt.party, describeInterrupt(last.interrupt, last.partyEvents, game), reports.length)}${rest}`
+    return `${spoken(game, last.interrupt.party, describeInterrupt(last.interrupt, last, game), reports.length)}${rest}`
   }
   if (reports.length >= limit && limit > 1) return `${limit} days passed quietly.${rest}`
   const told = describeWorldEvents(reports.flatMap((report) => report.events), null, game.world)
@@ -200,7 +205,7 @@ export function describeWalk(game: GameState, party: Expedition, reports: readon
   const interrupt = last?.interrupt ?? null
   if (interrupt && interrupt.party !== null && interrupt.party !== party.id) return describeDays(reports, game, Infinity)
   const stoppedBy = last ? worldInterrupt(last) : null
-  if (stoppedBy) return spoken(game, interrupt?.party ?? null, `Your journey stops. ${describeWorldEvent(stoppedBy, game.world)}`)
+  if (last && stoppedBy) return spoken(game, interrupt?.party ?? null, `Your journey stops. ${describeWorldEvents(last.events, stoppedBy, game.world)}`)
   const here = monstersHere(game.world, party)
   if (here) return describePartyEvent({ type: 'confronting', party: party.id, location: here.id }, game)
   if (interrupt && isPartyEvent(interrupt.event) && interrupt.event.type !== 'arrived') return describePartyEvent(interrupt.event, game)
@@ -220,11 +225,11 @@ export function describeOthers(game: GameState, party: Expedition, reports: read
   const last = reports.at(-1)
   const interrupt = last?.interrupt ?? null
   if (last && interrupt && !isPartyEvent(interrupt.event)) {
-    return { text: spoken(game, interrupt.party, describeInterrupt(interrupt, last.partyEvents, game)), party: interrupt.party }
+    return { text: spoken(game, interrupt.party, describeInterrupt(interrupt, last, game)), party: interrupt.party }
   }
   const theirs = last?.partyEvents.find((event) => event.party !== party.id)
   if (last && theirs) {
-    return { text: spoken(game, theirs.party, describeInterrupt({ party: theirs.party, event: theirs }, last.partyEvents, game)), party: theirs.party }
+    return { text: spoken(game, theirs.party, describeInterrupt({ party: theirs.party, event: theirs }, last, game)), party: theirs.party }
   }
   return { text: describeWorldEvents(reports.flatMap((report) => report.events), null, game.world), party: null }
 }

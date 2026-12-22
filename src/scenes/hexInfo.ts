@@ -1,11 +1,13 @@
 import { maxHp } from '../character/character.ts'
 import { BLIGHT_NAMES, MAX_BLIGHT, boardIndex, netInfluence, siteStrength } from '../game/blight.ts'
 import { MAX_SHRINE_LEVEL, describeCost, nextImprovement } from '../game/buildings.ts'
-import { presences, type Expedition, type PartyPresence } from '../game/expedition.ts'
+import { presences, type Expedition } from '../game/expedition.ts'
 import type { GameState } from '../game/gameState.ts'
 import { MAX_GUILD_HALL_LEVEL } from '../game/guildHall.ts'
 import { scoutLines, scoutReport } from '../game/scouting.ts'
 import { YIELD_DAYS, daysToFall, improvementName, siteImprovement, siteYield, withArticle } from '../game/territory.ts'
+import { returnWalks, withoutParty } from '../game/siteWarnings.ts'
+import { duration, returnLines } from './siteWarnings.ts'
 import { UNEXPLORED } from '../game/vision.ts'
 import { ENCAMPMENT_ID, locationAt, routeTo, type WorldState } from '../game/worldMap.ts'
 import { hexEquals, type Hex } from '../grid/hex.ts'
@@ -32,6 +34,7 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
   const seen = known[i]
   const inSight = visible.has(i)
   const lines: string[] = []
+  let showedWalks = false
   let title = seen === UNEXPLORED ? 'Unexplored' : 'Open land'
 
   const location = locationAt(world, at)
@@ -68,11 +71,24 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
           lines.push(`Next: ${withArticle(next.name)}, ${describeCost(next.cost)}${needs}.`)
         }
       }
-      if (held && world.threatened.includes(location.id)) lines.push(fallsIn(world, present, location))
+      if (held) {
+        const days = daysToFall(world, present, location)
+        if (days !== null) lines.push(`Under threat. Loss in ~${duration(days)} at this rate.`)
+        if (location.kind === 'resource') {
+          const away = withoutParty(game, party, location)
+          if (away === null) lines.push(`Holds without ${game.parties.length === 1 ? 'your party' : party.name} at this rate.`)
+          else {
+            if (away !== days) lines.push(`Without ${game.parties.length === 1 ? 'your party' : party.name}, loss in ~${duration(away)} at today’s pressure.`)
+            lines.push(...returnLines(returnWalks(game, at), away))
+            showedWalks = true
+          }
+        }
+      }
     }
   } else if (tower) {
     title = 'Watchtower'
-    if (world.threatened.includes(tower.id)) lines.push(fallsIn(world, present, tower))
+    const days = daysToFall(world, present, tower)
+    if (days !== null) lines.push(`Under threat. Loss in ~${duration(days)} at this rate.`)
   }
 
   // The roads are the company's own: told through the fog.
@@ -94,16 +110,11 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
     lines.push(`${game.parties.length === 1 ? SINGLE_PARTY_NAME : here.name}:`)
     for (const member of here.members) lines.push(`  ${member.name}, level ${member.level}, ${member.hp}/${maxHp(member)} hp`)
   }
-  if (!hexEquals(at, party.position)) {
+  if (!showedWalks && !hexEquals(at, party.position)) {
     const route = routeTo(world, party, at)
     if (route) lines.push(`${route.length} ${route.length === 1 ? 'day’s' : 'days’'} walk.`)
   }
   return { title, lines }
-}
-
-function fallsIn(world: WorldState, present: readonly PartyPresence[], site: { id: string; position: Hex }): string {
-  const days = daysToFall(world, present, site)
-  return days === null ? 'Under threat.' : `Under threat: falls in ${days} ${days === 1 ? 'day' : 'days'}.`
 }
 
 /** Travel advice between encounters, including when the tutorial is off. */

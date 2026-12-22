@@ -171,7 +171,7 @@ Look at the line under each lair. At Millbrook the Silver Lode is tainted, but i
 ### Places
 
 - **Your encampment**, the only settlement left, where the guild hall, the trading post and the rest of your facilities stand.
-- **Resources** (Iron Vein, Gold Seam, Timber Stand and others; in the far rings the Ironwood Grove, the Mithril Lode, the Elder Grove, the Adamant Deep, the Wyrmwood Thicket, the Fallen Star and the Heartwood, each yielding a rare material that the trading post buys and that the workshop forges into gear). A held site's name is starred and drawn in green. A site under threat is drawn in orange, along with the number of days left until it falls.
+- **Resources** (Iron Vein, Gold Seam, Timber Stand and others; in the far rings the Ironwood Grove, the Mithril Lode, the Elder Grove, the Adamant Deep, the Wyrmwood Thicket, the Fallen Star and the Heartwood, each yielding a rare material that the trading post buys and that the workshop forges into gear). A held site's name is starred and drawn in green. Orange means the blight is gaining. The days shown are an estimate at today’s rate.
 - **Monster lairs**, marked with a skull, each with a **threat**. The further a lair is from the encampment, the higher its threat, in rings around home:
 
   | Distance from the encampment | Threat |
@@ -595,8 +595,12 @@ Consequences:
 
 - **Corrupted land breeds new monster lairs.** A new lair's threat depends on how far from the encampment it appears: goblins and kobolds at any threat, bandits from threat 3 (the camps' gangs up to threat 7), and from threat 7 the far kinds whose range reaches the ring: at 7 spiders, salamanders, wolves, worg riders and ogres; at 9 those again with wyverns and bandit companies; at 12 wyverns, bandit companies, wights, basilisks and giants; at 15 giants, golems, cultists, dragons and freebooter hosts; at 18 cultists, dragons, freebooter hosts, liches and elder wyrms.
 - **Winning a battle cleanses the land** around the lair, lowering every hex within 1 + its threat by two levels.
-- **Resources** are captured when their land is clean (level 0) and lost when it reaches level 2, or, behind a fort, only when it is corrupted (level 3). A site lost razes whatever was built on it. While the blight gains on a site, the map shows it in orange with the number of days left until it falls. A watchtower can be lost the same way.
+- **Resources** are captured when their land is clean (level 0) and lost when it reaches level 2, or, behind a fort, only when it is corrupted (level 3). A site lost razes whatever was built on it. While the blight gains on a site, the map shows it in orange with an estimate of how long it can hold. A watchtower can be lost the same way.
 - **Stock**: every 5 days, each site you hold adds its yield to the encampment's stock (gold, iron, timber, silver and so on), and the encampment itself adds 2 gold, with more once its trading post is a Market (see [Building](#9-building)). A site whose land is tainted yields half, and so does the market while the encampment's is.
+
+**Before you leave**, hover over a resource you hold. The panel tells you how it would fare without the selected party, assuming the other parties stay put. A site can be clean today and start losing ground as soon as you walk away. The estimate can shorten again if the land next door turns corrupt.
+
+When the blight starts gaining, you’ll hear what’s at risk and how long each party would take to get there by the shortest route around known lairs. Say Crystal Cave has about seven days left and your party is five days away. That leaves two days to spare. The game stops you again when a party’s margin drops to two days or less. If you walk on, check again before you count on those two days. You can garrison the cave, send another party or let the outpost go.
 
 The header's percentage counts only the land you have explored.
 

@@ -60,7 +60,7 @@ describe('hexInfo of a resource', () => {
     const i = boardIndex(fort.world.board, fort.at)
     fort.world.seen[i] = 2
     const line = info(fort.game, fort.at).lines.find((l) => l.startsWith('Under threat'))
-    expect(line).toMatch(/^Under threat: falls in \d+ days?\.$/)
+    expect(line).toMatch(/^Under threat\. Loss in ~\d+ days? at this rate\.$/)
   })
 })
 

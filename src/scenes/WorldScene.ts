@@ -915,7 +915,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Every known location's name over the party, so none is hidden: a held site's starred, and a threatened one's with the days until it falls. */
+  /** Every known location's name over the party, so none is hidden: a held site's starred, and a threatened one's with its estimated time to loss. */
   private refreshLabels(): void {
     this.siteLabels.removeAll(true)
     this.partnerLabels.clear()
@@ -924,14 +924,11 @@ export class WorldScene extends Phaser.Scene {
       if (knowledge === 'hidden') continue
       const { x, y } = boardHexCenter(location.position, WORLD_LAYOUT)
       const held = this.world.held.includes(location.id)
-      const days =
-        location.kind !== 'monsters' && this.world.threatened.includes(location.id)
-          ? daysToFall(this.world, this.presences(), location)
-          : null
+      const days = held ? daysToFall(this.world, this.presences(), location) : null
       const lines = [held ? `${location.name} *` : location.name]
       const built = siteImprovement(this.world, location.id)
       if (built !== 0 && location.kind === 'resource') lines.push(improvementName(location, built))
-      if (days !== null) lines.push(`falls in ${days}d`)
+      if (days !== null) lines.push(`loss ~${days}d`)
       const label = this.add
           .text(x, y + LABEL_Y, lines.join('\n'), {
             fontFamily: 'monospace',
@@ -948,12 +945,12 @@ export class WorldScene extends Phaser.Scene {
     }
     // A tower goes unnamed until the blight gains on it.
     for (const tower of this.world.towers) {
-      const days = this.world.threatened.includes(tower.id) ? daysToFall(this.world, this.presences(), tower) : null
+      const days = daysToFall(this.world, this.presences(), tower)
       if (days === null) continue
       const { x, y } = boardHexCenter(tower.position, WORLD_LAYOUT)
       this.siteLabels.add(
         this.add
-          .text(x, y + LABEL_Y, `Watchtower\nfalls in ${days}d`, {
+          .text(x, y + LABEL_Y, `Watchtower\nloss ~${days}d`, {
             fontFamily: 'monospace',
             fontSize: '11px',
             color: '#ffb74d',

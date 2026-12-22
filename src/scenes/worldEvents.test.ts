@@ -21,11 +21,23 @@ describe('describeWorldEvent', () => {
       'You have found the heart of the blight, the Blight Source (threat 5). Destroy it to end the blight.',
     )
     expect(describeWorldEvent(spawned)).toBe('')
-    expect(describeWorldEvent(threatened)).toBe('Iron Vein is under threat: the blight takes it in 1 day.')
+    expect(describeWorldEvent(threatened)).toBe('Iron Vein is under threat. It could fall in about 1 day at this rate.')
     expect(describeWorldEvent(captured)).toBe('Gold Seam is cleansed, and now yours.')
     expect(describeWorldEvent(yielded)).toBe('Oakvale yields 2 gold.')
     expect(describeWorldEvent({ type: 'encampment_lost', name: 'Oakvale' })).toBe('The blight has taken Oakvale.')
     expect(describeWorldEvent(level)).toBe('')
+  })
+
+  it('keeps a return warning alongside a sighting and distinguishes a last chance from a late arrival', () => {
+    const reminder: WorldEvent = { ...threatened, rescue: {
+      reminder: true, building: 'Mine', yield: { material: 'iron', amount: 5 },
+      walks: [{ id: 'a', name: 'First', days: 1 }, { id: 'b', name: 'Second', days: 2 }],
+    } }
+    const line = describeWorldEvents([sighted, reminder], sighted)
+    expect(line).toContain(describeWorldEvent(sighted))
+    expect(line).toContain('Time is short at Iron Vein.')
+    expect(line).toContain('First needs 1 day (leave now). Second needs 2 days (1 day late).')
+    expect(line).toContain('the Mine and up to 5 iron every 5 days')
   })
 
   it('names a sighted plural or proper encounter with its own article', () => {
