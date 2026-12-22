@@ -25,7 +25,7 @@ import { takeRunes, takeTrophies } from '../game/loot.ts'
 import { Ground, pileChanges } from '../game/ground.ts'
 import { recordFallen } from '../game/guildHall.ts'
 import { describeRewards, partyFighters, rewardVictory } from '../game/party.ts'
-import { FORECAST_SLICE_MS, Forecaster, battleForecastBase, forecastHint, forecastLabel, workFor, type Forecast } from '../game/forecast.ts'
+import { FORECAST_SLICE_MS, Forecaster, battleForecastBase, worldForecastBase, forecastHint, forecastLabel, workFor, type Forecast } from '../game/forecast.ts'
 import type { SavedBattle } from '../game/save.ts'
 import { SAVE_FAILED_MESSAGE, SAVE_WARNED_KEY, deleteSlot, saveGame } from '../game/saveSlots.ts'
 import { clearLocation, encampmentName, theName, theNameCapital, type MonsterLocation } from '../game/worldMap.ts'
@@ -700,6 +700,7 @@ export class BattleScene extends Phaser.Scene {
       hint: this.hintText.text,
       hintBounds: this.hintText.getBounds(),
       logText: this.logText.text,
+      logCenter: { x: this.logBoxBg.x + this.logBoxBg.width / 2, y: this.logBoxBg.y + this.logBoxBg.height / 2 },
       selected: this.selected,
       origin: { x: this.floorLayer.x, y: this.floorLayer.y },
       scale: this.floorLayer.scale,
@@ -1282,7 +1283,8 @@ export class BattleScene extends Phaser.Scene {
           this.highlights.lineStyle(2, 0xffffff, 0.9)
           this.highlights.strokePoints(polygon, true)
         }
-        this.addHitChanceLabel(action.unit, action.target, positionOf(action.target))
+        const odds = this.hitChanceLabel(action.unit, action.target)
+        if (odds) this.addChanceLabel(odds, positionOf(action.target))
       } else if ((action.type === 'cast' || action.type === 'ability') && skill && usesSkill(action, self.id, skill)) {
         // A unit to aim at is marked strongly, with the odds of what rolls; an area's centres faintly.
         const at = 'at' in action ? action.at : positionOf(action.target)
@@ -1401,8 +1403,8 @@ export class BattleScene extends Phaser.Scene {
     this.reachHint = null
     this.hoverMarks.clear()
     this.hoverLabels.removeAll(true)
-    this.refreshFoeInfo()
     const intent: BoardIntent = this.hovered ? this.boardIntent(this.hovered) : { kind: 'none' }
+    this.refreshFoeInfo(intent)
     const selectedAt = () => this.engine.getState().units.find((u) => u.id === this.selected)!.position
     switch (intent.kind) {
       case 'none':
@@ -1468,7 +1470,8 @@ export class BattleScene extends Phaser.Scene {
    * played from a snapshot of the engine on its own seeds, never the engine itself.
    */
   private startForecast(): void {
-    const base = battleForecastBase(this.engine.getLog())
+    const opening = this.location ? worldForecastBase(this.location.id, this.expedition.id, this.gameState.world.turn) : undefined
+    const base = battleForecastBase(this.engine.getLog(), opening)
     if (base === this.forecastBase) return
     this.forecaster = new Forecaster({ snapshot: this.engine.snapshot() }, base)
     this.forecastBase = base
@@ -1558,7 +1561,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** The panel of a hovered standing foe, beside its hex: its armour class, abilities, spells and wards. */
-  private refreshFoeInfo(): void {
+  private refreshFoeInfo(intent?: BoardIntent): void {
     this.foePanel.removeAll(true)
     this.foeInfo = []
     // Not while events play: the engine's state is ahead of them. Control returning redraws it.
@@ -1566,8 +1569,16 @@ export class BattleScene extends Phaser.Scene {
     const at = this.hovered
     const units = this.engine.getState().units
     const foe = units.find((u) => u.hp > 0 && u.side === 'enemy' && hexEquals(u.position, at))
-    const lines = foe ? foeInfoLines(foe, statsIn(units, foe)) : []
-    if (lines.length === 0) return
+    if (!foe) return
+    const lines = foeInfoLines(foe, statsIn(units, foe))
+    lines.splice(1, 0, `HP ${foe.hp} / ${foe.maxHp}`)
+    if (intent?.kind === 'attack' && this.selected !== null && !intent.plan.move && intent.plan.attack) {
+      const odds = this.hitChanceLabel(this.selected, foe.id)
+      if (odds) lines.splice(2, 0, `Attack: ${odds}`)
+    } else if (intent?.kind === 'skill') {
+      const chance = this.skillOdds(intent.action).find((o) => o.unit === foe.id)?.hitChance
+      if (chance != null) lines.splice(2, 0, `Skill: ${Math.round(chance * 100)}% to hit`)
+    }
     this.foeInfo = lines
     const { x, y } = boardHexCenter(at)
     // A line apiece, stacked: the foe's name as the title, its armour class, each ability's name and readiness (and its spells), and, dimmer
@@ -1654,13 +1665,13 @@ export class BattleScene extends Phaser.Scene {
    * for flanking, side and rear bonuses, and "−2 dmg" for what its armour
    * takes off each hit after piercing.
    */
-  private addHitChanceLabel(attacker: UnitId, target: UnitId, at: Hex): void {
+  private hitChanceLabel(attacker: UnitId, target: UnitId): string | null {
     const preview = this.engine.previewAttack(attacker, target)
-    if (!preview) return
+    if (!preview) return null
     const percent = Math.round(preview.hitChance * 100)
     const bonus = preview.flankBonus + preview.arcBonus
     const armour = preview.resistance > 0 ? ` −${preview.resistance} dmg` : ''
-    this.addChanceLabel(`${percent}%${bonus > 0 ? ` +${bonus}` : ''}${armour}`, at)
+    return `${percent}%${bonus > 0 ? ` +${bonus}` : ''}${armour}`
   }
 
   /** A label on the nameplate of the unit at `at`, where its AP pips would be. */
@@ -1691,7 +1702,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private onLogWheel(pointer: Phaser.Input.Pointer, deltaY: number): void {
-    if (!this.logBoxBg.getBounds().contains(pointer.x, pointer.y)) return
+    if (!deltaY || !this.log.maxScroll || !this.logBoxBg.getBounds().contains(pointer.x, pointer.y)) return
+    pointer.event.preventDefault()
     this.log.scrollBy(deltaY > 0 ? -1 : 1)
     this.renderLog()
   }

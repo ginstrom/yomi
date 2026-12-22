@@ -28,6 +28,13 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#1d1d1d',
   pixelArt: true,
+  // Keep Phaser's non-passive listener so a scrollable control can cancel the event.
+  // Setting preventDefaultWheel to false in the config installs a passive listener.
+  callbacks: {
+    postBoot(game) {
+      if (game.input.mouse) game.input.mouse.preventDefaultWheel = false
+    },
+  },
   scale: {
     mode: Phaser.Scale.RESIZE,
     width: '100%',

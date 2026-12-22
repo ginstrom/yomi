@@ -25,7 +25,7 @@ The mlx-community conversions are tagged Apache-2.0 on their cards; the upstream
 | Line | Cutscene | Emotion | Spoken |
 | --- | --- | --- | --- |
 | `intro.1` | `intro` | grave | "Out of the east comes the blight, a little further every day. Where it runs deep the land sickens, and monsters breed in it." |
-| `intro.2` | `intro` | neutral | "This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort, and three heroes it can send out." |
+| `intro.2` | `intro` | neutral | "This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort." |
 | `intro.3` | `intro` | neutral | "No one knows what drives the blight. Somewhere far to the east lies its Source, and until the Source is ended, the blight will keep coming." |
 | `intro.4` | `intro` | tense | "Nearer home, goblins have come out of the tainted hills. Their raiders have made camp four days' walk east of the walls." |
 | `source.1` | `source_sighted` | tense | "There, where the corruption runs deepest, the land itself has turned. This is the Source of the blight." |

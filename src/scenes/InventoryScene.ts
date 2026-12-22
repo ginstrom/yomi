@@ -427,8 +427,8 @@ export class InventoryScene extends Phaser.Scene {
       this.game.events.off(Phaser.Core.Events.BLUR, lose)
       this.game.events.off(Phaser.Core.Events.HIDDEN, lose)
     })
-    this.input.on('wheel', (_pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) =>
-      this.onWheel(dy),
+    this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) =>
+      this.onWheel(pointer, dy),
     )
   }
 
@@ -1551,10 +1551,12 @@ export class InventoryScene extends Phaser.Scene {
     this.time.delayedCall(0, () => this.buildContent())
   }
 
-  private onWheel(deltaY: number): void {
+  private onWheel(pointer: Phaser.Input.Pointer, deltaY: number): void {
     // Not mid-drag: the redraw would take away the outlines of where the item may go.
     if (this.press?.drag) return
-    if (this.activeTab === 'inventory' && this.groundScroll.wheel(deltaY)) this.buildContent()
+    if (!deltaY || !this.groundScroll.maxRow || this.dropTargetAt(pointer)?.kind !== 'ground') return
+    pointer.event.preventDefault()
+    if (this.groundScroll.wheel(deltaY)) this.buildContent()
   }
 
   private scrollGround(rows: number): void {

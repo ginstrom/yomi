@@ -51,6 +51,21 @@ describe('a hero’s panel', () => {
     expect(back.party.map((member) => member.active)).toEqual([false, false, true])
   })
 
+  it('scrolls a full baggage grid without scrolling the page', async () => {
+    const game = await games.open()
+    await game.resize(840, 540)
+    const world = await game.newGame()
+    await debugCommand(game, 'give iron_sword 11')
+    await game.click(world.party[0])
+    await game.waitForScenes(['Inventory'], ['World'])
+    await game.press('i')
+    const panel = await game.settled('Inventory', (p) => p.tab === 'inventory' && p.ground.length === 10)
+    await game.hover(panel.ground[0])
+    await game.page.mouse.wheel(0, 100)
+    await game.settled('Inventory', (p) => p.ground.length === 6)
+    expect(await game.page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
   it('drags gear between the equipment, the backpack and the baggage', async () => {
     const game = await games.open()
     const world = await game.newGame()
@@ -575,25 +590,19 @@ describe('a hero’s panel', () => {
     expect((await game.waitFor('World', (w) => w.party[0].level === 4)).message).toBe(prompt)
   })
 
-  it('takes a tier-2 node from the tree with the perk points that the second and third levels bring', async () => {
-    // A seed with which the simple player of `fightBattle` wins all three battles, unlevelled as it goes.
+  it('takes a tier-2 node from the tree with the perk points that the second and third levels bring', { timeout: 240_000 }, async () => {
+    // Earn both points in play. Auto-resolve skips the animations of three full battles.
     const game = await games.open({ seed: 2 })
-    await game.enterBattle()
-    const win = async () => {
-      const over = await game.fightBattle()
+    await game.newGame()
+    // Goblin Raiders, Kobold Scouts, then by way of open country to the Goblin Reavers.
+    for (const hops of [[[13, 18]], [[16, 21]], [[14, 16], [13, 12], [12, 8]]]) {
+      let world = await game.waitFor('World')
+      for (const [col, row] of hops) world = await game.travelTo(earlyHex(col, row))
+      await game.click(world.buttons.autoResolve)
+      const over = await game.waitFor('Battle', (b) => b.buttons.result.visible)
       expect(over.state.winner).toBe('player')
       await game.click(over.buttons.result)
       await game.waitForScenes(['World'])
-    }
-    await win()
-    // The Kobold Scouts next, then by way of open country to the Goblin Reavers, who are worth the third level.
-    for (const hops of [[[16, 21]], [[14, 16], [13, 12], [12, 8]]]) {
-      let world = await game.waitFor('World')
-      for (const [col, row] of hops) world = await game.travelTo(earlyHex(col, row))
-      await game.click(world.buttons.attack)
-      await game.waitForScenes(['Battle'])
-      await game.waitFor('Battle', (b) => b.playerControl)
-      await win()
     }
     const world = await game.waitFor('World')
     expect(world.party[0]).toMatchObject({ level: 3, canAdvance: true })

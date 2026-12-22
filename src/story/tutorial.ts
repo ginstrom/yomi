@@ -74,7 +74,7 @@ export const TUTORIAL: TutorialTip[] = [
   {
     id: 'battle_start',
     title: 'Battle',
-    text: 'Your turn. Click a hero, or their portrait, to select them. Blue hexes are where they can walk, at 1 AP a hex out of their 8. Click a foe to attack it: the figure over it is the chance to hit.',
+    text: 'Your turn. Click a hero or their portrait. Each yellow dot below their health bar is 1 AP left this turn. Walk on blue hexes for 1 AP a hex. Hover over a foe to check your chance to hit, then click to attack.',
     when: (moment) => moment.kind === 'battle_turn' && moment.round === 1,
     anchor: 'battle.party',
   },

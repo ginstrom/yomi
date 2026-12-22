@@ -254,6 +254,26 @@ describe('a battle', () => {
     expect(equips.map((e) => [e.unit, e.apCost])).toEqual([['hero_1', 1], ['hero_3', 1]])
   })
 
+  it('repeats HP and the aimed attack odds on hover at minimum size', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    const start = await game.enterBattle()
+    await game.click(start.party[2])
+    const mage = start.state.units.find((u) => u.id === 'hero_3')!
+    await game.click(battleHexOnScreen(start, { q: mage.position.q + 2, r: mage.position.r }))
+    const near = await game.waitFor('Battle', (b) => b.playerControl && b.state.units.find((u) => u.id === mage.id)!.ap === 6)
+    const foe = near.state.units.find((u) => u.id === 'goblin')!
+    await game.hover(battleHexOnScreen(near, foe.position))
+    const weapon = await game.waitFor('Battle', (b) => b.foeInfo.length > 0)
+    expect(weapon.foeInfo).toContain(`HP ${foe.hp} / ${foe.maxHp}`)
+    expect(weapon.foeInfo[2]).toMatch(/^Attack: \d+%/)
+    await game.press('m')
+    await game.waitFor('Battle', (b) => b.skillMenu !== null)
+    await game.press('1')
+    const spell = await game.settled('Battle', (b) => b.aiming?.id === 'magic_arrow')
+    expect(spell.foeInfo[2]).toMatch(/^Skill: \d+% to hit/)
+  })
+
   it('casts a spell picked from the Skills button’s list, on a foe and then on the caster, and backs out on Esc (A10)', async () => {
     const game = await games.open()
     const start = await game.enterBattle()
@@ -453,6 +473,23 @@ describe('a battle', () => {
     expect(world.world.locations.some((l) => l.id === RAIDERS.id)).toBe(true)
   })
 
+  it('scrolls a long log without scrolling the page', async () => {
+    const game = await games.open()
+    await game.resize(840, 540)
+    const start = await game.enterBattle()
+    await game.click(start.buttons.endTurn)
+    // Round one fills exactly the five visible rows. Play another to get a scrollbar.
+    const second = await game.waitFor('Battle', (b) => b.playerControl && b.state.round === 2)
+    await game.click(second.buttons.endTurn)
+    const back = await game.waitFor('Battle', (b) => b.playerControl && b.state.round === 3)
+    await game.hover(back.logCenter)
+    await game.page.mouse.wheel(0, -100)
+    await game.settled('Battle', (b) => b.logText !== back.logText)
+    await game.page.mouse.wheel(0, 100)
+    await game.settled('Battle', (b) => b.logText === back.logText)
+    expect(await game.page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
   it('returns a victorious party to the world map, with the monsters gone', async () => {
     const game = await games.open()
     await game.enterBattle()
@@ -469,7 +506,7 @@ describe('a battle', () => {
     expect(world.buttons.attack.visible).toBe(false)
   })
 
-  it('ends the game at the main menu when the party falls', async () => {
+  it('ends the game at the main menu when the party falls', { timeout: 240_000 }, async () => {
     const game = await games.open()
     await game.enterBattle()
     const over = await game.loseBattle()
@@ -762,7 +799,7 @@ describe('auto-resolve on the battle screen', () => {
     expect(back.buttons.auto.enabled).toBe(true)
   })
 
-  it('labels Auto with its estimate, keeps it while a hero is selected, and works it out again after each action (A9)', async () => {
+  it('labels Auto with its estimate, keeps it while a hero is selected, and works it out again after each action (A9)', { timeout: 120_000 }, async () => {
     const game = await games.open()
     await game.enterBattle()
     const ready = await game.waitFor('Battle', (b) => b.forecast !== null)

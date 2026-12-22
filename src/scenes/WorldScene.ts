@@ -1142,8 +1142,6 @@ export class WorldScene extends Phaser.Scene {
     this.messageX = centreX
     this.placeMessage()
     this.fitStatus()
-    this.infoBox.setPosition(width - PARTY_LIST_W - INFO_MARGIN - INFO_W, HEADER_BOTTOM + INFO_MARGIN)
-    this.infoText.setPosition(this.infoBox.x + INFO_PAD, this.infoBox.y + INFO_PAD)
     this.outcomeShade.setSize(width, height)
     const middleY = height / 2
     this.outcomeText.setPosition(centreX, middleY - 40)
@@ -1182,6 +1180,7 @@ export class WorldScene extends Phaser.Scene {
     const followed = token ? { x: token.x, y: token.y - PARTY_FEET_Y } : boardHexCenter(this.expedition().position, WORLD_LAYOUT)
     const { x, y } = this.panOrigin ?? mapOrigin(followed, map, this.view)
     this.mapLayer.setPosition(x, y)
+    if (this.infoBox.visible) this.placeInfo()
   }
 
   /** The pointer moved with the button down on the map: pans once the press is a drag. True while it pans. */
@@ -1538,6 +1537,23 @@ export class WorldScene extends Phaser.Scene {
       : hexInfo(this.gameState, this.expedition(), this.visible, this.hovered!, this.seenNow())
     this.infoText.setText([title, '', ...lines].join('\n'))
     this.infoBox.setSize(INFO_W, this.infoText.height + 2 * INFO_PAD)
+    this.placeInfo()
+  }
+
+  private placeInfo(): void {
+    const right = this.view.x + this.view.width - INFO_MARGIN - INFO_W
+    const top = this.view.y + INFO_MARGIN
+    let left = right
+    if (this.hovered && this.hoveredParty === null) {
+      const center = boardHexCenter(this.hovered, WORLD_LAYOUT)
+      const x = center.x + this.mapLayer.x
+      const y = center.y + this.mapLayer.y
+      if (x + WORLD_LAYOUT.hexSize >= right && y - WORLD_LAYOUT.hexSize <= top + this.infoBox.height) {
+        left = this.view.x + INFO_MARGIN
+      }
+    }
+    this.infoBox.setPosition(left, top)
+    this.infoText.setPosition(left + INFO_PAD, top + INFO_PAD)
   }
 
   // ---- actions ---------------------------------------------------------------

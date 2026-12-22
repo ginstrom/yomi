@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { PORTRAIT_IDS } from '../character/portraits.ts'
 import { SPELLS } from '../combat/spells.ts'
 import { MOVE_AP_COST_PER_HEX } from '../engine/battleEngine.ts'
-import { partyFighters } from '../game/party.ts'
 import { encampment } from '../game/worldMap.ts'
 import { hexDistance } from '../grid/hex.ts'
 import { newGame } from '../game/gameState.ts'
@@ -205,12 +204,12 @@ describe('the story and the tutorial as written', () => {
     expect(source.map((beat) => beat.line)).toEqual(['source.1', undefined])
   })
 
-  it('states the numbers the game plays by: a hero\'s AP and a step\'s, Magic Arrow\'s cost and reach, the walk to the Goblin Raiders', () => {
+  it('states the numbers the game plays by: a step\'s AP, Magic Arrow\'s cost and reach, the walk to the Goblin Raiders', () => {
     const game = newGame(undefined, null, 1)
     const text = (id: string): string => TUTORIAL.find((tip) => tip.id === id)!.text
-    for (const fighter of partyFighters(game.parties[0]!.members)) {
-      expect(text('battle_start')).toContain(`at ${MOVE_AP_COST_PER_HEX} AP a hex out of their ${fighter.stats.actionPoints}.`)
-    }
+    expect(text('battle_start')).toContain('yellow dot')
+    expect(text('battle_start')).toContain(`${MOVE_AP_COST_PER_HEX} AP a hex`)
+    expect(JSON.stringify(CUTSCENES.intro.beats)).not.toContain('three heroes')
     const arrow = SPELLS.magic_arrow
     expect(text('battle_spells')).toContain(`Magic Arrow costs ${arrow.apCost} AP and reaches ${arrow.range} hexes`)
     const raiders = game.world.locations.find((location) => location.id === 'goblin_raiders')!

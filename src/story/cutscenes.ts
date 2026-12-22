@@ -64,10 +64,10 @@ export const CUTSCENES = {
         emotion: 'grave',
       },
       {
-        text: '{encampment} is the last settlement still standing. It has a guild hall, a market and walls of a sort, and three heroes it can send out.',
+        text: '{encampment} is the last settlement still standing. It has a guild hall, a market and walls of a sort.',
         line: 'intro.2',
         voice: 'narrator',
-        spoken: 'This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort, and three heroes it can send out.',
+        spoken: 'This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort.',
       },
       {
         text: 'No one knows what drives the blight. Somewhere far to the east lies its Source, and until the Source is ended, the blight will keep coming.',

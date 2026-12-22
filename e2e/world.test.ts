@@ -232,12 +232,12 @@ describe('the world map', () => {
     const game = await games.open()
     const start = await game.newGame()
     const to = earlyHex(11, 19)
-    // Slower than life, so the walk lasts long enough to press Home during it.
-    await game.setSpeed(0.25)
+    await game.setSpeed(0)
     await game.click(worldHexOnScreen(start, to))
-    expect((await game.probe('World'))!.walking).toBe(true)
+    const walking = await game.waitFor('World', (w) => w.walking)
     await game.press('Home')
-    expect((await game.probe('World'))!.walking).toBe(true)
+    expect(await game.probe('World')).toMatchObject({ walking: true, origin: walking.origin })
+    await game.setSpeed()
     const arrived = await game.waitFor('World', (w) => !w.walking && w.world.turn !== start.world.turn)
     expect(arrived.partyAt).toEqual(to)
     expect(arrived.origin).toEqual(following(arrived))
@@ -285,6 +285,33 @@ describe('the world map', () => {
     // The footer's buttons are as before, left of the strip.
     expect(small.buttons.camp.visible).toBe(true)
     expect(small.buttons.camp.x).toBeLessThan(840 - 80)
+  })
+
+  it('keeps the destination clear on both sides of a small map', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    const start = await game.newGame()
+    for (const dx of [0, -350]) {
+      const world = dx ? await pan(game, start, dx, 0) : start
+      const at = worldHexOnScreen(world, RAIDERS.position)
+      await game.hover(at)
+      const panel = (await game.settled('World', (w) => w.info.includes('Goblin Raiders'))).infoRect!
+      expect(at.x < panel.x || at.x > panel.x + panel.width).toBe(true)
+    }
+  })
+
+  it('scrolls the page over the canvas and accepts a click after scrolling', async () => {
+    const game = await games.open()
+    const start = await game.newGame()
+    await game.resize(640, 420)
+    const small = await game.waitFor('World', (w) => w.view.width < start.view.width)
+    await game.hover(worldHexOnScreen(small, small.partyAt))
+    await game.page.mouse.wheel(0, 560)
+    await game.page.waitForFunction(() => window.scrollY === 140)
+    await game.page.mouse.wheel(840, 0)
+    await game.page.waitForFunction(() => window.scrollX === 200)
+    await game.click({ x: small.buttons.nextDay.x - 200, y: small.buttons.nextDay.y - 140 })
+    await game.waitFor('World', (w) => w.world.turn === start.world.turn + 1)
   })
 
   it('centres the view on the party when its entry is clicked, moving no one and passing no time', async () => {
@@ -516,10 +543,23 @@ describe('the world map', () => {
 
       await game.hover(ready.buttons.autoResolve)
       const hovered = await game.settled('World', (w) => w.forecastTipText.startsWith('Estimate from'))
-      expect(hovered.forecastTipText).toMatch(/^Estimate from 40 trial battles with the AI playing your side: it wins .* of them, and a hero dies in .*Your own play may do better\.$/)
+      expect(hovered.forecastTipText).toMatch(/^Estimate from 40 trial battles by the AI: \d+ wins .* a hero dies in .*Your own play may do better\.$/)
       await game.hover({ x: 0, y: 0 })
       const off = await game.settled('World', (w) => w.forecastTipText === '')
       expect(off.hint).toContain('Monsters!')
+    })
+
+    it('keeps Garrick’s solo forecast when Attack opens round one', async () => {
+      const game = await games.open({ seed: 2 })
+      await game.newSoloGame('Garrick')
+      await game.travelTo(RAIDERS.position)
+      const map = await game.waitFor('World', (w) => w.forecast !== null)
+      expect(map.forecast).toMatchObject({ wins: 35, heroLost: 5, samples: 40 })
+      expect(map.autoLabel).toContain('win 90%, a hero dies 10%')
+      await game.click(map.buttons.attack)
+      const opening = await game.waitFor('Battle', (b) => b.forecast !== null)
+      expect(opening.forecast).toEqual(map.forecast)
+      expect(opening.state.units.find((u) => u.side === 'player')!.ap).toBe(9)
     })
 
     it('answers the pointer while it works (A9)', async () => {

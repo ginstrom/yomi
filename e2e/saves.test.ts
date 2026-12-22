@@ -204,9 +204,13 @@ describe('save slots', () => {
     expect(load.slots.map((slot) => slot.line.match(/Turn \d+/)?.[0])).toEqual(['Turn 4', 'Turn 1', 'Turn 4'])
   })
 
-  it('deletes the slot of a party that falls', async () => {
+  it('deletes the slot of a party that falls', { timeout: 240_000 }, async () => {
     const game = await games.open()
-    await game.enterBattle()
+    // A lone mage falls in a few turns. Keep the real battle autosave and defeat.
+    await game.newSoloGame('Delwyn')
+    const world = await game.travelTo(RAIDERS.position)
+    await game.click(world.buttons.attack)
+    await game.waitFor('Battle', (b) => b.playerControl)
     expect(await game.page.evaluate(() => localStorage.getItem('yomi.save.1') !== null)).toBe(true)
     const over = await game.loseBattle()
     expect(over.state.winner).toBe('enemy')

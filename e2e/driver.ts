@@ -11,6 +11,8 @@ export const WINNING_SEED = 1
 /** How much faster than life the game runs under test. */
 const SPEED = 10
 const WAIT_MS = 20_000
+// Asset loading can take longer than a turn on a busy host. The test's own deadline still applies.
+const BOOT_MS = 90_000
 
 /** The Goblin Raiders, four hexes from where a new game's party starts. */
 export const RAIDERS = { id: 'goblin_raiders', position: earlyHex(13, 18) }
@@ -66,8 +68,8 @@ export class Game {
   static async open(browser: Browser, seed: number): Promise<Game> {
     const context = await browser.newContext({ viewport: VIEWPORT })
     const game = new Game(context, await context.newPage())
-    await game.page.goto(`${inject('baseUrl')}?seed=${seed}`)
-    await game.page.waitForFunction(() => window.__yomi?.running().includes('Menu'))
+    await game.page.goto(`${inject('baseUrl')}?seed=${seed}`, { waitUntil: 'commit', timeout: BOOT_MS })
+    await game.page.waitForFunction(() => window.__yomi?.running().includes('Menu'), undefined, { timeout: BOOT_MS })
     await game.setSpeed()
     return game
   }
@@ -237,10 +239,22 @@ export class Game {
     return this.beginReadyMade()
   }
 
+  /** From the main menu, start with just one pre-rolled hero. */
+  async newSoloGame(name: string): Promise<WorldProbe> {
+    const choice = await this.openPartyScreen()
+    await this.click(choice.buttons.createOwn)
+    const roster = await this.settled('Party', (p) => p.view === 'roster')
+    await this.click(roster.rows[0].preroll)
+    const list = await this.settled('Party', (p) => p.view === 'prerolls')
+    await this.click(list.prerolls.find((p) => p.name === name)!)
+    await this.begin(await this.settled('Party', (p) => p.view === 'roster'))
+    return this.enterWorld()
+  }
+
   /** Loads the page again, as a closed and reopened tab would, and waits for the main menu. The context keeps its storage. */
   async reload(): Promise<MenuProbe> {
-    await this.page.reload()
-    await this.page.waitForFunction(() => window.__yomi?.running().includes('Menu'))
+    await this.page.reload({ waitUntil: 'commit', timeout: BOOT_MS })
+    await this.page.waitForFunction(() => window.__yomi?.running().includes('Menu'), undefined, { timeout: BOOT_MS })
     await this.setSpeed()
     return this.waitFor('Menu')
   }
@@ -321,6 +335,7 @@ export class Game {
       const battle = await this.awaitTurn()
       if (battle.state.phase === 'over') return battle
       await this.click(battle.buttons.endTurn)
+      await this.waitFor('Battle', (b) => b.state.round > battle.state.round || b.buttons.result.visible)
     }
   }
 }

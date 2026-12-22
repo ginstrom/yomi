@@ -67,10 +67,19 @@ export function forecastSeed(base: number, i: number): number {
 }
 
 /** The base for a battle in progress: a hash of battle_start's seed (0 if none) and the log's length. */
-export function battleForecastBase(log: readonly BattleEvent[]): number {
+export function battleForecastBase(log: readonly BattleEvent[], openingBase?: number): number {
   const first = log[0]
+  // Turn-start passives are already included in the map trials, even in a reloaded battle.
+  if (openingBase !== undefined && first?.type === 'battle_start' && log.every((event) =>
+    event === first || event.type === 'regenerate' || event.type === 'restore' ||
+    (event.type === 'status_laid' && event.cause === 'shadowdancer')
+  )) return openingBase
   const seed = first?.type === 'battle_start' ? (first.seed ?? 0) : 0
   return hashNumbers(seed, log.length)
+}
+
+export function worldForecastBase(location: string, party: string, turn: number): number {
+  return hashNumbers(hashString(location), hashString(party), turn)
 }
 
 /** The battle Attack would start for `party` where it stands, and a hash of the location's id, the party's id and world.turn; null when it stands on no monster location. */
@@ -78,7 +87,7 @@ export function worldForecastStart(game: GameState, party: Expedition): { start:
   const location = monstersHere(game.world, party)
   if (!location) return null
   const setup = ENCOUNTERS[location.encounter](partyFighters(party.members), location.threat).setup
-  return { start: { setup }, base: hashNumbers(hashString(location.id), hashString(party.id), game.world.turn) }
+  return { start: { setup }, base: worldForecastBase(location.id, party.id, game.world.turn) }
 }
 
 /** An estimate worked one engine step at a time. */
@@ -166,7 +175,10 @@ export function forecastFigure(share: number | null, of: number): string {
   if (share === null) return '…'
   if (share >= of) return '>95%'
   if (share <= 0) return '<5%'
-  const percent = Math.round((share / of) * 20) * 5
+  // Break halfway ties toward the even bucket so complementary shares still add to 100%.
+  const buckets = (share * 20) / of
+  const rounded = Math.round(buckets)
+  const percent = (rounded % 2 && rounded - buckets === 0.5 ? rounded - 1 : rounded) * 5
   return `${Math.min(95, Math.max(5, percent))}%`
 }
 
@@ -217,5 +229,5 @@ export function forecastHint(forecast: Forecast | null, names: readonly string[]
     if (named.length > 0) lost = `: ${named.join(', ')}; ${average < 0.05 ? 'under 0.1' : average.toFixed(1)} heroes lost on average`
   }
   const drag = f.stalled > 0 ? `; ${f.stalled} of ${f.samples} drag on past ${AUTO_ROUND_LIMIT} rounds` : ''
-  return `Estimate from ${f.samples} trial battles with the AI playing your side: it wins ${about(f.wins)} of them, and a hero dies in ${about(f.heroLost)}${split}${lost}${drag}. Your own play may do better.`
+  return `Estimate from ${f.samples} trial battles by the AI: ${f.wins} wins (${about(f.wins)}), a hero dies in ${f.heroLost} (${about(f.heroLost)})${split}${lost}${drag}. Your own play may do better.`
 }

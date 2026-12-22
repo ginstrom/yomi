@@ -8,7 +8,7 @@ The detail behind `e2e/CLAUDE.md`.
 
 ## Long journeys
 
-The default test timeout is 60 s. A test that is one full journey (`story.test.ts` "first run") may carry its own, as `it`'s third argument, rather than be split.
+The browser suite runs up to two files at once. The default test timeout is 60 s. The Auto test that waits for three forecasts allows 120 s. The two defeat journeys and the three-battle perk test allow 240 s each. The driver still waits at most 20 s for a turn.
 
 ## Closed lid / sleep
 
