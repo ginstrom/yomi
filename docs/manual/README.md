@@ -162,6 +162,8 @@ At the encampment's trading post, a **rumour** (10 gold) tells of the lair neare
 
 You can also ask for **Field rumours** when you stand on a trade partner’s hex, unless the partner has fallen silent. It costs nothing and takes no time. The partner marks the two closest lairs within 16 hexes, even if you’ve seen them before. You get the threat, direction and days’ walk by the route you know. A new sighting may cut the walk short.
 
+Click **Show 1** or **Show 2** to find the lair on the map. Your party stays put. Press **Home** to bring the party back into view, or click the lair to start walking.
+
 ![At Millbrook, the Kobold Diggers are seven days north-east and the Kobold Scouts nine days north. The Silver Lode is tainted and the Iron Vein is clean.](images/field-rumours.png)
 
 Look at the line under each lair. At Millbrook the Silver Lode is tainted, but it’s eleven hexes from the Diggers. Beating them won’t clean it up. When a win will reduce the blight at a site, the partner says so and names what the site yields. You’ll also hear which roads the lair threatens and what they carry. You still have to go to the lair to scout it.

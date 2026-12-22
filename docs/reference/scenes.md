@@ -52,7 +52,7 @@ The Routes tab (`routesTab.ts` asks, the scene draws; always present) heads its 
 
 The footer has two rows, the time buttons over the actions.
 
-At a contacted partner that can speak, **Field rumours** in the action row shows the local report above the buttons, redraws the newly sighted lairs and saves the map.
+At a contacted partner that can speak, **Field rumours** in the action row shows the local report above the buttons, redraws the newly sighted lairs and saves the map. While the report is up, a Show button for each numbered lair pans the map there without giving an order.
 
 Next day (`passDay`: every party carries on its order, a walk cut short or a camp resuming) and Until something happens (`advance`, stopping at an interrupt, the party it concerns selected and centred, or after `UNTIL_LIMIT` (30) days passed quietly, which the message says) show while the game is active and the selected party stands on no monster location (confronting it or, after a scout or a wait, not). Each refuses with `advanceRefusal`'s reason and then selects and centres the party whose monsters block the days (`blockingParty`), whose footer offers Scout, Wait, Attack and Auto-resolve. A map click, Return home, and every footer action that passes a day (Scout and Wait included where another party's monsters block it, `actionBlocked`; Camp, Camp until healed, a field Craft and the buildings) refuse the same way, giving no order.
 

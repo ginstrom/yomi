@@ -146,11 +146,14 @@ describe('field rumours', () => {
   it('marks just the two nearest lairs and gives a repeatable report without scouting or spending', () => {
     const { game, world, party } = visit()
     const before = structuredClone(game)
-    const report = hearFieldRumours(world, party)
+    const leads = hearFieldRumours(world, party)
+    if (typeof leads === 'string') throw new Error(leads)
+    const report = leads.map((lead) => lead.words).join('\n')
     expect(report).toContain('Kobold Diggers · threat 2 · 7 days north-east')
     expect(report).toContain('Silver Lode (silver, tainted)')
     expect(report).toContain('Kobold Scouts · threat 1 · 9 days north')
-    expect(hearFieldRumours(world, party)).toBe(report)
+    expect(leads.map((lead) => lead.location.name)).toEqual(['Kobold Diggers', 'Kobold Scouts'])
+    expect(hearFieldRumours(world, party)).toEqual(leads)
     for (const name of ['Kobold Diggers', 'Kobold Scouts']) {
       const nest = nests(game).find((l) => l.name === name)!
       const index = boardIndex(world.board, nest.position)
@@ -185,7 +188,9 @@ describe('field rumours', () => {
     site.position = east(6)
     world.blight[boardIndex(world.board, site.position)] = 2
     world.routes.push({ id: 'route_millbrook', partner: 'millbrook', road: [party.position], opened: 1, raided: true, raidedDays: 0 })
-    const report = hearFieldRumours(world, party)
+    const leads = hearFieldRumours(world, party)
+    if (typeof leads === 'string') throw new Error(leads)
+    const report = leads.map((lead) => lead.words).join('\n')
     expect(report).toContain('1 day east')
     expect(report).toContain('Raids the Millbrook road (timber)')
     expect(report).toContain('5 days east')

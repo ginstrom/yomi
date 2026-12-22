@@ -117,7 +117,7 @@ function stakes(world: WorldState, nest: MonsterLocation): string {
 }
 
 /** Mark both before routing so paths avoid the other lair, just as a map click will. */
-export function hearFieldRumours(world: WorldState, party: Expedition): string {
+export function hearFieldRumours(world: WorldState, party: Expedition): Rumour[] | string {
   const partner = fieldPartner(world, party)
   if (!partner) return 'Ask at a trade partner that is in contact and speaking.'
   const distance = (nest: MonsterLocation) => hexDistance(partner.position, nest.position)
@@ -130,6 +130,7 @@ export function hearFieldRumours(world: WorldState, party: Expedition): string {
   return nests.map((nest) => {
     const days = routeTo(world, party, nest.position)?.length
     const walk = days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'no known path'
-    return `${nest.name} · threat ${nest.threat} · ${walk} ${directionWord(partner.position, nest.position)}\n${stakes(world, nest)}`
-  }).join('\n')
+    const words = `${nest.name} · threat ${nest.threat} · ${walk} ${directionWord(partner.position, nest.position)}\n${stakes(world, nest)}`
+    return { location: nest, words }
+  })
 }

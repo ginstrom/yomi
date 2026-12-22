@@ -283,6 +283,8 @@ export class WorldScene extends Phaser.Scene {
   private lastYield: string | null = null
   /** How many forts' palisades the map draws, for the probe. */
   private palisades = 0
+  private leads: { message: string; positions: Hex[] } | null = null
+  private leadButtons!: Phaser.GameObjects.Container[]
   private rumoursButton!: Phaser.GameObjects.Container
   /** Shown at the encampment, beside the camp buttons: goes in, to its facilities. */
   private encampmentButton!: Phaser.GameObjects.Container
@@ -462,9 +464,24 @@ export class WorldScene extends Phaser.Scene {
     ]
     this.towerButton = this.createButton('Build Watchtower', () => this.onBuildTower())
     this.improveButton = this.createButton('Build an Outpost', () => this.onImprove())
+    this.leads = null
+    this.leadButtons = [0, 1].map((index) => this.createButton(`Show ${index + 1}`, () => {
+      const target = this.leads?.positions[index]
+      if (!target || this.walking || this.scene.isPaused()) return
+      this.panOrigin = mapOrigin(boardHexCenter(target, WORLD_LAYOUT), boardPixelSize(this.world.board, WORLD_LAYOUT), this.view)
+      this.applyOrigin()
+      this.setHovered(null)
+    }))
     this.rumoursButton = this.createButton('Field rumours', () => {
       if (this.walking || this.scene.isPaused()) return
-      this.messageText.setText(hearFieldRumours(this.world, this.expedition()))
+      const report = hearFieldRumours(this.world, this.expedition())
+      if (typeof report === 'string') {
+        this.messageText.setText(report)
+      } else {
+        const message = report.map(({ words }, i) => `${i + 1}. ${words}`).join('\n')
+        this.leads = { message, positions: report.map(({ location }) => location.position) }
+        this.messageText.setText(message)
+      }
       this.refresh()
       this.save()
     })
@@ -579,6 +596,10 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    if (this.leads && this.messageText.text !== this.leads.message) {
+      this.leads = null
+      this.layout()
+    }
     this.placeMessage()
     if (this.autoHovered && this.messageText.text !== this.tipMessage) this.layoutForecastTip()
     if (this.walking) {
@@ -698,6 +719,7 @@ export class WorldScene extends Phaser.Scene {
       walking: this.walking,
       origin: { x: this.mapLayer.x, y: this.mapLayer.y },
       view: this.view,
+      leadButtons: this.leadButtons.filter((button) => button.visible).map((button) => buttonProbe(button)),
       message: this.messageText.text,
       hint: this.hintText.text,
       scoutHint: lair ? scoutHint(this.world, lair) : '',
@@ -1125,13 +1147,16 @@ export class WorldScene extends Phaser.Scene {
     const { width, height } = this.scale
     const centreX = PARTY_PANEL_W + (width - PARTY_PANEL_W) / 2
     const buttonY = height - 50
+    const canAsk = !this.walking && fieldPartner(this.world, this.expedition()) !== null
+    this.rumoursButton.setVisible(canAsk && !this.leads)
+    this.leadButtons.forEach((button, i) => button.setVisible(canAsk && !!this.leads?.positions[i]))
     this.setImproveLabel()
     // Only the buttons shown take room: the camp row has one of the tower's, the improvement's and the encampment's at most.
     const timeY = buttonY - ROW_PITCH
     const rows: [Phaser.GameObjects.Container[], number][] = [
       [[...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton], timeY],
       [this.buttons, buttonY],
-      [[...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton], buttonY],
+      [[...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton, ...this.leadButtons], buttonY],
     ]
     for (const [all, y] of rows) {
       const row = all.filter((button) => button.visible)
@@ -1231,6 +1256,10 @@ export class WorldScene extends Phaser.Scene {
     if (id !== this.selectedParty) {
       const entry = this.listedParties().find((party) => party.id === id)
       if (!entry) return
+      if (this.leads) {
+        this.leads = null
+        this.messageText.setText('')
+      }
       this.selectedParty = id
       this.rebuildColumn()
       this.refresh()
@@ -1346,7 +1375,6 @@ export class WorldScene extends Phaser.Scene {
     this.towerButton.setVisible(campable && !this.walking && towerSiteRefusal(world, expedition) === null)
     const improving = improveLabel(world, expedition)
     this.improveButton.setVisible(campable && !this.walking && improving !== null)
-    this.rumoursButton.setVisible(ordering && fieldPartner(world, expedition) !== null)
     this.encampmentButton.setVisible(atEncampment(world, expedition) && !this.walking)
     this.layout()
     this.refreshForecast()
@@ -1733,7 +1761,7 @@ export class WorldScene extends Phaser.Scene {
   private refreshWalking(): void {
     this.partyMark.clear()
     this.selectedMark.clear()
-    for (const button of [...this.buttons, ...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton, ...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton]) button.setVisible(false)
+    for (const button of [...this.buttons, ...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton, ...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton, ...this.leadButtons]) button.setVisible(false)
     this.partyList.refresh(this.listedParties(), this.selectedParty)
     this.refreshHover()
   }
