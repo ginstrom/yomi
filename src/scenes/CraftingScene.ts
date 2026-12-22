@@ -385,7 +385,7 @@ export class CraftingScene extends Phaser.Scene {
     if (this.tab === 'runes') this.renderRunes()
     else if (this.tab === 'forge') this.renderForge()
     else this.renderModify()
-    this.button('close', { x: CENTRE_X, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
+    this.button('close', { x: FRAME_W - 104, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
   }
 
   /** The Modify tab: the items a modifier fits, and the modifiers on offer for the one clicked. */

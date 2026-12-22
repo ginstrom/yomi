@@ -4,7 +4,7 @@ import { facilities } from '../game/encampment.ts'
 import { newGame } from '../game/gameState.ts'
 import { newExpedition } from '../game/expedition.ts'
 import { readyMadeParty } from '../game/party.ts'
-import { actingFor, facilityFrame, facilityLabel, plotAt } from './encampmentView.ts'
+import { actingFor, facilityFrame, facilityLabel, facilityWarning, plotAt, upgradeLine } from './encampmentView.ts'
 
 describe('the encampment screen', () => {
   it('draws a facility not built as an empty plot, and a built one by its level', () => {
@@ -53,4 +53,15 @@ describe('actingFor', () => {
     game.parties[1].position = { q: 0, r: 0 }
     expect(actingFor(game, game.parties[0])).toBe('')
   })
+})
+
+it('separates the full build cost from the shortfall and previews the first level once', () => {
+  const game = newGame()
+  game.world.stock = { gold: 10, iron: 15 }
+  const all = facilities(game, game.parties[0])
+  const shop = all.find(f => f.id === 'workshop')!
+  expect(upgradeLine(shop)).toBe('Cost: 25 gold, 15 iron.')
+  expect(facilityWarning(game.world.stock, shop)).toBe('Missing: 15 gold.')
+  expect(upgradeLine(all.find(f => f.id === 'guild_hall')!)).toContain('Next: Level 2.')
+  expect(upgradeLine({ ...shop, next: null, cost: null })).toBe('Fully upgraded.')
 })

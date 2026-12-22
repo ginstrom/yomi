@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formParty } from '../game/company.ts'
+import { formParty, reorderMember } from '../game/company.ts'
 import { newGame, type GameState } from '../game/gameState.ts'
 import { RECRUITS_SHOWN, availablePrerolls } from '../game/guildHall.ts'
 import { hallAct, hallColumns, recruitOffer, typeInRename } from './hallColumns.ts'
@@ -92,4 +92,15 @@ describe('typeInRename', () => {
   it('stops at the longest name', () => {
     expect(typeInRename({ text: 'x'.repeat(16), fresh: false }, key('y'), 16).text).toHaveLength(16)
   })
+})
+
+it('inserts a member at a new position and refuses invalid drops without removing anyone', () => {
+  const game = hall()
+  const party = game.parties[0]
+  const [a, b, c] = party.members
+  expect(reorderMember(game, party.id, 2, 0)).toBeNull()
+  expect(party.members).toEqual([c, a, b])
+  expect(reorderMember(game, party.id, 1, 3)).toBeTruthy()
+  expect(reorderMember(game, party.id, -1, 2)).toBeTruthy()
+  expect(party.members).toEqual([c, a, b])
 })

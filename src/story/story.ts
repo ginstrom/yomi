@@ -1,3 +1,4 @@
+import type { FacilityId } from '../game/encampment.ts'
 import type { WorldEvent } from '../game/blight.ts'
 import type { EncounterId } from '../game/encounters.ts'
 import type { Expedition } from '../game/expedition.ts'
@@ -19,6 +20,7 @@ import { TUTORIAL } from './tutorial.ts'
  * case here and a scene that raises it (`tellStory` in StoryScene.ts).
  */
 export type StoryMoment =
+  | { kind: 'building_entered'; id: FacilityId }
   /** The world map opens: a new game, a battle won, a load, the encampment left. */
   | { kind: 'world_opened' }
   /** Time passed on the world map (a journey, scouting, waiting, camping, building), with what it brought. */

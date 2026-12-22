@@ -5,7 +5,7 @@ import { canAdvance } from '../character/progression.ts'
 import type { CharacterDraft } from '../character/creation.ts'
 import { describeCost } from '../game/buildings.ts'
 import type { Expedition } from '../game/expedition.ts'
-import { defaultPartyName, disband, formParty, renameParty } from '../game/company.ts'
+import { defaultPartyName, disband, formParty, reorderMember, renameParty } from '../game/company.ts'
 import type { GameState } from '../game/gameState.ts'
 import {
   MAX_RESERVES,
@@ -49,7 +49,7 @@ const FACE_PITCH = 112
 const PREROLL_Y = 200
 const BUTTON_Y = 426
 const MESSAGE_Y = 472
-const BUTTONS_W = 124
+const BUTTONS_W = 92
 /** The roster's columns: one for each party at home and the reserves' share the frame; a face is this big, in a pitch. */
 const COLUMNS_MARGIN = 12
 const HEADER_Y = 112
@@ -60,9 +60,9 @@ const FACE_ROW_PITCH = 54
 const FIRST_FACE_Y = 160
 const MAX_PARTY_NAME = 16
 const buttonAt = (index: number, of: number): Rect => ({
-  x: CENTRE_X + (index - (of - 1) / 2) * (BUTTONS_W + 16),
+  x: CENTRE_X + (index - (of - 1) / 2) * (of > 5 ? BUTTONS_W + 7 : 140),
   y: BUTTON_Y,
-  width: BUTTONS_W,
+  width: of > 5 ? BUTTONS_W : 124,
   height: 38,
 })
 const faceAt = (index: number, of: number, y: number): Point => ({ x: CENTRE_X + (index - (of - 1) / 2) * FACE_PITCH, y })
@@ -74,7 +74,7 @@ const headerAt = (column: number, count: number): Point => ({ x: columnLeft(colu
 const rosterFaceAt = (column: number, count: number, index: number): Point => ({ x: columnLeft(column, count) + FACE_SIZE / 2 + 8, y: FIRST_FACE_Y + index * FACE_ROW_PITCH })
 
 /** What the message line says until something is done. */
-const HINT = 'Click a hero, then a hero of another column to swap the two, or that column\'s heading to move it there. Pick a hero to Form party, or a party\'s hero to Rename or Disband it.'
+const HINT = 'Choose a party by its heading. Double-click a reserve or drag it to a party. Drag to reorder, or click two heroes in different columns to swap.'
 const FONT = 'monospace'
 const GOLD = '#e8c766'
 const DIM = '#8a7a5a'
@@ -94,6 +94,9 @@ export class GuildHallScene extends Phaser.Scene {
   private gameState!: GameState
   private expedition!: Expedition
   private view: 'roster' | 'recruit' = 'roster'
+  private adding = false
+  private lastClick?: { hero: Character; time: number }
+  private press?: { pick: HallPick; hero: Character; start: Point; ghost?: Phaser.GameObjects.Image }
   private selected: HallPick | null = null
   /** The party being renamed and the name typed so far (its old name until the first key): every key goes to it. */
   private renaming: ({ party: string } & RenameField) | null = null
@@ -111,6 +114,20 @@ export class GuildHallScene extends Phaser.Scene {
   }
 
   create(data: GuildHallData): void {
+    this.adding = false
+    this.lastClick = undefined
+    this.press = undefined
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      const press = this.press
+      if (!press || !pointer.isDown) return
+      if (!press.ghost && Math.hypot(pointer.x - press.start.x, pointer.y - press.start.y) < 6) return
+      press.ghost ??= this.add.image(pointer.x, pointer.y, portraitKey(press.hero.portrait)).setScale(FACE_SCALE * this.frame.scale).setAlpha(0.8)
+      press.ghost.setPosition(pointer.x, pointer.y)
+    })
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.release(pointer))
+    this.input.on('pointerupoutside', () => this.cancelPress())
+    this.game.events.on(Phaser.Core.Events.BLUR, this.cancelPress, this)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(Phaser.Core.Events.BLUR, this.cancelPress, this))
     this.gameState = data.game
     this.expedition = homeParty(data.game, data.party) ?? data.game.parties[0]
     this.view = 'roster'
@@ -130,7 +147,8 @@ export class GuildHallScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this))
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
-      if (this.renaming) {
+      if (this.adding) this.show('roster')
+      else if (this.renaming) {
         this.renaming = null
         this.message = ''
         this.render()
@@ -157,6 +175,8 @@ export class GuildHallScene extends Phaser.Scene {
     const acting = columns.findIndex((column) => column.party === this.expedition.id)
     const reserves = columns.length - 1
     return {
+      actingFor: this.expedition.id,
+      adding: this.adding,
       view: this.view,
       level: this.gameState.world.guildHall,
       partyLimit: partyLimit(this.gameState.world),
@@ -167,7 +187,7 @@ export class GuildHallScene extends Phaser.Scene {
       columns: columns.map((column, c) => ({
         party: column.party,
         name: column.name,
-        header: { ...onScreen(headerAt(c, columns.length)), visible: roster, enabled: roster && this.selected !== null && this.selected.party !== column.party },
+        header: { ...onScreen(headerAt(c, columns.length)), visible: roster, enabled: roster && (column.party !== null || !!this.selected?.party) },
         faces: columnFaces(column, c),
       })),
       party: columnFaces(columns[acting], acting),
@@ -179,6 +199,9 @@ export class GuildHallScene extends Phaser.Scene {
         name: draft.name,
       })),
       buttons: {
+        switchParty: control('switchParty'),
+        add: control('add'),
+        dismiss: control('dismiss'),
         form: control('form'),
         rename: control('rename'),
         disband: control('disband'),
@@ -203,7 +226,7 @@ export class GuildHallScene extends Phaser.Scene {
       .join(', ')
     this.frame.add([
       this.add.rectangle(CENTRE_X, FRAME_H / 2, FRAME_W, FRAME_H, 0x241d15, 0.98).setStrokeStyle(3, 0xc9a227),
-      this.add.text(CENTRE_X, TITLE_Y, 'Guild Hall', { fontFamily: FONT, fontSize: '28px', color: GOLD, fontStyle: 'bold' }).setOrigin(0.5),
+      this.add.text(CENTRE_X, TITLE_Y, `Party · ${this.expedition.name}`, { fontFamily: FONT, fontSize: '28px', color: GOLD, fontStyle: 'bold' }).setOrigin(0.5),
       this.add
         .text(CENTRE_X, TITLE_Y + 26, `Level ${world.guildHall}: ${maxParties(world)} ${maxParties(world) === 1 ? 'party' : 'parties'} of up to ${partyLimit(world)}, ${company(this.gameState).length} of ${companyLimit(world)} heroes.`, {
           fontFamily: FONT,
@@ -230,6 +253,14 @@ export class GuildHallScene extends Phaser.Scene {
   private buildRoster(): void {
     const columns = hallColumns(this.gameState)
     const { world } = this.gameState
+    const parties = columns.slice(0, -1)
+    if (parties.length > 1) {
+      const current = parties.findIndex(c => c.party === this.expedition.id)
+      this.button('switchParty', { x: 626, y: TITLE_Y, width: 136, height: 30 }, 'Switch party →', () => {
+        this.selected = null
+        this.onHeader(parties[(current + 1) % parties.length].party)
+      })
+    }
     columns.forEach((column, c) => {
       const head = headerAt(c, columns.length)
       const width = columnWidth(columns.length) - 8
@@ -238,12 +269,12 @@ export class GuildHallScene extends Phaser.Scene {
       const label = renaming ? `${this.renaming!.text}_` : `${column.name} (${column.heroes.length}/${limit})`
       const picked = this.selected
       const box = this.add
-        .rectangle(head.x, head.y, width, HEADER_H, 0x1b1712, 0.95)
+        .rectangle(head.x, head.y, width, HEADER_H, column.party === this.expedition.id || (this.adding && column.party === null) ? 0x56401c : 0x1b1712, 0.95)
         .setStrokeStyle(2, renaming ? 0xe8c766 : column.party === this.expedition.id ? 0xc9a227 : 0x6b5a3a)
-      const text = this.add.text(head.x, head.y, label, { fontFamily: FONT, fontSize: '13px', color: renaming ? GOLD : TEXT }).setOrigin(0.5)
+      const text = this.add.text(head.x, head.y, label, { fontFamily: FONT, fontSize: '13px', color: renaming || column.party === this.expedition.id ? GOLD : TEXT }).setOrigin(0.5)
       fitText(text, width - 8)
       // A header takes the picked hero in from another column.
-      if (picked && picked.party !== column.party) {
+      if (column.party !== null || picked?.party) {
         box.setInteractive({ useHandCursor: true })
         box.on('pointerdown', () => {
           playCue(this, 'ui.click')
@@ -259,11 +290,21 @@ export class GuildHallScene extends Phaser.Scene {
     }
     const picked = this.selected
     const inParty = picked !== null && picked.party !== null
-    this.button('form', buttonAt(0, 5), 'Form party', () => picked && this.formFrom(picked), picked !== null)
-    this.button('rename', buttonAt(1, 5), 'Rename', () => picked?.party && this.startRename(picked.party), inParty)
-    this.button('disband', buttonAt(2, 5), 'Disband', () => picked?.party && this.disbandParty(picked.party), inParty)
-    this.button('recruit', buttonAt(3, 5), 'Recruit', () => this.show('recruit'))
-    this.button('close', buttonAt(4, 5), 'Close', () => this.close())
+    this.button('add', buttonAt(0, 7), this.adding ? 'Cancel' : 'Add', () => {
+      if (this.adding) return this.show('roster')
+      if (picked?.party === null) return this.onHeader(this.expedition.id)
+      this.selected = null
+      this.renaming = null
+      this.adding = this.gameState.reserves.length > 0
+      this.message = this.adding ? `Choose a reserve to join ${this.expedition.name}.` : 'No reserves. Recruit a hero first.'
+      this.render()
+    })
+    this.button('dismiss', buttonAt(1, 7), 'Dismiss', () => this.onHeader(null), inParty)
+    this.button('form', buttonAt(2, 7), 'Form party', () => picked && this.formFrom(picked), picked !== null)
+    this.button('rename', buttonAt(3, 7), 'Rename', () => picked?.party && this.startRename(picked.party), inParty)
+    this.button('disband', buttonAt(4, 7), 'Disband', () => picked?.party && this.disbandParty(picked.party), inParty)
+    this.button('recruit', buttonAt(5, 7), 'Recruit', () => this.show('recruit'))
+    this.button('close', buttonAt(6, 7), 'Close', () => this.close())
   }
 
   private buildRecruit(): void {
@@ -311,9 +352,9 @@ export class GuildHallScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
     edge.on('pointerover', () => edge.setStrokeStyle(selected ? 3 : 2, 0xe8c766))
     edge.on('pointerout', () => edge.setStrokeStyle(selected ? 3 : 2, rest))
-    edge.on('pointerdown', () => {
-      playCue(this, 'ui.click')
-      this.time.delayedCall(0, () => this.onFace(party, index))
+    edge.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      this.cancelPress()
+      this.press = { pick: { party, index }, hero, start: { x: pointer.x, y: pointer.y } }
     })
     const name = this.add.text(at.x + FACE_SIZE / 2 + 8, at.y - 14, hero.name, { fontFamily: FONT, fontSize: '13px', color: selected ? GOLD : TEXT })
     fitText(name, width - FACE_SIZE - 20)
@@ -323,6 +364,49 @@ export class GuildHallScene extends Phaser.Scene {
       name,
       this.add.text(at.x + FACE_SIZE / 2 + 8, at.y + 4, notes, { fontFamily: FONT, fontSize: '11px', color: DIM }),
     ])
+  }
+
+  private cancelPress(): void {
+    this.press?.ghost?.destroy()
+    this.press = undefined
+  }
+
+  private release(pointer: Phaser.Input.Pointer): void {
+    const press = this.press
+    if (!press) return
+    this.cancelPress()
+    const { pick, hero, ghost } = press
+    const { party, index } = pick
+    const x = (pointer.x - this.frame.x) / this.frame.scale
+    const y = (pointer.y - this.frame.y) / this.frame.scale
+    const columns = hallColumns(this.gameState)
+    const target = columns[Math.floor((x - COLUMNS_MARGIN) / columnWidth(columns.length))]
+    const row = Math.round((y - FIRST_FACE_Y) / FACE_ROW_PITCH)
+    const previous = this.lastClick
+    this.lastClick = undefined
+    if (!target || y < HEADER_Y - HEADER_H / 2 || y >= BUTTON_Y - 20) return
+    playCue(this, 'ui.click')
+    if (ghost) {
+      this.time.delayedCall(0, () => {
+        if (party !== target.party) {
+          this.selected = pick
+          this.onHeader(target.party)
+        } else if (party && target.heroes[row]) {
+          this.act(reorderMember(this.gameState, party, index, row), '')
+        }
+      })
+      return
+    }
+    if (target.party !== party || row !== index) return
+    const now = performance.now()
+    const double = previous?.hero === hero && now - previous.time < 450
+    if (!double) this.lastClick = { hero, time: now }
+    this.time.delayedCall(0, () => {
+      if (party === null && (this.adding || double)) {
+        this.selected = pick
+        this.onHeader(this.expedition.id)
+      } else this.onFace(party, index)
+    })
   }
 
   private addPortrait(
@@ -367,6 +451,8 @@ export class GuildHallScene extends Phaser.Scene {
 
   /** Shows `view`, the last action's message gone with the view it was given in. */
   private show(view: 'roster' | 'recruit'): void {
+    this.adding = false
+    this.lastClick = undefined
     this.view = view
     this.message = ''
     this.renaming = null
@@ -378,6 +464,8 @@ export class GuildHallScene extends Phaser.Scene {
   private act(refusal: string | null, done: string, success: CueId | null = null): void {
     if (refusal !== null) playCue(this, 'ui.error')
     else if (success) playCue(this, success)
+    this.adding = false
+    this.lastClick = undefined
     this.message = refusal ?? done
     this.selected = null
     this.renaming = null
@@ -392,6 +480,11 @@ export class GuildHallScene extends Phaser.Scene {
       this.act(hallAct(this.gameState, picked, { party, index }), `${leaving} and ${joining} change places.`)
       return
     }
+    if (party) {
+      this.expedition = homeParty(this.gameState, party)!
+      this.adding = false
+    }
+    this.message = ''
     this.selected = picked?.party === party && picked.index === index ? null : { party, index }
     this.render()
   }
@@ -403,6 +496,11 @@ export class GuildHallScene extends Phaser.Scene {
 
   private onHeader(party: string | null): void {
     const picked = this.selected
+    if (party && (!picked || picked.party === party)) {
+      this.expedition = homeParty(this.gameState, party)!
+      this.show('roster')
+      return
+    }
     if (!picked) return
     const who = this.heroAt(picked)
     const where = hallColumns(this.gameState).find((c) => c.party === party)?.name ?? 'the reserves'

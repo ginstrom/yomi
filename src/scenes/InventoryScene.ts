@@ -402,19 +402,7 @@ export class InventoryScene extends Phaser.Scene {
       const tree = treeForKey(event.key)
       if (tree && TREE_OF[this.activeTab]) this.showTree(tree)
     })
-    // Esc backs out of choosing whom to heal; from a tree it steps back to the tab it was opened from; from a tab it closes the panel.
-    // Esc during a drag lets go of the item where it was, and closes nothing.
-    this.input.keyboard?.on('keydown-ESC', () => {
-      const back = TREE_OF[this.activeTab]
-      if (this.press?.drag) this.endPress()
-      else if (this.worldCast) {
-        playCue(this, 'ui.back')
-        this.setWorldCast(null)
-      } else if (back) {
-        playCue(this, 'ui.back')
-        this.showTab(back)
-      } else this.close()
-    })
+    this.input.keyboard?.on('keydown-ESC', () => this.escape())
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.onPointerMove(pointer))
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onPointerUp(pointer))
     // Let go off the game: a drag is dropped nowhere, and a press is no click.
@@ -446,6 +434,7 @@ export class InventoryScene extends Phaser.Scene {
     const { equipment, backpack } = this.character
     const startX = gridStartX(DOLL_X, BACKPACK_COLS)
     return {
+      escape: onScreen({ x: PANEL_W - 48, y: 26 }),
       tab: this.activeTab,
       party: this.column.probe(),
       skillPoints: this.character.skillPoints,
@@ -567,13 +556,28 @@ export class InventoryScene extends Phaser.Scene {
 
   // ---- build: frame & tabs -------------------------------------------------
 
+  // Esc backs out of choosing whom to heal; from a tree it steps back to the tab it was opened from; from a tab it closes the panel.
+  // Esc during a drag lets go of the item where it was, and closes nothing.
+  private escape(): void {
+    const back = TREE_OF[this.activeTab]
+    if (this.press?.drag) this.endPress()
+    else if (this.worldCast) {
+      playCue(this, 'ui.back')
+      this.setWorldCast(null)
+    } else if (back) {
+      playCue(this, 'ui.back')
+      this.showTab(back)
+    } else this.close()
+  }
+
   private buildFrame(): void {
     const panelBg = this.add
       .rectangle(PANEL_W / 2, PANEL_H / 2, PANEL_W, PANEL_H, 0x241d15, 0.98)
       .setStrokeStyle(3, 0xc9a227)
     const hint = this.add
-      .text(PANEL_W - 16, 26, '[ESC] Close', { fontFamily: 'monospace', fontSize: '12px', color: '#8a7a5a' })
+      .text(PANEL_W - 16, 26, '[Esc] ×', { fontFamily: 'monospace', fontSize: '14px', color: '#e8c766', padding: { x: 6, y: 6 } })
       .setOrigin(1, 0.5)
+    hint.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.time.delayedCall(0, () => this.escape()))
     this.panel.add([panelBg, hint])
   }
 

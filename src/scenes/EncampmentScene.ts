@@ -1,17 +1,18 @@
 import Phaser from 'phaser'
 import { materialName, type Material } from '../game/territory.ts'
-import { describeCost } from '../game/buildings.ts'
 import { facilities, improveFacility, type FacilityId, type FacilityView } from '../game/encampment.ts'
 import type { Expedition } from '../game/expedition.ts'
 import { selectedParty, type GameState } from '../game/gameState.ts'
 import { homeParty } from '../game/guildHall.ts'
-import { actingFor } from './encampmentView.ts'
 import { encampmentName } from '../game/worldMap.ts'
 import type { BoxProbe, ButtonProbe, EncampmentProbe } from '../testHook.ts'
-import { playCue } from './soundPlayer.ts'
+import { storyFor } from '../story/story.ts'
+import { cutscene } from '../story/cutscenes.ts'
+import { linesOf, voiceFiles, voiceKey } from './storyAudio.ts'
+import { playCue, playVoice, stopVoice } from './soundPlayer.ts'
 import { buttonCue, refusalCue } from './sounds.ts'
 import type { Point } from './boardGeometry.ts'
-import { facilityFrame, facilityLabel, plotAt } from './encampmentView.ts'
+import { actingFor, facilityFrame, facilityLabel, facilityWarning, plotAt, upgradeLine } from './encampmentView.ts'
 import type { Rect } from './mapScroll.ts'
 import { addPanelButton } from './panelButton.ts'
 import { tellStory } from './StoryScene.ts'
@@ -56,7 +57,7 @@ const BUTTON_Y = FRAME_H - 26
 const MESSAGE_BOTTOM = BUTTON_Y - 18 - 2
 const BUTTON_W = 190
 const buttonAt = (index: number, of: number): Rect => ({
-  x: CENTRE_X + (index - (of - 1) / 2) * (BUTTON_W + 16),
+  x: FRAME_W - 24 - BUTTON_W / 2 - (of - 1 - index) * (BUTTON_W + 16),
   y: BUTTON_Y,
   width: BUTTON_W,
   height: 36,
@@ -114,10 +115,18 @@ export class EncampmentScene extends Phaser.Scene {
   }
 
   preload(): void {
+    const data = this.sys.settings.data as EncampmentData
+    for (const { id } of facilities(data.game, selectedParty(data.game, data.party))) {
+      if (data.game.story.played.includes(id)) continue
+      for (const line of linesOf(cutscene(id))) {
+        if (!this.cache.audio.exists(voiceKey(line))) this.load.audio(voiceKey(line), voiceFiles(line))
+      }
+    }
     PartyColumn.preload(this)
   }
 
   create(data: EncampmentData): void {
+    stopVoice(0)
     this.gameState = data.game
     this.expedition = homeParty(data.game, data.party) ?? selectedParty(data.game, data.party)
     this.selected = data.select ?? null
@@ -178,7 +187,7 @@ export class EncampmentScene extends Phaser.Scene {
           label: box(this.labelBoxes[facility.id] ?? { x: 0, y: 0, width: 0, height: 0 }),
         }
       }),
-      buttons: { improve: control('improve'), open: control('open'), leave: control('leave') },
+      buttons: { party: control('party'), improve: control('improve'), open: control('open'), leave: control('leave') },
       stock: this.stockText.text,
       stockRect: (({ x, y, width, height }) => ({ x, y, width, height }))(this.stockText.getBounds()),
       pictureTop: onScreen({ x: PICTURE.x, y: PICTURE.y - PICTURE.height / 2 }).y,
@@ -226,11 +235,11 @@ export class EncampmentScene extends Phaser.Scene {
     const all = facilities(this.gameState, this.expedition)
     all.forEach((facility, index) => this.drawFacility(facility, index))
     const selected = all.find((f) => f.id === this.selected) ?? null
-    // Under the details, what the action did, or while it has not been tried why it cannot be done. Set first, as a
-    // wrapped message takes room from the details above it.
-    const note = this.message || selected?.refusal || ''
+    // Measure the result and shortfall before laying out the details above them.
+    const need = facilityWarning(world.stock, selected)
+    const note = [this.message, need].filter(Boolean).join('  ')
     this.messageText = this.add
-      .text(CENTRE_X, MESSAGE_BOTTOM, note, { fontFamily: FONT, fontSize: '13px', color: this.message ? TEXT : REFUSED, align: 'center', wordWrap: { width: FRAME_W - 40 } })
+      .text(CENTRE_X, MESSAGE_BOTTOM, note, { fontFamily: FONT, fontSize: '13px', color: need ? REFUSED : TEXT, align: 'center', wordWrap: { width: FRAME_W - 40 } })
       .setOrigin(0.5, 1)
     this.frame.add(this.messageText)
     this.drawDetails(selected, MESSAGE_BOTTOM - this.messageText.height)
@@ -310,33 +319,39 @@ export class EncampmentScene extends Phaser.Scene {
       this.frame.add(
         this.add.text(CENTRE_X, DETAILS_Y + 24, 'Click a building or a plot to see what it does.', { fontFamily: FONT, fontSize: '14px', color: DIM }).setOrigin(0.5),
       )
-      this.button('leave', leaveAt(1), 'Leave', () => this.leave())
+      this.button('party', buttonAt(0, 2), 'Party', () => this.openFacility('guild_hall'))
+      this.button('leave', leaveAt(2), 'Leave', () => this.leave())
       return
     }
     const level = facility.level > 0 ? `level ${facility.level} of ${facility.maxLevel}` : 'not built'
-    const next = facility.next && facility.cost ? `Next: ${facility.next}  Cost: ${describeCost(facility.cost) || 'nothing'}.` : 'It is as great as it gets.'
+    const next = upgradeLine(facility)
     const left = 32
     const title = `${facility.name}, ${level}`
     this.detailLines = [title]
     this.frame.add(this.add.text(left, DETAILS_Y - 16, title, { fontFamily: FONT, fontSize: '16px', color: GOLD }))
     // Each line sits below the one before at its wrapped height, so a long description cannot print over the next. A trading post's
     // lines are long: if they would run into the message (one line or two), they are set smaller, then without the flavour line, until they fit.
-    const lines = [[facility.about, DIM], [facility.effect, TEXT], [next, facility.refusal ? REFUSED : TEXT]] as const
-    const width = FRAME_W - 2 * left
-    const attempts = [{ size: 12, about: true }, { size: 11, about: true }, { size: 11, about: false }]
-    for (const [i, { size, about }] of attempts.entries()) {
+    const lines = [[facility.about, DIM], [facility.level ? `Now: ${facility.effect}` : facility.effect, TEXT], [next, GOLD]] as const
+    const attempts = [
+      { size: 12, about: true, gap: 3 },
+      { size: 12, about: true, gap: 1 },
+      { size: 11, about: true, gap: 1 },
+      { size: 11, about: false, gap: 1 },
+    ]
+    for (const [i, { size, about, gap }] of attempts.entries()) {
+      const width = FRAME_W - left - (gap === 3 ? left : 12)
       const drawn: Phaser.GameObjects.Text[] = []
       let y = DETAILS_Y + 6
       for (const [text, color] of lines.slice(about ? 0 : 1)) {
         const line = this.add.text(left, y, text, { fontFamily: FONT, fontSize: `${size}px`, color, wordWrap: { width } })
         drawn.push(line)
-        y += line.height + 3
+        y += line.height + gap
       }
-      if (y <= messageTop || i === attempts.length - 1) {
+      if (y - gap <= messageTop || i === attempts.length - 1) {
         this.frame.add(drawn)
         this.detailLines.push(...lines.slice(about ? 0 : 1).map(([text]) => text))
         this.detailSize = size
-        this.detailsBottom = y - 3
+        this.detailsBottom = y - gap
         break
       }
       for (const line of drawn) line.destroy()
@@ -379,7 +394,10 @@ export class EncampmentScene extends Phaser.Scene {
   // ---- actions ---------------------------------------------------------------
 
   private select(id: FacilityId | null): void {
+    stopVoice(0)
     this.selected = id
+    const facility = this.shown()
+    if (facility?.level && !facility.opens) this.introduce(facility.id)
     this.message = ''
     this.render()
   }
@@ -391,14 +409,25 @@ export class EncampmentScene extends Phaser.Scene {
     // The name after the change: the trading post becomes a Market Hall as it is raised.
     const now = facilities(this.gameState, this.expedition).find((f) => f.id === facility.id) ?? facility
     const done = facility.level === 0 ? `The ${now.name} is built.` : `The ${now.name} is raised to level ${now.level}.`
+    if (!refusal && !now.opens) this.introduce(now.id)
     this.message = refusal ?? done
     this.render()
+  }
+
+  /** Passive buildings have only the detail view. Let the player use it while the narrator speaks. */
+  private introduce(id: FacilityId): void {
+    const items = storyFor(this.gameState, { kind: 'building_entered', id })
+    if (items.some(item => item.kind === 'cutscene' && item.id === id)) {
+      const [line] = linesOf(cutscene(id))
+      if (line) playVoice(this, voiceKey(line))
+    }
   }
 
   /** A facility's own screen (the guild hall's, the trading post's, the workshop's), which comes back here when it closes. */
   private openFacility(id: FacilityId): void {
     const key = OPENS[id]
     if (!key) return
+    this.introduce(id)
     this.scene.start(key, { game: this.gameState, party: this.expedition.id })
     this.scene.bringToTop(key)
   }
@@ -411,6 +440,7 @@ export class EncampmentScene extends Phaser.Scene {
 
   /** Back to the map, started again: the party under its column may have changed, and the map saves as it opens. */
   private leave(): void {
+    stopVoice(0)
     this.scene.start('World', { game: this.gameState, party: this.expedition.id })
   }
 }

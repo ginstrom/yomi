@@ -46,6 +46,74 @@ const names = (heroes: GuildHallProbe['party']) => heroes.map((hero) => hero.nam
 describe('the encampment', () => {
   const games = useGames()
 
+  it('opens Party, reorders, dismisses and adds a reserve, then remembers the order and the introduction', async () => {
+    const game = await games.open()
+    const home = await richAtHome(game)
+    await game.click(home.party[0])
+    await game.click((await game.settled('Inventory')).escape)
+    await game.click((await enter(game)).buttons.party)
+    const hall = await game.settled('GuildHall')
+    const heard = () => game.page.evaluate(() => window.__yomi!.audioLog().some(e => e.cue === 'voice_building.guild_hall'))
+    expect(await heard()).toBe(true)
+    const [a, b, c] = names(hall.party)
+    await game.drag(hall.party[0], hall.party[2])
+    const moved = await game.settled('GuildHall')
+    expect(names(moved.party)).toEqual([b, c, a])
+    await game.click(moved.party[2])
+    await game.click((await game.settled('GuildHall')).buttons.dismiss)
+    const fewer = await game.settled('GuildHall')
+    expect(names(fewer.reserves)).toEqual([a])
+    await game.click(fewer.buttons.add)
+    await game.click((await game.settled('GuildHall', h => h.adding)).reserves[0])
+    await game.click((await game.settled('GuildHall', h => h.party.length === 3)).buttons.close)
+    await game.click((await game.settled('Encampment')).buttons.leave)
+    await game.settled('World')
+    await game.click((await game.reload()).buttons.continue)
+    await game.click((await enter(game)).buttons.party)
+    expect(names((await game.settled('GuildHall')).party)).toEqual([b, c, a])
+    expect(await heard()).toBe(false)
+  })
+
+  it('adds reserves by drag and double-click and refuses a full party', async () => {
+    const game = await games.open()
+    await richAtHome(game, undefined, undefined, { 'world.guildHall': 2 })
+    await game.click((await enter(game)).buttons.party)
+    for (let i = 0; i < 2; i++) {
+      await game.click((await game.settled('GuildHall')).buttons.recruit)
+      await game.click((await game.settled('GuildHall', h => h.view === 'recruit')).prerolls[0])
+    }
+    const hall = await game.settled('GuildHall')
+    await game.drag(hall.reserves[0], hall.party[1])
+    const full = await game.settled('GuildHall')
+    expect(full.party).toHaveLength(4)
+    const reserve = full.reserves[0]
+    await game.page.mouse.dblclick(reserve.x, reserve.y)
+    const refused = await game.settled('GuildHall', h => h.message.includes('full'))
+    expect(names(refused.reserves)).toEqual([reserve.name])
+    await game.click(refused.party[0])
+    await game.click((await game.settled('GuildHall')).buttons.dismiss)
+    await game.settled('GuildHall', h => h.party.length === 3)
+    await game.page.mouse.dblclick(reserve.x, reserve.y)
+    expect(names((await game.settled('GuildHall', h => h.party.length === 4)).party).at(-1)).toBe(reserve.name)
+  })
+
+  it('scrolls one row and sorts prices across the whole stock', async () => {
+    const game = await games.open()
+    await richAtHome(game, undefined, 4)
+    const post = await enterPost(game, await enter(game))
+    await game.hover(post.rows[1])
+    await game.page.mouse.wheel(0, 100)
+    const scrolled = await game.settled('TradingPost', p => !p.rows[0].visible)
+    expect(scrolled.rows[1].visible).toBe(true)
+    for (const direction of [1, -1]) {
+      await game.click(post.buttons.Price)
+      const sorted = await game.settled('TradingPost')
+      expect(sorted.rows[0].visible).toBe(true)
+      const prices = sorted.rows.map(r => r.price)
+      expect(prices).toEqual(prices.toSorted((a, b) => direction * (a - b)))
+    }
+  })
+
   it('opens over the map at home, shows each facility built or as a plot, and builds the shrine there', async () => {
     const game = await games.open()
     await richAtHome(game)
@@ -290,6 +358,12 @@ describe('the encampment', () => {
     const formed = await game.settled('GuildHall', (h) => h.columns.length === 3)
     expect(formed.columns.map((c) => [c.party, c.name, c.faces.length])).toEqual([['party_1', 'First Company', 3], ['party_2', 'Second Company', 1], [null, 'Reserves', 0]])
     expect(formed.message).toContain('Second Company is formed')
+
+    await game.click(formed.buttons.switchParty)
+    const switched = await game.settled('GuildHall', h => h.actingFor === 'party_2')
+    expect(names(switched.party)).toEqual(['Garrick'])
+    await game.click(switched.columns[0].header)
+    await game.settled('GuildHall', h => h.actingFor === 'party_1')
 
     // Rename it by typing.
     await game.click(formed.columns[1].faces[0])

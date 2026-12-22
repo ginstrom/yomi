@@ -1,3 +1,4 @@
+import { actionLabel } from './actionLabel.ts'
 import Phaser from 'phaser'
 import type { Character } from '../character/character.ts'
 import { canAdvance } from '../character/progression.ts'
@@ -1137,8 +1138,9 @@ export class WorldScene extends Phaser.Scene {
       .setStrokeStyle(2, 0x90cdf4)
       .setInteractive({ useHandCursor: true })
     const text = this.add
-      .text(0, 0, label, { fontFamily: 'monospace', fontSize: '16px', color: '#ffffff' })
+      .text(0, 0, actionLabel(label), { fontFamily: 'monospace', fontSize: '16px', color: '#ffffff' })
       .setOrigin(0.5)
+    text.setScale(Math.min(1, (width - 8) / text.width))
     bg.on('pointerover', () => bg.setFillStyle(0x3182ce))
     bg.on('pointerout', () => bg.setFillStyle(0x2b6cb0))
     bg.on('pointerdown', () => {

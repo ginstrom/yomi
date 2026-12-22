@@ -7,6 +7,7 @@ import {
   PARTY_PANEL_W,
   partyColumnBottom,
   portraitBarRect,
+  cycleHero,
   portraitClick,
   portraitKey,
   portraitRect,
@@ -75,4 +76,11 @@ describe('the town screens’ cover over the map’s header', () => {
   it('covers the whole header band at every window size', () => {
     for (const width of [840, 1280, 1920]) expect(townHeaderCover(width)).toEqual({ x: 0, y: 0, width, height: HEADER_BOTTOM })
   })
+})
+
+it('cycles in portrait order, skips spent members and leaves a lone hero selected', () => {
+  expect(cycleHero(0, [true, false, true, true], false)).toBe(2)
+  expect(cycleHero(0, [true, false, true, true], true)).toBe(3)
+  expect(cycleHero(2, [true, false, true], false)).toBe(0)
+  expect(cycleHero(1, [false, true, false], true)).toBeNull()
 })

@@ -1,3 +1,5 @@
+import { formatDamage } from '../combat/combat.ts'
+import { SORT_KEYS, sortedStock, type ShopSort } from './shopSort.ts'
 import Phaser from 'phaser'
 import { deriveCombatStats } from '../character/character.ts'
 import type { Expedition } from '../game/expedition.ts'
@@ -92,6 +94,8 @@ interface Row {
   id: string
   kind: 'item' | 'material' | 'rune' | 'good' | 'rumour'
   label: string
+  /** Excludes the quantity shown before a material or rune on Sell. */
+  sortName?: string
   /** Under the name: the item's stats, and whose it is when selling. */
   detail: string
   /** What it costs, or fetches; a material's is a pair's. */
@@ -225,6 +229,8 @@ export class TradingPostScene extends Phaser.Scene {
   private gameState!: GameState
   private expedition!: Expedition
   private tab: Tab = 'buy'
+  private sort: ShopSort | null = null
+  private offset = 0
   private page = 0
   private filter: Filter = { ...OPENING_FILTER }
   private selected: string | null = null
@@ -306,9 +312,11 @@ export class TradingPostScene extends Phaser.Scene {
   }
 
   create(data: TradingPostData): void {
+    this.sort = null
     this.gameState = data.game
     this.expedition = homeParty(data.game, data.party) ?? selectedParty(data.game, data.party)
     this.tab = 'buy'
+    this.offset = 0
     this.page = 0
     this.filter = { ...OPENING_FILTER }
     this.selected = null
@@ -334,6 +342,13 @@ export class TradingPostScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this)
       this.unhover()
+    })
+    this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: unknown, _dx: number, dy: number) => {
+      if (!dy || this.tab === 'routes') return
+      const x = (pointer.x - this.frame.x) / this.frame.scale
+      const y = (pointer.y - this.frame.y) / this.frame.scale
+      if (x < LIST_X || x > LIST_X + LIST_W || y < this.listTop || y > this.pageY + 13) return
+      this.scroll(Math.sign(dy))
     })
     this.input.keyboard?.on('keydown-ESC', () => {
       playCue(this, 'ui.back')
@@ -388,6 +403,10 @@ export class TradingPostScene extends Phaser.Scene {
         : null,
       previewBox: this.previewBox ? { top: y + this.previewBox.top * scale, bottom: y + this.previewBox.bottom * scale, lines: [...this.previewBox.lines] } : null,
       buttons: {
+        Price: control('Price'),
+        Name: control('Name'),
+        Type: control('Type'),
+        Damage: control('Damage'),
         buyTab: control('buyTab'),
         sellTab: control('sellTab'),
         routesTab: control('routesTab'),
@@ -453,6 +472,11 @@ export class TradingPostScene extends Phaser.Scene {
 
   /** The lines of the tab showing, every page's. */
   private rows(): Row[] {
+    const rows = this.stockRows()
+    return this.sort ? sortedStock(rows, this.sort) : rows
+  }
+
+  private stockRows(): Row[] {
     const game = this.gameState
     const { slot, family } = this.filter
     if (this.tab === 'routes') return []
@@ -475,6 +499,7 @@ export class TradingPostScene extends Phaser.Scene {
       .map(([material, amount]) => ({
         id: `material:${material}`,
         kind: 'material',
+        sortName: materialName(material as Material),
         label: `${amount} ${materialName(material as Material)}`,
         detail: `${MATERIALS_PER_GOLD} for 1 gold`,
         price: 1,
@@ -485,6 +510,7 @@ export class TradingPostScene extends Phaser.Scene {
     const runes: Row[] = pouchKeys(game.runes).map((key) => ({
       id: `rune:${key}`,
       kind: 'rune',
+      sortName: runeName(key),
       label: `${pouchCount(game.runes, key)} × ${runeName(key)}`,
       detail: 'the pouch',
       price: runeSalePrice(key),
@@ -546,7 +572,7 @@ export class TradingPostScene extends Phaser.Scene {
     if (this.offer && !itemAt(this.gameState, this.offer)) this.offer = null
     if (this.recipient !== 'baggage' && !this.expedition.members[this.recipient]) this.recipient = this.expedition.members.length ? 0 : 'baggage'
     this.frame.removeAll(true)
-    // On each render on purpose: render runs only on clicks, the header refresh is cheap, and this catches stock changes from any path (the debug console included).
+    // Refresh the header even after stock changes through the debug console.
     notifyStock(this)
     this.controls = {}
     this.routeLines = []
@@ -576,6 +602,7 @@ export class TradingPostScene extends Phaser.Scene {
     const count = this.tab === 'routes' ? this.routeAll.length : rows.length
     const pages = Math.max(1, Math.ceil(count / this.rowsPerPage))
     this.page = Math.min(this.page, pages - 1)
+    this.offset = Math.min(this.offset, Math.max(0, rows.length - this.rowsPerPage))
     this.frame.add([
       this.add.rectangle(CENTRE_X, FRAME_H / 2, FRAME_W, FRAME_H, 0x241d15, 0.98).setStrokeStyle(3, 0xc9a227),
       this.add.text(CENTRE_X, TITLE_Y, tradingPostName(world.tradingPost), { fontFamily: FONT, fontSize: '28px', color: GOLD, fontStyle: 'bold' }).setOrigin(0.5),
@@ -589,7 +616,7 @@ export class TradingPostScene extends Phaser.Scene {
     this.button('routesTab', { x: 420, y: TAB_Y, width: 120, height: 30 }, 'Routes', () => this.show('routes'), true, this.tab === 'routes')
     if (this.tab === 'buy') this.drawFilter()
     if (this.tab === 'sell') this.drawSellFilter()
-    rows.slice(this.page * this.rowsPerPage, (this.page + 1) * this.rowsPerPage).forEach((row, i) => this.drawRow(row, this.listTop + i * ROW_H))
+    rows.slice(this.offset, this.offset + this.rowsPerPage).forEach((row, i) => this.drawRow(row, this.listTop + i * ROW_H))
     if (rows.length === 0 && this.tab !== 'routes') {
       const none =
         this.tab === 'sell'
@@ -599,7 +626,8 @@ export class TradingPostScene extends Phaser.Scene {
             : 'The post sells nothing of this kind yet.'
       this.frame.add(this.add.text(LIST_X + 8, this.listTop, none, { fontFamily: FONT, fontSize: '13px', color: DIM }))
     }
-    if (pages > 1) {
+    if (this.tab !== 'routes') this.drawSort(rows.length)
+    else if (pages > 1) {
       const pageY = this.pageY
       this.button('prev', { x: LIST_X + 60, y: pageY, width: 100, height: 26 }, 'Prev', () => this.turnPage(-1), this.page > 0)
       this.frame.add(this.add.text(LIST_X + LIST_W / 2, pageY, `Page ${this.page + 1} of ${pages}`, { fontFamily: FONT, fontSize: '12px', color: DIM }).setOrigin(0.5))
@@ -610,7 +638,7 @@ export class TradingPostScene extends Phaser.Scene {
     if (this.tab === 'routes') this.drawRoutes()
     else if (this.tab === 'sell' && !selected) this.drawSale()
     else this.drawDetails(selected)
-    this.button('close', { x: CENTRE_X, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
+    this.button('close', { x: FRAME_W - 104, y: BUTTON_Y, width: 160, height: 36 }, 'Close', () => this.close())
   }
 
   /** The Buy tab's filter: a button for each slot, Runes and Goods, and under the slots "All" and the slot's families. */
@@ -668,12 +696,12 @@ export class TradingPostScene extends Phaser.Scene {
     })
   }
 
-  /** Says where runes are set while the workshop is not built, under the Runes filter, or in the exchange under the list's pager (above the message line). */
-  private drawRuneNote(x: number, y: number, width: number, fontSize = '11px', bottom = false): void {
+  /** Says where runes are set while the workshop is not built, under the Runes filter, or beside Close during an exchange. */
+  private drawRuneNote(x: number, y: number, width: number, fontSize = '11px', centered = false): void {
     const note = runeSettingNote(this.gameState.world)
     if (!note) return
     this.runeNoteShown = note
-    this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize, color: DIM, wordWrap: { width } }).setOrigin(0, bottom ? 1 : 0))
+    this.frame.add(this.add.text(x, y, note, { fontFamily: FONT, fontSize, color: DIM, wordWrap: { width } }).setOrigin(0, centered ? 0.5 : 0))
   }
 
   /** `cut`: a label too long is cut short with an ellipsis (a hero's name), not shrunk. */
@@ -714,7 +742,9 @@ export class TradingPostScene extends Phaser.Scene {
     // Whose a Sell gear line is, worn in gold: every line's right-aligned at one x, before a price column as wide as "+9999g" (or this price, if wider).
     const priceW = Math.max(priceText.width, line ? this.priceColumnW() : 0)
     const tag = line ? this.add.text(priceText.x - priceW - 10, centre.y, listTag(line), { fontFamily: FONT, fontSize: '11px', color: line.wearer ? GOLD : DIM }).setOrigin(1, 0.5) : null
-    const label = this.add.text(LIST_X + 26, centre.y, row.label, { fontFamily: FONT, fontSize: '12px', color: marked ? GOLD : TEXT }).setOrigin(0, 0.5)
+    const dice = row.item?.stats?.damage
+    const name = this.sort?.key === 'Damage' && dice ? `${formatDamage(dice)}  ${row.label}` : row.label
+    const label = this.add.text(LIST_X + 26, centre.y, name, { fontFamily: FONT, fontSize: '12px', color: marked ? GOLD : TEXT }).setOrigin(0, 0.5)
     if (tag) fitText(tag, (LIST_W - 26 - priceW - 18) / 2)
     fitText(label, LIST_W - 26 - priceW - 16 - (tag ? tag.width + 10 : 0))
     this.frame.add([label, priceText, ...(tag ? [tag] : [])])
@@ -1042,8 +1072,7 @@ export class TradingPostScene extends Phaser.Scene {
       this.refusalBox = { top: text.y, bottom: text.y + text.height }
     }
     this.exchangeShown = drawn
-    // Two lines at 10 px, their bottom edge above the message line, which two lines of 13 px centre on MESSAGE_Y (top near 446).
-    this.drawRuneNote(LIST_X + 4, MESSAGE_Y - 18, LIST_W, '10px', true)
+    this.drawRuneNote(LIST_X + 4, BUTTON_Y, LIST_W, '11px', true)
     const half = (x: number): Rect => ({ x, y: CONFIRM_Y, width: DETAILS_W / 2 - 4, height: 32 })
     this.button('exchangeBack', half(DETAILS_X + DETAILS_W / 4 - 2), 'Back', () => this.endExchange())
     this.button('exchangeConfirm', half(DETAILS_X + (DETAILS_W * 3) / 4 + 2), 'Exchange', () => this.onExchange(), ready && refusal === null, false, ready)
@@ -1207,6 +1236,7 @@ export class TradingPostScene extends Phaser.Scene {
 
   private show(tab: Tab): void {
     this.tab = tab
+    this.offset = 0
     this.page = 0
     this.filter = { ...OPENING_FILTER }
     this.sellFilter = 'all'
@@ -1221,6 +1251,7 @@ export class TradingPostScene extends Phaser.Scene {
   /** A new Sell filter: back to the first page, nothing selected. */
   private setSellFilter(filter: SellFilter): void {
     this.sellFilter = filter
+    this.offset = 0
     this.page = 0
     this.selected = null
     this.exchange = null
@@ -1269,6 +1300,7 @@ export class TradingPostScene extends Phaser.Scene {
   /** A new filter: back to the first page, nothing selected. */
   private setFilter(filter: Filter): void {
     this.filter = filter
+    this.offset = 0
     this.page = 0
     this.selected = null
     this.render()
@@ -1321,6 +1353,32 @@ export class TradingPostScene extends Phaser.Scene {
     const heard = hearRumour(this.gameState, this.expedition)
     if (typeof heard === 'string') this.act(heard, '', true)
     else this.act(null, heard.words, true)
+  }
+
+  private scroll(by: number): void {
+    const last = Math.max(0, this.rows().length - this.rowsPerPage)
+    const offset = Phaser.Math.Clamp(this.offset + by, 0, last)
+    if (offset === this.offset) return
+    this.offset = offset
+    this.render()
+  }
+
+  private drawSort(count: number): void {
+    const y = this.pageY
+    SORT_KEYS.forEach((key, i) => {
+      const marked = this.sort?.key === key
+      const label = marked ? key + (this.sort?.descending ? ' ↓' : ' ↑') : key
+      this.button(key, { x: LIST_X + 39 + i * 81, y, width: 77, height: 25 }, label, () => {
+        this.sort = { key, descending: marked ? !this.sort?.descending : key === 'Damage' }
+        this.offset = 0
+        this.render()
+      }, true, marked)
+    })
+    if (count <= this.rowsPerPage) return
+    const step = this.rowsPerPage
+    this.button('prev', { x: LIST_X + 339, y, width: 28, height: 25 }, '▲', () => this.scroll(-step), this.offset > 0)
+    this.button('next', { x: LIST_X + 405, y, width: 28, height: 25 }, '▼', () => this.scroll(step), this.offset + step < count)
+    this.frame.add(this.add.text(LIST_X + 372, y, `${this.offset + 1}/${count}`, { fontFamily: FONT, fontSize: '10px', color: TEXT }).setOrigin(0.5))
   }
 
   private turnPage(by: number): void {

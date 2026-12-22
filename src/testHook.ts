@@ -294,7 +294,7 @@ export interface EncampmentProbe {
    */
   facilities: Array<ButtonProbe & { id: FacilityId; level: number; frame: string; labelText: string; building: BoxProbe; label: BoxProbe }>
   /** `improve` builds or raises the facility shown, `open` goes into it (the guild hall, trading post or workshop), `leave` goes back to the map. */
-  buttons: { improve: ButtonProbe; open: ButtonProbe; leave: ButtonProbe }
+  buttons: { party: ButtonProbe; improve: ButtonProbe; open: ButtonProbe; leave: ButtonProbe }
   /** The line or two under the title: whom it acts for and the stock, shortened with "+N more" past two lines. */
   stock: string
   /** That text's box on screen (top-left corner and size). */
@@ -398,6 +398,10 @@ export interface TradingPostProbe {
    * `equip` ("Equip it", above `confirm`) puts the item of the Equip offer on its member while that item's line is selected.
    */
   buttons: {
+    Price: ButtonProbe
+    Name: ButtonProbe
+    Type: ButtonProbe
+    Damage: ButtonProbe
     buyTab: ButtonProbe
     sellTab: ButtonProbe
     routesTab: ButtonProbe
@@ -502,6 +506,8 @@ export interface CraftingProbe {
 }
 
 export interface GuildHallProbe {
+  actingFor: string
+  adding: boolean
   /** The party and reserves, or the recruits on offer. */
   view: 'roster' | 'recruit'
   level: number
@@ -523,6 +529,9 @@ export interface GuildHallProbe {
   prerolls: HallFaceProbe[]
   /** `form`, `rename`, `disband` (each acting on the picked hero's party), `recruit` and `close` (back to the encampment) are the roster's; `create`, `randomRecruit` and `back` the recruit view's. */
   buttons: {
+    add: ButtonProbe
+    dismiss: ButtonProbe
+    switchParty: ButtonProbe
     form: ButtonProbe
     rename: ButtonProbe
     disband: ButtonProbe
@@ -599,6 +608,7 @@ export interface BattleProbe {
 }
 
 export interface InventoryProbe {
+  escape: Point
   /** `trees` is the tree view as the Skills tab's Skill Trees button opens it; it has no tab button of its own. */
   tab: 'character' | 'skills' | 'abilities' | 'inventory' | 'trees'
   /** The portraits beside the panel: a click on one turns the panel to that member, who is then the active one. */

@@ -1,3 +1,4 @@
+import { actionLabel } from './actionLabel.ts'
 import type Phaser from 'phaser'
 import { playCue } from './soundPlayer.ts'
 import type { CueId } from './sounds.ts'
@@ -37,7 +38,7 @@ export function addPanelButton(
   const edge = !enabled ? 0x3a3024 : marked ? 0xc9a227 : faint ? 0x3a3024 : 0x6b5a3a
   const color = faint ? '#5a4f3c' : marked ? '#e8c766' : '#d8c9a3'
   const bg = scene.add.rectangle(at.x, at.y, at.width, at.height, 0x1b1712, 0.95).setStrokeStyle(2, edge)
-  const text = scene.add.text(at.x, at.y, label, { fontFamily: FONT, fontSize: `${fontSize}px`, color }).setOrigin(0.5)
+  const text = scene.add.text(at.x, at.y, cut ? label : actionLabel(label), { fontFamily: FONT, fontSize: `${fontSize}px`, color }).setOrigin(0.5)
   // A label too long for its button shrinks to fit, as a save slot's line can be, or is cut short.
   if (cut) fitText(text, at.width - 12)
   else text.setScale(Math.min(1, (at.width - 12) / text.width))

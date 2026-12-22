@@ -144,7 +144,7 @@ describe('knowsFoeSpell, moveLegend', () => {
   })
 
   it('says the blue is about weapon attacks, and offers the hover for a caster', () => {
-    expect(moveLegend(false)).toBe('Blue: move (faint: too few AP for a weapon attack), orange edge: free attack. Click a foe to attack.')
+    expect(moveLegend(false)).toBe('Tab/Shift+Tab cycles heroes. Blue: move (faint: too few AP to attack). Orange: free attack. Click a foe to attack.')
     expect(moveLegend(true)).toBe(`${moveLegend(false)} Hover a hex for spell reach.`)
     expect(OUTLINED_REASON).toBe('No foe in range: outlined hexes reach one')
   })

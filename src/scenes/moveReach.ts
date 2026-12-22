@@ -92,7 +92,7 @@ export function knowsFoeSpell(self: Pick<CombatantStats, 'magic'>): boolean {
 
 /** The battle legend while a unit's moves show; the hover sentence is added for a unit with a foe spell. */
 export function moveLegend(spells: boolean): string {
-  const base = 'Blue: move (faint: too few AP for a weapon attack), orange edge: free attack. Click a foe to attack.'
+  const base = 'Tab/Shift+Tab cycles heroes. Blue: move (faint: too few AP to attack). Orange: free attack. Click a foe to attack.'
   return spells ? `${base} Hover a hex for spell reach.` : base
 }
 

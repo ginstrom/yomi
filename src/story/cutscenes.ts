@@ -64,10 +64,10 @@ export const CUTSCENES = {
         emotion: 'grave',
       },
       {
-        text: '{encampment} is the last settlement still standing. It has a guild hall, a market and walls of a sort.',
+        text: 'You make your home in {encampment}. It has a guild hall, a market and walls of a sort.',
         line: 'intro.2',
         voice: 'narrator',
-        spoken: 'This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort.',
+        spoken: 'You make your home here. The encampment has a guild hall, a market and walls of a sort.',
       },
       {
         text: 'No one knows what drives the blight. Somewhere far to the east lies its Source, and until the Source is ended, the blight will keep coming.',
@@ -103,6 +103,54 @@ export const CUTSCENES = {
         text: 'That is what we came for. Whatever guards it, we go in ready or not at all.',
       },
     ],
+  },
+  guild_hall: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'guild_hall',
+    beats: [{
+      line: 'building.guild_hall',
+      voice: 'narrator',
+      text: 'Welcome to the Guild Hall. Hire a hero here, or call up someone from the reserves to join your party.',
+    }],
+  },
+  trading_post: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'trading_post',
+    beats: [{
+      line: 'building.trading_post',
+      voice: 'narrator',
+      text: 'The merchants will buy your spare gear. Spend the gold here to outfit your party.',
+    }],
+  },
+  workshop: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'workshop',
+    beats: [{
+      line: 'building.workshop',
+      voice: 'narrator',
+      text: 'At the workshop, a smith can rework your weapons and armour, or set a rune in an empty socket.',
+    }],
+  },
+  shrine: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'shrine',
+    beats: [{
+      line: 'building.shrine',
+      voice: 'narrator',
+      text: 'The shrine wards our land against the blight. Raise it to strengthen the wards.',
+    }],
+  },
+  infirmary: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'infirmary',
+    beats: [{
+      line: 'building.infirmary',
+      voice: 'narrator',
+      text: 'Rest here at home, and the healers will tend your wounded. A better infirmary gets them back on their feet sooner.',
+    }],
+  },
+  builders_lodge: {
+    when: (moment) => moment.kind === 'building_entered' && moment.id === 'builders_lodge',
+    beats: [{
+      line: 'building.builders_lodge',
+      voice: 'narrator',
+      text: 'With the builders at your service, you can put up works on the land you hold. Start with a mine or a lumber camp.',
+    }],
   },
 } satisfies Record<string, Cutscene>
 

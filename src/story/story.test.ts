@@ -4,6 +4,7 @@ import { SPELLS } from '../combat/spells.ts'
 import { MOVE_AP_COST_PER_HEX } from '../engine/battleEngine.ts'
 import { encampment } from '../game/worldMap.ts'
 import { hexDistance } from '../grid/hex.ts'
+import { facilities } from '../game/encampment.ts'
 import { newGame } from '../game/gameState.ts'
 import { parseSave, serializeSave } from '../game/save.ts'
 import { CUTSCENES } from './cutscenes.ts'
@@ -15,6 +16,17 @@ const battleTurn = (round: number, party = 'p1'): StoryMoment => ({ kind: 'battl
 const acted = (round: number, heroes: number, canAct: number): StoryMoment => ({ kind: 'battle_acted', round, heroes, canAct })
 
 describe('storyFor', () => {
+  it('introduces each building once per campaign, including across a save', () => {
+    const game = newGame(undefined, null, 1)
+    for (const { id } of facilities(game, game.parties[0])) {
+      const visit = { kind: 'building_entered', id } as const
+      expect(storyFor(game, visit)).toEqual([{ kind: 'cutscene', id }])
+      expect(CUTSCENES[id].beats[0].line).toBe(`building.${id}`)
+      const loaded = parseSave(serializeSave({ game, battle: null, savedAt: 1 }))!
+      expect(storyFor(loaded.game, visit)).toEqual([])
+    }
+  })
+
   it('plays a cutscene once, the first time its moment comes', () => {
     const game = newGame(undefined, null, 1)
     expect(storyFor(game, opened)).toEqual([{ kind: 'cutscene', id: 'intro' }])

@@ -668,6 +668,15 @@ export function moveHero(game: GameState, hero: HeroRef, to: { party: string } |
   return null
 }
 
+export function reorderMember(game: GameState, party: string, index: number, to: number): string | null {
+  const from = locate(game, { from: 'party', party, index })
+  if (typeof from === 'string') return from
+  if (!Number.isInteger(to) || !from.list[to]) return 'There is no such position.'
+  const [member] = from.list.splice(index, 1)
+  from.list.splice(to, 0, member)
+  return null
+}
+
 // Two parties in the field: an exchange of heroes and baggage on a shared hex.
 
 /** One change an exchange makes between parties A and B. */

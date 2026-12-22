@@ -1,5 +1,41 @@
 {
   "lines": {
+    "building.builders_lodge": {
+      "durationMs": 6970,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "d953c8b71fda7056770ea1d81b093be956a5ee9edc7725b5858706ed811b0240",
+      "voice": "narrator"
+    },
+    "building.guild_hall": {
+      "durationMs": 6480,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "e244fc72ac202c8f37be3a4611cffc321457778bbd255d91d548c11a2363f046",
+      "voice": "narrator"
+    },
+    "building.infirmary": {
+      "durationMs": 6740,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "cfd12c75bc81d236e7fc6336abbbbd6a727e54460e1e029956b3647c1979ac2d",
+      "voice": "narrator"
+    },
+    "building.shrine": {
+      "durationMs": 5252,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "f57a679d31f7e43e1639fe18f3c1baa1379a73978214d5be17412ebcd3f7d376",
+      "voice": "narrator"
+    },
+    "building.trading_post": {
+      "durationMs": 4440,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "6c020fc20aff36fa3a68b51f7236eea02be0519092a6ee6538f32421ad661b04",
+      "voice": "narrator"
+    },
+    "building.workshop": {
+      "durationMs": 6138,
+      "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
+      "hash": "c39aba3ccf313422c270ed67f166be6d8017c85168751bbe8eba552bd4da29b5",
+      "voice": "narrator"
+    },
     "intro.1": {
       "durationMs": 8321,
       "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
@@ -7,9 +43,9 @@
       "voice": "narrator"
     },
     "intro.2": {
-      "durationMs": 6881,
+      "durationMs": 5938,
       "engine": "chatterbox_turbo@b2d0a13aa7cfff0a06d9acb247ae91c8f19a6d75",
-      "hash": "db95dd7c98b1e88b78507689de58cdeb5c9b8e1014df7e0496e4fb81507a80b0",
+      "hash": "14dc378a8f2f0c670b435752acde2954d76cc25b924eacf88fd297232e5f86b8",
       "voice": "narrator"
     },
     "intro.3": {

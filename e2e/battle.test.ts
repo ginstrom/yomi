@@ -91,6 +91,18 @@ async function waitToUse(game: Game, ability: string): Promise<BattleProbe | nul
 describe('a battle', () => {
   const games = useGames()
 
+  it('cycles heroes in either direction without taking an action', async () => {
+    const game = await games.open()
+    const start = await game.enterBattle()
+    for (const [key, id] of [['Shift+Tab', 'hero_3'], ['Tab', 'hero_1'], ['Tab', 'hero_2']]) {
+      await game.press(key)
+      const after = await game.settled('Battle')
+      expect(after.selected).toBe(id)
+      expect(after.state).toEqual(start.state)
+      expect(after.log).toEqual(start.log)
+    }
+  })
+
   it('moves a hero to a clicked hex, and plays the enemy turn back when the turn ends', async () => {
     const game = await games.open()
     const start = await game.enterBattle()

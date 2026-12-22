@@ -1,6 +1,6 @@
 # Yomi: Player's Manual
 
-The blight is spreading out of the east. Its corruption creeps over the land a hex at a time, and monsters breed wherever it runs deep. You lead a small company of heroes from your encampment, the last settlement standing, which you name when the game begins (Oakvale, unless you choose otherwise). Nobody knows what drives it. Your job is to hold the land, break the monster nests and beat back the encroachment, and, as you push further out, to find where the blight comes from and end it.
+The blight is spreading out of the east. Its corruption creeps over the land a hex at a time, and monsters breed wherever it runs deep. You lead a small company of heroes from your encampment, which you name when the game begins (Oakvale, unless you choose otherwise). Nobody knows what drives it. Your job is to hold the land, break the monster nests and beat back the encroachment, and, as you push further out, to find where the blight comes from and end it.
 
 Yomi is a turn-based tactics game. You walk a world map of hexes from place to place, and battles are fought on a small hex board with action points, flanking, facing and zones of control.
 
@@ -37,7 +37,7 @@ Either choice takes you to the roster, which has one row for each place in the p
 
 A pre-rolled hero who is already in the party is greyed out, because every name in the party must be unique. Under the rows is the name of your encampment: type to change it (Backspace removes letters). The **Tutorial** box, ticked to begin with, shows tips as you meet each part of the game: one tip at a time, each shown once, at the moment you can try what it says, **Got it** (or Enter) moves on, and **Turn tutorial off** stops them. On the map the tips cover travelling, your party's portraits, a march that stopped on something new, a lair, the first win and a hero's new level; in battle they cover selecting and moving, spells (for a hero who has them), flanking and, in the first round, ending the turn once a hero has spent their action points, and at the encampment, its buildings; the menu's Options turn them back on, going on from where they stopped. When the party is ready, press **Begin**.
 
-Now and then the story is told in a scene over the game. Click, or press Space or Enter, to read on, and Esc to skip the rest of it. The first scene, when the map opens, tells why you set out: the blight comes out of the east, your encampment is the last settlement standing, and goblin raiders have made camp four days' walk east, so they are your first objective. Break their camp and the land around it comes clean. The game takes the first empty save slot, or asks which slot to overwrite if all three are full.
+Now and then the story is told in a scene over the game. Click, or press Space or Enter, to read on, and Esc to skip the rest of it. The first scene, when the map opens, tells why you set out: the blight comes out of the east, and goblin raiders have made camp four days' walk east, so they are your first objective. Break their camp and the land around it comes clean. The game takes the first empty save slot, or asks which slot to overwrite if all three are full.
 
 ---
 
@@ -170,7 +170,7 @@ Look at the line under each lair. At Millbrook the Silver Lode is tainted, but i
 
 ### Places
 
-- **Your encampment**, the only settlement left, where the guild hall, the trading post and the rest of your facilities stand.
+- **Your encampment**, where the guild hall, the trading post and the rest of your facilities stand.
 - **Resources** (Iron Vein, Gold Seam, Timber Stand and others; in the far rings the Ironwood Grove, the Mithril Lode, the Elder Grove, the Adamant Deep, the Wyrmwood Thicket, the Fallen Star and the Heartwood, each yielding a rare material that the trading post buys and that the workshop forges into gear). A held site's name is starred and drawn in green. Orange means the blight is gaining. The days shown are an estimate at today’s rate.
 - **Monster lairs**, marked with a skull, each with a **threat**. The further a lair is from the encampment, the higher its threat, in rings around home:
 
@@ -332,7 +332,7 @@ The log at the bottom records every roll. The header tells you whose turn it is.
 
 ### Selecting and moving
 
-Click a hero (their figure or the hex at their feet), or their portrait, to select them. Pointing at any visible part of a unit, a head that rises over the hex behind included, means that unit, for a hero or a foe alike; where figures overlap, the one in front. The selected hero is marked in gold. The board then shows where they can go:
+Click a hero (their figure or the hex at their feet), or their portrait, to select them. Pointing at any visible part of a unit, a head that rises over the hex behind included, means that unit, for a hero or a foe alike; where figures overlap, the one in front. Press **Tab** for the next hero who can still act, or **Shift+Tab** for the previous one. Either way you wrap around without spending AP. The selected hero is marked in gold. The board then shows where they can go:
 
 - **Blue** hexes are in reach. **Faint blue** means the move leaves too few AP for a weapon attack with the equipped weapon (the shading says nothing about spells). A cheaper spell or technique may still be available.
 - An **orange edge** marks a destination where the planned path would provoke a free attack (see [Zones of control and free attacks](#zones-of-control-and-free-attacks)).
@@ -639,7 +639,7 @@ The stock pays for everything you build. On a held resource the **Improve** butt
 
 The guild hall and the trading post stand from the start. The far-off materials (stone, copper, crystal, peat, salt) buy the higher levels, so the land you hold decides how far your encampment can grow.
 
-If you click a build button without enough stock, the game tells you the cost.
+Select a building or an empty plot to see the full cost. The orange line tells you how much more of each material you need.
 
 ### The encampment
 
@@ -647,14 +647,20 @@ If you click a build button without enough stock, the game tells you the cost.
 
 When the party stands on the encampment, **Enter** (the button carries the encampment's name) shows the place: every facility on its plot. A facility not yet built is an empty plot with a sign, and a built one is drawn at its level, so the encampment grows as you build. The Builders' Lodge stands in front of the infirmary, and the trading post is named for its level (Market, Market Hall, Trading House) on its plot and in its screen. Click a building or a plot to see what it does, what its next level brings and costs, and **Build** or **Raise** it; when the next level is barred (one the stock cannot pay for) the line under the details says why. Until the trading post is a Market, its details say what the market will bring (2 to 5 gold every 5 days from level 4). **Leave** (or Esc) goes back to the map.
 
-The party's portraits stay at the left of the encampment, and of the trading post. Click one (or press **C**) to open that hero's character panel over the screen, to equip, stow or drop gear; closing the panel returns you to where you were.
+The first time you enter each building, the narrator tells you what you can do there. For the shrine, infirmary and Builders' Lodge, you hear this when you build one or first select it. You can get to work while the narrator talks.
+
+The party's portraits stay at the left of the encampment, and of the trading post. Click one (or press **C**) to open that hero's character panel over the screen, to equip, stow or drop gear; click **[Esc]** or press **Esc** to go back.
 
 ### The guild hall
 
 ![The guild hall](images/guild-hall.png)
 
-In the encampment, click the guild hall and then **Enter the Guild Hall**. It shows a column for each party standing at the encampment and one for the reserves waiting at the hall. **Close** goes back to the encampment. Levels 4 and 5 of the hall allow a second and a third party (see [Parties](#parties)).
+Click **Party** in the encampment, or enter the guild hall. It shows a column for each party standing at the encampment and one for the reserves waiting at the hall. **Close** goes back to the encampment. Levels 4 and 5 of the hall allow a second and a third party (see [Parties](#parties)).
 
+- The title names the party you're managing. Use **Switch party** to cycle through the parties at home, or click a heading with no hero selected.
+- Click **Add**, then a portrait in **Reserves**. You can also double-click a reserve to join the selected party, or drag the portrait onto any party at home.
+- Select a hero and click **Dismiss** to send them back to the reserves. You can add them again later.
+- Drag a portrait up or down within the party to change the order on the map and in battle.
 - **Click a hero** to select them. Then click a hero in another column to swap the two, or that column's heading to move the hero there (a party keeps at least one hero and at most the hall's party limit; the reserves hold at most 4).
 ![The guild hall at level 4: two parties and the reserves](images/guild-hall-parties.png)
 
@@ -702,6 +708,8 @@ Plate and the tower shield also take **1 AP** off every turn, and metal armour l
 Every plain item comes in three **grades**: plain, **Fine** and **Masterwork**. A Fine weapon does 1 more damage, and a Masterwork one 2 more and hits 5% more often; a Fine shield adds 3 to armour class and a Masterwork one 6; Fine body armour adds 1 to resistance and Masterwork 2; a Fine head, hands or feet item adds 1 to armour class and a Masterwork one 2. A grade never changes a weapon's AP cost, reach, armour piercing or the strength it asks. Enchanted items have no grade.
 
 ### The trading post
+
+Scroll over the list to move one row at a time, or click ▲ or ▼ to move a screenful. Click **Price**, **Name**, **Type** or **Damage** to sort everything in the current filter. Click again to reverse the order. **Damage** puts the highest average damage roll first. Items without a damage roll stay at the bottom.
 
 ![The trading post at level 4, its Buy tab filtered to war hammers](images/trading-post.png)
 

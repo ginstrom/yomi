@@ -152,7 +152,7 @@ export class ExchangeScene extends Phaser.Scene {
     // Other party only where there is another to trade with: three parties or more on the hex.
     const others = exchangePartners(this.gameState, this.parties[0]).length
     if (others > 1) this.button('other', { x: CENTRE_X - 100, y: BUTTON_Y, width: 170, height: 32 }, 'Other party', () => this.cycleOther())
-    this.button('close', { x: others > 1 ? CENTRE_X + 100 : CENTRE_X, y: BUTTON_Y, width: 170, height: 32 }, 'Close', () => this.close())
+    this.button('close', { x: FRAME_W - 109, y: BUTTON_Y, width: 170, height: 32 }, 'Close', () => this.close())
   }
 
   private button(key: 'close' | 'other', at: Rect, label: string, onClick: () => void, enabled = true): void {

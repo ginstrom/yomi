@@ -25,9 +25,15 @@ The mlx-community conversions are tagged Apache-2.0 on their cards; the upstream
 | Line | Cutscene | Emotion | Spoken |
 | --- | --- | --- | --- |
 | `intro.1` | `intro` | grave | "Out of the east comes the blight, a little further every day. Where it runs deep the land sickens, and monsters breed in it." |
-| `intro.2` | `intro` | neutral | "This encampment is the last settlement still standing. It has a guild hall, a market and walls of a sort." |
+| `intro.2` | `intro` | neutral | "You make your home here. The encampment has a guild hall, a market and walls of a sort." |
 | `intro.3` | `intro` | neutral | "No one knows what drives the blight. Somewhere far to the east lies its Source, and until the Source is ended, the blight will keep coming." |
 | `intro.4` | `intro` | tense | "Nearer home, goblins have come out of the tainted hills. Their raiders have made camp four days' walk east of the walls." |
 | `source.1` | `source_sighted` | tense | "There, where the corruption runs deepest, the land itself has turned. This is the Source of the blight." |
+| `building.guild_hall` | `guild_hall` | neutral | "Welcome to the Guild Hall. Hire a hero here, or call up someone from the reserves to join your party." |
+| `building.trading_post` | `trading_post` | neutral | "The merchants will buy your spare gear. Spend the gold here to outfit your party." |
+| `building.workshop` | `workshop` | neutral | "At the workshop, a smith can rework your weapons and armour, or set a rune in an empty socket." |
+| `building.shrine` | `shrine` | neutral | "The shrine wards our land against the blight. Raise it to strengthen the wards." |
+| `building.infirmary` | `infirmary` | neutral | "Rest here at home, and the healers will tend your wounded. A better infirmary gets them back on their feet sooner." |
+| `building.builders_lodge` | `builders_lodge` | neutral | "With the builders at your service, you can put up works on the land you hold. Start with a mine or a lumber camp." |
 
 Words checked for a spelling said differently (winds, wound, read, lead, live, close, tear, bow, row, bass): none occur.

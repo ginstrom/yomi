@@ -1,3 +1,5 @@
+import { describeCost, postSellsNote, shortfall } from '../game/buildings.ts'
+import type { Stock } from '../game/territory.ts'
 import type { FacilityId, FacilityView } from '../game/encampment.ts'
 import type { Expedition } from '../game/expedition.ts'
 import type { GameState } from '../game/gameState.ts'
@@ -62,4 +64,17 @@ export function facilityLabel(facility: Pick<FacilityView, 'name' | 'level' | 'm
 /** "For: <name>." once more than one party is at home, to say which the encampment acts for; '' otherwise. */
 export function actingFor(game: GameState, party: Expedition): string {
   return homeParties(game).length > 1 ? `For: ${party.name}.  ` : ''
+}
+
+/** The purchase shows the full cost. The warning lists only what the player still needs. */
+export function facilityWarning(stock: Stock, facility: FacilityView | null): string | null {
+  if (!facility?.cost) return facility?.refusal ?? null
+  const missing = describeCost(shortfall(stock, facility.cost))
+  return missing ? `Missing: ${missing}.${postSellsNote(stock, facility.cost)}` : facility.refusal
+}
+
+export function upgradeLine({ level, next, cost }: FacilityView): string {
+  if (!cost) return 'Fully upgraded.'
+  const upgrade = level && next ? `Next: Level ${level + 1}. ${next}  ` : ''
+  return `${upgrade}Cost: ${describeCost(cost) || 'nothing'}.`
 }

@@ -1,3 +1,4 @@
+import { actionLabel } from './actionLabel.ts'
 import Phaser from 'phaser'
 import { deriveCombatStats, gearChanges, type Character } from '../character/character.ts'
 import { sameCombatStats, type Element as DamageElement } from '../combat/combat.ts'
@@ -94,7 +95,7 @@ import { CHEST_POINT, SPRITE_ATLAS, heroLook, pointFromAnchor, spriteAnim, sprit
 import { trophiesLine } from './forgeView.ts'
 import { AUTO_DRAG_ON_LINE, DEFAULT_ENCOUNTER, autoResolvedLine, battleOverHeader, battleSeed, chooseBattle, foundNames } from './battleSetup.ts'
 import { battleCost, costLines } from './battleCost.ts'
-import { HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
+import { HEADER_BOTTOM, PARTY_PANEL_W, cycleHero, portraitClick, portraitRect } from './partyPanel.ts'
 import { HINT_STYLES, fitHint } from './headerLines.ts'
 import { plateNames } from './plateNames.ts'
 import { showStory, type StoryAnchors } from './StoryScene.ts'
@@ -592,6 +593,14 @@ export class BattleScene extends Phaser.Scene {
       else if (this.targeting) this.setTargeting(null)
       else this.openMenu()
     })
+    this.input.keyboard?.on('keydown-TAB', (event: KeyboardEvent) => {
+      event.preventDefault()
+      if (!this.playerControl || event.repeat) return
+      const available = this.actableUnits()
+      const members = this.expedition.members.map((_, i) => available.includes(heroId(i)))
+      const next = cycleHero(this.activeIndex() ?? 0, members, event.shiftKey)
+      if (next !== null && this.selectHero(next)) playCue(this, 'ui.tab')
+    })
     // A skill is picked from the open list by its row's number.
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       const row = Number(event.key)
@@ -979,7 +988,7 @@ export class BattleScene extends Phaser.Scene {
       .setStrokeStyle(2, 0x90cdf4)
       .setInteractive({ useHandCursor: true })
     const text = this.add
-      .text(0, 0, label, { fontFamily: 'monospace', fontSize: '16px', color: '#ffffff' })
+      .text(0, 0, actionLabel(label), { fontFamily: 'monospace', fontSize: '16px', color: '#ffffff' })
       .setOrigin(0.5)
 
     // A disabled button keeps its input enabled: Phaser leaves input-disabled objects out of the
@@ -1006,7 +1015,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private setButtonLabel(button: Phaser.GameObjects.Container, label: string): void {
-    ;(button.getData('text') as Phaser.GameObjects.Text).setText(label)
+    ;(button.getData('text') as Phaser.GameObjects.Text).setText(actionLabel(label))
   }
 
   /** The Auto button reads the estimate; it widens to hold the label and the row is laid out again. */

@@ -85,3 +85,13 @@ export function partyColumnBottom(count: number): number {
 export function portraitClick(index: number, active: number | null, canActivate = true, advances = false): 'activate' | 'open' {
   return index !== active && canActivate && !advances ? 'activate' : 'open'
 }
+
+/** Only cycle to another member who can act, in portrait order. */
+export function cycleHero(active: number, available: boolean[], backwards: boolean): number | null {
+  const count = available.length
+  for (let step = 1; step < count; step++) {
+    const index = (active + (backwards ? -step : step) + count) % count
+    if (available[index]) return index
+  }
+  return null
+}

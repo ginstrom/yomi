@@ -22,7 +22,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 - `bandits.ts`: bandits, foes built by hero rules from a fixed draft per role, dressed by `banditGear(threat)` and levelled by `autoAdvance`.
 - `party.ts`: the `Party`, the pre-rolls and the ready-made party, `rewardVictory` (experience, the fallen buried) and `autoHeal`.
 - `expedition.ts`: the `Expedition` (a party of the company: members, baggage, position, confronting, order), party ids and names, and `PartyPresence`.
-- `company.ts`: the day loop and orders, the hall's company actions (`formParty`, `renameParty`, `disband`, `moveHero`), and `exchange` and `wipeParty` in the field.
+- `company.ts`: the day loop and orders, the hall's company actions (`formParty`, `renameParty`, `disband`, `moveHero`, `reorderMember`), and `exchange` and `wipeParty` in the field.
 - `worldMap.ts`: `WorldState` and what changes it (`passTurn`, `travel`, `walkTo`, `followOrder`, `linger`, `clearLocation`), routing and `isNotable`.
 - `camp.ts`: camping, a day's rest, camping until healed.
 - `blight.ts`: each hex's level, the day's contest of influence, growth with time, spawning and cleansing; the `WorldEvent`s a turn returns.
