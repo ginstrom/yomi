@@ -160,6 +160,12 @@ Black hexes have never been seen. On a journey the land is revealed as the party
 
 At the encampment's trading post, a **rumour** (10 gold) tells of the lair nearest the encampment that you have not found: it names the lair, its threat and how many hexes away in which of eight directions (north, north-east, east and so on round the compass: "Travellers tell of the Grey Ruin (threat 15), 101 hexes east of Oakvale."), puts it on your map and shows the land under it as it now is. It never names the Source, and once every lair is known the travellers say so ("Travellers know of no nest you have not found.") and charge nothing. A rumour takes no time.
 
+You can also ask for **Field rumours** when you stand on a trade partner’s hex, unless the partner has fallen silent. It costs nothing and takes no time. The partner marks the two closest lairs within 16 hexes, even if you’ve seen them before. You get the threat, direction and days’ walk by the route you know. A new sighting may cut the walk short.
+
+![At Millbrook, the Kobold Diggers are seven days north-east and the Kobold Scouts nine days north. The Silver Lode is tainted and the Iron Vein is clean.](images/field-rumours.png)
+
+Look at the line under each lair. At Millbrook the Silver Lode is tainted, but it’s eleven hexes from the Diggers. Beating them won’t clean it up. When a win will reduce the blight at a site, the partner says so and names what the site yields. You’ll also hear which roads the lair threatens and what they carry. You still have to go to the lair to scout it.
+
 ### Places
 
 - **Your encampment**, the only settlement left, where the guild hall, the trading post and the rest of your facilities stand.

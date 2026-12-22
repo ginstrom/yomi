@@ -11,6 +11,7 @@ import { newGame, selectedParty, type GameState } from '../game/gameState.ts'
 import { SAVE_FAILED_MESSAGE, SAVE_WARNED_KEY, deleteSlot, saveGame } from '../game/saveSlots.ts'
 import { craftTier } from '../game/crafting.ts'
 import { FORECAST_SLICE_MS, Forecaster, forecastHint, forecastLabel, worldForecastStart, workFor, type Forecast } from '../game/forecast.ts'
+import { fieldPartner, hearFieldRumours } from '../game/rumours.ts'
 import { isContacted, isSilent, partners } from '../game/trade.ts'
 import { WAIT_HINT, describeScout, describeWait, scoutHint, scoutReport } from '../game/scouting.ts'
 import { daysToFall, improvementName, materialName, siteImprovement } from '../game/territory.ts'
@@ -282,6 +283,7 @@ export class WorldScene extends Phaser.Scene {
   private lastYield: string | null = null
   /** How many forts' palisades the map draws, for the probe. */
   private palisades = 0
+  private rumoursButton!: Phaser.GameObjects.Container
   /** Shown at the encampment, beside the camp buttons: goes in, to its facilities. */
   private encampmentButton!: Phaser.GameObjects.Container
   /** What the player knows of the hovered hex (`hexInfo`), hidden while no hex is hovered. */
@@ -395,6 +397,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncFigures()
 
     this.headerBar = this.add.rectangle(0, 0, 0, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0)
+    this.placedFor = ''
     this.footerBar = this.add.rectangle(0, 0, 0, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0)
     this.turnText = this.add.text(20, 16, '', { fontFamily: 'monospace', fontSize: '20px', color: '#ffffff' })
     this.statusText = this.add
@@ -459,6 +462,12 @@ export class WorldScene extends Phaser.Scene {
     ]
     this.towerButton = this.createButton('Build Watchtower', () => this.onBuildTower())
     this.improveButton = this.createButton('Build an Outpost', () => this.onImprove())
+    this.rumoursButton = this.createButton('Field rumours', () => {
+      if (this.walking || this.scene.isPaused()) return
+      this.messageText.setText(hearFieldRumours(this.world, this.expedition()))
+      this.refresh()
+      this.save()
+    })
     this.encampmentButton = this.createButton(`Enter ${encampmentName(this.world)}`, () => this.openEncampment())
     this.column = new PartyColumn(this, this.selectedMembers(), (index) => this.onPortrait(index))
     // Before the outcome screen, which covers it.
@@ -742,6 +751,7 @@ export class WorldScene extends Phaser.Scene {
         campUntilHealed,
         buildTower: buttonProbe(this.towerButton),
         improve: buttonProbe(this.improveButton),
+        fieldRumours: buttonProbe(this.rumoursButton),
         enterEncampment: buttonProbe(this.encampmentButton),
         craft: buttonProbe(this.campButtons[2]),
         end: buttonProbe(this.endButton),
@@ -1121,7 +1131,7 @@ export class WorldScene extends Phaser.Scene {
     const rows: [Phaser.GameObjects.Container[], number][] = [
       [[...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton], timeY],
       [this.buttons, buttonY],
-      [[...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton], buttonY],
+      [[...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton], buttonY],
     ]
     for (const [all, y] of rows) {
       const row = all.filter((button) => button.visible)
@@ -1140,7 +1150,6 @@ export class WorldScene extends Phaser.Scene {
     this.messageBaseY = messageY
     this.fitHint()
     this.messageX = centreX
-    this.placeMessage()
     this.fitStatus()
     this.outcomeShade.setSize(width, height)
     const middleY = height / 2
@@ -1152,7 +1161,7 @@ export class WorldScene extends Phaser.Scene {
     const footerTop = messageY - 20
     this.footerTop = footerTop
     this.headerBar.setSize(width, HEADER_BOTTOM)
-    this.footerBar.setPosition(PARTY_PANEL_W, footerTop).setSize(width - PARTY_PANEL_W, height - footerTop)
+    this.placeMessage()
     this.column.layout(height)
     this.partyList.layout(width, HEADER_BOTTOM, footerTop)
     this.view = {
@@ -1337,6 +1346,7 @@ export class WorldScene extends Phaser.Scene {
     this.towerButton.setVisible(campable && !this.walking && towerSiteRefusal(world, expedition) === null)
     const improving = improveLabel(world, expedition)
     this.improveButton.setVisible(campable && !this.walking && improving !== null)
+    this.rumoursButton.setVisible(ordering && fieldPartner(world, expedition) !== null)
     this.encampmentButton.setVisible(atEncampment(world, expedition) && !this.walking)
     this.layout()
     this.refreshForecast()
@@ -1723,7 +1733,7 @@ export class WorldScene extends Phaser.Scene {
   private refreshWalking(): void {
     this.partyMark.clear()
     this.selectedMark.clear()
-    for (const button of [...this.buttons, ...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton, ...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton]) button.setVisible(false)
+    for (const button of [...this.buttons, ...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton, ...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton]) button.setVisible(false)
     this.partyList.refresh(this.listedParties(), this.selectedParty)
     this.refreshHover()
   }

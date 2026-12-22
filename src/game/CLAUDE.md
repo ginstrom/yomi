@@ -34,7 +34,7 @@ Loaded when working in `src/game/`: encounters and bandits, the company and its 
 - `encampment.ts`: the facilities as the encampment screen shows them; `improveFacility`.
 - `guildHall.ts`: the hall's level and what it allows (party size, parties, company size), recruiting and the reserves, `homeParties` and `homeParty`.
 - `tradingPost.ts`: items, runes (and the two-for-one exchange), materials (the home ones bought at `MATERIAL_PRICE`) and partners' goods.
-- `rumours.ts`: the post's rumour of the nearest unsighted nest; never import it from `vision.ts` or `worldMap.ts`.
+- `rumours.ts`: post and field rumours; never import it from `vision.ts` or `worldMap.ts`.
 - `crafting.ts`: modifiers on items, in the field or at the workshop; the workshop's levels, forging and tempering tiers 3 to 5.
 - `runecraft.ts`: embedding, fusing, extracting runes; `runeSettingNote`.
 - `infirmary.ts`: the infirmary, `restHealing`, `naturalHealing` (a tenth of maximum hit points).

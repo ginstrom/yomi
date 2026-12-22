@@ -1450,6 +1450,24 @@ describe('the world map', () => {
     await game.waitForScenes(['Menu'])
   })
 
+  it('field rumours at Millbrook', async () => {
+    const game = await games.open()
+    const home = await game.newGame()
+    expect(home.buttons.fieldRumours.visible).toBe(false)
+    await game.travelTo(earlyHex(12, 23))
+    await game.travelTo(earlyHex(15, 27))
+    const there = await game.travelTo(earlyHex(18, 30))
+    await game.click(there.buttons.fieldRumours)
+    const told = await game.waitFor('World', (w) => w.message.includes('Kobold Diggers'))
+    expect(told.message).toContain('7 days north-east')
+    expect(told.message).toContain('Silver Lode')
+    expect(told.world.turn).toBe(there.world.turn)
+    await game.click((await game.reload()).buttons.continue)
+    await game.waitForScenes(['World'])
+    const loaded = await game.settled('World')
+    expect(loaded.world.sighted).toContain(there.world.locations.find((l) => l.name === 'Kobold Diggers')!.id)
+  })
+
   it('draws an open road by its security, a partner greyed when silent, and tells of them on hover (stage 8 step 05)', async () => {
     const game = await games.open()
     const start = await game.newGame()

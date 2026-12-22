@@ -1,10 +1,11 @@
 import { hexDistance, type Hex } from '../grid/hex.ts'
-import { boardIndex } from './blight.ts'
+import { BLIGHT_NAMES, blightAt, boardIndex, cleanseRadius } from './blight.ts'
 import { atEncampment, spend } from './buildings.ts'
 import type { Expedition } from './expedition.ts'
 import type { GameState } from './gameState.ts'
-import { withArticle } from './territory.ts'
-import { SOURCE_ID, encampment, encampmentName, midSentence, type MonsterLocation, type WorldState } from './worldMap.ts'
+import { isContacted, isSilent, partnerById, raiders } from './trade.ts'
+import { materialName, sites, siteYield, withArticle } from './territory.ts'
+import { SOURCE_ID, encampment, encampmentName, midSentence, locationAt, routeTo, worldActive, type MonsterLocation, type WorldState } from './worldMap.ts'
 
 /**
  * Rumours (long-campaign stage 13): for `RUMOUR_GOLD` the trading post's
@@ -75,10 +76,60 @@ export function hearRumour(game: GameState, party: Expedition): Rumour | string 
   // `rumourRefusal` refused above when there is no target.
   const location = rumourTarget(world)!
   spend(world.stock, { gold: RUMOUR_GOLD })
-  world.sighted.push(location.id)
-  const index = boardIndex(world.board, location.position)
-  world.seen[index] = world.blight[index]
+  markNest(world, location)
   const home = encampment(world).position
   const words = `Travellers tell of ${nameWithArticle(location.name)} (threat ${location.threat}), ${hexDistance(home, location.position)} hexes ${directionWord(home, location.position)} of ${encampmentName(world)}.`
   return { location, words }
+}
+
+function markNest(world: WorldState, location: MonsterLocation): void {
+  if (!world.sighted.includes(location.id)) world.sighted.push(location.id)
+  const index = boardIndex(world.board, location.position)
+  world.seen[index] = world.blight[index]
+}
+
+// Covers the two closest starting lairs even at Saltmere. Asking again
+// brings the same news until the local lairs change.
+export const FIELD_RADIUS = 16
+
+export function fieldPartner(world: WorldState, party: Expedition) {
+  const here = locationAt(world, party.position)
+  return worldActive(world) && here?.kind === 'partner' && isContacted(world, here.id) && !isSilent(world, here.id) ? here : null
+}
+
+function stakes(world: WorldState, nest: MonsterLocation): string {
+  const distance = (site: { position: Hex }) => hexDistance(nest.position, site.position)
+  const nearby = sites(world)
+    .filter((site) => site.kind === 'resource' && distance(site) <= FIELD_RADIUS)
+    .sort((a, b) => distance(a) - distance(b))
+  const affected = nearby.filter((site) => distance(site) <= cleanseRadius(nest.threat) && blightAt(world, site.position) > 0)
+  const lines = (affected.length ? affected : nearby.slice(0, 1)).map((site) => {
+    const level = BLIGHT_NAMES[blightAt(world, site.position)]
+    const material = materialName(siteYield(world, site).material)
+    const effect = affected.length ? 'victory reduces blight' : `${distance(site)} hexes ${directionWord(nest.position, site.position)} of lair`
+    return `${site.name} (${material}, ${level}) · ${effect}`
+  })
+  for (const route of world.routes) {
+    const partner = partnerById(world, route.partner)
+    if (partner && raiders(world, route.road).includes(nest)) lines.push(`Raids the ${partner.name} road (${materialName(partner.good)})`)
+  }
+  return lines.join(' · ') || 'No nearby resource or threatened road.'
+}
+
+/** Mark both before routing so paths avoid the other lair, just as a map click will. */
+export function hearFieldRumours(world: WorldState, party: Expedition): string {
+  const partner = fieldPartner(world, party)
+  if (!partner) return 'Ask at a trade partner that is in contact and speaking.'
+  const distance = (nest: MonsterLocation) => hexDistance(partner.position, nest.position)
+  const nests = world.locations
+    .filter((l): l is MonsterLocation => l.kind === 'monsters' && !l.source && l.id !== SOURCE_ID && distance(l) <= FIELD_RADIUS)
+    .sort((a, b) => distance(a) - distance(b))
+    .slice(0, 2)
+  if (!nests.length) return `${partner.name} has no word of nearby lairs.`
+  for (const nest of nests) markNest(world, nest)
+  return nests.map((nest) => {
+    const days = routeTo(world, party, nest.position)?.length
+    const walk = days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'no known path'
+    return `${nest.name} · threat ${nest.threat} · ${walk} ${directionWord(partner.position, nest.position)}\n${stakes(world, nest)}`
+  }).join('\n')
 }

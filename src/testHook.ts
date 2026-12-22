@@ -234,6 +234,7 @@ export interface WorldProbe {
     /** Shows on a held resource below a fort; a click without the Lodge or the stock says why in the message. `improveLabel` is its text. */
     improve: ButtonProbe
     /** Shows while the party stands at the encampment: goes in, to its facilities. */
+    fieldRumours: ButtonProbe
     enterEncampment: ButtonProbe
     /** Shows wherever the party may camp: opens field crafting. */
     craft: ButtonProbe

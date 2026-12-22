@@ -75,6 +75,10 @@ export const SPAWN_LOOT_CHANCE = 0.5
 /** A won battle lowers the blight by this many levels within `1 + threat` hexes of it. */
 export const CLEANSE_LEVELS = 2
 
+export function cleanseRadius(threat: number): number {
+  return 1 + threat
+}
+
 /** At the start, every hex is this much more blighted than its influence makes it: the land is already tainted. */
 const INITIAL_TAINT = 1
 /** The net influence at the start that makes a hex blighted, and corrupted. */
@@ -418,7 +422,7 @@ export function cleanse(world: WorldState, at: Hex, threat: number): void {
   const { hexes } = geometry(world.board)
   const pinned = monsterHexes(world)
   for (let i = 0; i < hexes.length; i++) {
-    if (pinned[i] || hexDistance(at, hexes[i]) > 1 + threat) continue
+    if (pinned[i] || hexDistance(at, hexes[i]) > cleanseRadius(threat)) continue
     world.blight[i] = Math.max(0, world.blight[i] - CLEANSE_LEVELS)
     world.shift[i] = 0
   }

@@ -395,6 +395,16 @@ describe('the manual’s screenshots', () => {
     await shot(game, 'world-improve')
   })
 
+  it('field rumours at Millbrook', async () => {
+    const game = await games.open()
+    await game.newGame()
+    await game.travelTo(earlyHex(12, 23))
+    await game.travelTo(earlyHex(15, 27))
+    const there = await game.travelTo(earlyHex(18, 30))
+    await game.click(there.buttons.fieldRumours)
+    await shot(game, 'field-rumours')
+  })
+
   it('trade: the Routes tab, and Millbrook’s road on the world map by its security', async () => {
     const game = await games.open()
     await game.newGame()

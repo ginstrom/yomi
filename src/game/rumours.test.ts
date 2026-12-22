@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { hex, hexDistance } from '../grid/hex.ts'
 import { boardIndex } from './blight.ts'
 import { newGame } from './gameState.ts'
-import { RUMOUR_GOLD, directionWord, hearRumour, rumourRefusal, rumourTarget } from './rumours.ts'
+import { RUMOUR_GOLD, directionWord, hearFieldRumours, hearRumour, rumourRefusal, rumourTarget } from './rumours.ts'
 import { withArticle } from './territory.ts'
 import { SOURCE_ID, encampment, midSentence, type MonsterLocation } from './worldMap.ts'
 
@@ -130,5 +130,75 @@ describe('directionWord', () => {
     const game = fresh()
     const bandits = game.world.locations.find((l) => l.id === 'wildland_bandits')!
     expect(directionWord(encampment(game.world).position, bandits.position)).toBe('north-east')
+  })
+})
+
+describe('field rumours', () => {
+  function visit() {
+    const game = fresh()
+    const { world } = game
+    const party = game.parties[0]
+    party.position = world.locations.find((l) => l.id === 'millbrook')!.position
+    world.contacted.push('millbrook')
+    return { game, world, party }
+  }
+
+  it('marks just the two nearest lairs and gives a repeatable report without scouting or spending', () => {
+    const { game, world, party } = visit()
+    const before = structuredClone(game)
+    const report = hearFieldRumours(world, party)
+    expect(report).toContain('Kobold Diggers · threat 2 · 7 days north-east')
+    expect(report).toContain('Silver Lode (silver, tainted)')
+    expect(report).toContain('Kobold Scouts · threat 1 · 9 days north')
+    expect(hearFieldRumours(world, party)).toBe(report)
+    for (const name of ['Kobold Diggers', 'Kobold Scouts']) {
+      const nest = nests(game).find((l) => l.name === name)!
+      const index = boardIndex(world.board, nest.position)
+      before.world.sighted.push(nest.id)
+      before.world.seen[index] = world.blight[index]
+    }
+    expect(game).toEqual(before)
+  })
+
+  it('requires contact, a speaking partner and the party on its hex', () => {
+    const { game, world, party } = visit()
+    for (const change of [
+      () => world.contacted.pop(),
+      () => { world.contacted.push('millbrook'); world.silent.push('millbrook') },
+      () => { world.silent.pop(); party.position = encampment(world).position },
+    ]) {
+      change()
+      const before = structuredClone(game)
+      expect(hearFieldRumours(world, party)).toMatch(/^Ask at/)
+      expect(game).toEqual(before)
+    }
+  })
+
+  it('routes around the other reported nest and distinguishes cleansing from proximity', () => {
+    const { game, world, party } = visit()
+    const [near, far] = nests(game)
+    const east = (steps: number) => hex(party.position.q + steps, party.position.r)
+    near.position = east(1)
+    far.position = east(4)
+    near.threat = far.threat = 1
+    const site = world.locations.find((l) => l.id === 'iron_vein')!
+    site.position = east(6)
+    world.blight[boardIndex(world.board, site.position)] = 2
+    world.routes.push({ id: 'route_millbrook', partner: 'millbrook', road: [party.position], opened: 1, raided: true, raidedDays: 0 })
+    const report = hearFieldRumours(world, party)
+    expect(report).toContain('1 day east')
+    expect(report).toContain('Raids the Millbrook road (timber)')
+    expect(report).toContain('5 days east')
+    expect(report).toContain('Iron Vein (iron, blighted) · victory reduces blight')
+    expect(report.match(/victory reduces blight/g)).toHaveLength(1)
+  })
+
+  it('has no lead when only the Source and distant lairs remain', () => {
+    const { world, party } = visit()
+    world.locations = world.locations.filter((l) => l.kind !== 'monsters' || l.source || l.threat > 12)
+    world.locations.find((l) => l.id === SOURCE_ID)!.position = hex(party.position.q + 1, party.position.r)
+    const before = structuredClone(world)
+    expect(hearFieldRumours(world, party)).toBe('Millbrook has no word of nearby lairs.')
+    expect(world).toEqual(before)
   })
 })
