@@ -118,6 +118,11 @@ export const RAID_RADIUS = 2
 /** Raided yield days in a row (30 days) before a route is abandoned. */
 export const ABANDON_AFTER = 6
 
+/** Today's trade has settled. The next missed yield may be as soon as tomorrow. */
+export function daysToAbandon(world: WorldState, route: TradeRoute): number {
+  return (ABANDON_AFTER - route.raidedDays) * YIELD_DAYS - world.turn % YIELD_DAYS
+}
+
 export type RaidCause = 'silent' | 'corrupted' | 'raiders'
 
 /** How many routes the trading post keeps open at most. */

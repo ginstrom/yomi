@@ -1528,6 +1528,42 @@ describe('the world map', () => {
     expect(later.buttons.fieldRumours.visible).toBe(true)
   })
 
+  it('locates successive threats on raided roads without travelling or scouting', async () => {
+    const game = await games.open()
+    await game.resize(840, 560)
+    const start = await game.newGame()
+    const routes = ['saltmere', 'millbrook'].map((partner, i) => ({
+      id: `route_${partner}`, partner, road: roadTo(start.world, partner)!, opened: 1, raidedDays: i + 1, raided: true,
+    }))
+    const road = routes[1].road
+    const indices = [road[7], road[11]].map(at => boardIndex(start.world.board, at))
+    await game.page.evaluate(({ routes, indices }) => {
+      const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+      const { world } = saved.game
+      world.turn = 11
+      world.contacted = routes.map(r => r.partner)
+      world.silent = ['saltmere']
+      world.routes = routes
+      for (const i of indices) world.blight[i] = 3
+      localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+    }, { routes, indices })
+    await game.click((await game.reload()).buttons.continue)
+    await game.waitForScenes(['World'])
+    const home = await game.settled('World', w => w.locateRaid.visible)
+    await game.click(home.locateRaid)
+    const first = await game.settled('World', w => w.message.includes('Millbrook road'))
+    expect(first.message).toContain('Abandoned in 19 days')
+    expect(first.message).toContain('Hold hex 8')
+    await game.click(first.nextSpot)
+    const second = await game.settled('World', w => w.message.includes('Hold hex 12'))
+    expect(second.origin).toEqual(mapOrigin(boardHexCenter(road[11], WORLD_LAYOUT), boardPixelSize(second.world.board, WORLD_LAYOUT), second.view))
+    await game.click(second.nextRoad)
+    const other = await game.settled('World', w => w.message.includes('Saltmere road'))
+    expect(other.message).toContain('Abandoned in 24 days')
+    expect(other.world).toEqual(home.world)
+    expect(other.partyAt).toEqual(home.partyAt)
+  })
+
   it('draws an open road by its security, a partner greyed when silent, and tells of them on hover (stage 8 step 05)', async () => {
     const game = await games.open()
     const start = await game.newGame()
@@ -1581,5 +1617,18 @@ describe('the world map', () => {
     await game.hover(worldHexOnScreen(silent, millbrook.position))
     const quiet = await game.waitFor('World', (w) => w.info.includes('Silent while the blight holds its land.'))
     expect(quiet.info).toContain('Raided: Millbrook is silent.')
+
+    await game.resize(840, 560)
+    const small = await game.settled('World', w => w.view.width === 680)
+    await game.click(small.locateRaid)
+    const report = await game.settled('World', w => w.message.includes('Abandoned in'))
+    expect(report.message).toContain('Stay at silent Millbrook')
+    expect(report.message).toContain('First Company here')
+    expect(report.message).toContain('1 timber every 10 days')
+    expect(report.world.turn).toBe(silent.world.turn)
+    expect(report.partyAt).toEqual(silent.partyAt)
+    expect(worldHexOnScreen(report, millbrook.position).y).toBeLessThan(report.messageRect!.y)
+    await game.click(report.dismissRaid)
+    expect((await game.settled('World')).message).toBe(small.message)
   })
 })

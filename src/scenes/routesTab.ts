@@ -3,7 +3,8 @@ import type { GameState } from '../game/gameState.ts'
 import { describeCost } from '../game/buildings.ts'
 import { YIELD_DAYS, type Material } from '../game/territory.ts'
 import type { Stock } from '../game/territory.ts'
-import { hexSecurity, isSilent, openRouteRefusal, partnerById, raidCause, raiders, roadTo, routeCost, routeIncome, routeOf, routeSecurity } from '../game/trade.ts'
+import { duration } from './siteWarnings.ts'
+import { daysToAbandon, hexSecurity, isSilent, openRouteRefusal, partnerById, raidCause, raiders, roadTo, routeCost, routeIncome, routeOf, routeSecurity } from '../game/trade.ts'
 import { MAX_BLIGHT, blightAt, boardIndex } from '../game/blight.ts'
 import { UNEXPLORED } from '../game/vision.ts'
 import type { PartnerLocation, WorldState } from '../game/worldMap.ts'
@@ -32,7 +33,7 @@ export interface RouteRow {
   security: number | null
   /** `routeCost(length)`, for a closed row with a road. */
   cost: Stock | null
-  raidedDays: number
+  abandonment: number | null
   /** Why a closed route cannot be opened now, or null. */
   refusal: string | null
   /** For a closed row with a road: what would raid it today that the player knows of, in words. Never a nest not yet sighted. */
@@ -82,16 +83,17 @@ export function routeRows(game: GameState, party: Expedition): RouteRow[] {
     const base = { partner: id, name: partner.name, good: partner.good, silent: isSilent(world, id) }
     const route = routeOf(world, id)
     if (route) {
+      const raided = raidCause(world, route) !== null
       return [
         {
           ...base,
-          status: raidCause(world, route) ? 'raided' : 'open',
+          status: raided ? 'raided' : 'open',
           road: route.road,
           length: route.road.length,
           income: routeIncome(world, route.road, []),
           security: routeSecurity(world, route.road, []),
           cost: null,
-          raidedDays: route.raidedDays,
+          abandonment: raided ? daysToAbandon(world, route) : null,
           refusal: null,
           raid: null,
           weak: weakHexes(world, route.road),
@@ -108,7 +110,7 @@ export function routeRows(game: GameState, party: Expedition): RouteRow[] {
         income: road ? routeIncome(world, road, []) : null,
         security: road ? routeSecurity(world, road, []) : null,
         cost: road ? routeCost(road.length) : null,
-        raidedDays: 0,
+        abandonment: null,
         refusal: openRouteRefusal(game, party, id),
         raid: road ? previewRaid(world, partner, road) : null,
         weak: road ? weakHexes(world, road) : null,
@@ -152,12 +154,12 @@ export function routeOffer(row: RouteRow): string {
   return row.raid ? `${offer}. Raided at once.` : offer
 }
 
-/** An open route's line: its security, what it pays, and how long it has been raided. */
+/** An open route's line: its security, what it pays, and when it will be abandoned. */
 export function routeState(row: RouteRow): string {
   const security = Math.round((row.security ?? 0) * 100)
   const pays = row.status === 'raided' ? 'pays nothing while raided' : everyDays(row.income ?? 0)
-  const raided = row.raidedDays > 0 ? `; raided ${row.raidedDays} yield ${row.raidedDays === 1 ? 'day' : 'days'}` : ''
-  return `${row.name} road: security ${security}%, ${pays}${raided}`
+  const deadline = row.abandonment === null ? '' : `. Abandoned in ${duration(row.abandonment)}.`
+  return `${row.name} road: security ${security}%, ${pays}${deadline}`
 }
 
 export interface MinimapRect {

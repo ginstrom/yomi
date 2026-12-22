@@ -3,20 +3,22 @@ import { boardIndex } from '../game/blight.ts'
 import { newGame } from '../game/gameState.ts'
 import { readyMadeParty } from '../game/party.ts'
 import type { PartyPresence } from '../game/expedition.ts'
-import { roadTo, type TradeRoute } from '../game/trade.ts'
+import { daysToAbandon, tradeDay, roadTo, type TradeRoute } from '../game/trade.ts'
 import { encampment, type MonsterLocation, type PartnerLocation, type WorldState } from '../game/worldMap.ts'
 import { offsetToHex, type Hex } from '../grid/hex.ts'
+import { rescueReport, roadRaids } from './roadRescue.ts'
 import { ROAD_COLORS, partnerInfoLines, raidWords, roadInfoLines, roadSegments } from './roadsView.ts'
 
 /** A world with Millbrook contacted and a route open to it. */
 function routed() {
-  const world = newGame(readyMadeParty(), null, 1).world
+  const game = newGame(readyMadeParty(), null, 1)
+  const { world } = game
   world.contacted.push('millbrook')
   const road = roadTo(world, 'millbrook')!
   const route: TradeRoute = { id: 'route_millbrook', partner: 'millbrook', road, opened: 1, raidedDays: 0, raided: false }
   world.routes.push(route)
   const partner = world.locations.find((l): l is PartnerLocation => l.id === 'millbrook')!
-  return { world, road, route, partner }
+  return { game, world, road, route, partner }
 }
 
 function setBlight(world: WorldState, at: Hex, level: number) {
@@ -197,5 +199,62 @@ describe('partnerInfoLines', () => {
     clear(world, road)
     world.routes.push({ id: 'route_millbrook', partner: 'millbrook', road, opened: 1, raidedDays: 0, raided: false })
     expect(partnerInfoLines(world, partner).at(-1)).toBe('Route open: security 100%.')
+  })
+})
+
+describe('road rescue', () => {
+  it.each([790, 791, 794])('counts down to the sixth missed yield from turn %i', turn => {
+    const { game, world, road, route } = routed()
+    clear(world, road)
+    setBlight(world, road[4], 3)
+    world.turn = turn
+    tradeDay(world, [])
+    const deadline = turn === 790 ? 815 : 820
+    while (world.turn < deadline) {
+      expect(daysToAbandon(world, route)).toBe(deadline - world.turn)
+      world.turn++
+      tradeDay(world, [])
+    }
+    expect(roadRaids(game)).toEqual([])
+    expect(world.routes).toEqual([])
+  })
+
+  it('locates each threat, counts a silent corrupted partner once and keeps hidden lairs hidden', () => {
+    const { game, world, road, partner } = routed()
+    clear(world, road)
+    world.silent.push(partner.id)
+    setBlight(world, partner.position, 3)
+    setBlight(world, road[3], 3)
+    const raider = nest(offsetToHexNear(road[5]))
+    world.locations.push(raider)
+    const [raid] = roadRaids(game)
+    expect(raid.spots).toHaveLength(3)
+    expect(raid.spots[0].at).toEqual(partner.position)
+    expect(raid.spots[1].at).toEqual(road[3])
+    expect(road).toContainEqual(raid.spots[2].at)
+    expect(rescueReport(game, raid, 2)).toContain('Search within 2 hexes')
+    expect(rescueReport(game, raid, 2)).not.toContain(raider.name)
+    world.sighted.push(raider.id)
+    expect(roadRaids(game)[0].spots[2]).toEqual({ at: raider.position, task: 'Defeat the Goblin Brood.' })
+  })
+
+  it('compares walks to the most urgent road without changing orders or revealing land', () => {
+    const { game, world, road, route } = routed()
+    clear(world, road)
+    setBlight(world, road[7], 3)
+    world.turn = 29
+    world.routes.push({ ...route, id: 'route_saltmere', partner: 'saltmere', raidedDays: 5, raided: true })
+    const first = game.parties[0]
+    game.parties.push({ ...first, id: 'second', position: road[7], name: 'Garrick' })
+    const before = structuredClone(game)
+    const [raid] = roadRaids(game)
+    expect(raid.partner.id).toBe('saltmere')
+    const report = rescueReport(game, raid, 0)
+    expect(report).toContain('Abandoned in 1 day')
+    expect(report).toMatch(/First Company \d+ days \(late\)/)
+    expect(report).toContain('Garrick here')
+    expect(report).toContain('1 gold every 5 days')
+    expect(report).toContain('1 salt every 10 days')
+    expect(game).toEqual(before)
   })
 })

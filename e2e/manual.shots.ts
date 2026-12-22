@@ -483,6 +483,20 @@ describe('the manual’s screenshots', () => {
     await game.settled('World', (w) => w.walking === false)
     await game.hover({ x: 0, y: 0 })
     await shot(game, 'world-road')
+
+    await game.page.evaluate((index) => {
+      const saved = JSON.parse(localStorage.getItem('yomi.save.1')!)
+      const { world } = saved.game
+      world.blight[index] = world.seen[index] = 3
+      world.routes[0].raided = true
+      localStorage.setItem('yomi.save.1', JSON.stringify(saved))
+    }, indexOf(road[9]))
+    await game.click((await game.reload()).buttons.continue)
+    await game.waitForScenes(['World'])
+    await game.click((await game.settled('World', w => w.locateRaid.visible)).locateRaid)
+    await game.settled('World', w => w.message.includes('Abandoned in'))
+    await game.hover({ x: 0, y: 0 })
+    await shot(game, 'world-raid')
   })
 
   it('the outer rings: a far partner and its nest, and the Routes tab’s second page', async () => {

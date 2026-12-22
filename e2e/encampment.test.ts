@@ -1138,7 +1138,7 @@ describe('the encampment', () => {
     const again = await goToTradingPost()
     await game.click(again.buttons.routesTab)
     const raided = await game.settled('TradingPost', (p) => p.routes[0]?.status === 'raided')
-    expect(raided.routes[0].line).toMatch(/pays nothing while raided$/)
+    expect(raided.routes[0].line).toMatch(/pays nothing while raided\. Abandoned in \d+ days?\.$/)
   })
 
   it('pages the Routes tab once more than four partners are contacted, selecting the first row of the page turned to (stage 9 step 03)', async () => {

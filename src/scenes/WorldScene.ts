@@ -51,6 +51,7 @@ import { BANNER_SPRITES, PARTY_LIST_W, bannerOf, deployedParties, figureOffsets,
 import { UnitFigure } from './UnitFigure.ts'
 import { heroLook, SPRITE_ATLAS, spriteAnim, spriteFrame } from './unitLook.ts'
 import { FRAME_ACTIVE_COLOR, HEADER_BOTTOM, PARTY_PANEL_W, portraitClick, portraitRect } from './partyPanel.ts'
+import { roadRaids, rescueReport } from './roadRescue.ts'
 import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roadsView.ts'
 import { advanceMessage, followedPrompt, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
 import { headerLines, heldStock, measureCharWidth } from './headerLines.ts'
@@ -285,6 +286,15 @@ export class WorldScene extends Phaser.Scene {
   private palisades = 0
   private leads: { message: string; positions: Hex[] } | null = null
   private leadButtons!: Phaser.GameObjects.Container[]
+  private raids: ReturnType<typeof roadRaids> = []
+  private raidIndex = 0
+  private spotIndex = 0
+  private raidMark!: Phaser.GameObjects.Graphics
+  private locateButton!: Phaser.GameObjects.Container
+  private nextSpot!: Phaser.GameObjects.Container
+  private dismissRaid!: Phaser.GameObjects.Container
+  private nextRoad!: Phaser.GameObjects.Container
+  private raidReport: { message: string; previous: string } | null = null
   private rumoursButton!: Phaser.GameObjects.Container
   /** Shown at the encampment, beside the camp buttons: goes in, to its facilities. */
   private encampmentButton!: Phaser.GameObjects.Container
@@ -398,6 +408,9 @@ export class WorldScene extends Phaser.Scene {
     this.mapLayer.add([...this.blightLayer.map((t) => t.texture), this.blightSprites, this.roadMarks, this.hoverMarks, this.partyMark, this.siteSprites, this.partyLayer, this.siteLabels])
     this.syncFigures()
 
+    this.raidMark = this.add.graphics()
+    this.mapLayer.add(this.raidMark)
+    this.raidReport = null
     this.headerBar = this.add.rectangle(0, 0, 0, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0)
     this.placedFor = ''
     this.footerBar = this.add.rectangle(0, 0, 0, 0, BAR_COLOR, BAR_ALPHA).setOrigin(0)
@@ -472,6 +485,13 @@ export class WorldScene extends Phaser.Scene {
       this.applyOrigin()
       this.setHovered(null)
     }))
+    this.locateButton = this.createButton('Locate raid', () => this.locateRaid(), 380, 22)
+    this.dismissRaid = this.createButton('Close', () => {
+      this.clearRaidReport()
+      this.layout()
+    }, 72, 22)
+    this.nextSpot = this.createButton('Next spot', () => this.locateRaid(0, 1), 112, 22)
+    this.nextRoad = this.createButton('Next road', () => this.locateRaid(1), 112, 22)
     this.rumoursButton = this.createButton('Field rumours', () => {
       if (this.walking || this.scene.isPaused()) return
       const report = hearFieldRumours(this.world, this.expedition())
@@ -596,6 +616,10 @@ export class WorldScene extends Phaser.Scene {
    * a paused scene, so nothing is worked under an overlay.
    */
   update(): void {
+    if (this.raidReport && this.messageText.text !== this.raidReport.message) {
+      this.clearRaidReport()
+      this.layout()
+    }
     if (this.leads && this.messageText.text !== this.leads.message) {
       this.leads = null
       this.layout()
@@ -719,6 +743,10 @@ export class WorldScene extends Phaser.Scene {
       walking: this.walking,
       origin: { x: this.mapLayer.x, y: this.mapLayer.y },
       view: this.view,
+      dismissRaid: buttonProbe(this.dismissRaid),
+      locateRaid: buttonProbe(this.locateButton),
+      nextSpot: buttonProbe(this.nextSpot),
+      nextRoad: buttonProbe(this.nextRoad),
       leadButtons: this.leadButtons.filter((button) => button.visible).map((button) => buttonProbe(button)),
       message: this.messageText.text,
       hint: this.hintText.text,
@@ -1103,9 +1131,9 @@ export class WorldScene extends Phaser.Scene {
   /** The width of the widest Auto-resolve label: the monster row is laid out for it, so the buttons before it never move as the estimate arrives. */
   private static readonly AUTO_ROW_W = WorldScene.footerWidth(forecastLabel({ samples: 1, wins: 1, heroLost: 1, wonLost: 1, stalled: 0, fallen: [1] }, false))
 
-  private createButton(label: string, onClick: () => void, width = WorldScene.footerWidth(label)): Phaser.GameObjects.Container {
+  private createButton(label: string, onClick: () => void, width = WorldScene.footerWidth(label), height = BUTTON_H): Phaser.GameObjects.Container {
     const bg = this.add
-      .rectangle(0, 0, width, BUTTON_H, 0x2b6cb0)
+      .rectangle(0, 0, width, height, 0x2b6cb0)
       .setStrokeStyle(2, 0x90cdf4)
       .setInteractive({ useHandCursor: true })
     const text = this.add
@@ -1117,7 +1145,30 @@ export class WorldScene extends Phaser.Scene {
       playCue(this, buttonCue(label))
       onClick()
     })
-    return this.add.container(0, 0, [bg, text]).setSize(width, BUTTON_H).setData('bg', bg).setData('text', text)
+    return this.add.container(0, 0, [bg, text]).setSize(width, height).setData('bg', bg).setData('text', text)
+  }
+
+  private clearRaidReport(): void {
+    if (!this.raidReport) return
+    if (this.messageText.text === this.raidReport.message) this.messageText.setText(this.raidReport.previous)
+    this.raidMark.clear()
+    this.raidReport = null
+  }
+
+  private locateRaid(roadStep = 0, spotStep = 0): void {
+    if (!this.raids.length || this.walking || this.scene.isPaused()) return
+    this.raidIndex = (this.raidIndex + roadStep) % this.raids.length
+    const raid = this.raids[this.raidIndex]
+    this.spotIndex = roadStep ? 0 : (this.spotIndex + spotStep) % raid.spots.length
+    const target = raid.spots[this.spotIndex].at
+    const message = rescueReport(this.gameState, raid, this.spotIndex)
+    this.raidReport = { message, previous: this.raidReport?.previous ?? this.messageText.text }
+    this.messageText.setText(message)
+    this.raidMark.clear().lineStyle(4, 0xffd54f).strokePoints(this.hexPolygon(target), true)
+    this.setHovered(null)
+    this.layout()
+    this.panOrigin = mapOrigin(boardHexCenter(target, WORLD_LAYOUT), boardPixelSize(this.world.board, WORLD_LAYOUT), this.view)
+    this.applyOrigin()
   }
 
   /** Keeps the message's bottom where a one-line message's is, the footer bar reaching up to hold its extra lines, so it never meets the button rows. */
@@ -1143,7 +1194,17 @@ export class WorldScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale
     const centreX = PARTY_PANEL_W + (width - PARTY_PANEL_W) / 2
-    const buttonY = height - 50
+    const raid = this.raids[this.raidIndex]
+    const alert = !!raid && !this.walking && worldActive(this.world)
+    const buttonY = height - (alert ? 62 : 50)
+    this.locateButton.setVisible(alert)
+    this.dismissRaid.setVisible(alert && !!this.raidReport)
+    this.nextSpot.setVisible(alert && raid.spots.length > 1)
+    this.nextRoad.setVisible(alert && this.raids.length > 1)
+    if (alert) {
+      const label = this.locateButton.getData('text') as Phaser.GameObjects.Text
+      label.setText(`Locate raid • ${raid.partner.name} • ${raid.days} ${raid.days === 1 ? 'day' : 'days'} left`)
+    }
     const canAsk = !this.walking && fieldPartner(this.world, this.expedition()) !== null
     this.rumoursButton.setVisible(canAsk && !this.leads)
     this.leadButtons.forEach((button, i) => button.setVisible(canAsk && !!this.leads?.positions[i]))
@@ -1153,6 +1214,7 @@ export class WorldScene extends Phaser.Scene {
     const rows: [Phaser.GameObjects.Container[], number][] = [
       [[...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton], timeY],
       [this.buttons, buttonY],
+      [[this.locateButton, this.nextSpot, this.nextRoad, this.dismissRaid], height - 18],
       [[...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton, ...this.leadButtons], buttonY],
     ]
     for (const [all, y] of rows) {
@@ -1190,7 +1252,7 @@ export class WorldScene extends Phaser.Scene {
       x: PARTY_PANEL_W,
       y: HEADER_BOTTOM,
       width: Math.max(0, width - PARTY_PANEL_W - PARTY_LIST_W),
-      height: Math.max(0, footerTop - HEADER_BOTTOM),
+      height: Math.max(0, (this.raidReport ? this.footerBar.y : footerTop) - HEADER_BOTTOM),
     }
     // After the view, which the tooltip stays inside.
     this.layoutForecastTip()
@@ -1352,6 +1414,9 @@ export class WorldScene extends Phaser.Scene {
     }
     this.refreshBlight()
     this.knownSeen = [...world.seen]
+    this.clearRaidReport()
+    this.raids = roadRaids(this.gameState)
+    this.raidIndex = this.spotIndex = 0
     this.refreshRoads()
     this.refreshLocations()
     this.refreshLabels()
@@ -1756,6 +1821,11 @@ export class WorldScene extends Phaser.Scene {
 
   /** While the party walks, nothing else can be done and its hex is not yet where it stands. */
   private refreshWalking(): void {
+    this.clearRaidReport()
+    this.locateButton.setVisible(false)
+    this.dismissRaid.setVisible(false)
+    this.nextRoad.setVisible(false)
+    this.nextSpot.setVisible(false)
     this.partyMark.clear()
     this.selectedMark.clear()
     for (const button of [...this.buttons, ...this.timeButtons, this.homeButton, this.garrisonButton, this.exchangeButton, ...this.campButtons, this.towerButton, this.improveButton, this.encampmentButton, this.rumoursButton, ...this.leadButtons]) button.setVisible(false)

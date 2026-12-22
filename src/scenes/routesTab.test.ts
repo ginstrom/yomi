@@ -55,7 +55,7 @@ describe('routeRows', () => {
     const { game, world, party } = trading()
     const road = roadTo(world, 'millbrook')!
     const [row] = routeRows(game, party)
-    expect(row).toMatchObject({ partner: 'millbrook', name: 'Millbrook', good: 'timber', silent: false, status: 'closed', raidedDays: 0, refusal: null })
+    expect(row).toMatchObject({ partner: 'millbrook', name: 'Millbrook', good: 'timber', silent: false, status: 'closed', abandonment: null, refusal: null })
     expect(row.road).toEqual(road)
     expect(row.length).toBe(road.length)
     expect(row.income).toBe(routeIncome(world, road, []))
@@ -98,12 +98,12 @@ describe('routeRows', () => {
     const route: TradeRoute = { id: 'route_millbrook', partner: 'millbrook', road, opened: 1, raidedDays: 0, raided: false }
     world.routes.push(route)
     const [open] = routeRows(game, party)
-    expect(open).toMatchObject({ status: 'open', cost: null, refusal: null, raid: null, raidedDays: 0 })
+    expect(open).toMatchObject({ status: 'open', cost: null, refusal: null, raid: null, abandonment: null })
     expect(open.road).toBe(road)
     expect(open.income).toBe(routeIncome(world, road, []))
     nest(world, road[road.length - 2], true)
     route.raidedDays = 2
-    expect(routeRows(game, party)[0]).toMatchObject({ status: 'raided', raidedDays: 2, refusal: null, raid: null })
+    expect(routeRows(game, party)[0]).toMatchObject({ status: 'raided', abandonment: 19, refusal: null, raid: null })
   })
 
   it('names a sighted nest within reach of the preview, and tells of "Raided at once" in the offer', () => {
@@ -173,7 +173,7 @@ describe('routeRows', () => {
 describe('routeOffer and routeState', () => {
   const closed = (over: Partial<RouteRow> = {}): RouteRow => ({
     partner: 'millbrook', name: 'Millbrook', good: 'timber', silent: false, status: 'closed', road: [], length: 14, income: 2, security: 1,
-    cost: { gold: 27, timber: 10 }, raidedDays: 0, refusal: null, raid: null, weak: { tainted: 0, blighted: 0, corrupted: 0 }, ...over,
+    cost: { gold: 27, timber: 10 }, abandonment: null, refusal: null, raid: null, weak: { tainted: 0, blighted: 0, corrupted: 0 }, ...over,
   })
 
   it('words the offer with the figures, the partner\'s good and the cost (verification round 2)', () => {
@@ -203,9 +203,8 @@ describe('routeOffer and routeState', () => {
   it('states an open route: security as a whole percentage, income, raided days', () => {
     const open = closed({ status: 'open', security: 0.75, cost: null })
     expect(routeState(open)).toBe(`Millbrook road: security 75%, about 2 gold every ${YIELD_DAYS} days`)
-    expect(routeState({ ...open, status: 'raided', raidedDays: 2 })).toBe('Millbrook road: security 75%, pays nothing while raided; raided 2 yield days')
-    expect(routeState({ ...open, status: 'raided', raidedDays: 1 })).toBe('Millbrook road: security 75%, pays nothing while raided; raided 1 yield day')
-    expect(routeState({ ...open, status: 'raided', raidedDays: 0 })).toBe('Millbrook road: security 75%, pays nothing while raided')
+    expect(routeState({ ...open, status: 'raided', abandonment: 19 })).toContain('pays nothing while raided. Abandoned in 19 days.')
+    expect(routeState({ ...open, status: 'raided', abandonment: 1 })).toContain('Abandoned in 1 day.')
     expect(routeState({ ...open, security: 2 / 3 })).toMatch(/security 67%/)
   })
 })

@@ -190,6 +190,10 @@ export interface WorldProbe {
   /** The hexes in sight, by `boardIndex`, in order; what the player remembers of the rest is `world.seen`. */
   visible: number[]
   /** True while the fog is drawn from a walk's partial reveal (only during a walk). */
+  dismissRaid: ButtonProbe
+  locateRaid: ButtonProbe
+  nextSpot: ButtonProbe
+  nextRoad: ButtonProbe
   leadButtons: ButtonProbe[]
   walkFog: boolean
   /** How many listeners the scene holds for its resume event: one, however often the map has restarted. */
