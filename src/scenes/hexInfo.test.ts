@@ -10,7 +10,7 @@ import { roadTo } from '../game/trade.ts'
 import type { MonsterLocation } from '../game/worldMap.ts'
 import { ENCAMPMENT_ID } from '../game/worldMap.ts'
 import type { Hex } from '../grid/hex.ts'
-import { hexInfo } from './hexInfo.ts'
+import { hexInfo, travelHint } from './hexInfo.ts'
 
 /** A new game on world 1: the game, its world and its one party, the ready-made three, at home. */
 function solo() {
@@ -65,6 +65,22 @@ describe('hexInfo of a resource', () => {
 })
 
 describe('hexInfo', () => {
+  it('suggests only sighted lairs after the Raiders fall', () => {
+    const { game, world } = solo()
+    expect(travelHint(world)).toContain('Click a hex')
+    clearLocation(game, 'goblin_raiders')
+    world.sighted = []
+    expect(travelHint(world)).toContain('east')
+    expect(travelHint(world)).not.toContain('Kobold')
+    const scouts = world.locations.find((l) => l.id === 'kobold_scouts')!
+    world.sighted.push(scouts.id)
+    world.seen[boardIndex(world.board, scouts.position)] = 1
+    expect(info(game, scouts.position).lines).toContain('Optional lair.')
+    expect(travelHint(world)).toContain('Kobold Scouts')
+    clearLocation(game, scouts.id)
+    expect(travelHint(world)).not.toContain('Kobold')
+  })
+
   it('names every party standing on the hex, with its members, and how far the selected party is from it', () => {
     const { game, party } = solo()
     const there = { q: party.position.q + 2, r: party.position.r }
@@ -75,7 +91,7 @@ describe('hexInfo', () => {
     expect(lines).toContain('Third Company:')
     expect(lines).not.toContain('First Company:')
     expect(lines.indexOf('Third Company:')).toBe(lines.indexOf('Second Company:') + 4)
-    expect(lines.at(-1)).toBe('2 days away.')
+    expect(lines.at(-1)).toBe('2 days’ walk.')
     expect(info(game)).toMatchObject({ lines: expect.arrayContaining(['First Company:']) })
   })
 
@@ -86,7 +102,7 @@ describe('hexInfo', () => {
     const { title, lines } = info(game)
     expect(title).toBe(oakvale.name)
     expect(lines).toContain('Your encampment.')
-    expect(lines).toContain('Blight: clean.')
+    expect(lines).toContain('Land: clean.')
     expect(lines).toContain('Your party:')
     expect(lines.some((line) => line.includes(party.members[0].name))).toBe(true)
   })
@@ -97,7 +113,7 @@ describe('hexInfo', () => {
     const { title, lines } = info(game, at)
     expect(title).toBe('Unexplored')
     expect(lines).toHaveLength(1)
-    expect(lines[0]).toMatch(/^\d+ days away\.$/)
+    expect(lines[0]).toMatch(/^\d+ days’ walk\.$/)
   })
 
   it('hides monsters not yet sighted and names them once they are', () => {
@@ -153,7 +169,7 @@ describe('hexInfo', () => {
     const at = boardHex(world.board, world.seen.indexOf(UNEXPLORED))
     world.seen[boardIndex(world.board, at)] = 2
     const { lines } = hexInfo(game, party, new Set(), at)
-    expect(lines).toContain('Blight: blighted (as last seen).')
+    expect(lines).toContain('Land: blighted (as last seen).')
     expect(lines).toContain('Out of sight.')
   })
 })

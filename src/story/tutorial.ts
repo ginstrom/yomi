@@ -33,7 +33,7 @@ export interface TutorialTip {
   text: string
   /** Whether it shows at this moment of this game; asked only while it has not shown. */
   when: (moment: StoryMoment, game: GameState) => boolean
-  /** The tip that must have shown first, at an earlier moment or earlier in the same one. */
+  /** The tip that must have shown first, at an earlier moment. */
   after?: string
   /** The control it points at, if it is shown on screen just then. */
   anchor?: TutorialAnchor
@@ -43,16 +43,8 @@ export const TUTORIAL: TutorialTip[] = [
   {
     id: 'world_travel',
     title: 'Travelling',
-    text: 'Click a hex to walk there. Each hex is a day, and the blight moves while you walk. Your first goal is the Goblin Raiders, four hexes east: click their camp to march on it. Hover any hex to see what lies there.',
+    text: 'Click a hex to walk there. Each hex is a day, and the blight moves while you walk. Your first goal is the Goblin Raiders, four days’ walk east: click their camp to march on it. Hover a hex to inspect it. Click a portrait for gear and skills.',
     when: (moment) => moment.kind === 'world_opened',
-  },
-  {
-    id: 'world_party',
-    title: 'Your party',
-    text: 'These are your heroes, with their hit points and mana. Click a portrait to open that hero\'s panel: gear, skills and, after a level, points to spend.',
-    when: (moment) => moment.kind === 'world_opened',
-    after: 'world_travel',
-    anchor: 'world.party',
   },
   {
     id: 'world_stopped',
@@ -83,7 +75,7 @@ export const TUTORIAL: TutorialTip[] = [
     title: 'Spells',
     text: 'A hero with spells has a Skills button (M). Each spell shows its AP cost and reach. Magic Arrow costs 4 AP and reaches 5 hexes, so a mage can step forward and still cast. Hover a blue hex to see what would reach from there.',
     when: (moment, game) => {
-      if (moment.kind !== 'battle_turn' || moment.round !== 1) return false
+      if (moment.kind !== 'battle_turn') return false
       const party = partyById(game, moment.party)
       return party !== undefined && party.members.some((member) => knownSpells(member).some((spell) => SPELLS[spell].target === 'foe'))
     },

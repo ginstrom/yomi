@@ -54,7 +54,7 @@ import { ROAD_COLORS, roadSegments, silenceShown, type RoadSegment } from './roa
 import { advanceMessage, followedPrompt, promptedAdvance, describeDays, describeOthers, describeStanding, describeWalk, describeWorldEvent, describeWorldEvents, yieldSummary } from './worldEvents.ts'
 import { headerLines, heldStock, measureCharWidth } from './headerLines.ts'
 import { improveLabel } from './improveButton.ts'
-import { hexInfo } from './hexInfo.ts'
+import { hexInfo, travelHint } from './hexInfo.ts'
 import { tellStory, type StoryAnchors } from './StoryScene.ts'
 import type { StoryMoment } from '../story/story.ts'
 import type { DebugSource } from './debugCommands.ts'
@@ -1471,7 +1471,7 @@ export class WorldScene extends Phaser.Scene {
           : lair
             ? // A click away works only while no other party's monsters hold up the days.
               `Scout, wait, attack or auto-resolve${advanceRefusal(this.gameState) === null ? ', or click a hex to move away' : ''}.`
-            : 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.'),
+            : travelHint(this.world)),
     )
     this.fitHint()
     this.fitStatus()
@@ -1900,7 +1900,7 @@ export class WorldScene extends Phaser.Scene {
    * while it is told; the map saves what was shown as it resumes.
    */
   private tell(moment: StoryMoment): void {
-    tellStory(this, this.gameState, moment, this.anchors(), this.selectedParty)
+    tellStory(this, this.gameState, moment, () => this.anchors(), this.selectedParty)
   }
 
   /** Where the controls a tutorial tip may point at are on screen, those that show. */
@@ -1908,6 +1908,10 @@ export class WorldScene extends Phaser.Scene {
     const centre = (button: Phaser.GameObjects.Container) => (button.visible ? { x: button.x, y: button.y } : undefined)
     const portrait = portraitRect(0)
     return {
+      figures: this.gameState.parties.map((party) => {
+        const { x, y } = boardHexCenter(party.position, WORLD_LAYOUT)
+        return { x: this.mapLayer.x + x - 32, y: this.mapLayer.y + y - 48, width: 64, height: 80 }
+      }),
       'world.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 },
       'world.camp': centre(this.campButtons[0]),
       'world.attack': centre(this.buttons[2]),

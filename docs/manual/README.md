@@ -35,7 +35,7 @@ Either choice takes you to the roster, which has one row for each place in the p
 
 ![Pre-rolled characters](images/party-prerolls.png)
 
-A pre-rolled hero who is already in the party is greyed out, because every name in the party must be unique. Under the rows is the name of your encampment: type to change it (Backspace removes letters). The **Tutorial** box, ticked to begin with, shows tips as you meet each part of the game: each tip shows once, at the moment you can try what it says, **Got it** (or Enter) moves on, and **Turn tutorial off** stops them. On the map the tips cover travelling, your party's portraits, a march that stopped on something new, a lair, the first win and a hero's new level; in battle they cover selecting and moving, spells (for a hero who has them), flanking and, in the first round, ending the turn once a hero has spent their action points, and at the encampment, its buildings; the menu's Options turn them back on, going on from where they stopped. When the party is ready, press **Begin**.
+A pre-rolled hero who is already in the party is greyed out, because every name in the party must be unique. Under the rows is the name of your encampment: type to change it (Backspace removes letters). The **Tutorial** box, ticked to begin with, shows tips as you meet each part of the game: one tip at a time, each shown once, at the moment you can try what it says, **Got it** (or Enter) moves on, and **Turn tutorial off** stops them. On the map the tips cover travelling, your party's portraits, a march that stopped on something new, a lair, the first win and a hero's new level; in battle they cover selecting and moving, spells (for a hero who has them), flanking and, in the first round, ending the turn once a hero has spent their action points, and at the encampment, its buildings; the menu's Options turn them back on, going on from where they stopped. When the party is ready, press **Begin**.
 
 Now and then the story is told in a scene over the game. Click, or press Space or Enter, to read on, and Esc to skip the rest of it. The first scene, when the map opens, tells why you set out: the blight comes out of the east, your encampment is the last settlement standing, and goblin raiders have made camp four days' walk east, so they are your first objective. Break their camp and the land around it comes clean. The game takes the first empty save slot, or asks which slot to overwrite if all three are full.
 
@@ -123,7 +123,9 @@ A walk cut short, or a stretch of camping interrupted, keeps its order: the line
 
 ### Travel
 
-Click a hex to travel there. Hovering over a hex first shows the route, and a panel at the top right tells what you know of it: what stands there, its blight (as you last saw it, if it is out of sight), whether the blight is gaining or receding there, how many days away it is, and the heroes' levels and hit points of every party standing on it. The party walks one hex per turn and stops early if something important happens on the way, such as monsters coming into view, a site you hold falling under threat, or monsters standing in the road. Routes avoid known monster lairs unless the lair is where you are going.
+After you beat the Raiders, check the hint under the turn number. You can try the Kobold Scouts once you spot them, or head east in search of the Source. Only the Source has to fall to win.
+
+Click a hex to travel there. Hovering over a hex first shows the route, and a panel at the top right tells what you know of it: what stands there, its blight (as you last saw it, if it is out of sight), whether the blight is gaining or receding there, how many days’ walk it is, and the heroes' levels and hit points of every party standing on it. The party walks one hex per turn and stops early if something important happens on the way, such as monsters coming into view, a site you hold falling under threat, or monsters standing in the road. Routes avoid known monster lairs unless the lair is where you are going.
 
 The map is larger than the window. It follows the party as it travels, but you can **drag** it with the mouse to look elsewhere; it stops at the map's edges, and a short click still travels. The view stays where you left it until the party next sets out, or you press the **Home** key or click your party's entry to bring it back to the party.
 
@@ -337,7 +339,7 @@ The hover also tells you how often a hero died in a battle you won, which heroes
 
 ![Hovering a foe shows the attack](images/battle-attack.png)
 
-**Click the hex at a foe's feet** to attack it. If it is out of reach, the hero first walks into range along the path shown, then strikes. If the walk would leave too few action points for the attack, the crossed swords are faded, the line under the round says "Too few AP to reach and strike" and a click does nothing: walk closer by clicking a hex. The **Attack** button strikes the only foe in reach, or, with several in reach, asks you to click one (it reads **Cancel** while it waits). The weapon decides both the cost and the reach:
+**Click the hex at a foe's feet** to attack it. Hover first. If you see “Walk into range and strike” under the foe’s HP, one click does both. If the walk would leave too few action points for the attack, the crossed swords are faded, the foe’s panel and the line under the round say "Too few AP to reach and strike" and a click does nothing: walk closer by clicking a hex. The **Attack** button strikes the only foe in reach, or, with several in reach, asks you to click one (it reads **Cancel** while it waits). The weapon decides both the cost and the reach:
 
 | Weapon | Damage | AP | Reach | Pierces resistance | Strength |
 | --- | --- | --- | --- | --- | --- |

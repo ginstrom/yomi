@@ -1,5 +1,5 @@
 import { maxHp } from '../character/character.ts'
-import { BLIGHT_NAMES, boardIndex, netInfluence, siteStrength } from '../game/blight.ts'
+import { BLIGHT_NAMES, MAX_BLIGHT, boardIndex, netInfluence, siteStrength } from '../game/blight.ts'
 import { MAX_SHRINE_LEVEL, describeCost, nextImprovement } from '../game/buildings.ts'
 import { presences, type Expedition, type PartyPresence } from '../game/expedition.ts'
 import type { GameState } from '../game/gameState.ts'
@@ -42,6 +42,7 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
     title = location.name
     if (location.kind === 'monsters') {
       if (location.source) lines.push('The Source of the blight: beat it to win.')
+      else lines.push(location.id === 'goblin_raiders' ? 'Suggested first battle.' : 'Optional lair.')
       lines.push(`Monsters, threat ${location.threat}: foes of level ${location.threat}.`)
       lines.push(...(world.scouted.includes(location.id) ? scoutLines(scoutReport(party, location)) : ['Not scouted.']))
     } else if (location.kind === 'partner') {
@@ -78,11 +79,11 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
   lines.push(...roadInfoLines(world, present, at))
 
   if (seen !== UNEXPLORED) {
-    lines.push(`Blight: ${BLIGHT_NAMES[seen]}${inSight ? '' : ' (as last seen)'}.`)
+    lines.push(`Land: ${BLIGHT_NAMES[seen]}${inSight ? '' : ' (as last seen)'}.`)
     if (inSight) {
       const net = netInfluence(world, present, at)
-      if (net > 0) lines.push('The blight is gaining here.')
-      else if (net < 0 && seen > 0) lines.push('The blight is receding here.')
+      if (net > 0) lines.push(seen === MAX_BLIGHT ? 'The blight still holds this land.' : 'The blight is spreading here.')
+      else if (net < 0 && seen > 0) lines.push('The land is recovering as the blight recedes.')
     } else {
       lines.push('Out of sight.')
     }
@@ -95,7 +96,7 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
   }
   if (!hexEquals(at, party.position)) {
     const route = routeTo(world, party, at)
-    if (route) lines.push(`${route.length} ${route.length === 1 ? 'day' : 'days'} away.`)
+    if (route) lines.push(`${route.length} ${route.length === 1 ? 'day’s' : 'days’'} walk.`)
   }
   return { title, lines }
 }
@@ -103,4 +104,13 @@ export function hexInfo(game: GameState, party: Expedition, visible: ReadonlySet
 function fallsIn(world: WorldState, present: readonly PartyPresence[], site: { id: string; position: Hex }): string {
   const days = daysToFall(world, present, site)
   return days === null ? 'Under threat.' : `Under threat: falls in ${days} ${days === 1 ? 'day' : 'days'}.`
+}
+
+/** Travel advice between encounters, including when the tutorial is off. */
+export function travelHint(world: WorldState): string {
+  if (world.status !== 'playing' || world.locations.some((l) => l.id === 'goblin_raiders')) {
+    return 'Click a hex to travel there, or camp or pass days below. Each day takes a turn.'
+  }
+  if (world.sighted.includes('kobold_scouts')) return 'Try the Kobold Scouts (optional) or explore east for the Source.'
+  return 'Clear lairs near your level as you head east to defeat the Source.'
 }

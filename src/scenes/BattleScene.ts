@@ -561,7 +561,7 @@ export class BattleScene extends Phaser.Scene {
     // Interactive with no handler, so the finished battle under the result screen takes no clicks.
     this.resultShade = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.7).setOrigin(0, 0).setInteractive()
     this.bannerText = this.add
-      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '48px', color: '#ffee58', fontStyle: 'bold' })
+      .text(0, 0, '', { fontFamily: 'monospace', fontSize: '48px', backgroundColor: '#171411', padding: { x: 24, y: 5 }, color: '#ffee58', fontStyle: 'bold' })
       .setOrigin(0.5)
     this.resultText = this.add
       .text(0, 0, '', { fontFamily: 'monospace', fontSize: '16px', color: '#cfd8dc', align: 'center', lineSpacing: 6 })
@@ -1404,7 +1404,6 @@ export class BattleScene extends Phaser.Scene {
     this.hoverMarks.clear()
     this.hoverLabels.removeAll(true)
     const intent: BoardIntent = this.hovered ? this.boardIntent(this.hovered) : { kind: 'none' }
-    this.refreshFoeInfo(intent)
     const selectedAt = () => this.engine.getState().units.find((u) => u.id === this.selected)!.position
     switch (intent.kind) {
       case 'none':
@@ -1445,6 +1444,7 @@ export class BattleScene extends Phaser.Scene {
         break
       }
     }
+    this.refreshFoeInfo(intent)
     this.showHint()
   }
 
@@ -1572,7 +1572,10 @@ export class BattleScene extends Phaser.Scene {
     if (!foe) return
     const lines = foeInfoLines(foe, statsIn(units, foe))
     lines.splice(1, 0, `HP ${foe.hp} / ${foe.maxHp}`)
-    if (intent?.kind === 'attack' && this.selected !== null && !intent.plan.move && intent.plan.attack) {
+    const warning = intent?.kind === 'attack' && !intent.plan.attack ? this.hoverHint : null
+    if (warning) lines.splice(2, 0, warning)
+    else if (intent?.kind === 'attack' && intent.plan.move) lines.splice(2, 0, 'Walk into range and strike')
+    else if (intent?.kind === 'attack' && this.selected !== null && intent.plan.attack) {
       const odds = this.hitChanceLabel(this.selected, foe.id)
       if (odds) lines.splice(2, 0, `Attack: ${odds}`)
     } else if (intent?.kind === 'skill') {
@@ -1587,7 +1590,7 @@ export class BattleScene extends Phaser.Scene {
     const texts = lines.map((line, i) =>
       this.add.text(0, 0, line, {
         ...style,
-        color: i === 0 ? '#ffd166' : line.startsWith(DESCRIPTION_INDENT) ? '#b8c0c8' : '#ffffff',
+        color: line === warning ? '#ffb74d' : i === 0 ? '#ffd166' : line.startsWith(DESCRIPTION_INDENT) ? '#b8c0c8' : '#ffffff',
         fontStyle: i === 0 ? 'bold' : 'normal',
       }),
     )
@@ -2549,7 +2552,7 @@ export class BattleScene extends Phaser.Scene {
       story = storyFor(this.gameState, { kind: 'battle_acted', round, heroes, canAct: this.actableUnits().length })
     }
     this.setPlayerControl(true)
-    showStory(this, this.gameState, story, this.anchors(), this.expedition.id)
+    showStory(this, this.gameState, story, () => this.anchors(), this.expedition.id)
   }
 
   /** Where the controls a tutorial tip may point at are on screen, those that show. */
@@ -2557,6 +2560,7 @@ export class BattleScene extends Phaser.Scene {
     const centre = (button: Phaser.GameObjects.Container) => (button.visible ? { x: button.x, y: button.y } : undefined)
     const portrait = portraitRect(0)
     return {
+      figures: this.engine.getState().units.filter((u) => u.hp > 0).map((u) => this.units.get(u.id)!.figure.getBounds()),
       'battle.party': { x: portrait.x + portrait.width / 2, y: portrait.y + portrait.height / 2 + this.headerFoot() - HEADER_BOTTOM },
       'battle.endTurn': centre(this.endTurnButton),
       'battle.cast': centre(this.castButton),

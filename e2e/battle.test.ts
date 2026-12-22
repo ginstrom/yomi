@@ -117,6 +117,11 @@ describe('a battle', () => {
     const nearest = foes.reduce((a, b) => (hexDistance(self.position, b.position) < hexDistance(self.position, a.position) ? b : a))
     // Out of reach this turn: the walk beside it would leave too few AP for the blow.
     expect(hexDistance(self.position, nearest.position) - self.attackRange).toBeGreaterThan(self.ap - self.attackApCost)
+    // Hovering the foe says why, and moving off it takes the hint away.
+    await game.hover(battleHexOnScreen(start, nearest.position))
+    const warned = await game.settled('Battle', (b) => b.hint.startsWith('Too few AP'))
+    expect(warned.hint).toBe('Too few AP to reach and strike')
+    expect(warned.foeInfo[2]).toBe(warned.hint)
     await game.click(battleHexOnScreen(start, nearest.position))
     await game.frames(4)
     const after = (await game.probe('Battle'))!
@@ -124,10 +129,6 @@ describe('a battle', () => {
     expect(hero(after)).toMatchObject({ position: self.position, ap: self.ap })
     expect(after.log.length).toBe(start.log.length)
 
-    // Hovering the foe says why, and moving off it takes the hint away.
-    await game.hover(battleHexOnScreen(start, nearest.position))
-    const warned = await game.settled('Battle', (b) => b.hint.startsWith('Too few AP'))
-    expect(warned.hint).toBe('Too few AP to reach and strike')
     // Straight onto a button, too.
     await game.hover(warned.buttons.endTurn)
     expect((await game.settled('Battle', (b) => !b.hint.startsWith('Too few AP'))).hint).toContain('Click a foe to attack')

@@ -41,7 +41,6 @@ describe('storyFor', () => {
     setTutorial(game, true)
     expect(storyFor(game, opened)).toEqual([
       { kind: 'tip', id: 'world_travel' },
-      { kind: 'tip', id: 'world_party' },
     ])
     setTutorial(game, false)
     setTutorial(game, true)
@@ -50,14 +49,14 @@ describe('storyFor', () => {
 
   it('shows cutscenes before tips', () => {
     const game = newGame(undefined, null, 1, undefined, true)
-    expect(storyFor(game, opened).map((item) => item.kind)).toEqual(['cutscene', 'tip', 'tip'])
+    expect(storyFor(game, opened).map((item) => item.kind)).toEqual(['cutscene', 'tip'])
   })
 
   it('holds a tip back until the one it follows has shown', () => {
     const game = newGame(undefined, null, 1, undefined, true)
     expect(storyFor(game, battleTurn(2))).toEqual([])
     expect(storyFor(game, battleTurn(1))).toEqual([{ kind: 'tip', id: 'battle_start' }])
-    expect(storyFor(game, battleTurn(2)).map((item) => item.id)).toEqual(['battle_end_turn', 'battle_flank'])
+    expect(storyFor(game, battleTurn(2)).map((item) => item.id)).toEqual(['battle_end_turn'])
   })
 })
 
@@ -101,7 +100,9 @@ describe('the tutorial tips at their moments', () => {
     expect(shown(game, battleTurn(1, game.parties[0].id))).toEqual(['battle_start'])
     const other = tutored()
     other.parties[0].members[0].perks = { magic_arrow: 1 }
-    expect(shown(other, battleTurn(1, other.parties[0].id))).toEqual(['battle_start', 'battle_spells'])
+    expect(shown(other, battleTurn(1, other.parties[0].id))).toEqual(['battle_start'])
+    expect(other.story.tipsShown).not.toContain('battle_spells')
+    expect(shown(other, battleTurn(2, other.parties[0].id))).toEqual(['battle_spells'])
   })
 
   it('reads the fighting party, not the first', () => {
@@ -127,7 +128,7 @@ describe('the tutorial tips at their moments', () => {
   it('falls back to round 2 for the end-turn tip, and says nothing of flanking in round 1', () => {
     const game = tutored()
     expect(shown(game, battleTurn(1))).not.toContain('battle_flank')
-    expect(shown(game, battleTurn(2))).toEqual(['battle_end_turn', 'battle_flank'])
+    expect(shown(game, battleTurn(2))).toEqual(['battle_end_turn'])
   })
 
   it('congratulates a win only after the lair tip and a hero with experience', () => {
@@ -214,7 +215,7 @@ describe('the story and the tutorial as written', () => {
     expect(text('battle_spells')).toContain(`Magic Arrow costs ${arrow.apCost} AP and reaches ${arrow.range} hexes`)
     const raiders = game.world.locations.find((location) => location.id === 'goblin_raiders')!
     expect(hexDistance(encampment(game.world).position, raiders.position)).toBe(4)
-    expect(text('world_travel')).toContain('four hexes east')
+    expect(text('world_travel')).toContain('four days’ walk east')
   })
 
   it('gives every cutscene a beat or more, each with a portrait the game has', () => {

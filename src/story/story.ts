@@ -49,7 +49,7 @@ export type StoryItem = { kind: 'cutscene'; id: CutsceneId } | { kind: 'tip'; id
 
 /**
  * What shows at this moment, in order: the cutscenes whose time it is, in
- * `CUTSCENES`' order, then, with the tutorial on, the tips whose time it is,
+ * `CUTSCENES`' order, then, with the tutorial on, the first eligible tip,
  * in `TUTORIAL`'s. Marks each played or shown as it is chosen, so the caller
  * shows the list once and saves the game after.
  */
@@ -70,6 +70,7 @@ export function storyFor(game: GameState, moment: StoryMoment): StoryItem[] {
     if (!tip.when(moment, game)) continue
     story.tipsShown.push(tip.id)
     items.push({ kind: 'tip', id: tip.id })
+    break
   }
   return items
 }

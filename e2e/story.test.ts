@@ -60,9 +60,6 @@ describe('cutscenes and the tutorial', () => {
     const tip = await game.settled('Story', (s) => s.kind === 'tip')
     expect(tip.id).toBe('world_travel')
     await game.press('Enter')
-    const pointing = await game.settled('Story', (s) => s.id === 'world_party')
-    expect(pointing.anchor).not.toBeNull()
-    await game.click(pointing.buttons.next)
     await game.waitForScenes(['World'])
 
     // Shown once, and saved so: the map opening again from the slot brings nothing back.
@@ -79,7 +76,6 @@ describe('cutscenes and the tutorial', () => {
     await game.press('Escape')
     const tip = await game.settled('Story', (s) => s.kind === 'tip')
     await game.click(tip.buttons.tutorialOff)
-    // The tip after it is dropped with it.
     await game.waitForScenes(['World'])
 
     await game.press('Escape')
@@ -169,8 +165,6 @@ describe('cutscenes and the tutorial', () => {
     const travel = await game.settled('Story', (s) => s.kind === 'tip')
     seen.push(travel.id!)
     await game.press('Enter')
-    seen.push((await game.settled('Story', (s) => s.id === 'world_party')).id!)
-    await game.press('Enter')
     await game.waitForScenes(['World'])
     for (let tries = 0; tries < 6 && !seen.includes('world_monsters'); tries++) {
       const world = await game.waitFor('World', (w) => !w.walking)
@@ -188,7 +182,7 @@ describe('cutscenes and the tutorial', () => {
       seen.push(tip.id!)
       await game.skipStory()
     }
-    expect(seen).toEqual(['world_travel', 'world_party', 'world_stopped', 'world_monsters'])
+    expect(seen).toEqual(['world_travel', 'world_stopped', 'world_monsters'])
     await game.waitForScenes(['World'])
 
     // Scout: the message names the Kobold and its armour class, and the lair is marked scouted.
@@ -204,8 +198,6 @@ describe('cutscenes and the tutorial', () => {
     await game.waitForScenes(['Story'], ['Battle'])
     expect(await game.settled('Story')).toMatchObject({ kind: 'tip', id: 'battle_start' })
     await game.press('Enter')
-    expect(await game.settled('Story', (s) => s.kind === 'tip')).toMatchObject({ id: 'battle_spells' })
-    await game.skipStory()
     await game.waitForScenes(['Battle'])
     const battle = await game.waitFor('Battle', (b) => b.playerControl)
     expect(battle.state.round).toBe(1)
