@@ -80,13 +80,15 @@ An untrained skill sits near 10%, and against an armoured foe that becomes the m
 
 ![The Warrior tree in creation](images/creation-perks.png)
 
-The screen's rule line reads "3 perk points. One more comes with every level. A node costs 1 to 4 by its tier. Any path, any tree; only your deepest path may open its capstone." You have **3 perk points**, and one more comes with every level. A node costs its tier's points (1, 2, 3, and 4 for a capstone), and points you do not spend are kept. There are no separate spell points and no Spellcasting perk. There are four skill trees, **Warrior**, **Scout**, **Mage** and **Cleric**, each with a tab at the top left (or press 1 to 4), and each tree has three paths, one to a column. Any hero may take nodes from any path of any tree. A spell is a node like any other, bought with perk points like any other node.
+You have **3 perk points**, and one more comes with every level. A node costs its tier's points (1, 2, 3, and 4 for a capstone), and points you do not spend are kept. There are no separate spell points and no Spellcasting perk. There are four skill trees, **Warrior**, **Scout**, **Mage** and **Cleric**, each with a tab at the top left (or press 1 to 4), and each tree has three paths, one to a column. Any hero may take nodes from any path of any tree. A spell is a node like any other, bought with perk points like any other node.
 
-At creation only the first tier (marked **L1** in the left margin) can be taken: click an open node to take it and click it again to give it back. The tiers below ask a higher level (L2, L6, L12) and nodes already held in the same path; the number beside each path's name is how many of its nodes the hero holds, in gold for the deepest. The bottom of the tree is a **capstone** (★, haloed in a double gold frame): only the hero's deepest path may open its capstone, and a hero may hold only one. A line runs down each path's left side through its nodes, top to bottom, and a bracket on a node's right side, ending in an arrowhead, means the node at the bracket's other end, which may be several rows up, must be taken first. Lines are gold into nodes taken, pale into nodes you can take now and dark into nodes still closed; a stretch of a path's left-hand line is gold only when the nodes at both its ends are taken.
+Click any node to keep its description on screen. You can check what a spell costs, what a skill you already know does or what you're missing for a skill you want. To spend points, click **Learn**. The node lights up in gold. While you're creating the hero you can click a learned node and choose **Give back**.
+
+At creation you can learn only the first tier (**L1**). The tiers below it ask for a higher level (L2, L6, L12) and nodes in the same path. The number by each path's name tells you how many you have. Your deepest path appears in gold. Only that path can open its **capstone**, the double ring at the bottom, and you can have only one capstone. Follow a bracket on the right up from the arrowhead to find the node you need to learn first.
 
 ![The Mage tree in creation](images/creation-spells.png)
 
-The coloured tab on a node's left edge says what it is, as the legend under the tree tabs shows: a dim gold disc for a passive, an amber blade for an ability used at will, a violet diamond for an ability that costs mana, and a blue star for a spell. Point at a node to read, under the tree, what it does (with a spell's mana and action points), what it asks, and why it is closed.
+The symbol inside a ring tells you what you can learn. A gold disc marks a passive, an amber blade an ability you can use at will, a violet diamond an ability that costs mana and a blue star a spell.
 
 If a change you make (an attribute lowered, a skill point taken back) leaves a perk you already took without its requirements, that perk is dropped and its perk points returned, and the screen says so.
 
@@ -300,7 +302,9 @@ When the hero has skill points to spend, the tab says so in green over the skill
 
 ![The skill trees](images/panel-perk-tree.png)
 
-Nodes you can take now are framed in gold, and a click takes one for its cost in perk points. The digit on a node is that cost: gold when you can take it now, dim otherwise (a ✓ marks a taken node, drawn in gold, and a ✕ a locked capstone). The header's "Perk points: N" is what the hero has to spend. Point at an open node you cannot yet afford and the strip says when saving pays for it: "Needs 3 perk points; you have 1 — affordable at level 8". With the pointer on no node, a gold line under the rules names the next thing saving buys: the cheapest open node you cannot yet afford ("Saving: Pin (3 perk points) is yours at level 11"), or else your calling's capstone, as a goal with what it still asks while it waits on more than levels ("Goal: Blademaster, your calling's capstone: 4 perk points, 5 nodes in Swordmaster, level 12"). A dim node is closed: point at it to see what it still asks, a level, an attribute, a skill or nodes in its path. A capstone closed by another path being deeper, or by a capstone already held, is drawn in rust with a ✕. In battle the trees can be read but not changed.
+Point at a node to preview it. Click to keep the details on screen while you move the pointer. A blue glow and a bright blue price mean you can afford the skill and meet its requirements. Click **Learn** to spend the points. A gold star and a ✓ mark a skill you've learned. Once you've started the game you can't give it back.
+
+Click a dim node to see what you're missing. If all you need is more points, the description tells you when you'll have enough. When you first open the tree, the gold line below it shows what you can save for next. A rust-coloured ✕ marks a capstone closed by another path being deeper or by a capstone you already have. In battle you can inspect every node but can't spend points.
 
 ### Abilities
 

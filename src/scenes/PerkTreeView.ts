@@ -3,19 +3,20 @@ import type { Character } from '../character/character.ts'
 import { PERKS, nodeKind, perkCost, type NodeKind, type Perk, type PerkId } from '../character/perks.ts'
 import { PATHS, TREE_IDS, pathsOf, type TreeId } from '../character/trees.ts'
 import type { Point } from './boardGeometry.ts'
+import { playCue } from './soundPlayer.ts'
 import { addPanelButton } from './panelButton.ts'
 import {
+  LEARN_BUTTON,
+  gem,
   KIND_TAB_W,
-  LEGEND_Y,
   NODE_COST_W,
+  LEGEND_Y,
   NODE_H,
   NODE_W,
-  STRIP_HINT_LINES,
   TREE_STRIP_Y,
   TREE_W,
   TREE_X,
   bandRects,
-  clampLines,
   columnX,
   legendLayout,
   linkToneOf,
@@ -38,7 +39,7 @@ import {
 const LAYOUTS = Object.fromEntries(TREE_IDS.map((tree) => [tree, treeLayout(tree)])) as unknown as Record<TreeId, readonly TreeNode[]>
 
 /**
- * Each kind's colour and glyph, drawn dark on the coloured tab at a node's
+ * Each kind's colour and glyph, drawn at a node's
  * left and again in the legend: a passive a dim gold disc, an at-will active
  * an amber blade (a triangle), a mana active a violet diamond, a spell a blue star.
  */
@@ -49,26 +50,61 @@ const KIND_LOOKS: Record<NodeKind, { colour: number; glyph: Glyph }> = {
   mana: { colour: 0xb07ae8, glyph: 'diamond' },
   spell: { colour: 0x4f9ae8, glyph: 'star' },
 }
-/** The lines into a node by how it stands: gold into one taken, tan into one open, a dark line into one closed. */
+/** The lines into a node by how it stands: gold into one taken, blue into one open, a dark line into one closed. */
 const LINK_LOOKS: Record<LinkTone, { colour: number; width: number; alpha: number }> = {
   lit: { colour: 0xe0b83a, width: 2.5, alpha: 1 },
-  open: { colour: 0xa8916a, width: 2, alpha: 1 },
-  dim: { colour: 0x4a3d2a, width: 1.5, alpha: 1 },
+  open: { colour: 0x90c9ef, width: 2, alpha: 1 },
+  dim: { colour: 0x506681, width: 1.5, alpha: 1 },
 }
 /** How wide the strip under the tree runs. */
 const STRIP_W = TREE_W - TREE_X
 
 const FONT = 'monospace'
 const GOLD = '#e8c766'
-const DIM = '#8a7a5a'
-const TEXT = '#d8c9a3'
-const GOLD_EDGE = 0xc9a227
-/** A capstone closed to the character by its calling or another capstone. */
-const LOCKED_EDGE = 0x9a4a32
-const LOCKED = '#a0624e'
-/** A tier band's shading, every other band, and its rule and label. */
-const BAND_FILL = 0xffe6b0
-const BAND_RULE = 0x5a4a30
+const DIM = '#a4b8d3'
+const TEXT = '#eaf4ff'
+const GOLD_EDGE = 0xffcf6e
+const ICE = 0x8de6ff
+
+/** A stable sky behind the controls, independent of the game's random streams. */
+export function treeSky(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  const key = 'skill-sky'
+  if (!scene.textures.exists(key)) {
+    const texture = scene.textures.createCanvas(key, 1280, 800)!
+    const ctx = texture.context
+    ctx.fillStyle = '#060b1b'
+    ctx.fillRect(0, 0, 1280, 800)
+    for (const [x, y, colour] of [[230, 540, '#103354'], [970, 290, '#302758'], [590, 260, '#11315a']] as const) {
+      const haze = ctx.createRadialGradient(x, y, 0, x, y, 540)
+      haze.addColorStop(0, colour)
+      haze.addColorStop(1, colour + '00')
+      ctx.fillStyle = haze
+      ctx.fillRect(0, 0, 1280, 800)
+    }
+    ctx.fillStyle = '#d7edff'
+    for (let i = 0; i < 850; i++) {
+      const x = (i * 773.93) % 1280
+      const y = (i * i * 17.39) % 800
+      ctx.globalAlpha = (0.2 + (i % 6) * 0.11) * (x > 120 && x < 1190 && y > 120 ? 0.45 : 1)
+      const size = i % 9 ? 1 : 2
+      ctx.fillRect(x, y, size, size)
+      if (i % 37 === 0) {
+        ctx.fillRect(x - 3, y, 7, 1)
+        ctx.fillRect(x, y - 3, 1, 7)
+      }
+    }
+    texture.refresh()
+  }
+  return scene.add.image(0, 0, key).setOrigin(0).setVisible(false)
+}
+
+function star(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, colour: number): void {
+  g.fillStyle(colour)
+  for (const side of [-1, 1]) {
+    g.fillTriangle(x - r / 4, y, x + r / 4, y, x, y + side * r)
+    g.fillTriangle(x, y - r / 4, x, y + r / 4, x + side * r, y)
+  }
+}
 
 /** What a scene tells the tree it draws. */
 export interface PerkTreeOptions {
@@ -76,10 +112,9 @@ export interface PerkTreeOptions {
   tree: TreeId
   /** The character whose nodes the tree shows. */
   character: Character
-  /** Whether a click on the node would do anything now. */
+  learned?: PerkId
+  /** Whether the selected node offers an action. */
   clickable(perk: PerkId): boolean
-  /** Whether the node is edged in gold, as one a click would take; every clickable node by default. */
-  marked?(perk: PerkId): boolean
   onClick(perk: PerkId): void
   /** A click on a tree's tab; the scene redraws the view on that tree. */
   onTree(tree: TreeId): void
@@ -93,17 +128,7 @@ export interface PerkTreeOptions {
   ruleNote?: string | null
 }
 
-/**
- * A skill tree's game objects: a tab for each of the four trees, each path's
- * heading with the nodes held in it (the calling's in gold), a legend of the
- * node kinds, the tier bands with their levels, each path's trunk and the
- * brackets from a node required (`treeLinks`, brighter into nodes taken or
- * open), every node (perkTree.ts) with a tab in its kind's colour and glyph,
- * a capstone haloed in a double gold frame, and a strip under it for the
- * node pointed at. Like `PartyColumn` it imports Phaser and has no
- * logic of its own: the character panel and character creation both draw it,
- * and each decides what a click on a node or a tab does.
- */
+/** Shared by character creation and the character sheet. */
 export class PerkTreeView {
   /** Every node of a tree, by its centre in the container's own pixels, for a scene's probe. */
   static nodeCentres(tree: TreeId): Array<Point & { perk: PerkId }> {
@@ -118,6 +143,10 @@ export class PerkTreeView {
     return Object.fromEntries(TREE_IDS.map((tree) => [tree, { x: treeTabRect(tree).x, y: treeTabRect(tree).y }])) as Record<TreeId, Point>
   }
 
+  private selected: PerkId | null = null
+  private readonly focus: Phaser.GameObjects.Graphics
+  private readonly action: Phaser.GameObjects.Container
+  private readonly actionLabel: Phaser.GameObjects.Text
   private readonly options: PerkTreeOptions
   private readonly strip: Phaser.GameObjects.Text[]
 
@@ -128,12 +157,17 @@ export class PerkTreeView {
     const nodes = LAYOUTS[tree]
 
     for (const id of TREE_IDS) {
-      addPanelButton(scene, container, treeTabRect(id), treeTabLabel(character, id), () => options.onTree(id), {
-        marked: id === tree,
-        fontSize: 13,
-        // The scene's `onTree` sounds the turn of the tree (`ui.tab`).
-        cue: null,
-      })
+      const { x, y, width, height } = treeTabRect(id)
+      const colour = id === tree ? GOLD : TEXT
+      const label = scene.add.text(x, y, treeTabLabel(character, id), {
+        fontFamily: 'Georgia, serif', fontSize: '15px', color: colour, resolution: 2,
+      }).setOrigin(0.5)
+      const hit = scene.add.rectangle(x, y, width, height, ICE, 0).setInteractive({ useHandCursor: true })
+      hit.on('pointerover', () => label.setColor('#a8ecff'))
+      hit.on('pointerout', () => label.setColor(colour))
+      hit.on('pointerdown', () => options.onTree(id))
+      container.add([label, hit])
+      if (id === tree) container.add(scene.add.rectangle(x, y + 10, width - 10, 1, GOLD_EDGE))
     }
 
     // The legend of the node kinds, under the tabs.
@@ -141,7 +175,7 @@ export class PerkTreeView {
     container.add(legend)
     for (const { kind, label, x, textX } of legendLayout()) {
       drawKindTab(legend, kind, x, LEGEND_Y - 5, 10, 10, 1)
-      container.add(scene.add.text(textX, LEGEND_Y, label, { fontFamily: FONT, fontSize: '10px', color: DIM }).setOrigin(0, 0.5))
+      container.add(scene.add.text(textX, LEGEND_Y, label, { fontFamily: FONT, fontSize: '10px', resolution: 2, color: DIM }).setOrigin(0, 0.5))
     }
 
     // Row 0: each path's name and the nodes held in it, the calling in gold, over its trunk.
@@ -149,23 +183,15 @@ export class PerkTreeView {
       const { y } = nodeRect({ column, row: 0 })
       const heading = pathHeading(character, path)
       const colour = heading.calling ? GOLD : `#${PATHS[path].colour.toString(16).padStart(6, '0')}`
-      container.add(scene.add.text(columnX(column), y + 6, heading.text, { fontFamily: FONT, fontSize: '14px', color: colour }))
+      container.add(scene.add.text(columnX(column), y + 6, heading.text, { fontFamily: FONT, fontSize: '14px', resolution: 2, color: colour }))
     })
 
-    // The tier bands: every other one faintly shaded, a rule over each, its level in a tag in the left gutter.
     const bands = scene.add.graphics()
     container.add(bands)
-    bandRects(tree).forEach(({ label, y, height }, i) => {
-      if (i % 2 === 1) bands.fillStyle(BAND_FILL, 0.035).fillRect(TREE_X - 24, y, TREE_W - TREE_X + 30, height)
-      bands.lineStyle(1, BAND_RULE, 0.9).lineBetween(TREE_X - 24, y, TREE_W + 6, y)
-      bands.fillStyle(0x16120d, 1).fillRoundedRect(3, y + 3, TREE_X - 6, 15, 3)
-      bands.lineStyle(1, BAND_RULE, 1).strokeRoundedRect(3, y + 3, TREE_X - 6, 15, 3)
-      container.add(
-        scene.add
-          .text(3 + (TREE_X - 6) / 2, y + 11, label, { fontFamily: FONT, fontSize: '10px', fontStyle: 'bold', color: GOLD })
-          .setOrigin(0.5),
-      )
-    })
+    for (const { label, y } of bandRects(tree)) {
+      bands.lineStyle(1, 0x8db9ea, 0.16).lineBetween(TREE_X, y, TREE_W, y)
+      container.add(scene.add.text(14, y + 13, label, { fontFamily: FONT, fontSize: '10px', resolution: 2, color: DIM }).setOrigin(0.5))
+    }
 
     // The trunks and brackets, dim lines first so that the bright ones run over them where they meet.
     const lines = scene.add.graphics()
@@ -177,101 +203,94 @@ export class PerkTreeView {
         const look = LINK_LOOKS[tone]
         lines.lineStyle(look.width, look.colour, look.alpha)
         lines.strokePoints(points as Phaser.Math.Vector2[], false)
-        // A bracket ends in an arrowhead into the node that requires; a trunk in a knot at its branch.
-        const end = points[points.length - 1]
-        lines.fillStyle(look.colour, look.alpha)
-        if (kind === 'requires') lines.fillTriangle(end.x, end.y, end.x + 5, end.y - 3.5, end.x + 5, end.y + 3.5)
-        else lines.fillCircle(points[1].x, points[1].y, tone === 'dim' ? 2 : 2.5)
+        if (kind === 'requires') {
+          const end = points[points.length - 1]
+          lines.fillStyle(look.colour, look.alpha)
+          lines.fillTriangle(end.x, end.y, end.x + 5, end.y - 3.5, end.x + 5, end.y + 3.5)
+        }
       }
     }
+    this.focus = scene.add.graphics()
+    container.add(this.focus)
     for (const node of nodes) this.buildNode(scene, container, node)
 
-    const style = { fontFamily: FONT, fontSize: '12px', color: DIM }
-    this.strip = [
-      scene.add.text(TREE_X, TREE_STRIP_Y, '', { ...style, color: TEXT, wordWrap: { width: STRIP_W } }),
-      scene.add.text(TREE_X, TREE_STRIP_Y, '', { ...style, wordWrap: { width: STRIP_W } }),
-      scene.add.text(TREE_X, TREE_STRIP_Y, '', { ...style, color: GOLD, wordWrap: { width: STRIP_W } }),
-    ]
+    const style = { fontFamily: FONT, fontSize: '12px', color: DIM, resolution: 2, wordWrap: { width: STRIP_W } }
+    this.strip = [TEXT, DIM, GOLD].map((color) => scene.add.text(TREE_X, TREE_STRIP_Y, '', { ...style, color }))
     container.add(this.strip)
-    this.describe(null)
+    this.action = scene.add.container()
+    container.add(this.action)
+    this.actionLabel = addPanelButton(scene, this.action, LEARN_BUTTON, 'Learn', () => {
+      if (this.selected && options.clickable(this.selected)) {
+        this.action.setVisible(false)
+        options.onClick(this.selected)
+      }
+    }, { marked: true, cue: null })
+    this.action.setVisible(false)
+    const learned = nodes.find((node) => node.perk === options.learned)
+    if (learned) {
+      this.select(learned)
+      this.action.setVisible(false)
+      burst(scene, container, gem(learned))
+    } else this.describe(null)
+  }
+
+  private select(node: TreeNode): void {
+    const id = node.perk
+    this.selected = id
+    const { x, y } = nodeRect(node)
+    this.focus.clear().fillStyle(0x71ccff, 0.17).fillRoundedRect(x - 5, y, NODE_W + 5, NODE_H, 12)
+    this.focus.lineStyle(1, ICE, 0.75).strokeRoundedRect(x - 5, y, NODE_W + 5, NODE_H, 12)
+    this.describe(id)
+    this.actionLabel.setText(nodeState(this.options.character, id) === 'taken' ? 'Give back' : 'Learn')
+    this.action.setVisible(this.options.clickable(id))
   }
 
   private buildNode(scene: Phaser.Scene, container: Phaser.GameObjects.Container, node: TreeNode): void {
-    const { character, clickable, onClick } = this.options
+    const { character } = this.options
     const { x, y } = nodeRect(node)
     const id = node.perk
     const state = nodeState(character, id)
-    const live = clickable(id)
-    const marked = this.options.marked?.(id) ?? live
+    const taken = state === 'taken'
+    const locked = state === 'locked'
+    const ready = this.options.costTone(id) === 'gold'
     const capstone = (PERKS[id] as Perk).tier === 'capstone'
-    const faint = state === 'closed' || state === 'locked'
-    const fill = state === 'taken' ? 0x3a2f1c : capstone ? 0x2a2214 : 0x1b1712
-    const fillAlpha = faint ? 0.6 : 0.95
-    const edge = marked ? GOLD_EDGE : state === 'taken' ? 0x8a6d2a : state === 'locked' ? LOCKED_EDGE : state === 'open' ? 0x7a6844 : 0x3a3024
-    if (capstone) {
-      // A capstone's halo, outside its own edge: gold, or rust for one locked.
-      const halo = state === 'locked' ? LOCKED_EDGE : GOLD_EDGE
-      container.add(scene.add.rectangle(x - 3, y - 3, NODE_W + 6, NODE_H + 6, halo, faint ? 0.06 : 0.14).setOrigin(0).setStrokeStyle(1, halo, faint ? 0.45 : 0.8))
-    }
-    const bg = scene.add
-      .rectangle(x, y, NODE_W, NODE_H, fill, fillAlpha)
-      .setOrigin(0)
-      .setStrokeStyle(marked ? 2 : 1, edge)
-    container.add(bg)
-    if (capstone) {
-      // The double gold frame: an inner one inside the node's own edge; a locked one's outer edge is rust.
-      container.add(
-        scene.add
-          .rectangle(x + KIND_TAB_W + 2, y + 3, NODE_W - KIND_TAB_W - 5, NODE_H - 6)
-          .setOrigin(0)
-          .setStrokeStyle(1, GOLD_EDGE, faint ? 0.5 : 1),
-      )
-      if (!marked) bg.setStrokeStyle(2, state === 'locked' ? LOCKED_EDGE : GOLD_EDGE, faint ? 0.7 : 1)
-    }
-    const tab = scene.add.graphics()
-    drawKindTab(tab, nodeKind(id), x, y, KIND_TAB_W, NODE_H, faint ? 0.6 : 1)
-    container.add(tab)
-    const words = capstone ? `★ ${nodeLabel(character, id)} ★` : nodeLabel(character, id)
-    const colour = state === 'taken' ? GOLD : state === 'open' ? TEXT : state === 'locked' ? LOCKED : capstone ? '#a89060' : DIM
-    const area = NODE_W - KIND_TAB_W - NODE_COST_W
-    const label = scene.add
-      .text(x + KIND_TAB_W + area / 2, y + NODE_H / 2, words, {
-        fontFamily: FONT,
-        fontSize: '13px',
-        fontStyle: state === 'taken' || capstone ? 'bold' : '',
-        color: colour,
-        align: 'center',
-      })
-      .setOrigin(0.5)
-    // A name too long for one line takes two, smaller.
-    if (label.width > area - 8) label.setFontSize(11).setWordWrapWidth(area - 8)
-    // The slot at the right inner edge: the cost, or a check for a node taken and a cross for a capstone locked.
-    const tone = this.options.costTone(id)
-    const slot = state === 'taken' ? '✓' : state === 'locked' ? '✕' : String(perkCost(id))
-    container.add(
-      scene.add
-        .text(x + NODE_W - NODE_COST_W / 2 - 2, y + NODE_H / 2, slot, {
-          fontFamily: FONT,
-          fontSize: '13px',
-          fontStyle: 'bold',
-          color: state === 'taken' ? GOLD : state === 'locked' ? LOCKED : tone === 'gold' ? GOLD : DIM,
-        })
-        .setOrigin(0.5),
-    )
-    container.add(label)
+    const edge = taken ? GOLD_EDGE : ready ? ICE : locked ? 0xd78f8a : 0x7893b9
+    const colour = taken ? GOLD : ready ? '#b0f4ff' : locked ? '#dfa39d' : state === 'open' ? TEXT : DIM
+    const { x: cx, y: cy } = gem(node)
+    const glow = scene.add.graphics()
+    const jewel = scene.add.graphics()
+    container.add([glow, jewel])
+    for (let r = 23; r >= 8; r -= 2) glow.fillStyle(edge, (24 - r) / 110).fillCircle(cx, cy, r)
+    const resting = taken || ready ? 0.8 : 0
+    glow.setAlpha(resting)
+    jewel.fillStyle(0x09132b).fillCircle(cx, cy, 8)
+    jewel.lineStyle(taken || ready ? 1.6 : 1, edge).strokeCircle(cx, cy, 8)
+    if (capstone) jewel.lineStyle(1, edge).strokeCircle(cx, cy, 11)
+    if (taken) star(jewel, cx, cy, 7, GOLD_EDGE)
+    else drawKindTab(jewel, nodeKind(id), cx - 5, cy - 5, 10, 10, 1)
 
-    bg.setInteractive({ useHandCursor: live })
-    bg.on('pointerover', () => {
-      if (live) bg.setFillStyle(0x4a3c22, 0.95)
-      this.describe(id)
+    const label = scene.add.text(x + KIND_TAB_W, cy, nodeLabel(character, id), {
+      fontFamily: 'Georgia, serif', fontSize: '14px', resolution: 2, color: colour,
+      fontStyle: taken || capstone ? 'bold' : '',
+    }).setOrigin(0, 0.5)
+    label.setScale(Math.min(1, (NODE_W - KIND_TAB_W - NODE_COST_W) / label.width))
+    const cost = scene.add.text(x + NODE_W - NODE_COST_W / 2, cy, taken ? '✓' : locked ? '✕' : String(perkCost(id)), {
+      fontFamily: FONT, fontSize: '12px', color: colour, resolution: 2,
+    }).setOrigin(0.5)
+    const hit = scene.add.rectangle(x, y, NODE_W, NODE_H, ICE, 0).setOrigin(0).setInteractive({ useHandCursor: true })
+    container.add([label, cost, hit])
+    hit.on('pointerover', () => {
+      glow.setAlpha(1)
+      label.setColor('#ffffff').setShadow(0, 0, '#83dfff', 7)
+      playCue(scene, 'ui.click')
+      if (!this.selected) this.describe(id)
     })
-    bg.on('pointerout', () => {
-      if (live) bg.setFillStyle(fill, fillAlpha)
-      this.describe(null)
+    hit.on('pointerout', () => {
+      glow.setAlpha(resting)
+      label.setColor(colour).setShadow()
+      if (!this.selected) this.describe(null)
     })
-    bg.on('pointerdown', () => {
-      if (live) onClick(id)
-    })
+    hit.on('pointerdown', () => this.select(node))
   }
 
   /** The strip's texts as they read now, the empty ones left out, for a scene's probe. */
@@ -282,26 +301,29 @@ export class PerkTreeView {
   /** Fills the strip for the node pointed at, a line under another, or with the rule when there is none. */
   private describe(perk: PerkId | null): void {
     const [what, asks, hint] = this.strip
-    if (perk === null) {
-      what.setText(this.options.rule).setColor(DIM)
-      asks.setText('')
-      hint.setText(this.options.ruleNote ?? '').setY(what.y + what.height + 4)
-      return
+    const { character, rule, ruleNote } = this.options
+    what.setText(perk ? nodeSummary(character, perk) : rule).setColor(perk ? TEXT : DIM)
+    const width = perk && this.options.clickable(perk) ? LEARN_BUTTON.x - LEARN_BUTTON.width / 2 - TREE_X - 8 : STRIP_W
+    asks.setWordWrapWidth(width).setText(perk ? nodeAsks(perk) : '')
+    hint.setWordWrapWidth(width).setText(perk ? this.options.hint(perk) : ruleNote ?? '')
+    // Leave room for creation's navigation and for Learn beside the hint.
+    const scale = Math.min(1, 66 / (what.height + asks.height + hint.height))
+    let y = TREE_STRIP_Y
+    for (const line of this.strip) {
+      line.setScale(scale).setY(y)
+      y += line.displayHeight + 2
     }
-    what.setText(clampLines(nodeSummary(this.options.character, perk))).setColor(TEXT)
-    asks.setText(nodeAsks(perk)).setY(what.y + what.height + 2)
-    hint.setText(clampLines(this.options.hint(perk), STRIP_HINT_LINES)).setY(asks.y + asks.height + 2)
   }
 }
 
-/** A kind's tab: a block of its colour with its glyph drawn dark in the middle, at `alpha` (faint for a closed node). */
+/** The glyph inside a node and beside its legend entry. */
 function drawKindTab(g: Phaser.GameObjects.Graphics, kind: NodeKind, x: number, y: number, width: number, height: number, alpha: number): void {
   const { colour, glyph } = KIND_LOOKS[kind]
-  g.fillStyle(colour, alpha * 0.9).fillRect(x, y, width, height)
+  g.fillStyle(colour, alpha)
   const cx = x + width / 2
   const cy = y + height / 2
   const r = Math.min(width, height) / 2 - (width > 12 ? 2 : 1.5)
-  g.fillStyle(0x15110c, 0.9)
+
   if (glyph === 'disc') g.fillCircle(cx, cy, r * 0.8)
   else if (glyph === 'blade') g.fillTriangle(cx - r * 0.7, cy - r, cx - r * 0.7, cy + r, cx + r, cy)
   else if (glyph === 'diamond') g.fillPoints([{ x: cx, y: cy - r }, { x: cx + r * 0.8, y: cy }, { x: cx, y: cy + r }, { x: cx - r * 0.8, y: cy }] as Phaser.Math.Vector2[], true)
@@ -313,4 +335,28 @@ function drawKindTab(g: Phaser.GameObjects.Graphics, kind: NodeKind, x: number, 
     })
     g.fillPoints(star as Phaser.Math.Vector2[], true)
   }
+}
+
+function burst(scene: Phaser.Scene, container: Phaser.GameObjects.Container, at: Point): void {
+  const sparks = scene.add.graphics()
+  container.add(sparks)
+  const tween = scene.tweens.addCounter({
+    from: 0, to: 1, duration: 800,
+    onUpdate: (animation) => {
+      const t = animation.getValue() ?? 0
+      sparks.clear().setAlpha(1 - t * t)
+      const radius = 1 - (1 - t) ** 3
+      sparks.lineStyle(2, GOLD_EDGE, 1 - t).strokeCircle(at.x, at.y, 9 + 32 * radius)
+      for (let i = 0; i < 32; i++) {
+        const angle = i * 2.4
+        const d = (28 + (i * 47) % 65) * radius
+        const x = at.x + d * Math.cos(angle)
+        const y = at.y + d * Math.sin(angle) + 24 * t * t
+        if (i % 3 === 0) star(sparks, x, y, 7 - 5 * t, 0xfff7d5)
+        else sparks.fillStyle(i % 2 ? GOLD_EDGE : ICE).fillCircle(x, y, 1.6 - t)
+      }
+    },
+    onComplete: () => sparks.destroy(),
+  })
+  sparks.once('destroy', () => tween.stop())
 }

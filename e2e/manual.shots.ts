@@ -85,7 +85,8 @@ describe('the manual’s screenshots', () => {
       ['i', 'inventory', 'panel-inventory'],
     ] as const) {
       await game.press(key)
-      await game.settled('Inventory', (p) => p.tab === tab)
+      const shown = await game.settled('Inventory', (p) => p.tab === tab)
+      if (tab === 'trees') await game.click(shown.perks.find((node) => node.perk === 'armor_breaker')!)
       await shot(game, name)
     }
     const panel = (await game.probe('Inventory'))!

@@ -37,9 +37,9 @@ import { playCue } from './soundPlayer.ts'
 import { buttonCue } from './sounds.ts'
 import { PartyColumn } from './PartyColumn.ts'
 import { PORTRAIT_SCALE, PORTRAIT_SIZE, portraitKey } from './partyPanel.ts'
-import { TREE_TAB_Y, TREE_W, draftCostTone, draftNodeClickable, draftNodeHint, legendLayout, treeForKey, treeTabRect } from './perkTree.ts'
+import { LEARN_BUTTON, treeScale, TREE_TAB_Y, TREE_W, draftCostTone, draftNodeClickable, draftNodeHint, legendLayout, treeForKey, treeTabRect } from './perkTree.ts'
 import { TREE_IDS, type TreeId } from '../character/trees.ts'
-import { PerkTreeView } from './PerkTreeView.ts'
+import { PerkTreeView, treeSky } from './PerkTreeView.ts'
 import { onceEachEvent } from './keyEvents.ts'
 import { overlayScale } from './overlayScale.ts'
 
@@ -103,7 +103,7 @@ const SKILL_LEVEL_X = CONTENT_W
  */
 const TREE_SHIFT_Y = -18
 /** The perks step's words with the pointer on no node. */
-const PERKS_RULE = `${CREATION_PERK_POINTS} perk points. One more comes with every level. A node costs 1 to 4 by its tier. Any path, any tree; only your deepest path may open its capstone.`
+const PERKS_RULE = `${CREATION_PERK_POINTS} perk points. Click any skill to inspect it. Choose Learn or Give back to change your picks.`
 
 /** The name step: the faces in two rows, and the name under them. */
 const PORTRAIT_COLS = 4
@@ -169,6 +169,8 @@ export class CreationScene extends Phaser.Scene {
   /** The plus or minus being held down, and the timer of its next repeat. */
   private held: { at: Rect; enabled: () => boolean; change: () => DraftChange; timer: Phaser.Time.TimerEvent } | null = null
   private bg!: Phaser.GameObjects.Rectangle
+  private sky!: Phaser.GameObjects.Image
+  private frame!: Phaser.GameObjects.Rectangle
   private panel!: Phaser.GameObjects.Container
   private content!: Phaser.GameObjects.Container
 
@@ -194,8 +196,10 @@ export class CreationScene extends Phaser.Scene {
     this.held = null
 
     this.bg = this.add.rectangle(0, 0, 1, 1, 0x14100c, 1).setOrigin(0)
+    this.sky = treeSky(this)
     this.panel = this.add.container(0, 0)
-    this.panel.add(this.add.rectangle(PANEL_W / 2, PANEL_H / 2, PANEL_W, PANEL_H, 0x241d15, 0.98).setStrokeStyle(3, 0xc9a227))
+    this.frame = this.add.rectangle(PANEL_W / 2, PANEL_H / 2, PANEL_W, PANEL_H, 0x241d15, 0.98).setStrokeStyle(3, 0xc9a227)
+    this.panel.add(this.frame)
     this.content = this.add.container(0, 0)
     this.panel.add(this.content)
     this.render()
@@ -261,6 +265,7 @@ export class CreationScene extends Phaser.Scene {
           },
         ]),
       ) as CreationProbe['skills'],
+      learn: onScreen({ x: LEARN_BUTTON.x, y: LEARN_BUTTON.y + TREE_SHIFT_Y }),
       perks: PerkTreeView.nodeCentres(this.tree).map(({ perk, ...at }) => ({
         ...onScreen({ x: at.x, y: at.y + TREE_SHIFT_Y }),
         perk,
@@ -315,7 +320,10 @@ export class CreationScene extends Phaser.Scene {
   // ---- build -----------------------------------------------------------------
 
   /** Draws the step shown from the draft as it now stands; rerun after each change. */
-  private render(): void {
+  private render(learned?: PerkId): void {
+    this.sky.setVisible(this.step === 'perks')
+    this.frame.setVisible(this.step !== 'perks')
+    this.layout()
     this.content.removeAll(true)
     const character = this.character()
     STEPS.forEach(([step, label], i) =>
@@ -323,7 +331,7 @@ export class CreationScene extends Phaser.Scene {
     )
     if (this.step === 'attributes') this.buildAttributes()
     else if (this.step === 'skills') this.buildSkills(character)
-    else if (this.step === 'perks') this.buildPerks(character)
+    else if (this.step === 'perks') this.buildPerks(character, learned)
     else this.buildName()
     if (this.step !== 'perks') this.buildSummary(character)
     this.buildButtons()
@@ -422,11 +430,11 @@ export class CreationScene extends Phaser.Scene {
   }
 
   /**
-   * The four trees, a tab each (or keys 1 to 4); a click on a tier-1 node takes
-   * it or gives it back. The perk points left and what the last click dropped or
+   * The four trees, a tab each (or keys 1 to 4); only tier-1 nodes can be
+   * learned or given back. The perk points left and what the last click dropped or
    * refused sit beside the tabs, where the summary would be.
    */
-  private buildPerks(character: Character): void {
+  private buildPerks(character: Character, learned?: PerkId): void {
     const pointsLeft = perkPointsLeft(this.draft)
     const right = TREE_W
     const tabsY = TREE_TAB_Y + TREE_SHIFT_Y
@@ -438,13 +446,14 @@ export class CreationScene extends Phaser.Scene {
     new PerkTreeView(this, tree, {
       tree: this.tree,
       character,
+      learned,
       clickable: (perk) => this.perkClickable(perk),
-      marked: (perk) => togglePerk(this.draft, perk).draft.perks.length > this.draft.perks.length,
       onClick: (perk) => {
         // Taking a node is learning it; giving one back is a plain click.
-        const taking = togglePerk(this.draft, perk).draft.perks.length > this.draft.perks.length
+        const change = togglePerk(this.draft, perk)
+        const taking = change.draft.perks.length > this.draft.perks.length
         playCue(this, taking ? 'ui.learn' : 'ui.click')
-        this.time.delayedCall(0, () => this.apply(togglePerk(this.draft, perk)))
+        this.time.delayedCall(0, () => this.apply(change, taking ? perk : undefined))
       },
       onTree: (id) => this.time.delayedCall(0, () => this.showTree(id)),
       costTone: (perk) => draftCostTone(this.draft, perk),
@@ -534,17 +543,18 @@ export class CreationScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale
     this.bg.setSize(width, height)
-    const scale = overlayScale(width, height, PANEL_W, PANEL_H)
+    this.sky.setScale(width / 1280, height / 800)
+    const scale = this.step === 'perks' ? treeScale(width, height) : overlayScale(width, height, PANEL_W, PANEL_H)
     this.panel.setScale(scale).setPosition((width - PANEL_W * scale) / 2, (height - PANEL_H * scale) / 2)
   }
 
   // ---- actions ---------------------------------------------------------------
 
   /** Takes a change to the draft, with what it dropped or refused, and redraws. */
-  private apply({ draft, notes }: DraftChange): void {
+  private apply({ draft, notes }: DraftChange, learned?: PerkId): void {
     this.draft = draft
     this.notes = notes
-    this.render()
+    this.render(learned)
   }
 
   private showStep(step: CreationStep): void {

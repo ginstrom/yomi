@@ -394,11 +394,17 @@ describe('a hero’s panel', () => {
     await game.press('1')
     const warrior = await game.waitFor('Inventory', (p) => p.tree === 'warrior')
     await game.click(warrior.perks.find((node) => node.perk === 'shield_wall')!)
+    const pinned = (await game.probe('Inventory'))!.treeStrip
+    expect(pinned[0]).toContain('Shield Wall')
+    await game.hover(warrior.trees.mage)
+    expect((await game.probe('Inventory'))!.treeStrip).toEqual(pinned)
     await game.click(warrior.party[0])
     const turned = await game.waitFor('Inventory', (p) => p.party[0].active)
     expect(turned).toMatchObject({ tab: 'trees', tree: 'warrior' })
     expect(taken(turned.perks)).toEqual(['heavy_hand', 'toughness', 'weapon_training'])
 
+    await game.click(turned.perks.find(n => n.perk === 'toughness')!)
+    expect((await game.probe('Inventory'))!.treeStrip.at(-1)).toBe('Taken')
     await game.click(turned.back)
     await game.waitFor('Inventory', (p) => p.tab === 'skills')
     // The mage's abilities.
@@ -511,6 +517,7 @@ describe('a hero’s panel', () => {
     expect(tree.treeStrip.at(-1)).toBe("Goal: Blademaster, your calling's capstone: 4 perk points, Melee 70%, 5 nodes in Swordmaster, level 12")
     for (const [perk, left] of [['shield_wall', 8], ['rooted', 6], ['iron_skin', 3], ['armor_breaker', 1]] as const) {
       await game.click((await game.probe('Inventory'))!.perks.find((n) => n.perk === perk)!)
+      await game.click(tree.learn)
       await game.waitFor('Inventory', (p) => p.perkPoints === left)
     }
     await game.click(tree.back)
@@ -620,6 +627,7 @@ describe('a hero’s panel', () => {
     expect(node('iron_skin').canTake).toBe(false)
 
     await game.click(node('armor_breaker'))
+    await game.click(tree.learn)
     const taken = await game.waitFor('Inventory', (p) => p.perkPoints === 0)
     expect(taken.perks.some((n) => n.canTake)).toBe(false)
     await game.click(taken.back)
@@ -664,6 +672,7 @@ describe('a hero’s panel', () => {
     const open = await game.waitFor('Inventory', (p) => p.tab === 'trees' && p.tree === 'warrior')
     expect(node(open, 'armor_breaker').canTake).toBe(true)
     await game.click(node(open, 'armor_breaker'))
+    await game.click(open.learn)
     const taken = await game.waitFor('Inventory', (p) => p.perkPoints === 0)
     expect(node(taken, 'armor_breaker').ranks).toBe(1)
   })
@@ -691,6 +700,7 @@ describe('a hero’s panel', () => {
     await game.click(skills.treesButton)
     const warrior = await game.waitFor('Inventory', (p) => p.tab === 'trees' && p.tree === 'warrior')
     await game.click(warrior.perks.find((node) => node.perk === 'power_attack')!)
+    await game.click(warrior.learn)
     await game.waitFor('Inventory', (p) => p.perkPoints === 0)
     await game.press('b')
     const aldric = await game.waitFor('Inventory', (p) => p.tab === 'abilities' && p.abilities.length === 1)
@@ -705,10 +715,12 @@ describe('a hero’s panel', () => {
     await game.click(mage.treesButton)
     const evoker = await game.waitFor('Inventory', (p) => p.tab === 'trees' && p.tree === 'mage')
     await game.click(evoker.perks.find((node) => node.perk === 'flame_arrow')!)
+    await game.click(evoker.learn)
     await game.waitFor('Inventory', (p) => p.perkPoints === mage.perkPoints - 2)
     await game.press('4')
     const cleric = await game.waitFor('Inventory', (p) => p.tree === 'cleric')
     await game.click(cleric.perks.find((node) => node.perk === 'heal_all')!)
+    await game.click(cleric.learn)
     await game.waitFor('Inventory', (p) => p.perkPoints === mage.perkPoints - 4)
     await game.press('b')
     const spells = await game.settled('Inventory', (p) => p.tab === 'abilities' && p.abilities.length === 4)

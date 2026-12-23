@@ -52,6 +52,7 @@ async function aldricFights(game: Game, level: number, nodes: PerkId[]): Promise
   for (const [i, perk] of nodes.entries()) {
     const tree = await game.waitFor('Inventory', (p) => p.tab === 'trees' && p.tree === 'warrior' && p.perkPoints === skills.perkPoints - spentBefore(i))
     await game.click(tree.perks.find((n) => n.perk === perk)!)
+    await game.click(tree.learn)
   }
   await game.waitFor('Inventory', (p) => p.perkPoints === skills.perkPoints - spentBefore(nodes.length))
   await game.press('Escape')

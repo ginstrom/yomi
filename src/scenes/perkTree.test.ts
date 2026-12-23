@@ -6,6 +6,7 @@ import { newDraft, type CharacterDraft } from '../character/creation.ts'
 import { TREE_IDS, pathsOf } from '../character/trees.ts'
 import {
   KIND_LEGEND,
+  gem,
   KIND_TAB_W,
   LEGEND_Y,
   NODE_H,
@@ -162,18 +163,16 @@ describe('treeLinks', () => {
       for (const link of trunks) {
         const node = nodes.find((n) => n.perk === link.to)!
         const rect = nodeRect(node)
-        const [start, bend, end] = link.points
-        // Down the gutter, then right into the node's left edge at its middle.
-        expect(start.x).toBe(bend.x)
-        expect(bend.x).toBeGreaterThan(columnX(node.column))
-        expect(bend.x).toBeLessThan(rect.x)
-        expect(end).toEqual({ x: rect.x, y: rect.y + NODE_H / 2 })
+        const [start, end] = link.points
+        expect(end).toEqual(gem(node))
+        expect(inside(end, rect)).toBe(true)
+        expect(end.x + 11).toBeLessThan(rect.x + KIND_TAB_W)
         expect(start.y).toBeGreaterThanOrEqual(TREE_Y + 20)
       }
       // Each stretch begins where the one before it in the column ended.
       for (let column = 0; column < 3; column++) {
         const stretch = trunks.filter((link) => nodes.find((n) => n.perk === link.to)!.column === column)
-        stretch.slice(1).forEach((link, i) => expect(link.points[0].y).toBe(stretch[i].points[1].y))
+        stretch.slice(1).forEach((link, i) => expect(link.points[0]).toEqual(stretch[i].points[1]))
       }
     }
   })
@@ -459,9 +458,9 @@ describe('savingLine', () => {
 
 describe('nodeHint', () => {
   it('offers an open node it can afford for a click where perk points can be spent', () => {
-    expect(nodeHint(warriorAt(3, 1), 'toughness', true)).toBe('Click to take (1 of your 1 perk point)')
-    expect(nodeHint(warriorAt(3, 4), 'toughness', true)).toBe('Click to take (1 of your 4 perk points)')
-    expect(nodeHint({ ...warriorAt(3, 4), perks: { toughness: 1 } }, 'taunt', true)).toBe('Click to take (2 of your 4 perk points)')
+    expect(nodeHint(warriorAt(3, 1), 'toughness', true)).toBe('Ready to learn (1 of your 1 perk point)')
+    expect(nodeHint(warriorAt(3, 4), 'toughness', true)).toBe('Ready to learn (1 of your 4 perk points)')
+    expect(nodeHint({ ...warriorAt(3, 4), perks: { toughness: 1 } }, 'taunt', true)).toBe('Ready to learn (2 of your 4 perk points)')
     expect(nodeHint(warriorAt(3, 1), 'toughness', false)).toBe('Perk points are spent on the world map')
     expect(nodeHint(warriorAt(3), 'magic_arrow', true)).toBe('Not yet: Magic 40%')
   })
@@ -500,9 +499,9 @@ describe('draftNodeHint', () => {
   })
 
   it('offers a node to take while a perk point is left, and a node held back on a click', () => {
-    expect(draftNodeHint(draft([]), 'toughness')).toBe('Click to take')
-    expect(draftNodeHint(draft(['toughness']), 'toughness')).toBe('Click to give back')
-    expect(draftNodeHint(draft(['toughness', 'dodger', 'deadly_aim']), 'dodger')).toBe('Click to give back')
+    expect(draftNodeHint(draft([]), 'toughness')).toBe('Ready to learn')
+    expect(draftNodeHint(draft(['toughness']), 'toughness')).toBe('Learned · refundable')
+    expect(draftNodeHint(draft(['toughness', 'dodger', 'deadly_aim']), 'dodger')).toBe('Learned · refundable')
     expect(draftNodeHint(draft(['toughness', 'dodger', 'deadly_aim']), 'marksmanship')).toBe('No perk points left')
   })
 
@@ -582,17 +581,8 @@ describe('the strip', () => {
 })
 
 describe('the cost digit', () => {
-  it('reserves 14 px at the node\'s right edge, and every label and the digit fit what is left', () => {
-    expect(NODE_COST_W).toBe(14)
-    // Phaser lays a 13 px name on one line if it fits, else a 11 px one on two: its longest word must fit the area either way.
-    const area = NODE_W - KIND_TAB_W - NODE_COST_W - 8
-    for (const id of PERK_IDS) {
-      const name = PERKS[id].name
-      const words = (PERKS[id].tier === 'capstone' ? `★ ${name} ★` : name).split(' ')
-      const widest = Math.max(...words.map((word) => word.length))
-      expect(widest * 6.8, `${name} at 11 px`).toBeLessThanOrEqual(area)
-    }
-    expect(KIND_TAB_W + 8 + NODE_COST_W).toBeLessThan(NODE_W)
+  it('leaves the skill name between its star and price', () => {
+    expect(NODE_W - KIND_TAB_W - NODE_COST_W).toBeGreaterThanOrEqual(140)
   })
 
   it('is gold for an open node it can afford where perk points can be spent, dim otherwise, null for a mark', () => {

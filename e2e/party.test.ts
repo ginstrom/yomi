@@ -202,10 +202,11 @@ describe('the party screen', () => {
     expect(node(perks, 'toughness').canClick).toBe(true)
     expect(node(perks, 'toughness').cost).toBe(1)
     expect(node(perks, 'armor_breaker').cost).toBe(2)
-    // Only the first tier answers a click at creation: Gain Strength and Armour Breaker ask level 2.
+    // Only the first tier can be learned at creation: Gain Strength and Armour Breaker ask level 2.
     expect(node(perks, 'gain_strength').canClick).toBe(false)
     expect(node(perks, 'armor_breaker').canClick).toBe(false)
     await game.click(node(perks, 'weapon_training'))
+    await game.click(perks.learn)
     await game.waitFor('Creation', (c) => c.perkPoints === 2)
 
     // The Scout tree, by its tab: Keen Eye (luck 6) is open, Far Shot of the second tier is not.
@@ -215,12 +216,15 @@ describe('the party screen', () => {
     expect(node(scout, 'far_shot').canClick).toBe(false)
     await game.click(node(scout, 'far_shot'))
     await game.click(node(scout, 'keen_eye'))
+    await game.click(scout.learn)
     const picked = await game.waitFor('Creation', (c) => c.perkPoints === 1)
     expect(picked.draft.perks).toEqual(['weapon_training', 'keen_eye'])
-    // A node has one rank: a click on one taken gives it back, and another takes it again.
+    // A node has one rank: give a learned node back, then learn it again.
     await game.click(node(picked, 'keen_eye'))
+    await game.click(picked.learn)
     await game.waitFor('Creation', (c) => c.perkPoints === 2)
     await game.click(node(picked, 'keen_eye'))
+    await game.click(picked.learn)
     await game.waitFor('Creation', (c) => c.perkPoints === 1)
 
     // Keys 1 to 4 switch trees too: the Mage tree, where nothing is open to intelligence 4 and Magic 8%.

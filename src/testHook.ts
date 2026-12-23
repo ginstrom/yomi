@@ -114,7 +114,9 @@ export interface CreationProbe {
   attributes: Record<AttributeId, { value: number; minus: ButtonProbe; plus: ButtonProbe }>
   /** Each skill's level as the draft's character has it, its points placed and its buttons; on screen on the skills step. */
   skills: Record<SkillId, { level: number; placed: number; tagged: boolean; tag: ButtonProbe; minus: ButtonProbe; plus: ButtonProbe }>
-  /** Every node of the tree shown, by its centre on screen, with the ranks chosen and whether a click would take or give back one; on screen on the perks step. */
+  /** Centre of Learn or Give back when a change is available. */
+  learn: Point
+  /** Each node and whether the draft allows a change after inspection. */
   perks: Array<Point & { perk: string; ranks: number; canClick: boolean; cost: number }>
   /** The preset faces, by their centres on screen; on screen on the name step. */
   portraits: Array<Point & { portrait: PortraitId; picked: boolean }>
@@ -652,10 +654,9 @@ export interface InventoryProbe {
   trees: Record<'warrior' | 'scout' | 'mage' | 'cleric', Point>
   /** A node's width and height on screen, the same for every node. */
   nodeSize: { width: number; height: number }
-  /**
-   * Every node of the tree shown, by its centre on screen, with the ranks taken and whether a
-   * click would take one. The nodes are on screen only while `tab` is `trees`.
-   */
+  /** Centre of Learn when the selected perk is available. */
+  learn: Point
+  /** Each node and whether the character can learn it after inspection. */
   perks: Array<Point & { perk: string; ranks: number; canTake: boolean; cost: number }>
   /** The Abilities tab's rows, every page's, spells then techniques: name, kind, AP, mana (null for an at-will) and recharge (null for none). */
   abilities: Array<{ name: string; kind: string; ap: number; mana: number | null; recharge: number | null; description: string }>

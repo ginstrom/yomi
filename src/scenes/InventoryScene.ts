@@ -62,8 +62,8 @@ import { UnitFigure } from './UnitFigure.ts'
 import { heroLook } from './unitLook.ts'
 import { ADVANCE_COLOR, PARTY_PANEL_W, portraitKey } from './partyPanel.ts'
 import { PASSIVE_LINE_H, PASSIVE_TITLE_H, passiveRows, skillPointsLine } from './skillsTab.ts'
-import { NODE_H, NODE_W, clampLines, costTone, nodeHint, openingTree, perkTitle, savingLine, treeForKey } from './perkTree.ts'
-import { PerkTreeView } from './PerkTreeView.ts'
+import { LEARN_BUTTON, treeScale, NODE_H, NODE_W, clampLines, costTone, nodeHint, openingTree, perkTitle, savingLine, treeForKey } from './perkTree.ts'
+import { PerkTreeView, treeSky } from './PerkTreeView.ts'
 import { heroTitle, type TreeId } from '../character/trees.ts'
 import { ABILITY_DESCRIPTION_LINES, ABILITY_LIST, abilityCostLine, abilityPages, abilityRowPlace, abilityRowRect, abilityRows } from './abilityList.ts'
 import { SlotScroll } from './slotScroll.ts'
@@ -191,7 +191,7 @@ const PASSIVES_BOTTOM = TREE_BUTTON.y - TREE_BUTTON.height / 2 - 8
 const BACK_BUTTON = { x: PANEL_W - 20 - 40, y: 75, width: 80, height: 24 }
 /** What the strip says with the pointer on no node. */
 const TREE_RULE =
-  'Four trees of three paths: any path, any tree. A perk point comes with every level and a node costs 1 to 4 by its tier; a higher tier also asks its level and nodes in its path, and only your deepest path may open its capstone (★). Keys 1 to 4 switch trees.'
+  'Click any skill to inspect it. Choose Learn to spend perk points. Use 1–4 to switch trees.'
 
 /**
  * The abilities tab: the actives known in two columns a page (`ABILITY_LIST`,
@@ -305,6 +305,8 @@ export class InventoryScene extends Phaser.Scene {
   /** Which rows of the ground pile the grid shows. */
   private groundScroll = new SlotScroll(GROUND_COLS, GROUND_ROWS)
   private dimBg!: Phaser.GameObjects.Rectangle
+  private sky!: Phaser.GameObjects.Image
+  private frame!: Phaser.GameObjects.Rectangle
   private panel!: Phaser.GameObjects.Container
   private characterContent!: Phaser.GameObjects.Container
   private skillsContent!: Phaser.GameObjects.Container
@@ -359,6 +361,7 @@ export class InventoryScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu()
 
     this.dimBg = this.add.rectangle(0, 0, 1, 1, 0x000000, 0.6).setOrigin(0.5)
+    this.sky = treeSky(this)
     // Over the dimmed scene's own column, which is paused with its scene and takes no clicks.
     this.column = new PartyColumn(
       this,
@@ -457,6 +460,7 @@ export class InventoryScene extends Phaser.Scene {
       skillPointsLine: skillPointsLine(this.character, this.canAdvance).text,
       raiseHint: this.raiseHint?.active ? this.raiseHint.text : '',
       passiveBounds: this.passiveTexts.map((texts) => boundsOf(texts)),
+      learn: onScreen(LEARN_BUTTON),
       treeStrip: this.treeView?.stripLines() ?? [],
       treesButton: onScreen(TREE_BUTTON),
       back: onScreen(BACK_BUTTON),
@@ -533,7 +537,7 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   /** Draws every tab from the character as it now stands; rerun after each change to it. */
-  private buildContent(): void {
+  private buildContent(learned?: PerkId): void {
     this.stats = deriveCombatStats(this.character)
     this.column.refresh(this.index)
     this.characterContent.removeAll(true)
@@ -544,7 +548,7 @@ export class InventoryScene extends Phaser.Scene {
     this.buildCharacterTab()
     this.buildSkills()
     this.buildPerks()
-    this.buildPerkTree()
+    this.buildPerkTree(learned)
     this.buildSpells()
     this.buildPaperdoll()
     this.buildStats()
@@ -571,14 +575,14 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   private buildFrame(): void {
-    const panelBg = this.add
+    this.frame = this.add
       .rectangle(PANEL_W / 2, PANEL_H / 2, PANEL_W, PANEL_H, 0x241d15, 0.98)
       .setStrokeStyle(3, 0xc9a227)
     const hint = this.add
       .text(PANEL_W - 16, 26, '[Esc] ×', { fontFamily: 'monospace', fontSize: '14px', color: '#e8c766', padding: { x: 6, y: 6 } })
       .setOrigin(1, 0.5)
     hint.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.time.delayedCall(0, () => this.escape()))
-    this.panel.add([panelBg, hint])
+    this.panel.add([this.frame, hint])
   }
 
   private buildTabs(): void {
@@ -604,6 +608,9 @@ export class InventoryScene extends Phaser.Scene {
 
   private showTab(tab: PanelTab): void {
     this.activeTab = tab
+    this.frame.setVisible(tab !== 'trees')
+    this.sky.setVisible(tab === 'trees')
+    this.layout()
     this.characterContent.setVisible(tab === 'character')
     this.skillsContent.setVisible(tab === 'skills')
     this.inventoryContent.setVisible(tab === 'inventory')
@@ -618,8 +625,9 @@ export class InventoryScene extends Phaser.Scene {
     for (const key of Object.keys(this.tabButtons) as MainTab[]) {
       const active = key === lit
       const button = this.tabButtons[key]
-      button.bg.setStrokeStyle(2, active ? 0xc9a227 : 0x6b5a3a)
-      button.text.setColor(active ? '#e8c766' : '#8a7a5a')
+      button.bg.setFillStyle(0x1b1712, tab === 'trees' ? 0 : 0.95)
+      button.bg.setStrokeStyle(tab === 'trees' ? 0 : 2, active ? 0xc9a227 : 0x6b5a3a)
+      button.text.setColor(active ? '#e8c766' : tab === 'trees' ? '#a4b8d3' : '#8a7a5a')
     }
   }
 
@@ -749,7 +757,7 @@ export class InventoryScene extends Phaser.Scene {
     return this.canAdvance && skillRaiseRefusal(this.character, skill) === null
   }
 
-  /** Whether a click on `perk` in the tree view would take it now: with its perk points, on the world map, its asks met. */
+  /** Whether Learn is available for `perk` now: with its perk points, on the world map, its asks met. */
   private canTake(perk: PerkId): boolean {
     return this.canAdvance && canAffordPerk(this.character, perk) && qualifiesFor(this.character, perk)
   }
@@ -920,15 +928,16 @@ export class InventoryScene extends Phaser.Scene {
 
   // ---- build: perk tree -------------------------------------------------
 
-  /** The tree view (`PerkTreeView`), its tabs, the perk points waiting and Back: a click on an open node takes it where perk points can be spent. */
-  private buildPerkTree(): void {
+  /** The tree view offers Learn only where perk points can be spent. */
+  private buildPerkTree(learned?: PerkId): void {
     this.buildPerkStatus(this.treeContent, BACK_BUTTON.x - BACK_BUTTON.width / 2 - 16, BACK_BUTTON.y - 9)
     this.buildPanelButton(this.treeContent, BACK_BUTTON, 'Back', false, () => this.showTab(TREE_OF[this.activeTab] ?? 'skills'))
     this.treeView = new PerkTreeView(this, this.treeContent, {
       tree: this.tree,
       character: this.character,
+      learned,
       clickable: (perk) => this.canTake(perk),
-      onClick: (perk) => this.advance(() => takePerk(this.character, perk), 'ui.learn'),
+      onClick: (perk) => this.advance(() => takePerk(this.character, perk), 'ui.learn', perk),
       // Next tick: the redraw destroys the tab whose click handler asked for it.
       onTree: (tree) => this.time.delayedCall(0, () => this.showTree(tree)),
       costTone: (perk) => costTone(this.character, perk, this.canAdvance),
@@ -1440,7 +1449,8 @@ export class InventoryScene extends Phaser.Scene {
     // on each side; slot hit areas and tooltips scale with the panel. At MIN_GAME_SIZE (main.ts)
     // it fits unscaled.
     const free = width - PARTY_PANEL_W
-    const scale = overlayScale(free, height, PANEL_W, PANEL_H)
+    this.sky.setScale(width / 1280, height / 800)
+    const scale = this.activeTab === 'trees' ? treeScale(free, height) : overlayScale(free, height, PANEL_W, PANEL_H)
     this.panel.setScale(scale)
     this.panel.setPosition(PARTY_PANEL_W + (free - PANEL_W * scale) / 2, (height - PANEL_H * scale) / 2)
   }
@@ -1545,14 +1555,14 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   /** Spends skill points or perk points, as `spend` does and reports, and redraws the panel to match. */
-  private advance(spend: () => boolean, success: CueId = 'ui.click'): void {
+  private advance(spend: () => boolean, success: CueId = 'ui.click', learned?: PerkId): void {
     if (!this.canAdvance || !spend()) {
       playCue(this, 'ui.error')
       return
     }
     playCue(this, success)
     // Next tick: the redraw destroys the button whose click handler this runs in.
-    this.time.delayedCall(0, () => this.buildContent())
+    this.time.delayedCall(0, () => this.buildContent(learned))
   }
 
   private onWheel(pointer: Phaser.Input.Pointer, deltaY: number): void {

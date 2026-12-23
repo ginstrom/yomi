@@ -80,7 +80,10 @@ describe('world and interface sounds', () => {
     expect(await played(game, () => game.click(tree.trees[other]))).toEqual(['ui.tab'])
     const turned = await game.settled('Inventory', (p) => p.tab === 'trees' && p.tree === other)
     const node = turned.perks.find((n) => n.canTake)!
-    expect(await played(game, () => game.click(node))).toEqual(['ui.learn'])
+    expect(await played(game, () => game.hover(node))).toEqual(['ui.click'])
+    await game.click(node)
+    expect((await game.probe('Inventory'))!.perkPoints).toBe(1)
+    expect(await played(game, () => game.click(turned.learn))).toEqual(['ui.learn'])
     await game.waitFor('Inventory', (p) => p.perkPoints === 0)
 
     expect(await played(game, () => game.press('i'))).toEqual(['ui.tab'])

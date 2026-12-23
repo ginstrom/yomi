@@ -41,6 +41,12 @@ import { PATHS, TIERS, TREES, TREE_IDS, calling, capstoneOf, pathDepth, pathsOf,
  * node required to the nodes requiring it in the lanes to their right; the
  * tier labels sit in the gutter left of the first column.
  */
+export const LEARN_BUTTON = { x: 619, y: 464, width: 120, height: 26 }
+
+export function treeScale(width: number, height: number): number {
+  return Math.min((width - 32) / 720, (height - 32) / 500)
+}
+
 export const TREE_X = 28
 export const TREE_Y = 104
 export const TREE_COLUMN_W = 224
@@ -49,10 +55,10 @@ export const NODE_INSET = 12
 export const TREE_ROW_H = 30
 export const NODE_W = 196
 export const NODE_H = 26
-/** The px of a node's label area reserved at its right inner edge for the cost digit (or the mark); the label is centred in what is left. */
-export const NODE_COST_W = 14
-/** The coloured tab at a node's left edge, with its kind's glyph. */
-export const KIND_TAB_W = 18
+/** The px of a node's label area reserved at its right inner edge for the cost digit (or the mark); the label fits to its left. */
+export const NODE_COST_W = 22
+/** Space for the staggered stars to the left of the labels. */
+export const KIND_TAB_W = 33
 /** The rows the view keeps for a tree, the headings' included, so that the strip sits in one place under any. */
 export const TREE_ROWS = 10
 /** The strip under the tree: the node pointed at, what it asks and what a click would do. */
@@ -175,7 +181,12 @@ export function bandRects(tree: TreeId): { tier: Tier; label: string; y: number;
   })
 }
 
-/** A line of the tree: one of a path's trunk, into a node's left edge, or from the node it requires into its right edge. */
+export function gem(node: TreeNode): Point {
+  const { x, y } = nodeRect(node)
+  return { x: x + (node.row % 2 ? 6 : 18), y: y + NODE_H / 2 }
+}
+
+/** A line of the tree: one of a path's trunk, joining two stars, or from the node it requires into its right edge. */
 export interface TreeLink {
   kind: 'trunk' | 'requires'
   /** The node the line leads from: the one above on the trunk (null for the stretch from the heading), or the one required. */
@@ -187,7 +198,7 @@ export interface TreeLink {
 
 /**
  * The tree's lines. Each path has a trunk down its column's left gutter, from
- * under its heading through every node in turn, a short branch into each, so
+ * under its heading through every node in turn, so
  * that progression reads top to bottom; the stretch leading into a node is
  * that node's. A node that requires another (`perkParent`) hangs from it by a
  * bracket on the right. The brackets from one parent share a lane, and each
@@ -199,13 +210,12 @@ export function treeLinks(tree: TreeId): TreeLink[] {
   const middle = (node: TreeNode) => nodeRect(node).y + NODE_H / 2
   const links: TreeLink[] = []
   for (let column = 0; column < pathsOf(tree).length; column++) {
-    const trunk = columnX(column) + TRUNK_INSET
-    let from = TREE_Y + NODE_H
+    let from = { x: columnX(column) + TRUNK_INSET, y: TREE_Y + NODE_H }
     let above: PerkId | null = null
     for (const node of nodes.filter((n) => n.column === column).sort((a, b) => a.row - b.row)) {
-      const y = middle(node)
-      links.push({ kind: 'trunk', from: above, to: node.perk, points: [{ x: trunk, y: from }, { x: trunk, y }, { x: nodeRect(node).x, y }] })
-      from = y
+      const to = gem(node)
+      links.push({ kind: 'trunk', from: above, to: node.perk, points: [from, to] })
+      from = to
       above = node.perk
     }
   }
@@ -331,8 +341,7 @@ export function nodeLabel(character: Character, perk: PerkId): string {
 const perkPointWords = (n: number) => `${n} ${n === 1 ? 'perk point' : 'perk points'}`
 
 /**
- * The right-hand words of the strip under the tree for a node: what a click
- * on it would do, or why it would do nothing. `canAdvance` says whether perk
+ * The last line explains availability and cost. `canAdvance` says whether perk
  * points can be spent here, which is on the world map and not in battle.
  */
 export function nodeHint(character: Character, perk: PerkId, canAdvance: boolean): string {
@@ -346,7 +355,7 @@ export function nodeHint(character: Character, perk: PerkId, canAdvance: boolean
   }
   if (!canAdvance) return 'Perk points are spent on the world map'
   const cost = perkCost(perk)
-  if (canAffordPerk(character, perk)) return `Click to take (${cost} of your ${perkPointWords(character.perkPoints)})`
+  if (canAffordPerk(character, perk)) return `Ready to learn (${cost} of your ${perkPointWords(character.perkPoints)})`
   return `Needs ${perkPointWords(cost)}; you have ${character.perkPoints} — affordable at level ${affordableAt(character, perk)}`
 }
 
@@ -384,12 +393,12 @@ export function savingLine(character: Character): string | null {
 }
 
 /**
- * The same words for a node of the tree in character creation, where a click
- * takes a node or gives it back (`togglePerk`).
+ * The same words for a node of the tree in character creation, where the player
+ * can learn a node or give it back (`togglePerk`).
  */
 export function draftNodeHint(draft: CharacterDraft, perk: PerkId): string {
   const change = togglePerk(draft, perk)
-  if (change.draft !== draft) return change.draft.perks.length > draft.perks.length ? 'Click to take' : 'Click to give back'
+  if (change.draft !== draft) return change.draft.perks.length > draft.perks.length ? 'Ready to learn' : 'Learned · refundable'
   if (change.notes.length > 0) return change.notes[0]
   const character = draftCharacter(draft)
   return nodeState(character, perk) === 'open' ? 'No perk points left' : nodeHint(character, perk, true)
@@ -456,7 +465,7 @@ export function nodeAsks(perk: PerkId): string {
   return `Costs ${perkPointWords(perkCost(perk))}.${asks ? ` Asks: ${asks}` : ''}`
 }
 
-/** Whether a click on `perk` in creation does anything: only a tier-1 node, taken or given back (`togglePerk`). */
+/** Whether the draft allows a change to `perk`: only a tier-1 node, taken or given back (`togglePerk`). */
 export function draftNodeClickable(draft: CharacterDraft, perk: PerkId): boolean {
   return (PERKS[perk] as Perk).tier === 1 && togglePerk(draft, perk).draft !== draft
 }
