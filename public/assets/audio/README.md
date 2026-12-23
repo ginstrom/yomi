@@ -2,6 +2,10 @@
 
 ## The themes
 
+**Not covered by the project's MIT Licence.** Both were generated on Suno's free
+plan, whose [terms](https://suno.com/terms) allow personal, non-commercial use
+only.
+
 Two recorded tracks, supplied separately as Opus in an `.m4a` container (the
 world map's as "Map Motif") and converted with ffmpeg: each `.opus` is the
 same Opus stream remuxed into Ogg (no re-encode), and each `.mp3` (LAME VBR

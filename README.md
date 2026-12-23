@@ -47,4 +47,6 @@ Built with [Phaser 4](https://phaser.io/), TypeScript and Vite. The game rules a
 
 ## Licence
 
-The code is released under the [MIT Licence](LICENSE). Every sound source is listed with its licence in `audio/sources.toml`.
+The code is released under the [MIT Licence](LICENSE). Every sound effect's source is listed with its licence in `audio/sources.toml`.
+
+**The music is not covered by the MIT Licence.** The two themes, `music_battle` and `music_world_map` in `public/assets/audio/`, were made on the free plan of [Suno](https://suno.com), whose [terms](https://suno.com/terms) allow personal, non-commercial use only. If you reuse this project, and above all if you sell anything built on it, leave them out or replace them.
