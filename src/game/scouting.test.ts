@@ -13,6 +13,17 @@ function lair(id: string, threat?: number) {
 }
 
 describe('scoutReport', () => {
+  it('warns of healing at Ironhold and volleys at Ravenhill', () => {
+    const ironhold = lair('ironhold_company')
+    const ravenhill = lair('ravenhill_company')
+    const guard = scoutReport(ironhold.party, ironhold.location)
+    expect(guard.foes.map((foe) => foe.style)).toEqual(['melee', 'melee', 'melee', 'caster'])
+    expect(guard.warning).toContain('Hedge-Mage heals')
+    const bows = scoutReport(ravenhill.party, ravenhill.location)
+    expect(bows.foes.filter((foe) => foe.style === 'ranged')).toHaveLength(3)
+    expect(bows.warning).toContain('Volley')
+  })
+
   it('reports the Goblin Raiders at threat 1, warning of the Kobold’s armour class', () => {
     const { party, location } = lair('goblin_raiders', 1)
     expect(scoutReport(party, location)).toEqual({

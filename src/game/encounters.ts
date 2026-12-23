@@ -800,6 +800,55 @@ export function xpReward(encounter: Encounter): number {
     .reduce((total, u) => total + FOE_XP[encounter.kinds[u.id]] * encounter.threat, 0)
 }
 
+// Named nests stay at one ring threat and always field their whole formation.
+// Only the generic companies and roosts are drawn for blight spawns.
+function fixedNest(threat: number, slots: readonly FoeSlot[]) {
+  const def = { slots, band: { min: threat, max: threat }, counts: [slots.length] }
+  return { ...def, build: (party: readonly Fighter[], level = threat) => encounter(party, def, level) }
+}
+
+const IRONHOLD_COMPANY = fixedNest(9, [
+  { id: 'captain', kind: 'bandit_captain', name: 'Ironhold Captain', at: [7, 4] },
+  { id: 'brute', kind: 'bandit_brute', name: 'Ironhold Brute', at: [7, 2] },
+  { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Ironhold Cutthroat', at: [7, 6] },
+  { id: 'mage', kind: 'bandit_mage', name: 'Ironhold Hedge-Mage', at: [10, 4] },
+])
+
+const GREY_COMPANY = fixedNest(9, [
+  { id: 'captain', kind: 'bandit_captain', name: 'Grey Captain', at: [8, 4] },
+  { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Grey Cutthroat', at: [7, 1] },
+  { id: 'flanker', kind: 'bandit_cutthroat', name: 'Grey Knife Fighter', at: [7, 7] },
+  { id: 'archer', kind: 'bandit_archer', name: 'Grey Archer', at: [9, 4] },
+])
+
+const RAVENHILL_COMPANY = fixedNest(12, [
+  { id: 'archer', kind: 'bandit_archer', name: 'Ravenhill Archer', at: [8, 2] },
+  { id: 'crossbowman', kind: 'bandit_crossbowman', name: 'Ravenhill Crossbowman', at: [9, 4] },
+  { id: 'bowman', kind: 'bandit_archer', name: 'Ravenhill Bowman', at: [8, 6] },
+  { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Ravenhill Cutthroat', at: [7, 4] },
+])
+
+const DUSTROAD_COMPANY = fixedNest(12, [
+  { id: 'brute', kind: 'bandit_brute', name: 'Dustroad Sergeant', at: [8, 3] },
+  { id: 'axeman', kind: 'bandit_brute', name: 'Dustroad Axeman', at: [8, 5] },
+  { id: 'crossbowman', kind: 'bandit_crossbowman', name: 'Dustroad Crossbowman', at: [9, 1] },
+  { id: 'cutthroat', kind: 'bandit_cutthroat', name: 'Dustroad Cutthroat', at: [7, 7] },
+])
+
+const CINDER_ROOST = fixedNest(9, [
+  { id: 'wyvern', kind: 'wyvern', name: 'Wyvern', at: [8, 4] },
+  { id: 'mate', kind: 'wyvern', name: 'Wyvern Mate', at: [8, 2] },
+  { id: 'young', kind: 'wyvern', name: 'Young Wyvern', at: [8, 6] },
+  { id: 'salamander', kind: 'salamander', name: 'Cinder Salamander', at: [9, 4] },
+])
+
+const DEEPCRAG_ROOST = fixedNest(9, [
+  { id: 'wyvern', kind: 'wyvern', name: 'Wyvern', at: [8, 2] },
+  { id: 'mate', kind: 'wyvern', name: 'Wyvern Mate', at: [8, 6] },
+  { id: 'young', kind: 'wyvern', name: 'Young Wyvern', at: [9, 4] },
+  { id: 'ogre', kind: 'ogre', name: 'Crag Ogre', at: [7, 4] },
+])
+
 /** Every battle a monster location on the world map can lead to, by id. */
 export const ENCOUNTERS = {
   goblin_raid: goblinRaid,
@@ -824,6 +873,12 @@ export const ENCOUNTERS = {
   young_dragon: youngDragon,
   blight_lich_court: blightLichCourt,
   elder_wyrm: elderWyrm,
+  ironhold_company: IRONHOLD_COMPANY.build,
+  grey_company: GREY_COMPANY.build,
+  ravenhill_company: RAVENHILL_COMPANY.build,
+  dustroad_company: DUSTROAD_COMPANY.build,
+  cinder_roost: CINDER_ROOST.build,
+  deepcrag_roost: DEEPCRAG_ROOST.build,
 } satisfies Record<string, (party: readonly Fighter[], threat?: number) => Encounter>
 
 export type EncounterId = keyof typeof ENCOUNTERS
@@ -852,6 +907,12 @@ export const ENCOUNTER_BANDS: Record<EncounterId, ThreatBand> = {
   young_dragon: YOUNG_DRAGON.band,
   blight_lich_court: BLIGHT_LICH_COURT.band,
   elder_wyrm: ELDER_WYRM.band,
+  ironhold_company: IRONHOLD_COMPANY.band,
+  grey_company: GREY_COMPANY.band,
+  ravenhill_company: RAVENHILL_COMPANY.band,
+  dustroad_company: DUSTROAD_COMPANY.band,
+  cinder_roost: CINDER_ROOST.band,
+  deepcrag_roost: DEEPCRAG_ROOST.band,
 }
 
 /** How many foes each encounter fields at each threat of its band, from `band.min` up, from its definition. */
@@ -879,6 +940,12 @@ export const ENCOUNTER_COUNTS: Record<EncounterId, readonly number[]> = {
   young_dragon: YOUNG_DRAGON.counts,
   blight_lich_court: BLIGHT_LICH_COURT.counts,
   elder_wyrm: ELDER_WYRM.counts,
+  ironhold_company: IRONHOLD_COMPANY.counts,
+  grey_company: GREY_COMPANY.counts,
+  ravenhill_company: RAVENHILL_COMPANY.counts,
+  dustroad_company: DUSTROAD_COMPANY.counts,
+  cinder_roost: CINDER_ROOST.counts,
+  deepcrag_roost: DEEPCRAG_ROOST.counts,
 }
 
 /** The encounters whose band holds `threat`, in `ENCOUNTERS` order. */

@@ -692,8 +692,8 @@ describe('the outer rings (stage 9 step 05: their nests, sites and far partners)
   /** The outer rings' threats, and the encounters each ring's fixed nests must include. */
   const RINGS: Record<number, EncounterId[]> = {
     7: ['bandit_camp', 'wolf_pack', 'worg_riders', 'ogre_camp'],
-    9: ['bandit_company', 'wyvern_roost', 'ogre_camp'],
-    12: ['bandit_company', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading'],
+    9: ['ironhold_company', 'grey_company', 'cinder_roost', 'deepcrag_roost', 'ogre_camp'],
+    12: ['ravenhill_company', 'dustroad_company', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading'],
     15: ['freebooter_host', 'golem_ruin', 'blight_cult', 'young_dragon'],
     18: ['freebooter_host', 'blight_lich_court', 'elder_wyrm', 'young_dragon'],
   }
@@ -738,10 +738,10 @@ describe('the outer rings (stage 9 step 05: their nests, sites and far partners)
   it('fill ring 9 with two Wyvern Roosts and an Ogre Camp, where its salamanders and spiders were, and keep its two Bandit Companies (stage 11 step 09)', () => {
     const ring = nests.filter((l) => l.threat === 9).map((l) => [l.id, l.name, l.kind === 'monsters' && l.encounter, l.position, l.kind === 'monsters' && l.loot.map((item) => item.name)])
     expect(ring).toEqual([
-      ['ironhold_company', 'Ironhold Company', 'bandit_company', offsetToHex(67, 4), ['Ring of Protection']],
-      ['cinder_roost', 'Cinder Roost', 'wyvern_roost', offsetToHex(74, 18), ['Emberblade']],
-      ['deepcrag_roost', 'Deepcrag Roost', 'wyvern_roost', offsetToHex(83, 36), ["Sage's Circlet"]],
-      ['grey_company', 'Grey Company', 'bandit_company', offsetToHex(74, 54), ['Wand of Storms']],
+      ['ironhold_company', 'Ironhold Company', 'ironhold_company', offsetToHex(67, 4), ['Ring of Protection']],
+      ['cinder_roost', 'Cinder Roost', 'cinder_roost', offsetToHex(74, 18), ['Emberblade']],
+      ['deepcrag_roost', 'Deepcrag Roost', 'deepcrag_roost', offsetToHex(83, 36), ["Sage's Circlet"]],
+      ['grey_company', 'Grey Company', 'grey_company', offsetToHex(74, 54), ['Wand of Storms']],
       ['mere_ogres', 'Mere Ogres', 'ogre_camp', offsetToHex(66, 69), ['Ring of Fortune']],
     ])
     for (const gone of ['cinder_springs', 'deepweb_hollow', 'smoking_mere']) expect(world.locations.map((l) => l.id)).not.toContain(gone)
@@ -750,11 +750,11 @@ describe('the outer rings (stage 9 step 05: their nests, sites and far partners)
   it('fill ring 12 with a barrow, a Basilisk Lair and a Hill Giant Steading, where three of its Bandit Companies were, and keep the other two (stage 11 step 10)', () => {
     const ring = nests.filter((l) => l.threat === 12).map((l) => [l.id, l.name, l.kind === 'monsters' && l.encounter, l.position, l.kind === 'monsters' && l.loot.map((item) => item.name)])
     expect(ring).toEqual([
-      ['ravenhill_company', 'Ravenhill Company', 'bandit_company', offsetToHex(80, 5), ['Cloak of Shadows']],
+      ['ravenhill_company', 'Ravenhill Company', 'ravenhill_company', offsetToHex(80, 5), ['Cloak of Shadows']],
       ['stonegate_barrow', 'Stonegate Barrow', 'barrow_wights', offsetToHex(88, 20), ['Hawkeye Bow']],
       ['thornwall_lair', 'Thornwall Lair', 'basilisk_lair', offsetToHex(96, 36), ['Amulet of Focus']],
       ['marsh_steading', 'Marsh Steading', 'hill_giant_steading', offsetToHex(88, 52), ['Emberblade']],
-      ['dustroad_company', 'Dustroad Company', 'bandit_company', offsetToHex(80, 67), ['Wand of Sparks']],
+      ['dustroad_company', 'Dustroad Company', 'dustroad_company', offsetToHex(80, 67), ['Wand of Sparks']],
     ])
     for (const l of nests.filter((l) => l.threat === 12)) expect(threatAt(l.position), l.id).toBe(12)
     for (const gone of ['stonegate_company', 'thornwall_company', 'marsh_company']) expect(world.locations.map((l) => l.id)).not.toContain(gone)
@@ -895,7 +895,8 @@ const SESSION_TURN = 126
 // world's locations, blight and RNG differ; SESSION_TURN is unchanged.
 // Re-recorded in stage 13 step 06: rest heals a tenth of the maximum (4, 2 and 2 a day for the ready-made three, not 1),
 // so the camps take fewer days: 126 turns, not 146, and the journeys, camps and spawns that follow differ.
-const SESSION_SHA256 = '9aae723c28618cf0ca8319a00fdc091b6685b0c7a7dda930c241b4680f44b4ec'
+// The four named companies and two roosts have their own encounter ids. Restoring the six old ids reproduces the prior digest.
+const SESSION_SHA256 = '942c5a08427919cd73155fe4dbf7763a1209c050041c2e5f4337eed3f42c6a5e'
 
 describe('the trade partners on a new world', () => {
   const kinds = (world: WorldState) => world.locations.map((l) => l.kind)

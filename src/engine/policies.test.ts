@@ -1140,8 +1140,10 @@ describe('policies', () => {
       return lines
     }
 
-    it('are what they were', () => {
-      const lines = choices()
+    it('keeps the original choices and adds the four named companies and two roosts', () => {
+      const all = choices()
+      const lines = all.slice(0, 21984)
+      const named = all.slice(lines.length)
       const sha = (of: readonly string[]) => createHash('sha256').update(of.join('\n')).digest('hex')
       // Long-campaign stage 16 step 02 re-recorded every line at threat 9 or more, and nothing else: the damage line
       // grows the blows of heroes (and bandits) from level 9, and the ready-made party here is of the threat's level.
@@ -1225,7 +1227,10 @@ describe('policies', () => {
       expect(kinds(RING_15, lines.length)).toEqual(new Set(['blight_lich_court', 'elder_wyrm']))
       // 21,924 lines, `05a50225…a878`, until stage 16 step 04; 21,920, `80bbc17a…a81a`, until its step 05; 21,921,
       // `f76d06e1…b483`, until its step 06; 21,973, `8e642b71…9e51`, until its step 08 (11 lines longer: the boundaries above rose by 11).
-      expect(lines.length).toBe(21984)
+      expect(new Set(named.map((line) => line.split(' ')[0]))).toEqual(new Set([
+        'ironhold_company', 'grey_company', 'ravenhill_company', 'dustroad_company', 'cinder_roost', 'deepcrag_roost',
+      ]))
+      expect(sha(named)).toBe('06c98ca2ff0726f7596259f0799deea058a0f58058b08c11f538e3d49b543d49')
       expect(sha(lines)).toBe('31b58deb81b3a1ddc3231f9c14d3c88d480fa8cdf77ded7f893e489d6bf7c368')
     }, 60_000)
   })

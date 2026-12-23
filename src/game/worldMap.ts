@@ -307,17 +307,17 @@ export function newWorld(
       farMonsters('moorland_bandits', 'Moorland Bandits', 62, 52, 'bandit_camp', [AMULET_FOCUS]),
       farMonsters('hollow_riders', 'Hollow Riders', 55, 67, 'worg_riders', [HAWK_BOW]),
       // Threat 9 (68 to 80): two wyvern roosts and an ogre camp (long-campaign stage 11), and two bandit companies.
-      farMonsters('ironhold_company', 'Ironhold Company', 67, 4, 'bandit_company', [RING_PROTECTION]),
-      farMonsters('cinder_roost', 'Cinder Roost', 74, 18, 'wyvern_roost', [EMBERBLADE]),
-      farMonsters('deepcrag_roost', 'Deepcrag Roost', 83, 36, 'wyvern_roost', [SAGE_CIRCLET]),
-      farMonsters('grey_company', 'Grey Company', 74, 54, 'bandit_company', [STORM_WAND]),
+      farMonsters('ironhold_company', 'Ironhold Company', 67, 4, 'ironhold_company', [RING_PROTECTION]),
+      farMonsters('cinder_roost', 'Cinder Roost', 74, 18, 'cinder_roost', [EMBERBLADE]),
+      farMonsters('deepcrag_roost', 'Deepcrag Roost', 83, 36, 'deepcrag_roost', [SAGE_CIRCLET]),
+      farMonsters('grey_company', 'Grey Company', 74, 54, 'grey_company', [STORM_WAND]),
       farMonsters('mere_ogres', 'Mere Ogres', 66, 69, 'ogre_camp', [RING_FORTUNE]),
       // Threat 12 (81 to 94): a barrow, a basilisk lair and a giant steading (long-campaign stage 11), and two bandit companies.
-      farMonsters('ravenhill_company', 'Ravenhill Company', 80, 5, 'bandit_company', [SHADOW_CLOAK]),
+      farMonsters('ravenhill_company', 'Ravenhill Company', 80, 5, 'ravenhill_company', [SHADOW_CLOAK]),
       farMonsters('stonegate_barrow', 'Stonegate Barrow', 88, 20, 'barrow_wights', [HAWK_BOW]),
       farMonsters('thornwall_lair', 'Thornwall Lair', 96, 36, 'basilisk_lair', [AMULET_FOCUS]),
       farMonsters('marsh_steading', 'Marsh Steading', 88, 52, 'hill_giant_steading', [EMBERBLADE]),
-      farMonsters('dustroad_company', 'Dustroad Company', 80, 67, 'bandit_company', [SPARK_WAND]),
+      farMonsters('dustroad_company', 'Dustroad Company', 80, 67, 'dustroad_company', [SPARK_WAND]),
       // Threat 15 (95 to 108): a golem ruin, a blight cult and a young dragon's lair (long-campaign stage 11), and two freebooter hosts.
       farMonsters('red_freebooters', 'The Red Freebooters', 95, 6, 'freebooter_host', [STORM_WAND]),
       farMonsters('grey_ruin', 'The Grey Ruin', 102, 20, 'golem_ruin', [RING_PROTECTION]),

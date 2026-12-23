@@ -132,7 +132,7 @@ describe('rune loot', () => {
   })
 
   it('favours venom at a Wyvern Roost, across its band (stage 11 step 09), and no element at ring 7\'s nests', () => {
-    expect(FAVOURED_RUNES).toEqual({ salamander_pool: 'ember', spider_nest: 'venom', wyvern_roost: 'venom', basilisk_lair: 'rime', blight_cult: 'storm', young_dragon: 'ember', blight_lich_court: 'storm', elder_wyrm: 'ember' })
+    expect(FAVOURED_RUNES).toEqual({ salamander_pool: 'ember', spider_nest: 'venom', wyvern_roost: 'venom', cinder_roost: 'venom', deepcrag_roost: 'venom', basilisk_lair: 'rime', blight_cult: 'storm', young_dragon: 'ember', blight_lich_court: 'storm', elder_wyrm: 'ember' })
     for (const threat of [9, 12]) {
       const all = rolls(threat, 'wyvern_roost').flat()
       const venom = all.filter((k) => k.startsWith('venom')).length / all.length

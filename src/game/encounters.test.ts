@@ -100,6 +100,15 @@ const YOUNG_DRAGON_COUNTS = [2, 2, 3, 3]
 const BLIGHT_LICH_COURT_COUNTS = [5, 5, 5, 4]
 const ELDER_WYRM_COUNTS = [2, 2, 2]
 
+it('distinguishes the named companies and roosts from each other and their spawns by foe kind alone', () => {
+  const ids: EncounterId[] = [
+    'bandit_company', 'ironhold_company', 'grey_company', 'ravenhill_company', 'dustroad_company',
+    'wyvern_roost', 'cinder_roost', 'deepcrag_roost',
+  ]
+  const rosters = ids.map((id) => Object.values(ENCOUNTERS[id]([]).kinds).sort().join(','))
+  expect(new Set(rosters).size).toBe(ids.length)
+})
+
 describe.each(Object.entries(ENCOUNTERS))('the %s encounter', (_id, build) => {
   const wounded = party().map((fighter, i) => ({ ...fighter, hp: 5 + i }))
   const encounter = build(wounded)
@@ -917,10 +926,10 @@ describe('the encounters\' bands and counts', () => {
     expect(encountersFor(6)).toEqual(['source_guardians', 'bandit_camp', 'spider_nest', 'salamander_pool', 'wolf_pack'])
     expect(encountersFor(7)).toEqual(['source_guardians', 'bandit_camp', 'spider_nest', 'salamander_pool', 'wolf_pack', 'worg_riders', 'ogre_camp'])
     expect(encountersFor(8)).toEqual(['source_guardians', 'spider_nest', 'salamander_pool', 'bandit_company', 'wolf_pack', 'worg_riders', 'ogre_camp'])
-    expect(encountersFor(9)).toEqual(['source_guardians', 'spider_nest', 'salamander_pool', 'bandit_company', 'wolf_pack', 'worg_riders', 'ogre_camp', 'wyvern_roost'])
+    expect(encountersFor(9)).toEqual(['source_guardians', 'spider_nest', 'salamander_pool', 'bandit_company', 'wolf_pack', 'worg_riders', 'ogre_camp', 'wyvern_roost', 'ironhold_company', 'grey_company', 'cinder_roost', 'deepcrag_roost'])
     expect(encountersFor(10)).toEqual(['source_guardians', 'bandit_company', 'ogre_camp', 'wyvern_roost'])
     expect(encountersFor(11)).toEqual(['source_guardians', 'bandit_company', 'wyvern_roost', 'barrow_wights', 'basilisk_lair'])
-    expect(encountersFor(12)).toEqual(['source_guardians', 'bandit_company', 'wyvern_roost', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading'])
+    expect(encountersFor(12)).toEqual(['source_guardians', 'bandit_company', 'wyvern_roost', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading', 'ravenhill_company', 'dustroad_company'])
     expect(encountersFor(13)).toEqual(['source_guardians', 'bandit_company', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading'])
     expect(encountersFor(14)).toEqual(['source_guardians', 'freebooter_host', 'barrow_wights', 'basilisk_lair', 'hill_giant_steading', 'golem_ruin', 'blight_cult'])
     expect(encountersFor(15)).toEqual(['source_guardians', 'freebooter_host', 'hill_giant_steading', 'golem_ruin', 'blight_cult', 'young_dragon'])
