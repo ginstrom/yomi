@@ -2,7 +2,7 @@
 
 ## Recipes and the build
 
-The format is normative in `docs/designs/audio-pass.md` §5.6, the tool's reading of it in `tools/audio/yomi_audio/recipe.py`; conventions and what the build fails on are in the reference ("Recipes", "Building and checking"). Runtime hints (bus, jitter, voice limits, extra gain) belong in `CUES` in `src/scenes/sounds.ts`, never in a recipe. A cue too short to reach its loudness target is reported *peak-limited*: make it denser, longer or compressed, not louder. `npm run sounds` is incremental by inputs hash; `npm run sounds:check` writes nothing and never re-encodes.
+The format is normative in [sound-tool's recipe guide](https://github.com/ginstrom/sound-tool/blob/main/docs/recipes.md); conventions and what the build fails on are in the reference ("Recipes", "Building and checking"). Runtime hints (bus, jitter, voice limits, extra gain) belong in `CUES` in `src/scenes/sounds.ts`, never in a recipe. A cue too short to reach its loudness target is reported *peak-limited*: make it denser, longer or compressed, not louder. `npm run sounds` is incremental by inputs hash; `npm run sounds:check` writes nothing and never re-encodes.
 
 ## Which sound plays when
 

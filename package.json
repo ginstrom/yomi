@@ -17,9 +17,11 @@
     "sprites": "sprite build --project art",
     "sprites:check": "sprite build --check --project art",
     "narration:export": "node scripts/narration.ts",
-    "narration": "node scripts/narration.ts && uv run --project tools/audio --extra tts yomi-audio voice render",
-    "sounds": "uv run --project tools/audio yomi-audio sfx build",
-    "sounds:check": "uv run --project tools/audio yomi-audio sfx check",
+    "narration": "node scripts/narration.ts && npm run sound:tts -- voice render",
+    "sound": "uvx --from git+https://github.com/ginstrom/sound-tool@51b50122c0edeb447f2b8e9cbdf90fce708000fa sound",
+    "sound:tts": "uvx --from 'sound-tool[tts] @ git+https://github.com/ginstrom/sound-tool@51b50122c0edeb447f2b8e9cbdf90fce708000fa' sound",
+    "sounds": "npm run sound -- sfx build",
+    "sounds:check": "npm run sound -- sfx check && npm run sound -- voice check",
     "manual:screenshots": "vitest run --config vitest.manual.config.ts"
   },
   "devDependencies": {

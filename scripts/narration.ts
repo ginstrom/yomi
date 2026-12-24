@@ -1,5 +1,5 @@
 // Writes audio/narration.jobs.json from the voiced cutscene beats (read by
-// `yomi-audio voice render`). Host only; see audio/CLAUDE.md.
+// `sound voice render`). Host only; see audio/CLAUDE.md.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parse } from 'smol-toml'
