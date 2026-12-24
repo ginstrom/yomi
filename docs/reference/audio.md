@@ -37,7 +37,7 @@ a traceback.
 
 ## Recipes
 
-The tool's reading of the format is in `tools/audio/yomi_audio/recipe.py`'s
+The tool's reading of the format is in sound-tool's `src/sound_tool/recipe.py`
 docstring. In short: `variants`, `seed`, `group` (one of `audio.toml`'s),
 optional `max_ms`; each `[[layer]]` is a `source`, a `pick` list or a `synth`,
 then `start`/`length`, `reverse`, `pitch` (semitones, by resampling),
@@ -62,13 +62,13 @@ sweep's `curve` defaults to `exp`; `q` defaults to 0.707.
 
 ## Building and checking
 
-The code is `tools/audio/yomi_audio/build.py` (build, check) and `checks.py`
+The code is sound-tool's `src/sound_tool/build.py` (build, check) and `checks.py`
 (the per-variant checks).
 
 - **Incremental.** Each cue's `inputs` hash covers its recipe's text, the
   SHA-256 of every source and impulse file it names with each one's recorded
-  licence and `sha256`, `audio.toml`, the tool's version and
-  `tools/audio/uv.lock`. Every source of every recipe is verified on every
+  licence and `sha256`, `audio.toml` and the tool's `RENDERER_VERSION`, which
+  it raises only when recipes render differently. Every source of every recipe is verified on every
   build before anything else, so a licence or hash gone bad fails even a
   build that would render nothing. A cue whose hash differs from the
   manifest's (or which is new) is changed; a bank is touched when one of its
@@ -76,8 +76,8 @@ The code is `tools/audio/yomi_audio/build.py` (build, check) and `checks.py`
   its files is missing or differs from the manifest's record. Every cue of a
   touched bank is rendered again (rendering is deterministic) and the bank
   reassembled; untouched banks are left byte for byte. A build with nothing
-  changed renders nothing and writes nothing. So a change to `audio.toml` or
-  `uv.lock` (a new dependency) rebuilds everything.
+  changed renders nothing and writes nothing. So a change to `audio.toml`,
+  or a pin to a tool that renders differently, rebuilds everything.
 - **Checks**, each failing the build, all reported in one run (a line each,
   naming `cue#k`, the value and the limit), with nothing written:
   - loudness within the group's tolerance of its target, or under it when
@@ -270,7 +270,7 @@ steps (step 12) and the world bank (step 13) found, for later sound work:
 
 ## Narration engines
 
-- `tools/audio/yomi_audio/tts/`: one adapter (`base.py`: `RenderJob`,
+- sound-tool's `src/sound_tool/tts/`: one adapter (`base.py`: `RenderJob`,
   `Engine`, `EMOTION_MAP`, `exaggeration`, `qwen_instruction`,
   `ADAPTER_VERSION`) and an engine module each: `chatterbox` (clones the
   emotion's clip, `exaggeration` by intensity, `cfg_weight`),
@@ -279,8 +279,8 @@ steps (step 12) and the world bank (step 13) found, for later sound work:
   instruction) and `qwen3_design` (a voice from a description; used only to
   design clips). All four run on **mlx-audio 0.6.5** (MLX, Apple Silicon);
   none needs PyTorch. An engine imports mlx only when it first renders.
-- Pins (`tts/models.py`; the chosen ones are copied into `voices.toml`, and a
-  pytest holds them equal). Each MLX conversion is pinned to a commit, and so
+- Pins (`tts/models.py`; the chosen ones are copied into `voices.toml`, and
+  `npm run sounds:check` holds them equal). Each MLX conversion is pinned to a commit, and so
   is the upstream model whose card governs the licence. Checked on the cards
   on 2026-11-14:
 
@@ -307,15 +307,15 @@ steps (step 12) and the world bank (step 13) found, for later sound work:
   cloned from, with each narrator's `design.json` of similarities). It reuses
   a narrator's `designed/` only while its `design.json` covers every emotion
   at the same candidate count, and with `--redesign` never. The bake-off's
-  narrators, reference text, lines and configurations are constants in
-  `yomi_audio/voice.py`.
+  narrators, reference text, lines and configurations are in
+  `audio/bakeoff.toml`.
 - Every clip goes through `audio.toml`'s `[voice]` chain (`voice.postprocess`).
 
 ## Designing a voice
 
-`uv run --project tools/audio --extra tts yomi-audio voice design <voice>
+`npm run sound:tts -- voice design <voice>
 [--emotions E,...] [--candidates N] [--neutral WAV] [--out DIR]`
-(`yomi_audio/design.py`) makes emotion reference-clip candidates for a voice
+(`design.py`) makes emotion reference-clip candidates for a voice
 of `voices.toml`, for the author to pick **by ear**:
 
 - The reference is the voice's neutral clip: `--neutral`, else the file its
@@ -349,7 +349,7 @@ of `voices.toml`, for the author to pick **by ear**:
 
 ### A new fixed character
 
-A new fixed character is a new table in `voices.toml` (engine, pinned model, emotions, `design`, `clips`, `fallback`), its clips (designed with `voice design` and picked by ear, then committed with a `sources.toml` entry, licence `own`), and beats naming it; `VoiceId` in `src/story/narration.ts` grows with it. Model pins live in `tools/audio/yomi_audio/tts/models.py` and `voices.toml`, held equal by a pytest; a new model's licence must allow its output in a commercial game.
+A new fixed character is a new table in `voices.toml` (engine, pinned model, emotions, `design`, `clips`, `fallback`), its clips (designed with `voice design` and picked by ear, then committed with a `sources.toml` entry, licence `own`), and beats naming it; `VoiceId` in `src/story/narration.ts` grows with it. Model pins live in sound-tool's `src/sound_tool/tts/models.py` and `voices.toml`, held equal by `sound voice check`; a new model's licence must allow its output in a commercial game.
 
 The full rules `narrationProblems` enforces: no duplicate ids, a voice for every line, no leader (speaker or portrait) and no `{…}` template in what is spoken, only known tags and only for a tag engine (`chatterbox_turbo`), an emotion the voice lists, intensity (0 to 1) and take in range, nothing empty. Tutorial tips are not voiced. Line ids match `[a-z0-9_.]+`.
 
@@ -357,7 +357,7 @@ The full rules `narrationProblems` enforces: no duplicate ids, a voice for every
 
 `scripts/narration.ts` (`npm run narration:export`) refuses a broken beat
 and writes the gitignored `audio/narration.jobs.json`, a job per voiced line
-with its seed and input hash (`lineHash`). `yomi-audio voice render`
+with its seed and input hash (`lineHash`). `sound voice render`
 (`render.py`) renders only the jobs whose hash differs from
 `audio/voice.manifest.json`, has no entry there or whose files are missing:
 the engine the voice table names clones the voice's clip for the emotion

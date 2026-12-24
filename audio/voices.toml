@@ -4,7 +4,7 @@
 # clip and ignores exaggeration, so emotion comes from a line's wording and
 # nonverbal tags such as [sigh]; the emotion vocabulary stays so lines keep
 # their intent (and so the fallback engine can word it). Models are the MLX
-# conversions the engines load (tools/audio/yomi_audio/tts/models.py), each
+# conversions the engines load (src/sound_tool/tts/models.py in sound-tool, checked by `npm run sounds:check`), each
 # pinned to a commit; `upstream` is the model whose card states the licence.
 adapter_version = 1
 

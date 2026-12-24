@@ -23,14 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# Audio tool (host only; see audio/CLAUDE.md)
-tools/audio/.venv/
+# What the sound tool writes while you work (host only; see audio/CLAUDE.md)
 audio/bakeoff/
 audio/.audition/
 audio/narration.jobs.json
-tools/audio/**/__pycache__/
-tools/audio/.pytest_cache/
-tools/audio/tests/fixtures/project/.audition/
 
 # Agent worktrees (whole repository copies)
 .claude/worktrees/

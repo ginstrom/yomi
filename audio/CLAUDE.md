@@ -1,9 +1,9 @@
 # audio/
 
 Text sources for the game's sound, as `art/` is for its sprites: recipes, the
-sources they draw on, and the build's settings. The Python tool in
-`tools/audio/` (package `yomi_audio`, command `yomi-audio`) turns them into
-PCM. It is **host only**: never part of `npm test` or the podman image.
+sources they draw on, and the build's settings. [sound-tool](https://github.com/ginstrom/sound-tool)
+(command `sound`, pinned to a commit in `package.json`) turns them into PCM.
+Fix the tool in its own repository and move the pin here. It is **host only**: never part of `npm test` or the podman image.
 It needs `uv` and `ffmpeg` on the PATH.
 
 `docs/reference/audio.md` has the full detail: the recipe format, what the

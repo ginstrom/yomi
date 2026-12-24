@@ -53,7 +53,7 @@
         661,
         661
       ],
-      "inputs": "58349a59cc11cf99d951687292c20e4dbbec42e5b7cb3c7691800238ebc3c0ec",
+      "inputs": "a5ece43c5d831491e2fb1102dc6f5f7aa506f330cc24b348cddbddd4b26e8e5d",
       "markers": [
         "battle.ability.spit#0",
         "battle.ability.spit#1",
@@ -67,7 +67,7 @@
         339,
         298
       ],
-      "inputs": "c76b56fec7af9edea7b286c1f0896839425843c9243670cf6ccc4717551652ca",
+      "inputs": "8f9d5a1375248a528c8f2c3369ce4b33ee164630ce7c262a6d05a28fc8cdfece",
       "markers": [
         "battle.ability.web#0",
         "battle.ability.web#1",
@@ -83,7 +83,7 @@
         299,
         289
       ],
-      "inputs": "b02729fe9d3f4b78504f7240d153ed2105965b8951c8f460535ccc754431c18d",
+      "inputs": "039a33ef0b4eab193deb51f2d876cc11ea5d585fa804f681120451e9544c21b6",
       "markers": [
         "battle.armor.metal#0",
         "battle.armor.metal#1",
@@ -99,7 +99,7 @@
         644,
         655
       ],
-      "inputs": "5b592223c339a4c8a8eb1e27cdfa8472c8dd7b96d6588fdc175bdfb678efa494",
+      "inputs": "4685e7e874959086ac2f5473d03eebe23c1db27008f502e0db201d676f37809a",
       "markers": [
         "battle.cast.arcane#0",
         "battle.cast.arcane#1",
@@ -113,7 +113,7 @@
         733,
         648
       ],
-      "inputs": "201d03e4662174517b97bcf29946396ee21adbb5fa627f12fd99f325899ffafd",
+      "inputs": "25f86cfc64f1e62768f576d2995c37c3127a470309532a8ef30fc8f384567d05",
       "markers": [
         "battle.cast.fire#0",
         "battle.cast.fire#1",
@@ -127,7 +127,7 @@
         702,
         734
       ],
-      "inputs": "8c4538655bc8939d979bb326d6fca4386edf8eaa843558c00556b077646294a8",
+      "inputs": "da7ad8a49aad5a02908e1120ee8273962d1b206c3aae72a1392e10f0393ef363",
       "markers": [
         "battle.cast.frost#0",
         "battle.cast.frost#1",
@@ -141,7 +141,7 @@
         963,
         916
       ],
-      "inputs": "76e61943709282b737d518dcba2137d549bdcd96dc4882d187066c7a7a3fbde0",
+      "inputs": "999353b768d70b65b8a15f75aaa61067e5da7c2c0872fe07dc81f71840ff198b",
       "markers": [
         "battle.cast.holy#0",
         "battle.cast.holy#1",
@@ -155,7 +155,7 @@
         919,
         970
       ],
-      "inputs": "84dc85bffaafbd37f8ba762c1b4f4306e0c1967f0db477cc7c8040dd37c6cc65",
+      "inputs": "0c5edbea6b085dfbb9616dc89b70f8772b9858d3f6e0c4201e630515cf12ea99",
       "markers": [
         "battle.cast.shadow#0",
         "battle.cast.shadow#1",
@@ -169,7 +169,7 @@
         619,
         607
       ],
-      "inputs": "6868136e47bb869c2b40b2a663f85e59b7fd70bf8b5c420a91d77088a1be9bc8",
+      "inputs": "6f4dfbc9d38618c0ab075bcb0f17d75e47e04ff7cdcb6038971e6e1c94b1688a",
       "markers": [
         "battle.cast.storm#0",
         "battle.cast.storm#1",
@@ -183,7 +183,7 @@
         581,
         668
       ],
-      "inputs": "4e3eb35a9763280eb2819d9c5160610c46b5994ad218ba36fbfe779b9995a373",
+      "inputs": "85d8dd831fd2f6f67390f45cba8583a95f494b0ad79277c596ec4d9eb21d8774",
       "markers": [
         "battle.cast.venom#0",
         "battle.cast.venom#1",
@@ -197,7 +197,7 @@
         633,
         657
       ],
-      "inputs": "2555bedf0d7fd83ae1098742ef086187117750ded3778a8ff8d0d143ebecb27a",
+      "inputs": "7ec3f00aebe8dd81d9b2f1e1ee173c890bd03cbe498ffc341031f74e3ad52f3b",
       "markers": [
         "battle.cast.ward#0",
         "battle.cast.ward#1",
@@ -211,7 +211,7 @@
         1496,
         1466
       ],
-      "inputs": "11f3ee54dde9871b4fa065f312fadbbbda682d82d88a7b030630d29d314146d2",
+      "inputs": "58b73f9fbb97a7ca2b7efc1ca7aec05305c3e126f66aacbb20437bb9cb32ed5e",
       "markers": [
         "battle.death.brute#0",
         "battle.death.brute#1",
@@ -226,7 +226,7 @@
         773,
         749
       ],
-      "inputs": "07e204dc24edc08520da3d16a69a0a44614c40efe464ef7d85afc7a8e1bb6602",
+      "inputs": "51918374b9fc6acfd579463d8ec6313872224049994b084ff07aa343183e285d",
       "markers": [
         "battle.death.goblinoid#0",
         "battle.death.goblinoid#1",
@@ -240,7 +240,7 @@
         1865,
         1874
       ],
-      "inputs": "1e702defd106712cc509faec28aaad853429d9948bffc1d4a25ba05f95eaabf8",
+      "inputs": "47745e9b5a3a96b2a31a9f3fb6c83fd06c189eaa079cace26c693bc5ceca4b7e",
       "markers": [
         "battle.death.hero#0",
         "battle.death.hero#1"
@@ -251,7 +251,7 @@
       "durationsMs": [
         2758
       ],
-      "inputs": "c66ad7869cc0079ed063287b84fa6f0c3406ee9133fd6bb50719857b380298e9",
+      "inputs": "b26f143254b0e7b6136eb69961dcb07d0127bef4a7fed3b9422b63cf360e3496",
       "markers": [
         "battle.death.horror#0"
       ]
@@ -264,7 +264,7 @@
         1101,
         983
       ],
-      "inputs": "f8879640f155c68465f841f2658bd324524cc73f6ad9199abbd1bc2201d28555",
+      "inputs": "ff719e15c66d8023e9d2e2af1c16171d9824cef692971ff00b5a772be9e99a80",
       "markers": [
         "battle.death.human#0",
         "battle.death.human#1",
@@ -278,7 +278,7 @@
         1436,
         1128
       ],
-      "inputs": "d3076c607080925c856f5a00fafe077d52c9e163b2ddb6ad0f4b27451d27dc99",
+      "inputs": "35a11cc10529d9d62e0601d78a4f17320b00750bef7441765310deb8a52f2527",
       "markers": [
         "battle.death.salamander#0",
         "battle.death.salamander#1"
@@ -290,7 +290,7 @@
         915,
         894
       ],
-      "inputs": "5d53b44126e2628973a6f185280623d5fadf2a76089c30beac2c91fe2e186faf",
+      "inputs": "1c580259729615c6d2ab8e31dd079ed8613c331cfca06df02a547cf1e2584521",
       "markers": [
         "battle.death.spider#0",
         "battle.death.spider#1"
@@ -302,7 +302,7 @@
         264,
         251
       ],
-      "inputs": "cd84903b10137fb8706e1c93d5e1daf73d3fd5ee2ff8199e6d309d5a73d5908c",
+      "inputs": "4f90148e4c42daef1c553a38b56eaa8f7f5bddc6f3a5a3b28ee7111d1f7dce1a",
       "markers": [
         "battle.element.acid#0",
         "battle.element.acid#1"
@@ -314,7 +314,7 @@
         355,
         362
       ],
-      "inputs": "4f5538707798acaef934136cf059e0fd08cde02a5341764620fd5bcca32d045c",
+      "inputs": "11629185f1307db148a7dde9b461e9abe9d110fb412fb9089c3f030eb3cfa21c",
       "markers": [
         "battle.element.blight#0",
         "battle.element.blight#1"
@@ -326,7 +326,7 @@
         290,
         290
       ],
-      "inputs": "fd0755e93f95f0ba412ee5d2368ff8d6ed3ad42410b91aa6e3491a85527eb097",
+      "inputs": "fe4291dcbc938fc4a1525dcca227d436a96f297da81d7002bcad21f02129343c",
       "markers": [
         "battle.element.fire#0",
         "battle.element.fire#1"
@@ -338,7 +338,7 @@
         255,
         254
       ],
-      "inputs": "7ed47650db7ed351d3a0eec0c79f98406c0abd755a1acd77a2740dfced76fc98",
+      "inputs": "7085d38a38558796046afbf7f4f5a699b47bce6c7cef509587b6d9c840f4ef5c",
       "markers": [
         "battle.element.frost#0",
         "battle.element.frost#1"
@@ -350,7 +350,7 @@
         180,
         180
       ],
-      "inputs": "ea298a867836a3d10b3fccdd411086be29d5ad89e913ed7f47db4e432bbaca73",
+      "inputs": "8b0ca743d950c28e3629714c4f5a5c86f2789de3d64b6d753ad342b7b261d481",
       "markers": [
         "battle.element.lightning#0",
         "battle.element.lightning#1"
@@ -362,7 +362,7 @@
         379,
         345
       ],
-      "inputs": "a9ea76b9ac66a52f879c95a84cdbc9b064640c72b6830ec7f9626551980046f4",
+      "inputs": "ba9b649f7e9025e5a55ac51fdae8e23503feec19711979bfccef09ed465e96bf",
       "markers": [
         "battle.element.poison#0",
         "battle.element.poison#1"
@@ -375,7 +375,7 @@
         472,
         424
       ],
-      "inputs": "abedd75a62bdb8a86e9e0c54a628bfb990269a927f5baf7c41411d1817bbf95e",
+      "inputs": "6fe219bb68c5c2ba10899c4685af176a00c69dab1d92a059f82a0c592f441481",
       "markers": [
         "battle.heal.small#0",
         "battle.heal.small#1",
@@ -391,7 +391,7 @@
         339,
         378
       ],
-      "inputs": "cc718011a774b21b6f054d69660c854b55ccf34ed250792088f20c9090456971",
+      "inputs": "54d714bb18d571a44cd54dd10fddd33867f1e3b11603f612f429fb2a8d0d36f6",
       "markers": [
         "battle.hit.claw#0",
         "battle.hit.claw#1",
@@ -408,7 +408,7 @@
         260,
         275
       ],
-      "inputs": "b231d757a82d98ffa396fbb1efbb401a432043621ee744bddd6f664364201a7e",
+      "inputs": "6c10d22fb7bf1e39a25eb7d64d6c2b9ede274a484d532503628fafb34142d13c",
       "markers": [
         "battle.hit.crit#0",
         "battle.hit.crit#1",
@@ -426,7 +426,7 @@
         324,
         309
       ],
-      "inputs": "0106dd2183eb1486a75ce3b1cc296efb63c603580b0f8e85d3b7519a56d89167",
+      "inputs": "96af9b1e49f72665b0e03ce2c36dd55ff5d3b6c2864a603109160b5c8c9ff6ca",
       "markers": [
         "battle.hit.crush#0",
         "battle.hit.crush#1",
@@ -443,7 +443,7 @@
         500,
         500
       ],
-      "inputs": "185c2d9aba6e96569bed03adceb8b7231887d859ab6b0d288f3c439af679780d",
+      "inputs": "6550e28c99e92ccdd5c16eee4d95fb092164a336644ce9b3205c178e453a2701",
       "markers": [
         "battle.hit.image#0",
         "battle.hit.image#1",
@@ -458,7 +458,7 @@
         337,
         335
       ],
-      "inputs": "cf68e1a3b96e102c0f5f51be255cd338b92038095c01467e03dd8155381a56fc",
+      "inputs": "09af5d07395dea1ff4cf997c63689f16b275339615dec03e494d2654aa1a9acc",
       "markers": [
         "battle.hit.magic#0",
         "battle.hit.magic#1",
@@ -476,7 +476,7 @@
         254,
         239
       ],
-      "inputs": "0d5d1c69336b6a4a30a314df5e60077fbbedc80f73694529121f8b81a6bfbcca",
+      "inputs": "c8eccb41f03505151ed26a9f1d6197015e8895f308540daed0d2f57e0500e417",
       "markers": [
         "battle.hit.pierce#0",
         "battle.hit.pierce#1",
@@ -496,7 +496,7 @@
         298,
         334
       ],
-      "inputs": "93e7a17de5469ce80f6e4210b6ac62ba01cd8945186999dd53afbe31db7da458",
+      "inputs": "12b5369e939d5526cb914a40496484ec820b15cea2d16ed3728180974d57e0ca",
       "markers": [
         "battle.hit.slash#0",
         "battle.hit.slash#1",
@@ -514,7 +514,7 @@
         700,
         697
       ],
-      "inputs": "9068449df45c9ef5b24c07fc751ca648615e13246cb55fc1172cc8c2e237405e",
+      "inputs": "4de1c1aa3bbdb8bbf6eab6e19e220b9f1b352596f99f08b7ea23030d022b736b",
       "markers": [
         "battle.impact.acid#0",
         "battle.impact.acid#1",
@@ -530,7 +530,7 @@
         425,
         453
       ],
-      "inputs": "26b7c1eaf79ae2c6a32b0933958ca9e2089a2a2bcf3ff875600f9f94a1d5d606",
+      "inputs": "7dac83a121f920491056a720f368b35fb0dcfb6b6205cb9c920cac330ca49118",
       "markers": [
         "battle.impact.arcane#0",
         "battle.impact.arcane#1",
@@ -545,7 +545,7 @@
         692,
         710
       ],
-      "inputs": "333c694f04210d8d80212f4f1fe373d2bac75d18df33d33f415cd7735995f70c",
+      "inputs": "359970b247a78c966356f4197e7d37c6ea5829da654a90d5d58d715426ac6af3",
       "markers": [
         "battle.impact.buff#0",
         "battle.impact.buff#1",
@@ -560,7 +560,7 @@
         776,
         815
       ],
-      "inputs": "7964033ef90798f39f5216bb9595b247ff115a4fb98155dbb616448e7d2a4c31",
+      "inputs": "e3465e44bd891a1617770ab9ace6d965700f5ce5a2478e9f5f7e2010dfdd8cd1",
       "markers": [
         "battle.impact.fire#0",
         "battle.impact.fire#1",
@@ -575,7 +575,7 @@
         1554,
         1636
       ],
-      "inputs": "809ca407b48b5d6638c072f946302d0edfe7c7165ae5268570694f6cce2826df",
+      "inputs": "116f6200bb00275d059e641ce2b146b8ff0d3d598d550a3212e3e8618ba5122f",
       "markers": [
         "battle.impact.fireball#0",
         "battle.impact.fireball#1",
@@ -590,7 +590,7 @@
         622,
         641
       ],
-      "inputs": "7a71e90ddc61be6a31ff2149bcb76e13431753674a4c7d7f051ab4b585d06473",
+      "inputs": "a1f583b08044bcdadd50358e31e44bca98fd8c40f5cd900a5d48d7db57ccd0bf",
       "markers": [
         "battle.impact.frost#0",
         "battle.impact.frost#1",
@@ -605,7 +605,7 @@
         1080,
         1070
       ],
-      "inputs": "5103235fa40f8db14c69549ff364438eee0c01e32aa0b539fc5230c96ee4e274",
+      "inputs": "24222a513d9f86ebc4c6e289ecaa5d894ad3ec0676035cfef780d3107b9ef32a",
       "markers": [
         "battle.impact.heal#0",
         "battle.impact.heal#1",
@@ -619,7 +619,7 @@
         769,
         810
       ],
-      "inputs": "bf96213603b76236808a3fbb89a7fa80a31ff5199bce6d3b924871b45a65cae7",
+      "inputs": "192f66924f1d9af577858a6a0aac2101321febd5f0ad253071c8375d2bdc6148",
       "markers": [
         "battle.impact.hex#0",
         "battle.impact.hex#1",
@@ -633,7 +633,7 @@
         1094,
         1158
       ],
-      "inputs": "f586824f92aa1030f53aa1781885e19f98a8d7ce26e9473685b63293728f59d2",
+      "inputs": "10777b7016d93315d93fa4ad661b9585fdf3a1e7759c33d55d4108a1424395a5",
       "markers": [
         "battle.impact.lightning#0",
         "battle.impact.lightning#1",
@@ -647,7 +647,7 @@
         1109,
         1342
       ],
-      "inputs": "7fc2e1df95b82e697503457ff0b1e297f738f3fd151fee32ca488cd840638c29",
+      "inputs": "f005911cacbcd017e414ff06161853b471ec169073533b1e2ed2a6f9ccc03ff7",
       "markers": [
         "battle.impact.poison#0",
         "battle.impact.poison#1",
@@ -662,7 +662,7 @@
         888,
         836
       ],
-      "inputs": "fe158e9108a0f0562db1ba074aeaa0e83846d276589bbb0d4629643af1005241",
+      "inputs": "e7d21e3820d700959c2ddfc2f3df64d30ef1b9f24c9d14088355d66f2b7f08ed",
       "markers": [
         "battle.impact.shadow#0",
         "battle.impact.shadow#1",
@@ -677,7 +677,7 @@
         462,
         431
       ],
-      "inputs": "030b922c3b682f8df2061a85a5e23963bccbed6bd032eb6eff24b7bc4324a617",
+      "inputs": "765ba361cb179257f645a8e1091a20b224d2fea3067efdf9ac32d7e0b2817b59",
       "markers": [
         "battle.impact.web#0",
         "battle.impact.web#1",
@@ -691,7 +691,7 @@
         555,
         524
       ],
-      "inputs": "2dbd8f6717ddfcbec84d649d19d2325bdb517421e9810c11d5aa89f49a817cb7",
+      "inputs": "16596488edc4c46cb4aadcf61f26f29bc393ecff8f04c1700d0419d4f711b7b9",
       "markers": [
         "battle.miss.magic#0",
         "battle.miss.magic#1",
@@ -706,7 +706,7 @@
         398,
         412
       ],
-      "inputs": "aea599ce30e5d783440831ca7597e6e1b251cf4bcdd01f316cdc8ebe43bd59cb",
+      "inputs": "2a47783523715f11a664db224d1ec6b6f282ebccabf0855a90c61ed924626f05",
       "markers": [
         "battle.miss.shot#0",
         "battle.miss.shot#1",
@@ -722,7 +722,7 @@
         281,
         283
       ],
-      "inputs": "8aca1d4a2211e96eb8997e4445c72673d1a5ce68070d8fe18e964ef919249c70",
+      "inputs": "6a24d066abffb34425183daf800d5122f5ff6e73bb7dab8a069c4c458d18ef3c",
       "markers": [
         "battle.miss.swing#0",
         "battle.miss.swing#1",
@@ -737,7 +737,7 @@
         692,
         645
       ],
-      "inputs": "d7f762de41d35c0de2226016d3bc38270468a1387dde1c9731818aa03bcac097",
+      "inputs": "4ceb4bcf4db34dd7bbc85e3ef17ebc8eaff8c39098618b31b50e9727d5f88274",
       "markers": [
         "battle.regen#0",
         "battle.regen#1",
@@ -753,7 +753,7 @@
         447,
         411
       ],
-      "inputs": "02959497a009dcc8c5a45b3d8f15f1b412603a34a7bef112a2dd0552adfc84f0",
+      "inputs": "c0dd1a45746b387cebac4d3f827589f8d2a181d73e46557ecc733a5ed2a92e9f",
       "markers": [
         "battle.shot.bow#0",
         "battle.shot.bow#1",
@@ -770,7 +770,7 @@
         440,
         503
       ],
-      "inputs": "ac426c27af96b1777e9e9bbd0878120347829fda716085e1077b4e792dcfbf4e",
+      "inputs": "690a814f7742c7ff91bd6f7583602033f01f039b9f7a5c36b3533184a3b02fb0",
       "markers": [
         "battle.shot.crossbow#0",
         "battle.shot.crossbow#1",
@@ -787,7 +787,7 @@
         390,
         390
       ],
-      "inputs": "dce5e70174e7c995016efa3011fd021269ce18cc5359b9a9cff9031fce470ba9",
+      "inputs": "f63623d093d04b6230caeb348db0c6f478347b70a82c0b872cae3495fdedf3d7",
       "markers": [
         "battle.shot.wand#0",
         "battle.shot.wand#1",
@@ -808,7 +808,7 @@
         166,
         157
       ],
-      "inputs": "8986a5a2da75d623e6c5a4791bb05cfc0cfe4c3041b52c5f00f8134fac454705",
+      "inputs": "6f80021e9761f0d3f071b21e4c2334a22ec02610446d9dffbc8d252d0814b58c",
       "markers": [
         "battle.step.armored#0",
         "battle.step.armored#1",
@@ -830,7 +830,7 @@
         250,
         272
       ],
-      "inputs": "2d25ba23a988e9ea69c4fa9dea1ba8f015e42e5f74ad0a7421a4421a4209303e",
+      "inputs": "7bfcaa01401d2dbb84417279b236f7e413be091d091a253ea3ee4966f302bebb",
       "markers": [
         "battle.step.heavy#0",
         "battle.step.heavy#1",
@@ -852,7 +852,7 @@
         139,
         156
       ],
-      "inputs": "2da31cb366976e5abc7f83307ba0b40461637d121420b300ddb2e65fafb33381",
+      "inputs": "a05d4ab3cc29d4460f071c409a19961811b3ea4953f4a921b1ac48914e2d8213",
       "markers": [
         "battle.step.light#0",
         "battle.step.light#1",
@@ -872,7 +872,7 @@
         173,
         206
       ],
-      "inputs": "0d20071940736fa623250b4553b2ce4bc50e05092c362a973e3d2fa69c41113f",
+      "inputs": "85d500e0e668d16bb201686a8073abfe428bb0c61735d577b96ef536fbf38af2",
       "markers": [
         "battle.step.skitter#0",
         "battle.step.skitter#1",
@@ -887,7 +887,7 @@
         275,
         273
       ],
-      "inputs": "ab7ba76df0998c90650ec615d7f0161e8104d5a5a59e3337eb9fd8a62353a859",
+      "inputs": "508054cd88d89caceb46d4ee36b59a0f4b740c5e679cd806566467bdfd9dbae1",
       "markers": [
         "battle.swing.bite#0",
         "battle.swing.bite#1",
@@ -903,7 +903,7 @@
         331,
         322
       ],
-      "inputs": "7494ba6d069b1668d854382f7edf2603127d8ed292ef94f487a04bafee42e8d1",
+      "inputs": "580ff01b7c77c88efbc0b174751b3d76e1799d9c561ea587a76440ba858573d7",
       "markers": [
         "battle.swing.blade#0",
         "battle.swing.blade#1",
@@ -920,7 +920,7 @@
         349,
         352
       ],
-      "inputs": "08aa2c09d65b3320c72707dcf3f271afe5e4fffc8b487a762b75e08c8fbca634",
+      "inputs": "c1e8ebe1476f50743746a8a4d6b2373339299ac4f7c3d680f7da3eb76186224e",
       "markers": [
         "battle.swing.claw#0",
         "battle.swing.claw#1",
@@ -937,7 +937,7 @@
         549,
         622
       ],
-      "inputs": "e82235b351ea2adaf125f4258cc70035dfff5ee2aaf778787d763aed1d0098d6",
+      "inputs": "c9c31bf472a6f378bf4a525cd4f4cde6ae7698ba2fbc0b265b1534b039185bae",
       "markers": [
         "battle.swing.heavy#0",
         "battle.swing.heavy#1",
@@ -955,7 +955,7 @@
         191,
         182
       ],
-      "inputs": "13d255b52f311e1e9e4fb42e57c35fa74beb289329a51efa8122ab6daa5dd4c8",
+      "inputs": "65d503d09f0512e10c38bca3140a9dc395f9d439d15db8f926b33bfbb18493a1",
       "markers": [
         "battle.swing.light#0",
         "battle.swing.light#1",
@@ -972,7 +972,7 @@
         259,
         274
       ],
-      "inputs": "e17dd1dfaedac390f7a34c1f610d25f3278d40a46577b5d70fef480b2d1c5a5c",
+      "inputs": "e5e87ed3458b620387cd531cf28e873bbf8474af18de0d5204447a0f999f89c6",
       "markers": [
         "battle.swing.thrust#0",
         "battle.swing.thrust#1",
@@ -985,7 +985,7 @@
       "durationsMs": [
         3986
       ],
-      "inputs": "24ce3ef3f42d18138205fd6f5ccbd3ff2ac3547a8637eae2a573df524e23a2ae",
+      "inputs": "3bec3fa8da3b851357e701d9d8b16d6b4ca77231b59cb79064f733e70339a231",
       "markers": [
         "stings.defeat#0"
       ]
@@ -995,7 +995,7 @@
       "durationsMs": [
         2330
       ],
-      "inputs": "d4c0d46c8462fb77a63f8312c8a40b689e4d93f2b08c6506a9cd5b6451288687",
+      "inputs": "a9dc0b9db356c4eec5d139cdde593c9f182d9772580959b10e8b0649824d7c91",
       "markers": [
         "stings.level_up#0"
       ]
@@ -1005,7 +1005,7 @@
       "durationsMs": [
         3407
       ],
-      "inputs": "a4a73f6d91512847ab7061f7c541d3aa5b7d969583c8f427c087577f264ce962",
+      "inputs": "23c42746848ae45e0a1507f06c3e46aaaaf9b6f32315075c828dfa724a1c34db",
       "markers": [
         "stings.victory#0"
       ]
@@ -1017,7 +1017,7 @@
         100,
         99
       ],
-      "inputs": "e1036c329110050e434db8964a2cf5972fc60110c73d9913e3b4b9ec63becc17",
+      "inputs": "d43118fabfc5267ba4f820a948c71944779d67500736c194bf68d9cb69eed892",
       "markers": [
         "ui.back#0",
         "ui.back#1",
@@ -1032,7 +1032,7 @@
         46,
         45
       ],
-      "inputs": "355a144eb5a9fc3d93bab440fbaa19cb2001ba0a1671c7dfdce13c043e2cf7b2",
+      "inputs": "1070ec06ed0ee28852a01f3424915356eb7dd96fa685afc0a52a347bc25cc5f6",
       "markers": [
         "ui.click#0",
         "ui.click#1",
@@ -1047,7 +1047,7 @@
         326,
         339
       ],
-      "inputs": "c5900267fff4ddc4eee94559ecf85594564802ce8ff60d9631e23346f565c469",
+      "inputs": "8b214dc91f4b752373c1c2ec0078cc50515d4bd432be322ae663a51bc1d85135",
       "markers": [
         "ui.confirm#0",
         "ui.confirm#1",
@@ -1061,7 +1061,7 @@
         211,
         199
       ],
-      "inputs": "7a4e53851c8c88b7fb3a5982e4c7f0bbf6ef1f96343a69e5364fb63e2bca0645",
+      "inputs": "476c16723b0d8a8c2664a66f6e6c7268f8911a9c6de578bf8acd2ff5f7e4099d",
       "markers": [
         "ui.error#0",
         "ui.error#1",
@@ -1078,7 +1078,7 @@
         262,
         303
       ],
-      "inputs": "4d934b6371bba09f6dbb011da14cb819ffa5005c66ae439e34b567b65847baff",
+      "inputs": "ecd57ba093dbd34a5437bb47c79ad99cbdaf85b622228cda7f08e52e9e9a4039",
       "markers": [
         "ui.gear#0",
         "ui.gear#1",
@@ -1094,7 +1094,7 @@
         819,
         824
       ],
-      "inputs": "f243b55a4bf7a543f162e5bf900a5c14644bffceee9214c8e5a61ffa9e1a7d91",
+      "inputs": "6dd219e7f365d10598d596ae24d1fece7dd457722f9d49a0508576e046e36277",
       "markers": [
         "ui.learn#0",
         "ui.learn#1"
@@ -1108,7 +1108,7 @@
         133,
         136
       ],
-      "inputs": "25bb7bc8ba379bcbc7243657b20001295a4d15f8d1d39fda3764cb25a60e5d28",
+      "inputs": "a0b6de327c4fff6a4583aab3bb50957f3b0d3d35942fe9f7e28654199a792eb2",
       "markers": [
         "ui.tab#0",
         "ui.tab#1",
@@ -1123,7 +1123,7 @@
         680,
         647
       ],
-      "inputs": "295cbee4b904d21961c975cb436a8edc6f86f59496153da8b65ff44917bd84a8",
+      "inputs": "d130b5429cc903817094cc796a44ede1cb0fa53726a33c402f09fce3de5813a9",
       "markers": [
         "world.arrive#0",
         "world.arrive#1",
@@ -1137,7 +1137,7 @@
         1438,
         1272
       ],
-      "inputs": "0af1397426226f21c7bde6a9b1a89bf812f198d1f4fe05ec2848760361f0dc6e",
+      "inputs": "cc2348605a027b5d5ea0a8ed460658067e73cbd91f2d2a01fa09fa1917b31bc8",
       "markers": [
         "world.build#0",
         "world.build#1",
@@ -1150,7 +1150,7 @@
         1673,
         1670
       ],
-      "inputs": "29fed4899fc1d4df4f9089c8fa0a816d4fc88ef4830fffde1f73b22ccaf3fe7a",
+      "inputs": "f9fa41269b0d86511ad48c6f6edb5200a5462f49f4f0cc16733be6feb8fa2708",
       "markers": [
         "world.captured#0",
         "world.captured#1"
@@ -1164,7 +1164,7 @@
         575,
         568
       ],
-      "inputs": "694412b394f8e7922229c1a1bc19e69428d3e66f6880dcec631a9cdd2ae591bd",
+      "inputs": "8358abaea75b0c2acda17f3b1ea842de8db7642f05c0c24dc2d2e21500a48601",
       "markers": [
         "world.coins#0",
         "world.coins#1",
@@ -1178,7 +1178,7 @@
         2071,
         1941
       ],
-      "inputs": "4f6b66bec36f68cd0dd4fd258669cbfea4207efeb838defa7d83ba2001d3e741",
+      "inputs": "69fc8187a9e235701a45aa12e7c0b3d3066e11368db95821b2279a94a7927ed2",
       "markers": [
         "world.confront#0",
         "world.confront#1"
@@ -1191,7 +1191,7 @@
         1112,
         988
       ],
-      "inputs": "45ba6cfddcce565965e9ee5323287b86326dad7f48c5889e805e5571468f284a",
+      "inputs": "bd64c66a9792a27b643fd20798dfe9b9693a76ba264585aebe1f33a6dc0f785d",
       "markers": [
         "world.craft#0",
         "world.craft#1",
@@ -1204,7 +1204,7 @@
         2058,
         2015
       ],
-      "inputs": "f2bbe6c92069c3aa3b811b77ee4e5b3b2b25794d6c496e7cafd69b547023955f",
+      "inputs": "cdc7509ecb637a96c741abc67861806ac417786271f13942714b84dbaa20796c",
       "markers": [
         "world.lost#0",
         "world.lost#1"
@@ -1217,7 +1217,7 @@
         740,
         721
       ],
-      "inputs": "9e81efeb8f1ec51ddee0f9b77d830f737906e21c5665ad5f24f29586a6032e32",
+      "inputs": "b8b5d4b099b5aaacdc69e81e95f506414185b05e8925a97a68136e358971ca66",
       "markers": [
         "world.rune.embed#0",
         "world.rune.embed#1",
@@ -1230,7 +1230,7 @@
         700,
         704
       ],
-      "inputs": "af78ff3b13f02c87cc5deef5c7af3f5da05ef5e4624320583fde3474a40f9afa",
+      "inputs": "d018dafc9c895fd3f2efd4fef9657692049d43eace05ffb74d74b0af9b75d24f",
       "markers": [
         "world.rune.extract#0",
         "world.rune.extract#1"
@@ -1242,7 +1242,7 @@
         1619,
         1636
       ],
-      "inputs": "9b62b803c0dc3a3da3ddfcb92d28369c5392497e91682914a77595dd1ac44433",
+      "inputs": "b361960b8abf5ea71473035ea469b6291cef13c9fec3f48e12d2b3799f521ca9",
       "markers": [
         "world.rune.fuse#0",
         "world.rune.fuse#1"
@@ -1254,7 +1254,7 @@
         1416,
         1719
       ],
-      "inputs": "e0c61bdbc6c301f0c18d386fb01467154880211698295b34ef254ab9cd6de1ff",
+      "inputs": "42dce019bf428545836fe7410b574890880db3b0f82d62871ce41221d5d4213d",
       "markers": [
         "world.sighted#0",
         "world.sighted#1"
@@ -1265,7 +1265,7 @@
       "durationsMs": [
         3814
       ],
-      "inputs": "bd94d33205102c6cd0f9f8bf5eb5fc70d35fec944522f132cb4af20156e39db7",
+      "inputs": "ef54ca77b6d2f6bcecc9476b4c910d13897ced2d2b0ef5ec951c619d2defb46b",
       "markers": [
         "world.source#0"
       ]
@@ -1276,7 +1276,7 @@
         1699,
         1672
       ],
-      "inputs": "9d189d43989624adb897f98cf42edf8e420d4383fb6629ac5cec21b1e226fc74",
+      "inputs": "afea4d81fb8dd92e3318be51de6d59abf2840b1a741fb87ff85fdd77a1fb7d8c",
       "markers": [
         "world.threatened#0",
         "world.threatened#1"
@@ -1288,13 +1288,13 @@
         1956,
         1960
       ],
-      "inputs": "003a51e05aecec251f41882b7c0caa1c37af79f5f6d97c4e16cadd2500d8d723",
+      "inputs": "b8c036819d66d5674a15a4a684be3904e38e8728eb9139ff4d3e20ad43314006",
       "markers": [
         "world.upgrade#0",
         "world.upgrade#1"
       ]
     }
   },
-  "tool": "yomi-audio 0.1.0",
+  "tool": "sound 0.2.0",
   "version": 1
 }
